@@ -2,7 +2,7 @@ import type ptBR from './pt-BR'
 
 const en: typeof ptBR = {
   common: { save: 'Save', saving: 'Saving…', cancel: 'Cancel', remove: 'Remove', loading: 'Loading…', back: 'Back', continue: 'Continue', done: 'Finish', error: 'Something went wrong. Please try again.', soon: 'Coming soon' },
-  nav: { home: 'Home', finance: 'Finance', routine: 'Routine', training: 'Training', more: 'More' },
+  nav: { home: 'Home', finance: 'Finance', routine: 'Routine', training: 'Training', more: 'More', collapse: 'Collapse menu', expand: 'Expand menu' },
   modules: {
     finance: { name: 'Finance', tagline: 'Money, calmly, with a long-term view.' },
     routine: { name: 'Routine & tasks', tagline: 'Habits and tasks that allow for the unexpected.' },

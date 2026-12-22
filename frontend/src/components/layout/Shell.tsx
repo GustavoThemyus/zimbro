@@ -1,9 +1,9 @@
-import { Barbell, GearSix, House, ListChecks, Wallet } from '@phosphor-icons/react'
+import { Barbell, GearSix, House, ListChecks, SidebarSimple, Wallet } from '@phosphor-icons/react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
-import { Wordmark } from '../Monogram'
+import { Monogram, Wordmark } from '../Monogram'
 import { UserAvatar } from '../UserAvatar'
 import { useAuth } from '../../app/AuthContext'
 
@@ -21,7 +21,7 @@ function activeIndex(pathname: string) {
 }
 
 /** One pill that slides under the active tab. It is measured, so it works for both the bottom bar and the sidebar. */
-function NavTabs({ side }: { side?: boolean }) {
+function NavTabs({ side, collapsed }: { side?: boolean; collapsed?: boolean }) {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const active = activeIndex(pathname)
@@ -41,7 +41,7 @@ function NavTabs({ side }: { side?: boolean }) {
     const ro = new ResizeObserver(measure)
     if (box.current) ro.observe(box.current)
     return () => { ro.disconnect(); cancelAnimationFrame(raf) }
-  }, [active])
+  }, [active, collapsed])
 
   return (
     <styled.div ref={box} position="relative" display="flex" flexDirection={side ? 'column' : 'row'} gap={side ? '1' : '0.5'} w={side ? 'auto' : 'full'} role="presentation">
@@ -50,11 +50,11 @@ function NavTabs({ side }: { side?: boolean }) {
           style={{ width: rect.w, height: rect.h, transform: `translate(${rect.x}px, ${rect.y}px)`, transition: ready ? 'transform .2s cubic-bezier(0.4,0,0.2,1), width .2s cubic-bezier(0.4,0,0.2,1), height .2s cubic-bezier(0.4,0,0.2,1)' : 'none' }} />
       )}
       {items.map(({ to, key, icon: Icon }, i) => (
-        <Link key={to} to={to} ref={(el) => { refs.current[i] = el }} aria-current={i === active ? 'page' : undefined} style={{ textDecoration: 'none', position: 'relative', flex: side ? undefined : 1, minWidth: 0 }}>
-          <styled.span display="flex" flexDirection={side ? 'row' : 'column'} alignItems="center" justifyContent={side ? 'flex-start' : 'center'}
-            gap={side ? '3' : '4px'} minH={side ? '44px' : '56px'} w="full" px={side ? '4' : '2'} borderRadius="pill"
+        <Link key={to} to={to} ref={(el) => { refs.current[i] = el }} title={collapsed ? t(`nav.${key}`) : undefined} aria-label={collapsed ? t(`nav.${key}`) : undefined} aria-current={i === active ? 'page' : undefined} style={{ textDecoration: 'none', position: 'relative', flex: side ? undefined : 1, minWidth: 0 }}>
+          <styled.span display="flex" flexDirection={side ? 'row' : 'column'} alignItems="center" justifyContent={side && !collapsed ? 'flex-start' : 'center'}
+            gap={side ? '3' : '4px'} minH={side ? '44px' : '56px'} w="full" px={side && !collapsed ? '4' : '2'} borderRadius="pill"
             fontSize={side ? 'sm' : '11px'} color={i === active ? 'gray.default' : 'muted'} transition="color .15s" _hover={{ color: 'gray.default' }}>
-            <Icon size={22} weight={i === active ? 'regular' : 'light'} aria-hidden />{t(`nav.${key}`)}
+            <Icon size={22} weight={i === active ? 'regular' : 'light'} aria-hidden />{!collapsed && t(`nav.${key}`)}
           </styled.span>
         </Link>
       ))}
@@ -80,22 +80,39 @@ function TopScrim() {
   return <div ref={el} className="top-scrim" aria-hidden />
 }
 
+const COLLAPSE_KEY = 'zimbro.sidebarCollapsed'
+
 export function Shell() {
   const { me, photoUrl } = useAuth()
+  const { t } = useTranslation()
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === '1')
+  const toggle = () => setCollapsed((v) => { localStorage.setItem(COLLAPSE_KEY, v ? '0' : '1'); return !v })
   return (
     <styled.div minH="100dvh" color="gray.12">
       <TopScrim />
-      <styled.aside display={{ base: 'none', md: 'flex' }} position="fixed" top="0" left="0" bottom="0" w="240px" flexDirection="column"
-        gap="6" p="5" borderRightWidth="1px" borderColor="hairline">
-        <styled.div px="3" py="1" color="gray.default"><Wordmark size={30} /></styled.div>
-        <styled.nav aria-label="Principal"><NavTabs side /></styled.nav>
-        <styled.div mt="auto" display="flex" alignItems="center" gap="3" px="2">
-          <UserAvatar name={me?.displayName ?? ''} src={photoUrl} size={36} />
-          <styled.span fontSize="sm" color="muted" truncate>{me?.displayName}</styled.span>
+      <styled.aside display={{ base: 'none', md: 'flex' }} position="fixed" top="0" left="0" bottom="0" flexDirection="column"
+        gap="6" p="5" borderRightWidth="1px" borderColor="hairline" overflow="hidden"
+        style={{ width: collapsed ? 84 : 240, transition: 'width .2s cubic-bezier(0.4,0,0.2,1)' }}>
+        <styled.div display="flex" alignItems="center" justifyContent={collapsed ? 'center' : 'space-between'} px={collapsed ? '0' : '3'} py="1" color="gray.default" minH="44px">
+          {collapsed ? <Monogram size={30} title="Zimbro" /> : <Wordmark size={30} />}
+        </styled.div>
+        <styled.nav aria-label="Principal"><NavTabs side collapsed={collapsed} /></styled.nav>
+        <styled.div mt="auto" display="flex" flexDirection="column" gap="3" alignItems={collapsed ? 'center' : 'stretch'}>
+          <styled.button type="button" onClick={toggle} aria-label={collapsed ? t('nav.expand') : t('nav.collapse')} title={collapsed ? t('nav.expand') : t('nav.collapse')} aria-expanded={!collapsed}
+            display="flex" alignItems="center" justifyContent={collapsed ? 'center' : 'flex-start'} gap="3" minH="44px" px={collapsed ? '0' : '4'} w={collapsed ? '44px' : 'full'}
+            borderRadius="pill" bg="transparent" borderWidth="0" cursor="pointer" color="muted" fontSize="sm" _hover={{ color: 'gray.default' }}
+            style={{ transform: collapsed ? 'scaleX(-1)' : undefined }}>
+            <SidebarSimple size={22} weight="light" aria-hidden />
+            {!collapsed && <span style={{ transform: 'none' }}>{t('nav.collapse')}</span>}
+          </styled.button>
+          <styled.div display="flex" alignItems="center" gap="3" px={collapsed ? '0' : '2'} justifyContent={collapsed ? 'center' : 'flex-start'}>
+            <UserAvatar name={me?.displayName ?? ''} src={photoUrl} size={36} />
+            {!collapsed && <styled.span fontSize="sm" color="muted" truncate>{me?.displayName}</styled.span>}
+          </styled.div>
         </styled.div>
       </styled.aside>
 
-      <styled.main className="app-main" ml={{ base: '0', md: '240px' }} px={{ base: '4', md: '8' }} pt={{ base: 'calc(16px + env(safe-area-inset-top))', md: '8' }}
+      <styled.main className="app-main" transition="margin-left .2s cubic-bezier(0.4,0,0.2,1)" ml={{ base: '0', md: collapsed ? '84px' : '240px' }} px={{ base: '4', md: '8' }} pt={{ base: 'calc(16px + env(safe-area-inset-top))', md: '8' }}
         pb={{ base: 'calc(120px + env(safe-area-inset-bottom))', md: '10' }} maxW="1200px">
         <Outlet />
       </styled.main>

@@ -1,0 +1,95 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Archive, Plus } from '@phosphor-icons/react'
+import { styled } from 'styled-system/jsx'
+import { ApiError, api } from '../../lib/api'
+import { formatMoney } from '../../lib/money'
+import { mask, useHideValues } from '../../lib/hideValues'
+import { CURRENCIES, type AccountKind, type FinAccount } from '../../lib/types'
+import { CurrencyIcon } from '../../components/CurrencyIcon'
+import { Badge, Button, ButtonRow, Card, Field, IconSelect, Input, Muted, NativeSelect, Sheet } from '../../components/ui'
+import { parseMoney, useAccounts, useRefresh } from './common'
+
+const KINDS: AccountKind[] = ['CHECKING', 'WALLET', 'SAVINGS', 'INVESTMENT', 'CRYPTO']
+
+export function AccountForm({ acc, onDone }: { acc: FinAccount | null; onDone: () => void }) {
+  const { t } = useTranslation()
+  const refresh = useRefresh()
+  const [name, setName] = useState(acc?.name ?? '')
+  const [kind, setKind] = useState<AccountKind>(acc?.kind ?? 'CHECKING')
+  const [currency, setCurrency] = useState(acc?.currency ?? 'BRL')
+  const [initial, setInitial] = useState(acc ? String(acc.initialBalance) : '')
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const save = async (archived?: boolean) => {
+    const init = initial.trim() ? parseMoney(initial) : 0
+    if (!name.trim()) return setError(t('finance.nameRequired'))
+    if (init === null) return setError(t('finance.invalidAmount'))
+    setBusy(true); setError(null)
+    try {
+      const account = { name: name.trim(), kind, currency, initialBalance: init }
+      if (acc) await api(`/api/finance/accounts/${acc.id}`, { method: 'PUT', json: { account, archived } })
+      else await api('/api/finance/accounts', { method: 'POST', json: account })
+      await refresh(); onDone()
+    } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) } finally { setBusy(false) }
+  }
+  const remove = async () => {
+    if (!acc || !window.confirm(t('finance.deleteConfirm'))) return
+    await api(`/api/finance/accounts/${acc.id}`, { method: 'DELETE' }); await refresh(); onDone()
+  }
+  return (
+    <styled.div display="flex" flexDirection="column" gap="4">
+      <Field label={t('finance.accountName')}><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></Field>
+      <Field label={t('finance.accountKind')}>
+        <NativeSelect value={kind} onChange={(e) => setKind((e.target as HTMLSelectElement).value as AccountKind)}>
+          {KINDS.map((k) => <option key={k} value={k}>{t(`finance.kinds.${k}`)}</option>)}
+        </NativeSelect>
+      </Field>
+      <Field label={t('finance.currency')} hint={acc ? t('finance.currencyLocked') : undefined}>
+        <IconSelect label={t('finance.currency')} value={currency} onChange={setCurrency}
+          options={CURRENCIES.map((c) => ({ value: c.code, label: c.code, icon: <CurrencyIcon code={c.code} size={24} /> }))} />
+      </Field>
+      <Field label={t('finance.initialBalance')}><Input inputMode="decimal" value={initial} onChange={(e) => setInitial(e.target.value)} placeholder="0,00" /></Field>
+      {error && <Muted role="alert" color="negative">{error}</Muted>}
+      <ButtonRow>
+        <Button variant="solid" onClick={() => void save(acc?.archived)} disabled={busy}>{t('finance.save')}</Button>
+        {acc && <Button variant="outline" icon={<Archive size={18} weight="light" aria-hidden />} onClick={() => void save(!acc.archived)} disabled={busy}>{acc.archived ? t('finance.unarchive') : t('finance.archive')}</Button>}
+      </ButtonRow>
+      {acc && <Button variant="outline" onClick={remove}>{t('finance.delete')}</Button>}
+    </styled.div>
+  )
+}
+
+export function AccountsTab() {
+  const { t, i18n } = useTranslation()
+  const { data } = useAccounts()
+  const [hidden] = useHideValues()
+  const [editing, setEditing] = useState<FinAccount | 'new' | null>(null)
+  return (
+    <styled.div display="flex" flexDirection="column" gap="3">
+      {(data ?? []).length === 0 && <Muted>{t('finance.accountsEmpty')}</Muted>}
+      {(data ?? []).map((a) => (
+        <styled.button key={a.id} type="button" onClick={() => setEditing(a)} textAlign="left" bg="transparent" borderWidth="0" p="0" cursor="pointer" color="inherit" opacity={a.archived ? 0.55 : 1}>
+          <Card>
+            <styled.div display="flex" alignItems="center" gap="3">
+              <CurrencyIcon code={a.currency} size={36} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <styled.p fontSize="15px">{a.name}</styled.p>
+                <Muted fontSize="12px">{t(`finance.kinds.${a.kind}`)} · {a.currency}</Muted>
+              </div>
+              <styled.div textAlign="right">
+                <styled.p fontSize="15px" color={a.balance < 0 ? 'negative' : 'gray.default'}>{mask(hidden, formatMoney(a.balance, a.currency, i18n.language))}</styled.p>
+                {a.archived && <Badge>{t('finance.archived')}</Badge>}
+              </styled.div>
+            </styled.div>
+          </Card>
+        </styled.button>
+      ))}
+      <Button variant="outline" icon={<Plus size={18} weight="light" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newAccount')}</Button>
+      <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('finance.newAccount') : t('finance.editAccount')}>
+        {editing !== null && <AccountForm acc={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />}
+      </Sheet>
+    </styled.div>
+  )
+}

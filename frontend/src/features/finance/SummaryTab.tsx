@@ -1,0 +1,165 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Eye, EyeSlash, PencilSimple, Plus, Tag } from '@phosphor-icons/react'
+import { styled } from 'styled-system/jsx'
+import { ApiError, api } from '../../lib/api'
+import { formatMoney } from '../../lib/money'
+import { mask, useHideValues } from '../../lib/hideValues'
+import { CURRENCIES, type EntryKind, type FinCategory } from '../../lib/types'
+import { Badge, Button, ButtonRow, Card, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Segmented, Sheet } from '../../components/ui'
+import { CATEGORY_ICONS, iconFor, parseMoney, useCategories, useRefresh, useSummary } from './common'
+
+function CategoryForm({ cat, primary, onDone }: { cat: FinCategory | null; primary: string; onDone: () => void }) {
+  const { t } = useTranslation()
+  const refresh = useRefresh()
+  const [name, setName] = useState(cat?.name ?? '')
+  const [kind, setKind] = useState<EntryKind>(cat?.kind ?? 'EXPENSE')
+  const [icon, setIcon] = useState(cat?.icon ?? 'tag')
+  const [limit, setLimit] = useState(cat?.monthlyLimit ? String(cat.monthlyLimit) : '')
+  const [limitCur, setLimitCur] = useState(cat?.limitCurrency ?? primary)
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const save = async () => {
+    const lim = limit.trim() ? parseMoney(limit) : null
+    if (!name.trim()) return setError(t('finance.nameRequired'))
+    if (limit.trim() && (lim === null || lim <= 0)) return setError(t('finance.invalidAmount'))
+    setBusy(true); setError(null)
+    try {
+      const body = { name: name.trim(), kind, icon, monthlyLimit: kind === 'EXPENSE' ? lim : null, limitCurrency: kind === 'EXPENSE' && lim ? limitCur : null }
+      await api(cat ? `/api/finance/categories/${cat.id}` : '/api/finance/categories', { method: cat ? 'PUT' : 'POST', json: body })
+      await refresh(); onDone()
+    } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) } finally { setBusy(false) }
+  }
+  const remove = async () => {
+    if (!cat || !window.confirm(t('finance.deleteConfirm'))) return
+    await api(`/api/finance/categories/${cat.id}`, { method: 'DELETE' }); await refresh(); onDone()
+  }
+  return (
+    <styled.div display="flex" flexDirection="column" gap="4">
+      <Field label={t('finance.categoryName')}><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} /></Field>
+      <Segmented<EntryKind> label={t('finance.kindExpense')} value={kind} onChange={setKind}
+        options={[{ value: 'EXPENSE', label: t('finance.kindExpense') }, { value: 'INCOME', label: t('finance.kindIncome') }]} />
+      <Field label={t('finance.icon')}>
+        <styled.div display="flex" flexWrap="wrap" gap="2">
+          {Object.keys(CATEGORY_ICONS).map((k) => {
+            const I = CATEGORY_ICONS[k]
+            return (
+              <styled.button key={k} type="button" aria-label={k} aria-pressed={icon === k} onClick={() => setIcon(k)} className="glass-chip" w="44px" h="44px" borderRadius="control" borderWidth="0"
+                display="inline-flex" alignItems="center" justifyContent="center" cursor="pointer" bg={icon === k ? 'surface.panel' : 'transparent'} color={icon === k ? 'gray.default' : 'muted'}>
+                <I size={22} weight="light" aria-hidden />
+              </styled.button>
+            )
+          })}
+        </styled.div>
+      </Field>
+      {kind === 'EXPENSE' && (
+        <styled.div display="grid" gridTemplateColumns="2fr 1fr" gap="3">
+          <Field label={t('finance.limit')}><Input inputMode="decimal" value={limit} onChange={(e) => setLimit(e.target.value)} placeholder="0,00" /></Field>
+          <Field label={t('finance.limitCurrency')}>
+            <NativeSelect value={limitCur} onChange={(e) => setLimitCur((e.target as HTMLSelectElement).value)}>
+              {CURRENCIES.map((c) => <option key={c.code} value={c.code}>{c.code}</option>)}
+            </NativeSelect>
+          </Field>
+        </styled.div>
+      )}
+      {error && <Muted role="alert" color="negative">{error}</Muted>}
+      <ButtonRow>
+        <Button variant="solid" onClick={save} disabled={busy}>{t('finance.save')}</Button>
+        {cat && <Button variant="outline" onClick={remove}>{t('finance.delete')}</Button>}
+      </ButtonRow>
+    </styled.div>
+  )
+}
+
+function CategoriesSheet({ open, onClose, primary }: { open: boolean; onClose: () => void; primary: string }) {
+  const { t } = useTranslation()
+  const cats = useCategories()
+  const [editing, setEditing] = useState<FinCategory | 'new' | null>(null)
+  return (
+    <Sheet open={open} onClose={() => { setEditing(null); onClose() }} title={editing ? (editing === 'new' ? t('finance.newCategory') : t('finance.editCategory')) : t('finance.categories')}>
+      {editing ? (
+        <CategoryForm cat={editing === 'new' ? null : editing} primary={primary} onDone={() => setEditing(null)} />
+      ) : (
+        <styled.div display="flex" flexDirection="column" gap="2">
+          {(cats.data ?? []).map((c) => {
+            const I = iconFor(c.icon)
+            return (
+              <styled.button key={c.id} type="button" onClick={() => setEditing(c)} display="flex" alignItems="center" gap="3" minH="52px" px="2" borderRadius="control" bg="transparent" borderWidth="0" cursor="pointer" color="gray.12" textAlign="left">
+                <IconRing icon={I} size={36} />
+                <styled.span flex="1" fontSize="sm">{c.name}</styled.span>
+                <styled.span fontSize="12px" color="muted">{c.kind === 'EXPENSE' ? t('finance.kindExpense') : t('finance.kindIncome')}</styled.span>
+                <PencilSimple size={18} weight="light" aria-hidden />
+              </styled.button>
+            )
+          })}
+          <Button mt="2" variant="outline" icon={<Plus size={18} weight="light" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newCategory')}</Button>
+        </styled.div>
+      )}
+    </Sheet>
+  )
+}
+
+export function SummaryTab() {
+  const { t, i18n } = useTranslation()
+  const { data } = useSummary()
+  const [hidden, toggle] = useHideValues()
+  const [catOpen, setCatOpen] = useState(false)
+  if (!data) return <Muted>…</Muted>
+  const loc = i18n.language
+  const money = (v: number, c = data.primaryCurrency) => mask(hidden, formatMoney(v, c, loc))
+  return (
+    <styled.div display="flex" flexDirection="column" gap="4">
+      <Card>
+        <styled.div display="flex" justifyContent="space-between" alignItems="center">
+          <Eyebrow>{t('finance.totalBalance')}</Eyebrow>
+          <styled.button type="button" onClick={toggle} aria-label={hidden ? t('home.showValues') : t('home.hideValues')} bg="transparent" borderWidth="0" cursor="pointer" color="muted" p="1">
+            {hidden ? <EyeSlash size={20} weight="light" aria-hidden /> : <Eye size={20} weight="light" aria-hidden />}
+          </styled.button>
+        </styled.div>
+        <styled.p mt="3" fontFamily="display" fontSize="40px" lineHeight="1.05" letterSpacing="0.005em" color="gray.default">{money(data.totalBalance)}</styled.p>
+        <styled.div mt="5" display="grid" gridTemplateColumns="1fr 1fr" gap="4">
+          <div><Eyebrow>{t('finance.income')}</Eyebrow><styled.p mt="2" fontSize="lg" color="positive">{money(data.monthIncome)}</styled.p></div>
+          <div><Eyebrow>{t('finance.expense')}</Eyebrow><styled.p mt="2" fontSize="lg" color="gray.default">{money(data.monthExpense)}</styled.p></div>
+        </styled.div>
+        {data.ratesMissing && <Muted mt="4" fontSize="13px">{t('finance.ratesMissing')}</Muted>}
+      </Card>
+
+      <Card>
+        <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3">
+          <Eyebrow>{t('finance.streak')}</Eyebrow>
+          <Badge tone={data.streak > 0 ? 'positive' : 'muted'} pulse={data.streak > 0}>{t('finance.days', { n: data.streak })}</Badge>
+        </styled.div>
+      </Card>
+
+      <Card>
+        <styled.div display="flex" alignItems="center" justifyContent="space-between" mb="4">
+          <Eyebrow>{t('finance.budgets')}</Eyebrow>
+          <Button size="sm" variant="outline" icon={<Tag size={18} weight="light" aria-hidden />} onClick={() => setCatOpen(true)}>{t('finance.categories')}</Button>
+        </styled.div>
+        {data.budgets.length === 0 ? <Muted>{t('finance.budgetsEmpty')}</Muted> : (
+          <styled.div display="flex" flexDirection="column" gap="5">
+            {data.budgets.map((b) => {
+              const I = iconFor(b.icon)
+              const left = b.limit - b.spent
+              return (
+                <div key={b.categoryId}>
+                  <styled.div display="flex" alignItems="center" gap="3" mb="2">
+                    <IconRing icon={I} size={36} />
+                    <styled.span flex="1" fontSize="sm">{b.name}</styled.span>
+                    <styled.span fontSize="13px" color={left < 0 ? 'negative' : 'muted'}>
+                      {mask(hidden, `${formatMoney(Math.abs(left), b.currency, loc)} ${left < 0 ? t('finance.over') : t('finance.left')}`)}
+                    </styled.span>
+                  </styled.div>
+                  <ProgressBar label={b.name} value={Math.min(100, (b.spent / b.limit) * 100)} />
+                  <Muted mt="1" fontSize="12px">{mask(hidden, `${formatMoney(b.spent, b.currency, loc)} ${t('finance.of')} ${formatMoney(b.limit, b.currency, loc)}`)}</Muted>
+                </div>
+              )
+            })}
+          </styled.div>
+        )}
+      </Card>
+      <CategoriesSheet open={catOpen} onClose={() => setCatOpen(false)} primary={data.primaryCurrency} />
+    </styled.div>
+  )
+}

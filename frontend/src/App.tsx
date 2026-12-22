@@ -8,6 +8,7 @@ import { ClosingPage } from './features/closing/ClosingPage'
 import { HomePage } from './features/home/HomePage'
 import { ModulePage } from './features/modules/ModulePage'
 import { OnboardingPage } from './features/settings/OnboardingPage'
+import { FinancePage } from './features/finance/FinancePage'
 import { MorePage } from './features/settings/MorePage'
 import { SettingsPage } from './features/settings/SettingsPage'
 
@@ -29,7 +30,7 @@ export default function App() {
     <Routes>
       <Route element={<Shell />}>
         <Route index element={<HomePage />} />
-        <Route path="financeiro" element={<ModulePage module="finance" />} />
+        <Route path="financeiro" element={<FinancePage />} />
         <Route path="rotina" element={<ModulePage module="routine" />} />
         <Route path="treino" element={<ModulePage module="training" />} />
         <Route path="fechamento" element={<ClosingPage />} />

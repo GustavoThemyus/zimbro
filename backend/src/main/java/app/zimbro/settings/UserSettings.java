@@ -16,10 +16,10 @@ public class UserSettings {
     @Column(name = "closing_time") private LocalTime closingTime = LocalTime.of(21, 30);
     @Column(name = "primary_currency") private String primaryCurrency = "BRL";
     @Column(name = "visible_currencies") private String visibleCurrencies = "BRL,USD,EUR";
-    @Column(name = "ai_finance") private boolean aiFinance = true;
-    @Column(name = "ai_routine") private boolean aiRoutine = true;
-    @Column(name = "ai_training") private boolean aiTraining = true;
-    @Column(name = "ai_closing") private boolean aiClosing = true;
+    @Column(name = "ai_finance") private boolean aiFinance = false;
+    @Column(name = "ai_routine") private boolean aiRoutine = false;
+    @Column(name = "ai_training") private boolean aiTraining = false;
+    @Column(name = "ai_closing") private boolean aiClosing = false;
     private String accent = "orange";
     @Column(name = "app_icon") private String appIcon = "light";
     private boolean onboarded = false;

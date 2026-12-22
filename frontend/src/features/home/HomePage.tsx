@@ -84,7 +84,7 @@ export function HomePage() {
               <styled.p fontFamily="display" fontSize="36px" lineHeight="1.05" display="inline-flex" alignItems="center" gap="2">
                 <Coin size={26} weight="light" aria-hidden />{mask(hidden, g.data?.tokens ?? 0)}
               </styled.p>
-              <styled.p mt="2" fontFamily="mono" fontSize="12px" textTransform="uppercase" letterSpacing="-0.02em" color="fg.highlightMuted">{t('home.tokens')}</styled.p>
+              <styled.p mt="2" fontFamily="mono" fontSize="12px" fontWeight="600" textTransform="uppercase" letterSpacing="-0.02em" color="fg.highlightMuted">{t('home.tokens')}</styled.p>
             </styled.div>
           </styled.div>
           <styled.div mt="5" mb="2"><ProgressBar onLight label={t('home.level')} value={lvl ? (lvl.xpIntoLevel / lvl.xpForNext) * 100 : 0} /></styled.div>

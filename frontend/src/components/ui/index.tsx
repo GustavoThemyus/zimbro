@@ -113,7 +113,7 @@ export function Card({ children, tone, ...rest }: { tone?: 'light' } & Component
 /** Mono 12px uppercase: the "instrument" voice of Factory. */
 export function Eyebrow({ children, ...rest }: ComponentProps<typeof styled.p>) {
   return (
-    <styled.p fontFamily="mono" fontSize="12px" lineHeight="1" letterSpacing="-0.02em" textTransform="uppercase" color="muted" {...rest}>
+    <styled.p fontFamily="mono" fontSize="12px" lineHeight="1" letterSpacing="-0.02em" textTransform="uppercase" color="gray.11" fontWeight="600" {...rest}>
       {children}
     </styled.p>
   )
@@ -147,7 +147,7 @@ export function Stat({ value, label, tone }: { value: ReactNode; label: string; 
   return (
     <div>
       <styled.p fontFamily="display" fontSize="36px" lineHeight="1.05" letterSpacing="0.005em" color={tone === 'light' ? 'fg.highlight' : 'gray.default'}>{value}</styled.p>
-      <styled.p mt="2" fontFamily="mono" fontSize="12px" textTransform="uppercase" letterSpacing="-0.02em" color={tone === 'light' ? 'fg.highlightMuted' : 'muted'}>{label}</styled.p>
+      <styled.p mt="2" fontFamily="mono" fontSize="12px" fontWeight="600" textTransform="uppercase" letterSpacing="-0.02em" color={tone === 'light' ? 'fg.highlightMuted' : 'gray.11'}>{label}</styled.p>
     </div>
   )
 }

@@ -120,7 +120,7 @@ export function SettingsPage() {
   return (
     <styled.div display="flex" flexDirection="column" gap="4" maxW="720px">
       <Link to="/mais" style={{ textDecoration: 'none', width: 'fit-content' }}>
-        <Button variant="outline" icon={<CaretLeft size={18} weight="light" aria-hidden />}>{t('nav.more')}</Button>
+        <Button variant="outline" borderRadius="pill" icon={<CaretLeft size={18} weight="light" aria-hidden />}>{t('nav.more')}</Button>
       </Link>
       <Display>{current.label}</Display>
       {current.node}

@@ -9,7 +9,7 @@ import { css, cx } from 'styled-system/css'
 import { styled } from 'styled-system/jsx'
 import { button, dialog, input, select as selectRecipe, switchRecipe } from 'styled-system/recipes'
 
-/* ---------- Buttons: 3px radius (Factory). `solid` = glass, use at most once per screen. ---------- */
+/* ---------- Buttons: 16px radius (C6-like), solid = pill glass. `solid` = glass, use at most once per screen. ---------- */
 const StyledButton = styled(ark.button, button)
 export function Button({ variant, className, ...props }: ComponentProps<typeof StyledButton>) {
   const solid = variant === 'solid'
@@ -151,7 +151,7 @@ export function IconRing({ icon: Icon, size = 40 }: { icon: React.ElementType; s
 
 export function Chip({ children, active, ...rest }: { active?: boolean } & ComponentProps<typeof styled.button>) {
   return (
-    <styled.button type="button" borderRadius="control" borderWidth="0.5px" px="3" minH="40px" fontSize="13px" cursor="pointer"
+    <styled.button type="button" borderRadius="chip" borderWidth="0.5px" px="3" minH="40px" fontSize="13px" cursor="pointer"
       display="inline-flex" alignItems="center" gap="2"
       borderColor={active ? 'gray.default' : 'hairlineStrong'} color={active ? 'gray.default' : 'muted'} bg="transparent"
       transition="border-color .15s, color .15s" _hover={{ color: 'gray.default' }} aria-pressed={!!active} {...rest}>
@@ -165,7 +165,7 @@ export function ProgressBar({ value, label, onLight }: { value: number; label: s
   const pct = Math.max(0, Math.min(100, value))
   return (
     <styled.div role="progressbar" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}
-      h="4px" borderRadius="control" bg={onLight ? 'rgba(16,16,16,0.14)' : 'gray.4'} overflow="hidden">
+      h="4px" borderRadius="pill" bg={onLight ? 'rgba(16,16,16,0.14)' : 'gray.4'} overflow="hidden">
       <styled.div h="full" bg="accent" style={{ width: `${pct}%`, transition: 'width .5s cubic-bezier(0.4,0,0.2,1)' }} />
     </styled.div>
   )
@@ -173,7 +173,7 @@ export function ProgressBar({ value, label, onLight }: { value: number; label: s
 
 export function Badge({ tone = 'muted', children, pulse }: { tone?: 'muted' | 'positive' | 'negative'; children: ReactNode; pulse?: boolean }) {
   return (
-    <styled.span display="inline-flex" alignItems="center" gap="2" borderRadius="control" borderWidth="1px" px="2.5" py="1"
+    <styled.span display="inline-flex" alignItems="center" gap="2" borderRadius="chip" borderWidth="1px" px="2.5" py="1"
       fontFamily="mono" fontSize="12px" textTransform="uppercase" letterSpacing="-0.02em"
       color={tone === 'muted' ? 'muted' : tone} borderColor={tone === 'muted' ? 'hairlineStrong' : tone}>
       {pulse && <span className="pulse" />}{children}
@@ -227,7 +227,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         <Dialog.Positioner className={cx(c.positioner, css({ alignItems: { base: 'flex-end', md: 'center' }, p: { base: '0', md: '4' } }))}>
           <Dialog.Content className={cx(c.content, css({
             bg: 'surface.floating', borderWidth: '1px', borderColor: 'hairlineStrong', boxShadow: 'none',
-            borderRadius: { base: '20px 20px 0 0', md: '20px' }, width: 'full', maxW: { base: 'full', md: '440px' },
+            borderRadius: { base: '28px 28px 0 0', md: '28px' }, width: 'full', maxW: { base: 'full', md: '440px' },
             maxH: '92dvh', overflowY: 'auto', p: '5', pb: 'calc(20px + env(safe-area-inset-bottom))',
           }))}>
             <Dialog.Title className={css({ fontSize: '28px', fontWeight: 400, letterSpacing: '-0.03em', mb: '4', color: 'gray.default' })}>{title}</Dialog.Title>

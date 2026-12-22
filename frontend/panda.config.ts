@@ -23,9 +23,10 @@ export default defineConfig({
           display: { value: "'Playfair Display', Georgia, 'Times New Roman', serif" },
         },
         radii: {
-          control: { value: '3px' },
-          card: { value: '10px' },
-          panel: { value: '20px' },
+          control: { value: '16px' },
+          chip: { value: '12px' },
+          card: { value: '24px' },
+          panel: { value: '28px' },
           pill: { value: '9999px' },
         },
       },

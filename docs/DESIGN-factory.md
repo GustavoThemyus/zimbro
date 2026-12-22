@@ -360,3 +360,8 @@ Two voices, one family. Geist 400 carries all marketing and body copy — flat, 
   --radius-2xl: 20px;
 }
 ```
+
+---
+
+## Zimbro override: radii (replaces the 3px / 10px / 20px values above)
+Chosen from the C6 reference: controls (buttons, inputs, selects, action tiles) 16px, chips/badges 12px, cards 24px, sheets/large panels 28px. Only the floating nav, its sliding tab and the primary glass button stay pill (9999px).

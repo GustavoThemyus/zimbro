@@ -4,6 +4,7 @@ import app.zimbro.calendar.DayCalendar;
 import app.zimbro.config.ApiException;
 import app.zimbro.gamification.GamificationService;
 import app.zimbro.routine.RoutineService;
+import app.zimbro.training.TrainingService;
 import app.zimbro.settings.UserSettings;
 import app.zimbro.settings.UserSettingsRepository;
 import java.math.BigDecimal;
@@ -23,9 +24,10 @@ public class ClosingService {
     private final UserSettingsRepository settings;
     private final GamificationService gamification;
     private final RoutineService routine;
+    private final TrainingService training;
 
-    public ClosingService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, RoutineService routine) {
-        this.jdbc = jdbc; this.settings = settings; this.gamification = gamification; this.routine = routine;
+    public ClosingService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, RoutineService routine, TrainingService training) {
+        this.jdbc = jdbc; this.settings = settings; this.gamification = gamification; this.routine = routine; this.training = training;
     }
 
     /* ---------------- DTOs ---------------- */
@@ -215,6 +217,12 @@ public class ClosingService {
             if (pos) positives++;
             jdbc.update("insert into closing_answers (user_id, day, question_id, value, positive) values (?,?,?,?,?) on conflict (user_id, day, question_id) do update set value = excluded.value, positive = excluded.positive",
                     userId, java.sql.Date.valueOf(day), q.id(), v, pos);
+        }
+        if (topic == Topic.TRAINING) {
+            // the first yes/no question of the topic is "did you train?": a yes records a simple session for that day
+            defs.values().stream().filter(q -> q.type().equals("YESNO")).min(Comparator.comparingInt(QuestionDef::position))
+                .filter(q -> "yes".equals(ClosingRules.normalize("YESNO", List.of(), given.get(q.id()))))
+                .ifPresent(q -> training.markTrainedFromClosing(userId, day));
         }
         int tokens = 0, xp = 0;
         if (positives > 0) {

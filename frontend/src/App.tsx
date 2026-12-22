@@ -8,6 +8,7 @@ import { ClosingPage } from './features/closing/ClosingPage'
 import { HomePage } from './features/home/HomePage'
 import { ModulePage } from './features/modules/ModulePage'
 import { OnboardingPage } from './features/settings/OnboardingPage'
+import { MorePage } from './features/settings/MorePage'
 import { SettingsPage } from './features/settings/SettingsPage'
 
 export default function App() {
@@ -32,7 +33,8 @@ export default function App() {
         <Route path="rotina" element={<ModulePage module="routine" />} />
         <Route path="treino" element={<ModulePage module="training" />} />
         <Route path="fechamento" element={<ClosingPage />} />
-        <Route path="mais" element={<SettingsPage />} />
+        <Route path="mais" element={<MorePage />} />
+        <Route path="mais/:section" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

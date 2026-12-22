@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link, Navigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { useAuth } from '../../app/AuthContext'
 import { api } from '../../lib/api'
 import type { Gamification } from '../../lib/types'
-import { Camera, FloppyDisk, SignOut, Trash } from '@phosphor-icons/react'
+import { Bell, Camera, CaretLeft, Clock, CurrencyCircleDollar, FloppyDisk, ListChecks, Palette, Scales, Sparkle, Trash, UserCircle, type Icon } from '@phosphor-icons/react'
 import { Button, ButtonRow, Card, Display, Eyebrow, Field, Input, Toggle } from '../../components/ui'
 import { UserAvatar } from '../../components/UserAvatar'
 import { PhotoCropper } from './PhotoCropper'
@@ -93,23 +94,36 @@ function RulesSection() {
   )
 }
 
+type SectionDef = { id: string; icon: Icon; label: string; node: ReactNode }
+
+export function useSections(): SectionDef[] {
+  const { t } = useTranslation()
+  return [
+    { id: 'perfil', icon: UserCircle, label: t('settings.profile'), node: <ProfileSection /> },
+    { id: 'aparencia', icon: Palette, label: t('settings.appearance'), node: <Section title={t('settings.appearance')}><AppearanceSection /></Section> },
+    { id: 'moedas', icon: CurrencyCircleDollar, label: t('settings.currencies'), node: <Section title={t('settings.currencies')}><CurrenciesSection /></Section> },
+    { id: 'horarios', icon: Clock, label: t('settings.time'), node: <Section title={t('settings.time')}><TimeSection /></Section> },
+    { id: 'perguntas', icon: ListChecks, label: t('closing.editor.title'), node: <Section title={t('closing.editor.title')}><QuestionsEditor /></Section> },
+    { id: 'notificacoes', icon: Bell, label: t('closing.push.title'), node: <Section title={t('closing.push.title')}><PushToggle /></Section> },
+    { id: 'ia', icon: Sparkle, label: t('settings.ai'), node: <AiSection /> },
+    { id: 'regras', icon: Scales, label: t('settings.gamification'), node: <RulesSection /> },
+  ]
+}
+
+/** One settings section on its own page (reached from the "Mais" menu tiles). */
 export function SettingsPage() {
   const { t } = useTranslation()
-  const { logout } = useAuth()
+  const { section } = useParams()
+  const sections = useSections()
+  const current = sections.find((x) => x.id === section)
+  if (!current) return <Navigate to="/mais" replace />
   return (
     <styled.div display="flex" flexDirection="column" gap="4" maxW="720px">
-      <Display>{t('settings.title')}</Display>
-      <ProfileSection />
-      <Section title={t('settings.appearance')}><AppearanceSection /></Section>
-      <Section title={t('settings.currencies')}><CurrenciesSection /></Section>
-      <Section title={t('settings.time')}><TimeSection /></Section>
-      <Section title={t('closing.editor.title')}><QuestionsEditor /></Section>
-      <Section title={t('closing.push.title')}><PushToggle /></Section>
-      <AiSection />
-      <RulesSection />
-      <Section title={t('settings.session')}>
-        <Button variant="outline" icon={<SignOut size={18} weight="light" aria-hidden />} onClick={() => void logout()}>{t('settings.logout')}</Button>
-      </Section>
+      <Link to="/mais" style={{ textDecoration: 'none', width: 'fit-content' }}>
+        <Button variant="outline" icon={<CaretLeft size={18} weight="light" aria-hidden />}>{t('nav.more')}</Button>
+      </Link>
+      <Display>{current.label}</Display>
+      {current.node}
     </styled.div>
   )
 }

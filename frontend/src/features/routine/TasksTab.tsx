@@ -1,0 +1,86 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Plus, Trash } from '@phosphor-icons/react'
+import { styled } from 'styled-system/jsx'
+import { ApiError, api } from '../../lib/api'
+import type { FinReward, RoutineTask, TaskPriority } from '../../lib/types'
+import { Badge, Button, ButtonRow, Card, Eyebrow, Field, Input, Muted, NativeSelect, Sheet } from '../../components/ui'
+import { useOverview, useRefresh } from './common'
+
+function TaskForm({ task, onDone }: { task: RoutineTask | null; onDone: () => void }) {
+  const { t } = useTranslation()
+  const refresh = useRefresh()
+  const [title, setTitle] = useState(task?.title ?? '')
+  const [notes, setNotes] = useState(task?.notes ?? '')
+  const [priority, setPriority] = useState<TaskPriority>(task?.priority ?? 'NORMAL')
+  const [dueOn, setDueOn] = useState(task?.dueOn ?? '')
+  const [error, setError] = useState<string | null>(null)
+  const save = async () => {
+    if (!title.trim()) return setError(t('routine.nameRequired'))
+    try {
+      await api(task ? `/api/routine/tasks/${task.id}` : '/api/routine/tasks', { method: task ? 'PUT' : 'POST', json: { title: title.trim(), notes, priority, dueOn: dueOn || null } })
+      await refresh(); onDone()
+    } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) }
+  }
+  const remove = async () => {
+    if (!task || !window.confirm(t('routine.deleteTaskConfirm'))) return
+    await api(`/api/routine/tasks/${task.id}`, { method: 'DELETE' }); await refresh(); onDone()
+  }
+  return (
+    <styled.div display="flex" flexDirection="column" gap="4">
+      <Field label={t('routine.taskTitle')}><Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} /></Field>
+      <Field label={t('routine.priority')}>
+        <NativeSelect value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)}>
+          <option value="LOW">{t('routine.prio.LOW')}</option><option value="NORMAL">{t('routine.prio.NORMAL')}</option><option value="HIGH">{t('routine.prio.HIGH')}</option>
+        </NativeSelect>
+      </Field>
+      <Field label={t('routine.dueOn')}><Input type="date" value={dueOn} onChange={(e) => setDueOn(e.target.value)} /></Field>
+      <Field label={t('routine.notes')}><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} /></Field>
+      {error && <Muted role="alert" color="negative">{error}</Muted>}
+      <ButtonRow>
+        <Button variant="solid" onClick={save}>{t('finance.save')}</Button>
+        {task && <Button variant="outline" icon={<Trash size={18} weight="light" aria-hidden />} onClick={remove}>{t('finance.delete')}</Button>}
+      </ButtonRow>
+    </styled.div>
+  )
+}
+
+export function TasksTab({ onReward }: { onReward: (r: FinReward) => void }) {
+  const { t, i18n } = useTranslation()
+  const { data } = useOverview()
+  const refresh = useRefresh()
+  const [editing, setEditing] = useState<RoutineTask | 'new' | null>(null)
+  if (!data) return <Muted>{t('common.loading')}</Muted>
+  const open = data.tasks.filter((x) => !x.doneOn), done = data.tasks.filter((x) => x.doneOn)
+  const fmt = (d: string) => new Intl.DateTimeFormat(i18n.language, { day: '2-digit', month: 'short' }).format(new Date(`${d}T12:00:00`))
+
+  const toggle = async (x: RoutineTask) => {
+    if (x.doneOn) await api(`/api/routine/tasks/${x.id}/reopen`, { method: 'POST' })
+    else { const r = await api<{ reward: FinReward }>(`/api/routine/tasks/${x.id}/complete`, { method: 'POST' }); onReward(r.reward) }
+    await refresh()
+  }
+  const row = (x: RoutineTask) => (
+    <styled.div key={x.id} display="flex" alignItems="center" gap="3" py="2">
+      <styled.button type="button" role="checkbox" aria-checked={!!x.doneOn} aria-label={x.title} onClick={() => toggle(x)} className="glass-chip" w="32px" h="32px" borderRadius="pill" borderWidth="0" cursor="pointer" flexShrink="0"
+        style={{ background: x.doneOn ? 'var(--positive)' : undefined }} />
+      <styled.button type="button" onClick={() => setEditing(x)} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" minW="0" p="0">
+        <styled.p fontSize="15px" textDecoration={x.doneOn ? 'line-through' : 'none'} color={x.doneOn ? 'muted' : 'inherit'} truncate>{x.title}</styled.p>
+        {x.dueOn && <styled.span fontSize="12px" color={x.overdue ? 'negative' : 'muted'}>{x.overdue ? `${t('routine.overdue')} · ` : ''}{fmt(x.dueOn)}</styled.span>}
+      </styled.button>
+      {x.priority === 'HIGH' && !x.doneOn && <Badge tone="negative">{t('routine.prio.HIGH')}</Badge>}
+    </styled.div>
+  )
+  return (
+    <styled.div display="flex" flexDirection="column" gap="3">
+      <Card>
+        <Eyebrow mb="2">{t('routine.tasksOpen')}</Eyebrow>
+        {open.length === 0 ? <Muted>{t('routine.tasksEmpty')}</Muted> : open.map(row)}
+      </Card>
+      {done.length > 0 && <Card><Eyebrow mb="2">{t('routine.tasksDone')}</Eyebrow>{done.map(row)}</Card>}
+      <Button variant="outline" icon={<Plus size={18} weight="light" aria-hidden />} onClick={() => setEditing('new')}>{t('routine.newTask')}</Button>
+      <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('routine.newTask') : t('routine.editTask')}>
+        {editing !== null && <TaskForm task={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />}
+      </Sheet>
+    </styled.div>
+  )
+}

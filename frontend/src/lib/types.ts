@@ -104,3 +104,14 @@ export interface FinSummary {
 export interface FinSlice { categoryId: string | null; name: string; icon: string; color: string; amount: number }
 export interface FinReward { tokens: number; xp: number }
 export interface FinImportRow { date: string; description: string; amount: number; kind: EntryKind; hash: string; duplicate: boolean }
+
+// ---- routine ----
+export type HabitFrequency = 'DAILY' | 'WEEKDAYS' | 'TIMES_PER_WEEK'
+export interface Habit { id: string; name: string; icon: string; color: string; frequency: HabitFrequency; weekdays: string; timesPerWeek: number; archived: boolean }
+export interface HabitToday { habit: Habit; scheduledToday: boolean; status: 'DONE' | 'SKIP' | null; streak: number; weekCount: number; weekTarget: number }
+export interface DayCell { day: string; scheduled: number; done: number; skipped: number; excused: boolean; today: boolean }
+export type TaskPriority = 'LOW' | 'NORMAL' | 'HIGH'
+export interface RoutineTask { id: string; title: string; notes: string; priority: TaskPriority; dueOn: string | null; doneOn: string | null; overdue: boolean }
+export interface Wildcards { limit: number; used: number }
+export interface RoutineOverview { today: string; weekStart: string; habits: HabitToday[]; week: DayCell[]; tasks: RoutineTask[]; wildcards: Wildcards; excusedToday: boolean }
+export interface RoutineCheck { reward: FinReward; streak: number }

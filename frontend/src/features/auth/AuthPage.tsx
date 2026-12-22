@@ -64,7 +64,7 @@ export function AuthPage() {
           <styled.div style={{ color: 'var(--accent)' }}><Monogram size={64} /></styled.div>
           <styled.h1 fontSize="28px" fontWeight="500" letterSpacing="-0.03em" lineHeight="1.1" color="gray.default">Zimbro</styled.h1>
         </styled.div>
-        <styled.div display="flex" flexDirection="column" gap="3.5" mt="-1">
+        <styled.div display="flex" flexDirection="column" gap="5" mt="-3">
           <Muted textAlign="center">{reg ? t('auth.registerSubtitle') : t('auth.loginSubtitle')}</Muted>
           <Button variant="outline" w="full" icon={reg ? <SignIn size={18} weight="light" aria-hidden /> : <UserPlus size={18} weight="light" aria-hidden />}
             onClick={() => { setMode(reg ? 'login' : 'register'); setError(null) }}>

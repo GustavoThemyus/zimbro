@@ -51,7 +51,7 @@ function QuestionForm({ initial, id, onDone }: { initial: QuestionInput; id?: st
       </Field>
       {q.type === 'CHOICE' && (
         <Field label={t('closing.editor.choices')}>
-          <styled.textarea rows={4} value={choices} onChange={(e) => setChoices(e.target.value)} minH="96px" p="3" borderRadius="control" borderWidth="1px" borderColor="hairlineStrong" bg="surface.panel" color="gray.12" outline="none" />
+          <styled.textarea className="glass-field" rows={4} value={choices} onChange={(e) => setChoices(e.target.value)} minH="96px" p="3" borderRadius="control" borderWidth="0" bg="surface.panel" color="gray.12" outline="none" />
         </Field>
       )}
       <Field label={t('closing.editor.rule')}>
@@ -65,7 +65,7 @@ function QuestionForm({ initial, id, onDone }: { initial: QuestionInput; id?: st
       )}
       {q.positiveRule === 'IN' && (
         <Field label={t('closing.editor.positiveValues')}>
-          <styled.textarea rows={3} value={positive} onChange={(e) => setPositive(e.target.value)} minH="72px" p="3" borderRadius="control" borderWidth="1px" borderColor="hairlineStrong" bg="surface.panel" color="gray.12" outline="none" />
+          <styled.textarea className="glass-field" rows={3} value={positive} onChange={(e) => setPositive(e.target.value)} minH="72px" p="3" borderRadius="control" borderWidth="0" bg="surface.panel" color="gray.12" outline="none" />
         </Field>
       )}
       <Toggle label={t('closing.editor.active')} checked={q.active} onChange={(active) => setQ({ ...q, active })} />

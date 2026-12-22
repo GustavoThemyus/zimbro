@@ -1,0 +1,58 @@
+package app.zimbro.settings;
+
+import jakarta.persistence.*;
+import java.time.Instant;
+import java.time.LocalTime;
+import java.util.UUID;
+
+@Entity
+@Table(name = "user_settings")
+public class UserSettings {
+    @Id @Column(name = "user_id") private UUID userId;
+    private String theme = "system";
+    private String language = "pt-BR";
+    private String timezone = "America/Sao_Paulo";
+    @Column(name = "day_start_time") private LocalTime dayStartTime = LocalTime.MIDNIGHT;
+    @Column(name = "closing_time") private LocalTime closingTime = LocalTime.of(21, 30);
+    @Column(name = "primary_currency") private String primaryCurrency = "BRL";
+    @Column(name = "visible_currencies") private String visibleCurrencies = "BRL,USD,EUR";
+    @Column(name = "ai_finance") private boolean aiFinance = true;
+    @Column(name = "ai_routine") private boolean aiRoutine = true;
+    @Column(name = "ai_training") private boolean aiTraining = true;
+    @Column(name = "ai_closing") private boolean aiClosing = true;
+    private String accent = "orange";
+    @Column(name = "app_icon") private String appIcon = "light";
+    private boolean onboarded = false;
+    @Column(name = "updated_at") private Instant updatedAt = Instant.now();
+
+    protected UserSettings() {}
+    public UserSettings(UUID userId, String language) { this.userId = userId; this.language = language; }
+
+    public UUID getUserId() { return userId; }
+    public String getTheme() { return theme; }
+    public String getLanguage() { return language; }
+    public String getTimezone() { return timezone; }
+    public LocalTime getDayStartTime() { return dayStartTime; }
+    public LocalTime getClosingTime() { return closingTime; }
+    public String getPrimaryCurrency() { return primaryCurrency; }
+    public String getVisibleCurrencies() { return visibleCurrencies; }
+    public boolean isAiFinance() { return aiFinance; }
+    public boolean isAiRoutine() { return aiRoutine; }
+    public boolean isAiTraining() { return aiTraining; }
+    public boolean isAiClosing() { return aiClosing; }
+    public String getAccent() { return accent; }
+    public String getAppIcon() { return appIcon; }
+    public boolean isOnboarded() { return onboarded; }
+
+    public void apply(String theme, String language, String timezone, LocalTime dayStart, LocalTime closing,
+                      String primaryCurrency, String visibleCurrencies,
+                      String accent, String appIcon,
+                      boolean aiFinance, boolean aiRoutine, boolean aiTraining, boolean aiClosing, boolean onboarded) {
+        this.accent = accent; this.appIcon = appIcon;
+        this.theme = theme; this.language = language; this.timezone = timezone;
+        this.dayStartTime = dayStart; this.closingTime = closing;
+        this.primaryCurrency = primaryCurrency; this.visibleCurrencies = visibleCurrencies;
+        this.aiFinance = aiFinance; this.aiRoutine = aiRoutine; this.aiTraining = aiTraining; this.aiClosing = aiClosing;
+        this.onboarded = onboarded; this.updatedAt = Instant.now();
+    }
+}

@@ -1,0 +1,98 @@
+package app.zimbro.gamification;
+
+import app.zimbro.config.ApiException;
+import java.time.LocalDate;
+import java.util.UUID;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class GamificationService {
+    private final GamificationProfileRepository profiles;
+    private final GamificationEventRepository events;
+
+    public GamificationService(GamificationProfileRepository profiles, GamificationEventRepository events) {
+        this.profiles = profiles; this.events = events;
+    }
+
+    @Transactional
+    public GamificationProfile ensure(UUID userId) {
+        return profiles.findById(userId).orElseGet(() -> profiles.save(new GamificationProfile(userId)));
+    }
+
+    /** Positive reinforcement. Finance is multiplied (see GamificationMath.tokenPercent). */
+    @Transactional
+    public AwardResult award(UUID userId, Module module, int baseTokens, int baseXp, String reason, LocalDate on) {
+        if (baseTokens < 0 || baseXp < 0) throw ApiException.badRequest("validation", "Negative award");
+        GamificationProfile p = ensure(userId);
+        int tokens = GamificationMath.tokensFor(module, baseTokens);
+        int xp = GamificationMath.tokensFor(module, baseXp);
+        p.addTokens(tokens);
+        p.addXp(module, xp);
+        events.save(new GamificationEvent(userId, module, "AWARD", tokens, xp, reason, on));
+        return new AwardResult(tokens, xp);
+    }
+
+    /** Slow, bounded penalty for something pending for {@code overdueDays}. Never below the user's floor. */
+    @Transactional
+    public AwardResult penalize(UUID userId, Module module, int overdueDays, String reason, LocalDate on) {
+        return penalize(userId, module, overdueDays, reason, on, Integer.MAX_VALUE);
+    }
+
+    /** Same, but never takes more than {@code maxLoss} in this call (used to keep a whole day's penalties under the daily cap). */
+    @Transactional
+    public AwardResult penalize(UUID userId, Module module, int overdueDays, String reason, LocalDate on, int maxLoss) {
+        GamificationProfile p = ensure(userId);
+        int raw = Math.min(maxLoss, GamificationMath.penaltyTokens(overdueDays, p.getGraceDays(), p.getPenaltyBase(), p.getPenaltyDailyCap()));
+        int loss = GamificationMath.clampLoss(p.getTokens(), p.getTokenFloor(), raw);
+        if (loss <= 0) return new AwardResult(0, 0);
+        int xpLoss = (int) Math.min(loss, p.xp(module));
+        p.addTokens(-loss);
+        p.addXp(module, -xpLoss);
+        events.save(new GamificationEvent(userId, module, "PENALTY", -loss, -xpLoss, reason, on));
+        return new AwardResult(-loss, -xpLoss);
+    }
+
+    @Transactional(readOnly = true)
+    public int dailyPenaltyCap(UUID userId) { return profiles.findById(userId).map(GamificationProfile::getPenaltyDailyCap).orElse(10); }
+
+    @Transactional
+    public void spend(UUID userId, int tokens, String reason, LocalDate on) {
+        if (tokens <= 0) throw ApiException.badRequest("validation", "Invalid price");
+        GamificationProfile p = ensure(userId);
+        if (p.getTokens() < tokens) throw ApiException.conflict("not_enough_tokens", "Not enough tokens");
+        p.addTokens(-tokens);
+        events.save(new GamificationEvent(userId, Module.SYSTEM, "SPEND", -tokens, 0, reason, on));
+    }
+
+    @Transactional
+    public void updateRules(UUID userId, int grace, int base, int cap, int floor) {
+        if (grace < 0 || grace > 30 || base < 0 || base > 50 || cap < 0 || cap > 100 || floor < 0)
+            throw ApiException.badRequest("validation", "Invalid rules");
+        ensure(userId).setRules(grace, base, cap, floor);
+    }
+
+    @Transactional(readOnly = true)
+    public Summary summary(UUID userId) {
+        GamificationProfile p = profiles.findById(userId).orElse(new GamificationProfile(userId));
+        var recent = events.findByUserIdOrderByCreatedAtDesc(userId, PageRequest.of(0, 20)).stream()
+                .map(e -> new EventDto(e.getModule().name(), e.getKind(), e.getTokens(), e.getXp(), e.getReason(), e.getOccurredOn().toString()))
+                .toList();
+        return new Summary(p.getTokens(), level(p.totalXp(), p.totalXp()),
+                level(p.getXpFinance(), p.getXpFinance()), level(p.getXpRoutine(), p.getXpRoutine()), level(p.getXpTraining(), p.getXpTraining()),
+                new Rules(p.getGraceDays(), p.getPenaltyBase(), p.getPenaltyDailyCap(), p.getTokenFloor()), recent);
+    }
+
+    private static LevelDto level(long xp, long total) {
+        var l = GamificationMath.levelOf(xp);
+        return new LevelDto(l.level(), l.xpIntoLevel(), l.xpForNext(), total);
+    }
+
+    public record AwardResult(int tokens, int xp) {}
+    public record LevelDto(int level, long xpIntoLevel, long xpForNext, long totalXp) {}
+    public record Rules(int graceDays, int penaltyBase, int penaltyDailyCap, int tokenFloor) {}
+    public record EventDto(String module, String kind, int tokens, int xp, String reason, String date) {}
+    public record Summary(long tokens, LevelDto global, LevelDto finance, LevelDto routine, LevelDto training,
+                          Rules rules, java.util.List<EventDto> recent) {}
+}

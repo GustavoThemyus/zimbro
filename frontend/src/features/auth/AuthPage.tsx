@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { useAuth } from '../../app/AuthContext'
 import { ApiError } from '../../lib/api'
-import { ArrowRight } from '@phosphor-icons/react'
+import { ArrowRight, SignIn, UserPlus } from '@phosphor-icons/react'
 import { Monogram } from '../../components/Monogram'
 import { Button, Field, Input, Muted, PasswordInput } from '../../components/ui'
 
@@ -60,11 +60,18 @@ export function AuthPage() {
   return (
     <styled.main minH="100dvh" display="flex" alignItems="center" justifyContent="center" p="4" >
       <styled.div w="full" maxW="350px" display="flex" flexDirection="column" gap="6">
-        <styled.div display="flex" flexDirection="column" alignItems="center" gap="4" textAlign="center">
+        <styled.div display="flex" flexDirection="column" alignItems="center" gap="7" textAlign="center">
           <styled.div style={{ color: 'var(--accent)' }}><Monogram size={64} /></styled.div>
           <styled.h1 fontSize="28px" fontWeight="500" letterSpacing="-0.03em" lineHeight="1.1" color="gray.default">Zimbro</styled.h1>
-          <Muted>{reg ? t('auth.registerSubtitle') : t('auth.loginSubtitle')}</Muted>
         </styled.div>
+        <styled.div display="flex" flexDirection="column" gap="3">
+          <Muted textAlign="center">{reg ? t('auth.registerSubtitle') : t('auth.loginSubtitle')}</Muted>
+          <Button variant="outline" w="full" icon={reg ? <SignIn size={18} weight="light" aria-hidden /> : <UserPlus size={18} weight="light" aria-hidden />}
+            onClick={() => { setMode(reg ? 'login' : 'register'); setError(null) }}>
+            {reg ? t('auth.signInNow') : t('auth.createAccount')}
+          </Button>
+        </styled.div>
+        <styled.div h="1px" bg="hairline" style={{ opacity: 0.8 }} role="presentation" />
         <div>
           <styled.form onSubmit={submit} noValidate display="flex" flexDirection="column" gap="4">
             {reg && (
@@ -85,9 +92,13 @@ export function AuthPage() {
             </Button>
           </styled.form>
         </div>
-        <Button variant="ghost" onClick={() => { setMode(reg ? 'login' : 'register'); setError(null) }}>
-          {reg ? t('auth.toLogin') : t('auth.toRegister')}
-        </Button>
+        <styled.p textAlign="center" fontSize="sm" color="gray.12">
+          {reg ? t('auth.haveAccount') : t('auth.noAccount')}{' '}
+          <styled.button type="button" className="link-accent" cursor="pointer" bg="transparent" borderWidth="0" p="0" fontSize="sm" color="gray.12"
+            onClick={() => { setMode(reg ? 'login' : 'register'); setError(null) }}>
+            {reg ? t('auth.signInNow') : t('auth.createNow')}
+          </styled.button>
+        </styled.p>
       </styled.div>
     </styled.main>
   )

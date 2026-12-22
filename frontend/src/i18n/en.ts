@@ -12,11 +12,12 @@ const en: typeof ptBR = {
   auth: {
     loginTitle: 'Welcome back',
     registerTitle: 'Create your account',
-    loginSubtitle: 'Sign in to continue your journey.',
+    loginSubtitle: 'Finances, routine and training in one place, with levels and rewards for your progress.',
     registerSubtitle: 'A system that follows your pace, without pressure.',
     email: 'Email', password: 'Password', name: 'What should we call you?',
     passwordHint: 'At least 8 characters.',
     login: 'Sign in', continue: 'Continue', register: 'Create account',
+    createAccount: 'Create an account', noAccount: "Don't have an account?", createNow: 'Create one', haveAccount: 'Already have an account?', signInNow: 'Sign in',
     toRegister: "Don't have an account? Create one", toLogin: 'Already have an account? Sign in',
     showPassword: 'Show password', hidePassword: 'Hide password',
     errors: {

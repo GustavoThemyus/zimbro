@@ -160,3 +160,7 @@ html.light .glass-edge.glass-edge-inv { --e-top: rgba(255,255,255,0.12); --e-bot
 /* Login primary button: filled with the user's accent colour (deliberate exception, login screen only). */
 .btn-accent { background: var(--accent) !important; color: #101010 !important; }
 html.light .btn-accent { color: #ffffff !important; }
+
+/* Text link whose hover colour is the accent (only the link, not the whole line). */
+@media (hover: hover) { .link-accent:hover { color: var(--accent) !important; } }
+.link-accent:focus-visible { color: var(--accent) !important; }

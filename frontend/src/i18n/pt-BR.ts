@@ -10,11 +10,12 @@ const ptBR = {
   auth: {
     loginTitle: 'Bem-vindo de volta',
     registerTitle: 'Crie sua conta',
-    loginSubtitle: 'Entre para continuar sua jornada.',
+    loginSubtitle: 'Finanças, rotina e treino num só lugar, com níveis e recompensas pelo seu progresso.',
     registerSubtitle: 'Um sistema que acompanha seu ritmo, sem pressão.',
     email: 'E-mail', password: 'Senha', name: 'Como devemos te chamar?',
     passwordHint: 'Mínimo de 8 caracteres.',
     login: 'Entrar', continue: 'Continuar', register: 'Criar conta',
+    createAccount: 'Criar uma conta', noAccount: 'Ainda não tem conta?', createNow: 'Criar agora', haveAccount: 'Já tem conta?', signInNow: 'Entrar',
     toRegister: 'Ainda não tem conta? Criar agora', toLogin: 'Já tem conta? Entrar',
     showPassword: 'Mostrar senha', hidePassword: 'Ocultar senha',
     errors: {

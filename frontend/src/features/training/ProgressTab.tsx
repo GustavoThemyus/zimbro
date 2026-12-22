@@ -6,6 +6,7 @@ import { styled } from 'styled-system/jsx'
 import { api } from '../../lib/api'
 import type { Belt, TrHistory, TrSession } from '../../lib/types'
 import { Badge, Button, Card, Eyebrow, Muted, NativeSelect } from '../../components/ui'
+import { AiInsightCard } from '../ai/ai'
 import { useExercises, useOverview, useRefresh } from './common'
 
 const BELT_COLORS: Record<Belt, string> = { WHITE: '#e8e6e3', BLUE: '#4a7bd0', PURPLE: '#8a5cc7', BROWN: '#8b5a3c', BLACK: '#2b2b2b' }
@@ -35,6 +36,7 @@ export function ProgressTab() {
 
   return (
     <styled.div display="flex" flexDirection="column" gap="3">
+      <AiInsightCard module="TRAINING" />
       <Card>
         <styled.div display="flex" alignItems="center" justifyContent="space-between" mb="4">
           <Eyebrow>{t('training.thisWeek')}</Eyebrow>

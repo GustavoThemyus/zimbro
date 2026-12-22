@@ -9,6 +9,7 @@ import { CURRENCIES, type EntryKind, type FinCategory } from '../../lib/types'
 import { Badge, Button, ButtonRow, Card, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Segmented, Sheet } from '../../components/ui'
 import { CATEGORY_ICONS, CATEGORY_COLORS, iconFor, parseMoney, useCategories, useRefresh, useSummary } from './common'
 import { Donut } from './Donut'
+import { AiInsightCard } from '../ai/ai'
 
 function CategoryForm({ cat, primary, onDone, onBack }: { cat: FinCategory | null; primary: string; onDone: () => void; onBack: () => void }) {
   const { t } = useTranslation()
@@ -143,6 +144,8 @@ export function SummaryTab() {
           <Badge tone={data.streak > 0 ? 'positive' : 'muted'} pulse={data.streak > 0}>{t('finance.days', { n: data.streak })}</Badge>
         </styled.div>
       </Card>
+
+      <AiInsightCard module="FINANCE" />
 
       <Card>
         <Eyebrow mb="4">{t('finance.spendingByCategory')}</Eyebrow>

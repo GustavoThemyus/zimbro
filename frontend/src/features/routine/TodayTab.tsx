@@ -6,6 +6,8 @@ import { ApiError, api } from '../../lib/api'
 import { CATEGORY_COLORS } from '../finance/common'
 import type { FinReward, Habit, HabitFrequency, HabitToday, RoutineCheck } from '../../lib/types'
 import { Badge, Button, ButtonRow, Card, Chip, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Sheet } from '../../components/ui'
+import { AiInsightCard } from '../ai/ai'
+import { AiSuggest } from '../ai/Suggest'
 import { HABIT_ICONS, WEEKDAY_KEYS, habitIcon, useOverview, useRefresh } from './common'
 
 function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void }) {
@@ -167,6 +169,8 @@ export function TodayTab({ onReward }: { onReward: (r: FinReward, text?: string)
         </styled.div>
       </Card>
       <Button variant="outline" icon={<Plus size={18} weight="light" aria-hidden />} onClick={() => setEditing('new')}>{t('routine.newHabit')}</Button>
+      <AiInsightCard module="ROUTINE" />
+      <AiSuggest module="ROUTINE" onSaved={() => void refresh()} />
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('routine.newHabit') : t('routine.editHabit')}>
         {editing !== null && <HabitForm habit={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />}
       </Sheet>

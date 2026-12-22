@@ -5,6 +5,7 @@ import { styled } from 'styled-system/jsx'
 import { ApiError, api } from '../../lib/api'
 import type { TrRoutine } from '../../lib/types'
 import { Button, ButtonRow, Card, Eyebrow, Field, Input, Muted, Sheet } from '../../components/ui'
+import { AiSuggest } from '../ai/Suggest'
 import { useRefresh, useRoutines } from './common'
 
 function RoutineForm({ routine, onDone }: { routine: TrRoutine | null; onDone: () => void }) {
@@ -44,6 +45,7 @@ export function RoutinesTab() {
   const { t } = useTranslation()
   const { data } = useRoutines()
   const [editing, setEditing] = useState<TrRoutine | 'new' | null>(null)
+  const refresh = useRefresh()
   return (
     <styled.div display="flex" flexDirection="column" gap="3">
       {(data ?? []).length === 0 && <Muted>{t('training.routinesEmpty')}</Muted>}
@@ -56,6 +58,7 @@ export function RoutinesTab() {
         </Card>
       ))}
       <Button variant="outline" icon={<Plus size={18} weight="light" aria-hidden />} onClick={() => setEditing('new')}>{t('training.newRoutine')}</Button>
+      <AiSuggest module="TRAINING" onSaved={() => void refresh()} />
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('training.newRoutine') : t('training.editRoutine')}>
         {editing !== null && <RoutineForm routine={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />}
       </Sheet>

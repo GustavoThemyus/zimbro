@@ -5,20 +5,21 @@ import { styled } from 'styled-system/jsx'
 import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
-import type { EntryKind, FinAccount, FinCategory, FinImportRow, FinReward, FinTx } from '../../lib/types'
+import type { AiExpenseDraft, EntryKind, FinAccount, FinCategory, FinImportRow, FinReward, FinTx } from '../../lib/types'
 import { Button, ButtonRow, Card, Field, IconRing, Input, Muted, NativeSelect, Segmented, Sheet } from '../../components/ui'
 import { AccountForm } from './AccountsTab'
+import { ExpenseText } from '../ai/ExpenseText'
 import { iconFor, parseMoney, shiftMonth, todayIso, useAccounts, useCategories, useRecurrences, useRefresh, useSummary, useTransactions } from './common'
 
-function TxForm({ tx, accounts, categories, onDone, onReward }: { tx: FinTx | null; accounts: FinAccount[]; categories: FinCategory[]; onDone: () => void; onReward: (r: FinReward) => void }) {
+function TxForm({ tx, draft, accounts, categories, onDone, onReward }: { tx: FinTx | null; draft?: AiExpenseDraft | null; accounts: FinAccount[]; categories: FinCategory[]; onDone: () => void; onReward: (r: FinReward) => void }) {
   const { t } = useTranslation()
   const refresh = useRefresh()
-  const [kind, setKind] = useState<EntryKind>(tx?.kind ?? 'EXPENSE')
-  const [accountId, setAccountId] = useState(tx?.accountId ?? accounts.find((a) => !a.archived)?.id ?? '')
-  const [categoryId, setCategoryId] = useState(tx?.categoryId ?? '')
-  const [amount, setAmount] = useState(tx ? String(tx.amount) : '')
-  const [date, setDate] = useState(tx?.date ?? todayIso())
-  const [note, setNote] = useState(tx?.note ?? '')
+  const [kind, setKind] = useState<EntryKind>(tx?.kind ?? draft?.kind ?? 'EXPENSE')
+  const [accountId, setAccountId] = useState(tx?.accountId ?? draft?.accountId ?? accounts.find((a) => !a.archived)?.id ?? '')
+  const [categoryId, setCategoryId] = useState(tx?.categoryId ?? draft?.categoryId ?? '')
+  const [amount, setAmount] = useState(tx ? String(tx.amount) : draft ? String(draft.amount).replace('.', ',') : '')
+  const [date, setDate] = useState(tx?.date ?? draft?.date ?? todayIso())
+  const [note, setNote] = useState(tx?.note ?? draft?.note ?? '')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const cats = categories.filter((c) => c.kind === kind)
@@ -219,6 +220,7 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
   const [month, setMonth] = useState<string | null>(null)
   const [accountId, setAccountId] = useState('')
   const [editing, setEditing] = useState<FinTx | 'new' | null>(null)
+  const [draft, setDraft] = useState<AiExpenseDraft | null>(null)
   const [recOpen, setRecOpen] = useState(false)
   const [impOpen, setImpOpen] = useState(false)
   const [creating, setCreating] = useState(false)
@@ -250,7 +252,8 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
         <option value="">{t('finance.allAccounts')}</option>
         {accs.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
       </NativeSelect>
-      <Button variant="solid" icon={<Plus size={18} weight="regular" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.addEntry')}</Button>
+      <ExpenseText onDraft={(d) => { setDraft(d); setEditing('new') }} />
+      <Button variant="solid" icon={<Plus size={18} weight="regular" aria-hidden />} onClick={() => { setDraft(null); setEditing('new') }}>{t('finance.addEntry')}</Button>
       <ButtonRow>
         <Button variant="outline" icon={<UploadSimple size={18} weight="light" aria-hidden />} onClick={() => setImpOpen(true)}>{t('finance.import')}</Button>
         <Button variant="outline" icon={<ArrowsClockwise size={18} weight="light" aria-hidden />} onClick={() => setRecOpen(true)}>{t('finance.recurrences')}</Button>
@@ -272,8 +275,8 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
           )
         })}
       </Card>
-      <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('finance.addEntry') : t('finance.editEntry')}>
-        {editing !== null && <TxForm tx={editing === 'new' ? null : editing} accounts={accs} categories={cats} onDone={() => setEditing(null)} onReward={onReward} />}
+      <Sheet open={editing !== null} onClose={() => { setEditing(null); setDraft(null) }} title={editing === 'new' ? t('finance.addEntry') : t('finance.editEntry')}>
+        {editing !== null && <TxForm tx={editing === 'new' ? null : editing} draft={editing === 'new' ? draft : null} accounts={accs} categories={cats} onDone={() => { setEditing(null); setDraft(null) }} onReward={onReward} />}
       </Sheet>
       <RecurrenceSheet open={recOpen} onClose={() => setRecOpen(false)} accounts={accs} categories={cats} />
       <ImportSheet open={impOpen} onClose={() => setImpOpen(false)} accounts={accs} categories={cats} />

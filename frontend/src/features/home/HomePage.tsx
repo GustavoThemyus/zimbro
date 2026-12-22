@@ -12,6 +12,7 @@ import { CurrencyIcon } from '../../components/CurrencyIcon'
 import { Button, Badge, Card, Eyebrow, Greeting, IconRing, Input, Muted, ProgressBar, Stat } from '../../components/ui'
 import { mask, useHideValues } from '../../lib/hideValues'
 import { useSections } from '../settings/SettingsPage'
+import { AiWeeklyCard } from '../ai/ai'
 
 const modules = [
   { key: 'finance', to: '/financeiro', icon: Wallet },
@@ -106,6 +107,8 @@ export function HomePage() {
             : <Muted>{day.data?.closingDue ? t('closing.doneHelp') : t('home.closingLater', { time: (day.data?.closingTime ?? s.closingTime).slice(0, 5) })}</Muted>}
         </Card>
       </styled.div>
+
+      <AiWeeklyCard />
 
       <Card>
         <Eyebrow mb="4">{t('home.modules')}</Eyebrow>

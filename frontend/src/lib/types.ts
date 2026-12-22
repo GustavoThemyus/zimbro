@@ -129,3 +129,8 @@ export interface TrDayCell { day: string; sessions: number; today: boolean }
 export interface TrOverview { today: string; weekStart: string; settings: TrSettings; week: TrDayCell[]; weekDays: number; weekStreak: number; recent: TrSession[] }
 export interface TrHistory { exercise: TrExercise; points: { day: string; best: number; weight: number }[]; lastSets: TrSetView[] }
 export interface TrResult { session: TrSession; reward: FinReward; records: string[] }
+
+// ---- ai ----
+export type AiModule = 'FINANCE' | 'ROUTINE' | 'TRAINING'
+export interface AiExpenseDraft { amount: number; kind: EntryKind; categoryId: string | null; accountId: string | null; date: string; note: string }
+export interface AiSuggestion { routines: { name: string; exercises: string[] }[]; habits: { name: string; frequency: HabitFrequency; timesPerWeek: number }[] }

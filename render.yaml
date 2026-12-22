@@ -16,9 +16,19 @@ services:
         generateValue: true
       - key: TICK_SECRET
         generateValue: true
-      - key: CORS_ORIGINS        # e.g. https://zimbro.pages.dev
-        sync: false
+      - key: CORS_ORIGINS        # optional: the app reaches the API through the Cloudflare proxy, so CORS is not used
+        value: "https://localhost"
       - key: COOKIE_SECURE
         value: "true"
-      - key: COOKIE_SAMESITE
-        value: None
+      - key: COOKIE_SAMESITE     # first-party: the proxy puts app and API on one address
+        value: Lax
+      - key: VAPID_PUBLIC_KEY    # push notifications (generate a new pair for production)
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT       # e.g. mailto:you@example.com
+        sync: false
+      - key: GEMINI_API_KEY      # optional; without it the AI features say "not configured"
+        sync: false
+      - key: AI_DAILY_LIMIT
+        value: "20"

@@ -19,6 +19,7 @@ html.dark {
   --glass-mid: rgba(255, 255, 255, 0.04);
   --glass-lo: rgba(255, 255, 255, 0.07);
   --glass-inv: rgba(0, 0, 0, 0.15);
+  --glass-soft: rgba(255, 255, 255, 0.12);
   --glass-fg: #eeeeee;
   --tab-bg: rgba(29, 26, 24, 0.9);
 }
@@ -30,6 +31,7 @@ html.light {
   --glass-mid: rgba(255, 255, 255, 0.04);
   --glass-lo: rgba(255, 255, 255, 0.06);
   --glass-inv: rgba(0, 0, 0, 0.2);
+  --glass-soft: rgba(255, 255, 255, 0.14);
   --glass-fg: #f6f4f2;
   --tab-bg: rgba(16, 16, 16, 0.07);
 }
@@ -66,7 +68,8 @@ body::before {
   color: var(--glass-fg);
   -webkit-backdrop-filter: blur(16px) saturate(130%);
   backdrop-filter: blur(16px) saturate(130%);
-  box-shadow: inset -1px 0 0 var(--glass-inv); /* right edge, inverted */
+  /* soft inner glow so the hairline melts into the surface (iOS style), plus a faint inverted right edge */
+  box-shadow: inset 0 1px 6px -1px var(--glass-soft), inset -0.5px 0 0 var(--glass-inv);
   transition: background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1), color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .glass::before {
@@ -74,7 +77,7 @@ body::before {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1px;
+  padding: 0.5px;
   pointer-events: none;
   background: linear-gradient(180deg, var(--glass-hi) 0%, var(--glass-mid) 35%, var(--glass-mid) 70%, var(--glass-lo) 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -85,10 +88,10 @@ body::before {
 .glass:disabled { opacity: 0.45; }
 
 /* floating nav bar + sliding tab: translucent over the page */
-.glass-bar { background: color-mix(in srgb, var(--canvas) 55%, transparent); color: inherit; box-shadow: inset -1px 0 0 var(--glass-inv); }
+.glass-bar { background: color-mix(in srgb, var(--canvas) 55%, transparent); color: inherit; box-shadow: inset 0 1px 6px -1px var(--glass-soft), inset -0.5px 0 0 var(--glass-inv); }
 .glass-tab { background: var(--tab-bg); color: inherit; }
-html.light .glass-bar { --glass-hi: rgba(255, 255, 255, 0.6); --glass-lo: rgba(0, 0, 0, 0.04); --glass-mid: rgba(0, 0, 0, 0.03); --glass-inv: rgba(0, 0, 0, 0.05); }
-html.light .glass-tab { --glass-hi: rgba(255, 255, 255, 0.5); --glass-lo: rgba(0, 0, 0, 0.03); --glass-mid: rgba(0, 0, 0, 0.02); --glass-inv: rgba(0, 0, 0, 0.04); }
+html.light .glass-bar { --glass-soft: rgba(255, 255, 255, 0.55); --glass-hi: rgba(255, 255, 255, 0.6); --glass-lo: rgba(0, 0, 0, 0.04); --glass-mid: rgba(0, 0, 0, 0.03); --glass-inv: rgba(0, 0, 0, 0.05); }
+html.light .glass-tab { --glass-soft: rgba(255, 255, 255, 0.4); --glass-hi: rgba(255, 255, 255, 0.5); --glass-lo: rgba(0, 0, 0, 0.03); --glass-mid: rgba(0, 0, 0, 0.02); --glass-inv: rgba(0, 0, 0, 0.04); }
 
 @media (prefers-reduced-transparency: reduce) {
   .glass, .glass-bar { -webkit-backdrop-filter: none; backdrop-filter: none; }

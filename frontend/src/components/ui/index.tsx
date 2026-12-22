@@ -18,7 +18,7 @@ export function Button({ variant, className, ...props }: ComponentProps<typeof S
       variant={solid ? undefined : variant}
       className={cx(solid && 'glass', className)}
       borderRadius={solid ? 'pill' : 'control'} fontWeight="400" minH="44px" px={solid ? '6' : '4'} letterSpacing="-0.01em"
-      {...(solid ? { borderWidth: '0', cursor: 'pointer', position: 'relative' } : {})}
+      {...(variant === 'outline' ? { borderWidth: '0.5px' } : solid ? { borderWidth: '0' } : {})} {...(solid ? { cursor: 'pointer', position: 'relative' } : {})}
       {...props}
     />
   )
@@ -151,7 +151,7 @@ export function IconRing({ icon: Icon, size = 40 }: { icon: React.ElementType; s
 
 export function Chip({ children, active, ...rest }: { active?: boolean } & ComponentProps<typeof styled.button>) {
   return (
-    <styled.button type="button" borderRadius="control" borderWidth="1px" px="3" minH="40px" fontSize="13px" cursor="pointer"
+    <styled.button type="button" borderRadius="control" borderWidth="0.5px" px="3" minH="40px" fontSize="13px" cursor="pointer"
       display="inline-flex" alignItems="center" gap="2"
       borderColor={active ? 'gray.default' : 'hairlineStrong'} color={active ? 'gray.default' : 'muted'} bg="transparent"
       transition="border-color .15s, color .15s" _hover={{ color: 'gray.default' }} aria-pressed={!!active} {...rest}>

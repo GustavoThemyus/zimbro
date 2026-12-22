@@ -19,6 +19,7 @@
         var t = ls.getItem('zimbro.theme') || 'system';
         var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         d.classList.add(dark ? 'dark' : 'light');
+        document.querySelector('meta[name=theme-color]').setAttribute('content', dark ? '#101010' : '#f6f4f2');
         d.dataset.accent = ls.getItem('zimbro.accent') || 'orange';
         var ic = ls.getItem('zimbro.icon');
         if (ic === 'dark' || ic === 'light') {

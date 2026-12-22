@@ -1,0 +1,7 @@
+node_modules
+dist
+styled-system
+target
+.env
+*.log
+.env.local

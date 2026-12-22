@@ -156,3 +156,7 @@ html.light .glass-edge.glass-edge-inv { --e-top: rgba(255,255,255,0.12); --e-bot
 
 /* status pulse dot */
 .pulse { width: 6px; height: 6px; border-radius: 9999px; background: var(--accent); display: inline-block; flex-shrink: 0; }
+
+/* Login primary button: filled with the user's accent colour (deliberate exception, login screen only). */
+.btn-accent { background: var(--accent) !important; color: #101010 !important; }
+html.light .btn-accent { color: #ffffff !important; }

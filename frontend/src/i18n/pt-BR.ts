@@ -14,7 +14,7 @@ const ptBR = {
     registerSubtitle: 'Um sistema que acompanha seu ritmo, sem pressão.',
     email: 'E-mail', password: 'Senha', name: 'Como devemos te chamar?',
     passwordHint: 'Mínimo de 8 caracteres.',
-    login: 'Entrar', register: 'Criar conta',
+    login: 'Entrar', continue: 'Continuar', register: 'Criar conta',
     toRegister: 'Ainda não tem conta? Criar agora', toLogin: 'Já tem conta? Entrar',
     showPassword: 'Mostrar senha', hidePassword: 'Ocultar senha',
     errors: {

@@ -16,7 +16,7 @@ const en: typeof ptBR = {
     registerSubtitle: 'A system that follows your pace, without pressure.',
     email: 'Email', password: 'Password', name: 'What should we call you?',
     passwordHint: 'At least 8 characters.',
-    login: 'Sign in', register: 'Create account',
+    login: 'Sign in', continue: 'Continue', register: 'Create account',
     toRegister: "Don't have an account? Create one", toLogin: 'Already have an account? Sign in',
     showPassword: 'Show password', hidePassword: 'Hide password',
     errors: {

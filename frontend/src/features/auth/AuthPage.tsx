@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { useAuth } from '../../app/AuthContext'
 import { ApiError } from '../../lib/api'
-import { Wordmark } from '../../components/Monogram'
-import { Button, Card, Display, Field, Input, Muted, PasswordInput } from '../../components/ui'
+import { ArrowRight } from '@phosphor-icons/react'
+import { Monogram } from '../../components/Monogram'
+import { Button, Field, Input, Muted, PasswordInput } from '../../components/ui'
 
 export function AuthPage() {
   const { t, i18n } = useTranslation()
@@ -58,11 +59,13 @@ export function AuthPage() {
   const reg = mode === 'register'
   return (
     <styled.main minH="100dvh" display="flex" alignItems="center" justifyContent="center" p="4" >
-      <styled.div w="full" maxW="420px" display="flex" flexDirection="column" gap="6">
-        <styled.div display="flex" justifyContent="center" color="gray.default"><Wordmark size={52} /></styled.div>
-        <Card>
-          <Display>{reg ? t('auth.registerTitle') : t('auth.loginTitle')}</Display>
-          <Muted mt="2" mb="6">{reg ? t('auth.registerSubtitle') : t('auth.loginSubtitle')}</Muted>
+      <styled.div w="full" maxW="350px" display="flex" flexDirection="column" gap="6">
+        <styled.div display="flex" flexDirection="column" alignItems="center" gap="4" textAlign="center">
+          <styled.div style={{ color: 'var(--accent)' }}><Monogram size={64} /></styled.div>
+          <styled.h1 fontSize="28px" fontWeight="500" letterSpacing="-0.03em" lineHeight="1.1" color="gray.default">Zimbro</styled.h1>
+          <Muted>{reg ? t('auth.registerSubtitle') : t('auth.loginSubtitle')}</Muted>
+        </styled.div>
+        <div>
           <styled.form onSubmit={submit} noValidate display="flex" flexDirection="column" gap="4">
             {reg && (
               <Field label={t('auth.name')}>
@@ -77,9 +80,11 @@ export function AuthPage() {
                 autoComplete={reg ? 'new-password' : 'current-password'} />
             </Field>
             {error && <styled.p role="alert" color="negative" fontSize="sm">{error}</styled.p>}
-            <Button type="submit" variant="solid" disabled={busy} mt="2">{reg ? t('auth.register') : t('auth.login')}</Button>
+            <Button type="submit" variant="solid" className="btn-accent" borderRadius="control" w="full" disabled={busy} mt="2">
+              {reg ? t('auth.register') : t('auth.continue')} <ArrowRight size={16} weight="regular" aria-hidden />
+            </Button>
           </styled.form>
-        </Card>
+        </div>
         <Button variant="ghost" onClick={() => { setMode(reg ? 'login' : 'register'); setError(null) }}>
           {reg ? t('auth.toLogin') : t('auth.toRegister')}
         </Button>

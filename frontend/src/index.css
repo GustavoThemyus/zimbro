@@ -15,10 +15,9 @@ html.dark {
   --canvas: #101010;
   --bg-a: 3.5%; --bg-b: 2%;
   --glass-bg: rgba(255, 255, 255, 0.07);
-  --rim-top: rgba(255, 255, 255, 0.5);
-  --rim-bot: rgba(255, 255, 255, 0.26);
-  --rim-glow: rgba(255, 255, 255, 0.16);
-  --rim-inv: rgba(0, 0, 0, 0.35);
+  --rim-top: rgba(255, 255, 255, 0.3);
+  --rim-bot: rgba(255, 255, 255, 0.1);
+  --rim-inv: rgba(0, 0, 0, 0.22);
   --glass-fg: #eeeeee;
   --tab-bg: rgba(29, 26, 24, 0.9);
 }
@@ -26,10 +25,9 @@ html.light {
   --canvas: #f6f4f2;
   --bg-a: 3%; --bg-b: 1.8%;
   --glass-bg: rgba(16, 16, 16, 0.86);
-  --rim-top: rgba(255, 255, 255, 0.5);
-  --rim-bot: rgba(255, 255, 255, 0.26);
-  --rim-glow: rgba(255, 255, 255, 0.16);
-  --rim-inv: rgba(0, 0, 0, 0.35);
+  --rim-top: rgba(255, 255, 255, 0.3);
+  --rim-bot: rgba(255, 255, 255, 0.1);
+  --rim-inv: rgba(0, 0, 0, 0.22);
   --glass-fg: #f6f4f2;
   --tab-bg: rgba(16, 16, 16, 0.07);
 }
@@ -59,17 +57,15 @@ body::before {
     radial-gradient(760px 520px at 100% 100%, color-mix(in srgb, var(--accent) var(--bg-b), transparent), transparent 70%);
 }
 
-/* ---------- Glass (iOS style): no drawn border. A feathered inner glow grows from the edge and melts inward:
-   brightest on top, softer on the bottom curve, darker (inverted) on the right. ---------- */
+/* ---------- Glass (iOS style): no drawn border. The edge is a thin, feathered highlight that lives on the top
+   and curves down the sides, almost gone at the bottom, with a faint dark inverted edge on the right. No all-round halo. ---------- */
 .glass, .glass-bar, .glass-tab {
   isolation: isolate;
   box-shadow:
-    inset 0 1px 1px -0.5px var(--rim-top),
-    inset 0 2px 6px -2px var(--rim-top),
-    inset 0 -1px 1px -0.5px var(--rim-bot),
-    inset 0 -2px 5px -2px var(--rim-bot),
-    inset 0 0 8px -3px var(--rim-glow),
-    inset -1px 0 4px -1px var(--rim-inv);
+    inset 0 1px 0.5px -0.25px var(--rim-top),
+    inset 0 3px 5px -3px var(--rim-top),
+    inset 0 -1px 1px -0.75px var(--rim-bot),
+    inset -1px 0 3px -2px var(--rim-inv);
 }
 .glass {
   background: var(--glass-bg);
@@ -84,8 +80,8 @@ body::before {
 /* floating nav bar + sliding tab: translucent over the page */
 .glass-bar { background: color-mix(in srgb, var(--canvas) 55%, transparent); color: inherit; }
 .glass-tab { background: var(--tab-bg); color: inherit; }
-html.light .glass-bar { --rim-top: rgba(255, 255, 255, 0.9); --rim-bot: rgba(0, 0, 0, 0.05); --rim-glow: rgba(255, 255, 255, 0.5); --rim-inv: rgba(0, 0, 0, 0.1); }
-html.light .glass-tab { --rim-top: rgba(255, 255, 255, 0.8); --rim-bot: rgba(0, 0, 0, 0.04); --rim-glow: rgba(255, 255, 255, 0.4); --rim-inv: rgba(0, 0, 0, 0.08); }
+html.light .glass-bar { --rim-top: rgba(255, 255, 255, 0.85); --rim-bot: rgba(0, 0, 0, 0.04); --rim-inv: rgba(0, 0, 0, 0.07); }
+html.light .glass-tab { --rim-top: rgba(255, 255, 255, 0.75); --rim-bot: rgba(0, 0, 0, 0.03); --rim-inv: rgba(0, 0, 0, 0.06); }
 
 @media (prefers-reduced-transparency: reduce) {
   .glass, .glass-bar { -webkit-backdrop-filter: none; backdrop-filter: none; }

@@ -14,6 +14,8 @@ export function parseMoney(s: string): number | null {
 export const CATEGORY_ICONS: Record<string, Icon> = {
   house: House, 'fork-knife': ForkKnife, car: Car, heartbeat: Heartbeat, 'film-strip': FilmStrip, 'graduation-cap': GraduationCap, tag: Tag, briefcase: Briefcase,
 }
+/** Palette for category icons and chart slices: readable on dark and light. */
+export const CATEGORY_COLORS = ['#e8a33d', '#ee6018', '#e0607e', '#9b7fd1', '#6c8ebf', '#5bb5d6', '#4fb3a9', '#7fc46b', '#d9d36a', '#c98a7c', '#8a8380']
 export const iconFor = (name: string): Icon => CATEGORY_ICONS[name] ?? Tag
 
 export const useSummary = () => useQuery({ queryKey: ['fin', 'summary'], queryFn: () => api<FinSummary>('/api/finance/summary') })

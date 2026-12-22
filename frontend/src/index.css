@@ -13,7 +13,7 @@ html.light[data-accent='clay'] { --accent: #9c5b4c; }
 /* theme-dependent glass parameters */
 html.dark {
   --canvas: #101010;
-  --bg-a: 3.5%; --bg-b: 2%;
+  --bg-a: 17%; --bg-b: 11%; --positive: #a0ca92; --warning: #d4a24c; --focus: rgba(238, 238, 238, 0.45);
   --glass-bg: rgba(255, 255, 255, 0.07);
   --rim-top: rgba(255, 255, 255, 0.13);
   --rim-bot: rgba(255, 255, 255, 0.095);
@@ -23,7 +23,7 @@ html.dark {
 }
 html.light {
   --canvas: #f6f4f2;
-  --bg-a: 3%; --bg-b: 1.8%;
+  --bg-a: 15%; --bg-b: 10%; --positive: #3b6e32; --warning: #9a6b12; --focus: rgba(16, 16, 16, 0.4);
   --glass-bg: rgba(16, 16, 16, 0.86);
   --rim-top: rgba(255, 255, 255, 0.13);
   --rim-bot: rgba(255, 255, 255, 0.095);
@@ -47,7 +47,7 @@ body {
   letter-spacing: -0.01em;
 }
 
-/* Very soft accent glow, fixed behind everything. Almost imperceptible on purpose. */
+/* Background colour (the user's choice): a lively glow fixed behind everything. It is the one place the choice is applied. */
 body::before {
   content: '';
   position: fixed;
@@ -55,15 +55,17 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(900px 620px at 12% -8%, color-mix(in srgb, var(--accent) var(--bg-a), transparent), transparent 70%),
-    radial-gradient(760px 520px at 100% 100%, color-mix(in srgb, var(--accent) var(--bg-b), transparent), transparent 70%);
+    radial-gradient(1100px 760px at 8% -10%, color-mix(in srgb, var(--accent) var(--bg-a), transparent), transparent 72%),
+    radial-gradient(900px 640px at 100% 105%, color-mix(in srgb, var(--accent) var(--bg-b), transparent), transparent 72%),
+    radial-gradient(520px 420px at 105% 12%, color-mix(in srgb, var(--accent) calc(var(--bg-b) * 0.6), transparent), transparent 70%);
 }
 
-/* On phones there is no top glow at all (a radial tint at the top of a small screen reads as a vignette).
-   Only a very faint glow stays in the bottom corner, behind the nav. */
+/* Phones: smaller glows, same strength. */
 @media (max-width: 767px) {
   body::before {
-    background: radial-gradient(460px 320px at 100% 100%, color-mix(in srgb, var(--accent) calc(var(--bg-b) * 0.6), transparent), transparent 70%);
+    background:
+      radial-gradient(620px 420px at 0% -8%, color-mix(in srgb, var(--accent) calc(var(--bg-a) * 0.8), transparent), transparent 72%),
+      radial-gradient(640px 460px at 100% 100%, color-mix(in srgb, var(--accent) var(--bg-b), transparent), transparent 72%);
   }
 }
 
@@ -134,7 +136,7 @@ html.light .glass-sheet { --e-top: rgba(255,255,255,0.8); --e-bot: rgba(0,0,0,0.
 html.dark  .glass-edge.glass-edge-inv { --e-top: rgba(255,255,255,0.9); --e-bot: rgba(0,0,0,0.06); --e-inv: rgba(0,0,0,0.07); }
 html.light .glass-edge.glass-edge-inv { --e-top: rgba(255,255,255,0.12); --e-bot: rgba(255,255,255,0.08); --e-inv: rgba(0,0,0,0.2); }
 /* fields: rim rises on focus */
-.glass-field:focus-within, .glass-field:focus-visible { outline: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 0; }
+.glass-field:focus-within, .glass-field:focus-visible { outline: 1px solid var(--focus); outline-offset: 0; }
 .glass-sheet {
   -webkit-backdrop-filter: blur(20px) saturate(130%);
   backdrop-filter: blur(20px) saturate(130%);
@@ -155,12 +157,12 @@ html.light .glass-edge.glass-edge-inv { --e-top: rgba(255,255,255,0.12); --e-bot
 }
 
 /* status pulse dot */
-.pulse { width: 6px; height: 6px; border-radius: 9999px; background: var(--accent); display: inline-block; flex-shrink: 0; }
+.pulse { width: 6px; height: 6px; border-radius: 9999px; background: var(--positive); display: inline-block; flex-shrink: 0; }
 
 /* Login primary button: filled with the user's accent colour (deliberate exception, login screen only). */
 .btn-accent { background: var(--accent) !important; color: #101010 !important; }
 html.light .btn-accent { color: #ffffff !important; }
 
-/* Text link whose hover colour is the accent (only the link, not the whole line). */
-@media (hover: hover) { .link-accent:hover { color: var(--accent) !important; } }
-.link-accent:focus-visible { color: var(--accent) !important; }
+/* Text link that turns green on hover (only the link, not the whole line). */
+@media (hover: hover) { .link-accent:hover { color: var(--positive) !important; } }
+.link-accent:focus-visible { color: var(--positive) !important; }

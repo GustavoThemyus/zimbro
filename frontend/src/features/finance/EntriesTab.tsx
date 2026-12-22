@@ -262,7 +262,7 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
           const I = iconFor(c?.icon ?? 'tag')
           return (
             <styled.button key={x.id} type="button" onClick={() => setEditing(x)} display="flex" alignItems="center" gap="3" w="full" minH="56px" px="2" borderRadius="control" bg="transparent" borderWidth="0" cursor="pointer" color="gray.12" textAlign="left">
-              <IconRing icon={I} size={36} />
+              <IconRing icon={I} size={36} color={c?.color} />
               <styled.div flex="1" minW="0">
                 <styled.p fontSize="sm" truncate>{x.note || c?.name || t('finance.noCategory')}</styled.p>
                 <Muted fontSize="12px">{x.date}{x.note && c ? ` · ${c.name}` : ''}</Muted>

@@ -50,6 +50,7 @@ export default defineConfig({
           // state colours are independent of the chosen accent
           positive: { value: { _light: '#3b6e32', _dark: '#a0ca92' } },
           negative: { value: { _light: '#c2410c', _dark: '#ee6018' } },
+          warning: { value: { _light: '#9a6b12', _dark: '#d4a24c' } },
         },
       },
     },

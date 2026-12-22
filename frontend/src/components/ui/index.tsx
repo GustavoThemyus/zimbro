@@ -153,10 +153,10 @@ export function Stat({ value, label, tone }: { value: ReactNode; label: string; 
 }
 
 /** Monochrome thin-stroke icon in a 1px ring. Never coloured. */
-export function IconRing({ icon: Icon, size = 40 }: { icon: React.ElementType; size?: number }) {
+export function IconRing({ icon: Icon, size = 40, color }: { icon: React.ElementType; size?: number; color?: string }) {
   return (
     <styled.span className="glass-chip" display="inline-flex" alignItems="center" justifyContent="center" flexShrink="0" borderRadius="control" color="gray.11"
-      style={{ width: size, height: size }}>
+      style={{ width: size, height: size, ...(color ? { color, background: `color-mix(in srgb, ${color} 16%, transparent)` } : {}) }}>
       <Icon size={Math.round(size * 0.5)} weight="light" aria-hidden />
     </styled.span>
   )
@@ -173,13 +173,13 @@ export function Chip({ children, active, ...rest }: { active?: boolean } & Compo
   )
 }
 
-/** XP/level/token bar: solid in the user's accent colour. */
-export function ProgressBar({ value, label, onLight }: { value: number; label: string; onLight?: boolean }) {
+/** Progress bar. Colour is meaning, not preference: green = fine, amber = close to the limit, orange = over. */
+export function ProgressBar({ value, label, onLight, tone = 'positive' }: { value: number; label: string; onLight?: boolean; tone?: 'positive' | 'warning' | 'negative' }) {
   const pct = Math.max(0, Math.min(100, value))
   return (
     <styled.div role="progressbar" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}
       h="4px" borderRadius="pill" bg={onLight ? 'rgba(16,16,16,0.14)' : 'gray.4'} overflow="hidden">
-      <styled.div h="full" bg="accent" style={{ width: `${pct}%`, transition: 'width .5s cubic-bezier(0.4,0,0.2,1)' }} />
+      <styled.div h="full" bg={tone} style={{ width: `${pct}%`, transition: 'width .5s cubic-bezier(0.4,0,0.2,1)' }} />
     </styled.div>
   )
 }

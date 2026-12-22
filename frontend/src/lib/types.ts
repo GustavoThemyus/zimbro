@@ -92,14 +92,15 @@ export interface ClosingResult { tokens: number; xp: number; rewarded: boolean }
 export type AccountKind = 'CHECKING' | 'WALLET' | 'SAVINGS' | 'INVESTMENT' | 'CRYPTO'
 export type EntryKind = 'EXPENSE' | 'INCOME'
 export interface FinAccount { id: string; name: string; kind: AccountKind; currency: string; initialBalance: number; balance: number; archived: boolean }
-export interface FinCategory { id: string; name: string; kind: EntryKind; icon: string; monthlyLimit: number | null; limitCurrency: string | null }
+export interface FinCategory { id: string; name: string; kind: EntryKind; icon: string; color: string; monthlyLimit: number | null; limitCurrency: string | null }
 export interface FinTx { id: string; accountId: string; categoryId: string | null; kind: EntryKind; amount: number; currency: string; date: string; note: string }
 export interface FinGoal { id: string; name: string; currency: string; target: number; saved: number; deadline: string | null; completedOn: string | null }
 export interface FinRecurrence { id: string; accountId: string; categoryId: string | null; kind: EntryKind; amount: number; note: string; frequency: 'WEEKLY' | 'MONTHLY'; nextOn: string; active: boolean }
 export interface FinBudgetLine { categoryId: string; name: string; icon: string; limit: number; currency: string; spent: number }
 export interface FinSummary {
   today: string; month: string; primaryCurrency: string; totalBalance: number; monthIncome: number; monthExpense: number; streak: number
-  ratesMissing: boolean; accounts: FinAccount[]; budgets: FinBudgetLine[]; goals: FinGoal[]
+  ratesMissing: boolean; accounts: FinAccount[]; budgets: FinBudgetLine[]; goals: FinGoal[]; spending: FinSlice[]
 }
+export interface FinSlice { categoryId: string | null; name: string; icon: string; color: string; amount: number }
 export interface FinReward { tokens: number; xp: number }
 export interface FinImportRow { date: string; description: string; amount: number; kind: EntryKind; hash: string; duplicate: boolean }

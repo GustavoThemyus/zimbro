@@ -1,20 +1,22 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Eye, EyeSlash, PencilSimple, Plus, Tag } from '@phosphor-icons/react'
+import { CaretLeft, Eye, EyeSlash, PencilSimple, Plus, Tag } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import { CURRENCIES, type EntryKind, type FinCategory } from '../../lib/types'
 import { Badge, Button, ButtonRow, Card, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Segmented, Sheet } from '../../components/ui'
-import { CATEGORY_ICONS, iconFor, parseMoney, useCategories, useRefresh, useSummary } from './common'
+import { CATEGORY_ICONS, CATEGORY_COLORS, iconFor, parseMoney, useCategories, useRefresh, useSummary } from './common'
+import { Donut } from './Donut'
 
-function CategoryForm({ cat, primary, onDone }: { cat: FinCategory | null; primary: string; onDone: () => void }) {
+function CategoryForm({ cat, primary, onDone, onBack }: { cat: FinCategory | null; primary: string; onDone: () => void; onBack: () => void }) {
   const { t } = useTranslation()
   const refresh = useRefresh()
   const [name, setName] = useState(cat?.name ?? '')
   const [kind, setKind] = useState<EntryKind>(cat?.kind ?? 'EXPENSE')
   const [icon, setIcon] = useState(cat?.icon ?? 'tag')
+  const [color, setColor] = useState(cat?.color ?? CATEGORY_COLORS[0])
   const [limit, setLimit] = useState(cat?.monthlyLimit ? String(cat.monthlyLimit) : '')
   const [limitCur, setLimitCur] = useState(cat?.limitCurrency ?? primary)
   const [error, setError] = useState<string | null>(null)
@@ -26,7 +28,7 @@ function CategoryForm({ cat, primary, onDone }: { cat: FinCategory | null; prima
     if (limit.trim() && (lim === null || lim <= 0)) return setError(t('finance.invalidAmount'))
     setBusy(true); setError(null)
     try {
-      const body = { name: name.trim(), kind, icon, monthlyLimit: kind === 'EXPENSE' ? lim : null, limitCurrency: kind === 'EXPENSE' && lim ? limitCur : null }
+      const body = { name: name.trim(), kind, icon, color, monthlyLimit: kind === 'EXPENSE' ? lim : null, limitCurrency: kind === 'EXPENSE' && lim ? limitCur : null }
       await api(cat ? `/api/finance/categories/${cat.id}` : '/api/finance/categories', { method: cat ? 'PUT' : 'POST', json: body })
       await refresh(); onDone()
     } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) } finally { setBusy(false) }
@@ -37,6 +39,7 @@ function CategoryForm({ cat, primary, onDone }: { cat: FinCategory | null; prima
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
+      <styled.div><Button variant="outline" borderRadius="pill" icon={<CaretLeft size={18} weight="light" aria-hidden />} onClick={onBack}>{t('finance.categories')}</Button></styled.div>
       <Field label={t('finance.categoryName')}><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} /></Field>
       <Segmented<EntryKind> label={t('finance.kindExpense')} value={kind} onChange={setKind}
         options={[{ value: 'EXPENSE', label: t('finance.kindExpense') }, { value: 'INCOME', label: t('finance.kindIncome') }]} />
@@ -47,10 +50,18 @@ function CategoryForm({ cat, primary, onDone }: { cat: FinCategory | null; prima
             return (
               <styled.button key={k} type="button" aria-label={k} aria-pressed={icon === k} onClick={() => setIcon(k)} className="glass-chip" w="44px" h="44px" borderRadius="control" borderWidth="0"
                 display="inline-flex" alignItems="center" justifyContent="center" cursor="pointer" bg={icon === k ? 'surface.panel' : 'transparent'} color={icon === k ? 'gray.default' : 'muted'}>
-                <I size={22} weight="light" aria-hidden />
+                <I size={22} weight="light" aria-hidden style={{ color: icon === k ? color : undefined }} />
               </styled.button>
             )
           })}
+        </styled.div>
+      </Field>
+      <Field label={t('finance.color')}>
+        <styled.div role="radiogroup" aria-label={t('finance.color')} display="flex" flexWrap="wrap" gap="3">
+          {CATEGORY_COLORS.map((c) => (
+            <styled.button key={c} type="button" role="radio" aria-checked={color === c} aria-label={c} onClick={() => setColor(c)} w="32px" h="32px" borderRadius="pill" cursor="pointer" borderWidth="0"
+              style={{ background: c, boxShadow: color === c ? '0 0 0 2px var(--canvas), 0 0 0 4px ' + c : 'none' }} />
+          ))}
         </styled.div>
       </Field>
       {kind === 'EXPENSE' && (
@@ -79,14 +90,14 @@ function CategoriesSheet({ open, onClose, primary }: { open: boolean; onClose: (
   return (
     <Sheet open={open} onClose={() => { setEditing(null); onClose() }} title={editing ? (editing === 'new' ? t('finance.newCategory') : t('finance.editCategory')) : t('finance.categories')}>
       {editing ? (
-        <CategoryForm cat={editing === 'new' ? null : editing} primary={primary} onDone={() => setEditing(null)} />
+        <CategoryForm cat={editing === 'new' ? null : editing} primary={primary} onDone={() => setEditing(null)} onBack={() => setEditing(null)} />
       ) : (
         <styled.div display="flex" flexDirection="column" gap="2">
           {(cats.data ?? []).map((c) => {
             const I = iconFor(c.icon)
             return (
               <styled.button key={c.id} type="button" onClick={() => setEditing(c)} display="flex" alignItems="center" gap="3" minH="52px" px="2" borderRadius="control" bg="transparent" borderWidth="0" cursor="pointer" color="gray.12" textAlign="left">
-                <IconRing icon={I} size={36} />
+                <IconRing icon={I} size={36} color={c.color} />
                 <styled.span flex="1" fontSize="sm">{c.name}</styled.span>
                 <styled.span fontSize="12px" color="muted">{c.kind === 'EXPENSE' ? t('finance.kindExpense') : t('finance.kindIncome')}</styled.span>
                 <PencilSimple size={18} weight="light" aria-hidden />
@@ -105,6 +116,7 @@ export function SummaryTab() {
   const { data } = useSummary()
   const [hidden, toggle] = useHideValues()
   const [catOpen, setCatOpen] = useState(false)
+  const cats = useCategories()
   if (!data) return <Muted>…</Muted>
   const loc = i18n.language
   const money = (v: number, c = data.primaryCurrency) => mask(hidden, formatMoney(v, c, loc))
@@ -133,6 +145,14 @@ export function SummaryTab() {
       </Card>
 
       <Card>
+        <Eyebrow mb="4">{t('finance.spendingByCategory')}</Eyebrow>
+        {data.spending.length === 0 ? <Muted>{t('finance.spendingEmpty')}</Muted> : (
+          <Donut slices={data.spending.map((s) => ({ key: s.categoryId ?? 'none', label: s.name || t('finance.noCategory'), color: s.color, value: s.amount }))}
+            total={hidden ? '••••' : formatMoney(data.monthExpense, data.primaryCurrency, loc)} format={(v) => (hidden ? '••••' : formatMoney(v, data.primaryCurrency, loc))} />
+        )}
+      </Card>
+
+      <Card>
         <styled.div display="flex" alignItems="center" justifyContent="space-between" mb="4">
           <Eyebrow>{t('finance.budgets')}</Eyebrow>
           <Button size="sm" variant="outline" icon={<Tag size={18} weight="light" aria-hidden />} onClick={() => setCatOpen(true)}>{t('finance.categories')}</Button>
@@ -142,16 +162,18 @@ export function SummaryTab() {
             {data.budgets.map((b) => {
               const I = iconFor(b.icon)
               const left = b.limit - b.spent
+              const ratio = b.spent / b.limit
+              const color = cats.data?.find((c) => c.id === b.categoryId)?.color
               return (
                 <div key={b.categoryId}>
                   <styled.div display="flex" alignItems="center" gap="3" mb="2">
-                    <IconRing icon={I} size={36} />
+                    <IconRing icon={I} size={36} color={color} />
                     <styled.span flex="1" fontSize="sm">{b.name}</styled.span>
-                    <styled.span fontSize="13px" color={left < 0 ? 'negative' : 'muted'}>
+                    <styled.span fontSize="13px" color={left < 0 ? 'negative' : ratio >= 0.75 ? 'warning' : 'muted'}>
                       {mask(hidden, `${formatMoney(Math.abs(left), b.currency, loc)} ${left < 0 ? t('finance.over') : t('finance.left')}`)}
                     </styled.span>
                   </styled.div>
-                  <ProgressBar label={b.name} value={Math.min(100, (b.spent / b.limit) * 100)} />
+                  <ProgressBar label={b.name} tone={ratio >= 1 ? 'negative' : ratio >= 0.75 ? 'warning' : 'positive'} value={Math.min(100, ratio * 100)} />
                   <Muted mt="1" fontSize="12px">{mask(hidden, `${formatMoney(b.spent, b.currency, loc)} ${t('finance.of')} ${formatMoney(b.limit, b.currency, loc)}`)}</Muted>
                 </div>
               )

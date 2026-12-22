@@ -223,14 +223,14 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
   const n = options.length
   const idx = Math.max(0, options.findIndex((o) => o.value === value))
   return (
-    <styled.div role="radiogroup" aria-label={label} className="glass-field" position="relative" display="grid" p="1" borderRadius="control" bg="surface.panel"
+    <styled.div role="radiogroup" aria-label={label} position="relative" display="grid" p="1" borderRadius="control" bg="surface.panel"
       style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}>
       <styled.span aria-hidden className="glass glass-tab" position="absolute" top="1" bottom="1" left="1" borderRadius="chip" pointerEvents="none"
         style={{ width: `calc((100% - 8px) / ${n})`, transform: `translateX(${idx * 100}%)`, transition: 'transform .2s cubic-bezier(0.4,0,0.2,1)' }} />
       {options.map((o) => (
         <styled.button key={o.value} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}
           position="relative" display="inline-flex" alignItems="center" justifyContent="center" gap="2" minH="40px" px="3" fontSize="13px" cursor="pointer"
-          bg="transparent" borderWidth="0" color={value === o.value ? 'gray.default' : 'muted'} transition="color .15s">
+          bg="transparent" borderWidth="0" borderRadius="chip" outline="none" _focusVisible={{ outline: '1px solid var(--focus)' }} color={value === o.value ? 'gray.default' : 'muted'} transition="color .15s">
           {o.icon}{o.label}
         </styled.button>
       ))}

@@ -15,9 +15,9 @@ html.dark {
   --canvas: #101010;
   --bg-a: 3.5%; --bg-b: 2%;
   --glass-bg: rgba(255, 255, 255, 0.07);
-  --rim-top: rgba(255, 255, 255, 0.22);
-  --rim-bot: rgba(255, 255, 255, 0.17);
-  --rim-inv: rgba(0, 0, 0, 0.22);
+  --rim-top: rgba(255, 255, 255, 0.15);
+  --rim-bot: rgba(255, 255, 255, 0.11);
+  --rim-inv: rgba(0, 0, 0, 0.16);
   --glass-fg: #eeeeee;
   --tab-bg: rgba(29, 26, 24, 0.9);
 }
@@ -25,9 +25,9 @@ html.light {
   --canvas: #f6f4f2;
   --bg-a: 3%; --bg-b: 1.8%;
   --glass-bg: rgba(16, 16, 16, 0.86);
-  --rim-top: rgba(255, 255, 255, 0.22);
-  --rim-bot: rgba(255, 255, 255, 0.17);
-  --rim-inv: rgba(0, 0, 0, 0.22);
+  --rim-top: rgba(255, 255, 255, 0.15);
+  --rim-bot: rgba(255, 255, 255, 0.11);
+  --rim-inv: rgba(0, 0, 0, 0.16);
   --glass-fg: #f6f4f2;
   --tab-bg: rgba(16, 16, 16, 0.07);
 }
@@ -81,8 +81,8 @@ body::before {
 /* floating nav bar + sliding tab: translucent over the page */
 .glass-bar { background: color-mix(in srgb, var(--canvas) 55%, transparent); color: inherit; }
 .glass-tab { background: var(--tab-bg); color: inherit; }
-html.light .glass-bar { --rim-top: rgba(255, 255, 255, 0.7); --rim-bot: rgba(255, 255, 255, 0.55); --rim-inv: rgba(0, 0, 0, 0.07); }
-html.light .glass-tab { --rim-top: rgba(255, 255, 255, 0.6); --rim-bot: rgba(255, 255, 255, 0.45); --rim-inv: rgba(0, 0, 0, 0.06); }
+html.light .glass-bar { --rim-top: rgba(255, 255, 255, 0.5); --rim-bot: rgba(255, 255, 255, 0.38); --rim-inv: rgba(0, 0, 0, 0.05); }
+html.light .glass-tab { --rim-top: rgba(255, 255, 255, 0.42); --rim-bot: rgba(255, 255, 255, 0.32); --rim-inv: rgba(0, 0, 0, 0.04); }
 
 @media (prefers-reduced-transparency: reduce) {
   .glass, .glass-bar { -webkit-backdrop-filter: none; backdrop-filter: none; }

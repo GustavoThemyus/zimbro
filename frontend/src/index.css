@@ -59,12 +59,11 @@ body::before {
     radial-gradient(760px 520px at 100% 100%, color-mix(in srgb, var(--accent) var(--bg-b), transparent), transparent 70%);
 }
 
-/* On phones the 900px glow covers the whole top of the screen and reads as a vignette: shrink it and make it fainter. */
+/* On phones there is no top glow at all (a radial tint at the top of a small screen reads as a vignette).
+   Only a very faint glow stays in the bottom corner, behind the nav. */
 @media (max-width: 767px) {
   body::before {
-    background:
-      radial-gradient(420px 300px at 0% -12%, color-mix(in srgb, var(--accent) calc(var(--bg-a) * 0.45), transparent), transparent 70%),
-      radial-gradient(420px 300px at 100% 100%, color-mix(in srgb, var(--accent) calc(var(--bg-b) * 0.6), transparent), transparent 70%);
+    background: radial-gradient(460px 320px at 100% 100%, color-mix(in srgb, var(--accent) calc(var(--bg-b) * 0.6), transparent), transparent 70%);
   }
 }
 

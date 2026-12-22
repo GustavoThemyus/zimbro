@@ -62,10 +62,29 @@ function NavTabs({ side }: { side?: boolean }) {
   )
 }
 
+/** Soft fade at the top of the screen, visible only after the user has scrolled a bit. */
+function TopScrim() {
+  const el = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const y = window.scrollY
+      if (el.current) el.current.style.opacity = String(Math.min(1, Math.max(0, (y - 24) / 80)))
+    }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf) }
+  }, [])
+  return <div ref={el} className="top-scrim" aria-hidden />
+}
+
 export function Shell() {
   const { me, photoUrl } = useAuth()
   return (
     <styled.div minH="100dvh" color="gray.12">
+      <TopScrim />
       <styled.aside display={{ base: 'none', md: 'flex' }} position="fixed" top="0" left="0" bottom="0" w="240px" flexDirection="column"
         gap="6" p="5" borderRightWidth="1px" borderColor="hairline">
         <styled.div px="3" py="1" color="gray.default"><Wordmark size={30} /></styled.div>

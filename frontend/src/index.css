@@ -59,6 +59,24 @@ body::before {
     radial-gradient(760px 520px at 100% 100%, color-mix(in srgb, var(--accent) var(--bg-b), transparent), transparent 70%);
 }
 
+/* On phones the 900px glow covers the whole top of the screen and reads as a vignette: shrink it and make it fainter. */
+@media (max-width: 767px) {
+  body::before {
+    background:
+      radial-gradient(420px 300px at 0% -12%, color-mix(in srgb, var(--accent) calc(var(--bg-a) * 0.45), transparent), transparent 70%),
+      radial-gradient(420px 300px at 100% 100%, color-mix(in srgb, var(--accent) calc(var(--bg-b) * 0.6), transparent), transparent 70%);
+  }
+}
+
+/* Top scrim: fades content out under the status bar, only once the page has scrolled (opacity is set from JS). */
+.top-scrim {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 9; pointer-events: none; opacity: 0;
+  height: calc(env(safe-area-inset-top) + 36px);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--canvas) 78%, transparent) 0%, color-mix(in srgb, var(--canvas) 40%, transparent) 50%, transparent 100%);
+  transition: opacity 0.15s linear;
+}
+@media (min-width: 768px) { .top-scrim { display: none; } }
+
 /* ---------- Glass (iOS style): no drawn border. The edge is a thin, feathered highlight that lives on the top
    and curves down the sides, a touch weaker at the bottom, with a faint dark inverted edge on the right. No all-round halo. ---------- */
 .glass, .glass-bar, .glass-tab {

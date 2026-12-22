@@ -67,6 +67,11 @@ body::before {
   }
 }
 
+/* Installed app (standalone) on phones: start the content below the zone the iOS 26 top edge fade reaches (~90pt). */
+@media (display-mode: standalone) and (max-width: 767px) {
+  .app-main { padding-top: calc(env(safe-area-inset-top) + 44px) !important; }
+}
+
 /* Top scrim: fades content out under the status bar, only once the page has scrolled (opacity is set from JS). */
 .top-scrim {
   position: fixed; top: 0; left: 0; right: 0; z-index: 9; pointer-events: none; opacity: 0;

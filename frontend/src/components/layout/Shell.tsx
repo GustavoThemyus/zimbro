@@ -95,7 +95,7 @@ export function Shell() {
         </styled.div>
       </styled.aside>
 
-      <styled.main ml={{ base: '0', md: '240px' }} px={{ base: '4', md: '8' }} pt={{ base: 'calc(16px + env(safe-area-inset-top))', md: '8' }}
+      <styled.main className="app-main" ml={{ base: '0', md: '240px' }} px={{ base: '4', md: '8' }} pt={{ base: 'calc(16px + env(safe-area-inset-top))', md: '8' }}
         pb={{ base: 'calc(120px + env(safe-area-inset-bottom))', md: '10' }} maxW="1200px">
         <Outlet />
       </styled.main>

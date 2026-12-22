@@ -6,8 +6,8 @@ import { Shell } from './components/layout/Shell'
 import { AuthPage } from './features/auth/AuthPage'
 import { ClosingPage } from './features/closing/ClosingPage'
 import { HomePage } from './features/home/HomePage'
-import { ModulePage } from './features/modules/ModulePage'
 import { RoutinePage } from './features/routine/RoutinePage'
+import { TrainingPage } from './features/training/TrainingPage'
 import { OnboardingPage } from './features/settings/OnboardingPage'
 import { FinancePage } from './features/finance/FinancePage'
 import { MorePage } from './features/settings/MorePage'
@@ -33,7 +33,7 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="financeiro" element={<FinancePage />} />
         <Route path="rotina" element={<RoutinePage />} />
-        <Route path="treino" element={<ModulePage module="training" />} />
+        <Route path="treino" element={<TrainingPage />} />
         <Route path="fechamento" element={<ClosingPage />} />
         <Route path="mais" element={<MorePage />} />
         <Route path="mais/:section" element={<SettingsPage />} />

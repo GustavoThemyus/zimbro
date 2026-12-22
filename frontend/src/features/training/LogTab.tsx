@@ -1,0 +1,129 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Plus, Trash } from '@phosphor-icons/react'
+import { styled } from 'styled-system/jsx'
+import { ApiError, api } from '../../lib/api'
+import type { BjjType, SessionKind, TrHistory, TrResult } from '../../lib/types'
+import { Button, Card, Eyebrow, Field, Input, Muted, NativeSelect, Segmented } from '../../components/ui'
+import { parseNum, shiftDay, todayIso, useExercises, useRefresh, useRoutines } from './common'
+
+interface Row { exercise: string; sets: { reps: string; weight: string }[] }
+
+export function LogTab({ onResult }: { onResult: (r: TrResult) => void }) {
+  const { t } = useTranslation()
+  const routines = useRoutines().data ?? []
+  const known = useExercises().data ?? []
+  const refresh = useRefresh()
+  const [kind, setKind] = useState<SessionKind>('STRENGTH')
+  const [day, setDay] = useState(todayIso())
+  const [routineId, setRoutineId] = useState('')
+  const [rows, setRows] = useState<Row[]>([])
+  const [newEx, setNewEx] = useState('')
+  const [bjj, setBjj] = useState<BjjType>('TECHNIQUE')
+  const [minutes, setMinutes] = useState('')
+  const [name, setName] = useState('')
+  const [notes, setNotes] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const pickRoutine = async (id: string) => {
+    setRoutineId(id)
+    const r = routines.find((x) => x.id === id)
+    if (!r) return setRows([])
+    // start each exercise from what was lifted last time
+    const next = await Promise.all(r.exercises.map(async (e): Promise<Row> => {
+      try {
+        const h = await api<TrHistory>(`/api/training/exercises/${e.id}/history`)
+        return { exercise: e.name, sets: h.lastSets.length ? h.lastSets.map((s) => ({ reps: String(s.reps), weight: String(s.weight) })) : [{ reps: '', weight: '' }] }
+      } catch { return { exercise: e.name, sets: [{ reps: '', weight: '' }] } }
+    }))
+    setRows(next)
+  }
+  const addExercise = () => {
+    const n = newEx.trim()
+    if (!n || rows.some((r) => r.exercise.toLowerCase() === n.toLowerCase())) return setNewEx('')
+    setRows([...rows, { exercise: n, sets: [{ reps: '', weight: '' }] }]); setNewEx('')
+  }
+  const patchSet = (ri: number, si: number, key: 'reps' | 'weight', v: string) =>
+    setRows(rows.map((r, i) => (i !== ri ? r : { ...r, sets: r.sets.map((s, j) => (j !== si ? s : { ...s, [key]: v })) })))
+
+  const save = async () => {
+    setError(null)
+    const sets: { exercise: string; reps: number; weight: number }[] = []
+    if (kind === 'STRENGTH') {
+      for (const r of rows) for (const s of r.sets) {
+        if (!s.reps.trim() && !s.weight.trim()) continue
+        const reps = parseNum(s.reps), weight = parseNum(s.weight)
+        if (reps === null || !Number.isInteger(reps) || reps < 1 || weight === null || weight < 0) return setError(t('training.invalidSet', { exercise: r.exercise }))
+        sets.push({ exercise: r.exercise, reps, weight })
+      }
+      if (!sets.length) return setError(t('training.noSets'))
+    }
+    const dur = minutes.trim() ? parseNum(minutes) : null
+    if (minutes.trim() && (dur === null || dur < 1)) return setError(t('training.invalidMinutes'))
+    setBusy(true)
+    try {
+      const r = await api<TrResult>('/api/training/sessions', { method: 'POST', json: {
+        day, kind, routineId: kind === 'STRENGTH' && routineId ? routineId : null, name: kind === 'OTHER' ? name : (routines.find((x) => x.id === routineId)?.name ?? ''),
+        durationMin: dur, bjjType: kind === 'BJJ' ? bjj : null, notes, sets } })
+      await refresh(); onResult(r)
+      setRows([]); setRoutineId(''); setNotes(''); setMinutes(''); setName('')
+    } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) } finally { setBusy(false) }
+  }
+
+  return (
+    <styled.div display="flex" flexDirection="column" gap="3">
+      <Segmented<SessionKind> label={t('training.kind')} value={kind} onChange={setKind}
+        options={[{ value: 'STRENGTH', label: t('training.kinds.STRENGTH') }, { value: 'BJJ', label: t('training.kinds.BJJ') }, { value: 'OTHER', label: t('training.kinds.OTHER') }]} />
+      <Card>
+        <styled.div display="flex" flexDirection="column" gap="4">
+          <Field label={t('training.day')}><Input type="date" value={day} min={shiftDay(todayIso(), -7)} max={todayIso()} onChange={(e) => setDay(e.target.value)} /></Field>
+          {kind === 'STRENGTH' && (
+            <>
+              <Field label={t('training.routine')}>
+                <NativeSelect value={routineId} onChange={(e) => pickRoutine(e.target.value)}>
+                  <option value="">{t('training.freeWorkout')}</option>
+                  {routines.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                </NativeSelect>
+              </Field>
+              {rows.map((r, ri) => (
+                <styled.div key={r.exercise} display="flex" flexDirection="column" gap="2">
+                  <styled.div display="flex" alignItems="center" justifyContent="space-between">
+                    <Eyebrow>{r.exercise}</Eyebrow>
+                    <styled.button type="button" aria-label={t('training.removeExercise')} onClick={() => setRows(rows.filter((_, i) => i !== ri))} bg="transparent" borderWidth="0" cursor="pointer" color="muted"><Trash size={18} weight="light" aria-hidden /></styled.button>
+                  </styled.div>
+                  {r.sets.map((s, si) => (
+                    <styled.div key={si} display="grid" gridTemplateColumns="28px 1fr 1fr" gap="2" alignItems="center">
+                      <Muted fontSize="12px">{si + 1}</Muted>
+                      <Input inputMode="numeric" aria-label={t('training.reps')} placeholder={t('training.reps')} value={s.reps} onChange={(e) => patchSet(ri, si, 'reps', e.target.value)} />
+                      <Input inputMode="decimal" aria-label={t('training.weight')} placeholder={t('training.weight')} value={s.weight} onChange={(e) => patchSet(ri, si, 'weight', e.target.value)} />
+                    </styled.div>
+                  ))}
+                  <styled.div><Button size="sm" variant="outline" icon={<Plus size={18} weight="light" aria-hidden />}
+                    onClick={() => setRows(rows.map((x, i) => (i !== ri ? x : { ...x, sets: [...x.sets, { ...(x.sets[x.sets.length - 1] ?? { reps: '', weight: '' }) }] })))}>{t('training.addSet')}</Button></styled.div>
+                </styled.div>
+              ))}
+              <styled.div display="grid" gridTemplateColumns="1fr auto" gap="2">
+                <Input list="tr-exercises" placeholder={t('training.exerciseName')} aria-label={t('training.exerciseName')} value={newEx} onChange={(e) => setNewEx(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addExercise() } }} />
+                <datalist id="tr-exercises">{known.map((k) => <option key={k.id} value={k.name} />)}</datalist>
+                <Button variant="outline" icon={<Plus size={18} weight="light" aria-hidden />} onClick={addExercise}>{t('training.addExercise')}</Button>
+              </styled.div>
+            </>
+          )}
+          {kind === 'BJJ' && (
+            <Field label={t('training.bjjType')}>
+              <NativeSelect value={bjj} onChange={(e) => setBjj(e.target.value as BjjType)}>
+                {(['TECHNIQUE', 'SPARRING', 'COMPETITION', 'OPEN_MAT'] as const).map((b) => <option key={b} value={b}>{t(`training.bjj.${b}`)}</option>)}
+              </NativeSelect>
+            </Field>
+          )}
+          {kind === 'OTHER' && <Field label={t('training.activity')}><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></Field>}
+          <Field label={t('training.minutes')}><Input inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value)} placeholder="60" /></Field>
+          {kind !== 'STRENGTH' && <Field label={t('training.notes')}><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} /></Field>}
+          {error && <Muted role="alert" color="negative">{error}</Muted>}
+          <Button variant="solid" onClick={save} disabled={busy}>{t('training.save')}</Button>
+        </styled.div>
+      </Card>
+    </styled.div>
+  )
+}

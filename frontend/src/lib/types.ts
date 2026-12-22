@@ -115,3 +115,17 @@ export interface RoutineTask { id: string; title: string; notes: string; priorit
 export interface Wildcards { limit: number; used: number }
 export interface RoutineOverview { today: string; weekStart: string; habits: HabitToday[]; week: DayCell[]; tasks: RoutineTask[]; wildcards: Wildcards; excusedToday: boolean }
 export interface RoutineCheck { reward: FinReward; streak: number }
+
+// ---- training ----
+export type SessionKind = 'STRENGTH' | 'BJJ' | 'OTHER'
+export type BjjType = 'TECHNIQUE' | 'SPARRING' | 'COMPETITION' | 'OPEN_MAT'
+export type Belt = 'WHITE' | 'BLUE' | 'PURPLE' | 'BROWN' | 'BLACK'
+export interface TrExercise { id: string; name: string }
+export interface TrRoutine { id: string; name: string; exercises: TrExercise[] }
+export interface TrSetView { exercise: string; setNo: number; reps: number; weight: number }
+export interface TrSession { id: string; day: string; kind: SessionKind; routineId: string | null; name: string; durationMin: number | null; bjjType: BjjType | null; notes: string; source: 'MANUAL' | 'CLOSING'; sets: TrSetView[] }
+export interface TrSettings { weeklyGoal: number; belt: Belt; stripes: number }
+export interface TrDayCell { day: string; sessions: number; today: boolean }
+export interface TrOverview { today: string; weekStart: string; settings: TrSettings; week: TrDayCell[]; weekDays: number; weekStreak: number; recent: TrSession[] }
+export interface TrHistory { exercise: TrExercise; points: { day: string; best: number; weight: number }[]; lastSets: TrSetView[] }
+export interface TrResult { session: TrSession; reward: FinReward; records: string[] }

@@ -64,7 +64,7 @@ export function HomePage() {
             ? (
               <>
                 <Badge tone="muted" pulse>{t('closing.pending', { n: pendingTopics })}</Badge>
-                <Link to="/fechamento" style={{ display: 'block', marginTop: 16 }}><Button variant="outline">{t('home.closingStart')}</Button></Link>
+                <Link to="/fechamento" style={{ display: 'block', marginTop: 16 }}><Button variant="outline" icon={<Moon size={18} weight="light" aria-hidden />}>{t('home.closingStart')}</Button></Link>
               </>
             )
             : <Muted>{day.data?.closingDue ? t('closing.doneHelp') : t('home.closingLater', { time: (day.data?.closingTime ?? s.closingTime).slice(0, 5) })}</Muted>}

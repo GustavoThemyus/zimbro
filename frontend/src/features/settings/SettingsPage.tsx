@@ -5,7 +5,8 @@ import { styled } from 'styled-system/jsx'
 import { useAuth } from '../../app/AuthContext'
 import { api } from '../../lib/api'
 import type { Gamification } from '../../lib/types'
-import { Button, Card, Display, Eyebrow, Field, Input, Toggle } from '../../components/ui'
+import { Camera, FloppyDisk, SignOut, Trash } from '@phosphor-icons/react'
+import { Button, ButtonRow, Card, Display, Eyebrow, Field, Input, Toggle } from '../../components/ui'
 import { UserAvatar } from '../../components/UserAvatar'
 import { PhotoCropper } from './PhotoCropper'
 import { PushToggle } from '../closing/PushToggle'
@@ -32,15 +33,15 @@ function ProfileSection() {
     <Section title={t('settings.profile')}>
       <styled.div display="flex" alignItems="center" gap="4" mb="5">
         <UserAvatar name={me!.displayName} src={photoUrl} size={72} />
-        <styled.div display="flex" flexDirection="column" gap="2" alignItems="flex-start">
-          <Button size="sm" variant="outline" onClick={() => setOpen(true)}>{t('settings.changePhoto')}</Button>
-          {photoUrl && <Button size="sm" variant="ghost" onClick={() => void removePhoto()}>{t('settings.removePhoto')}</Button>}
-        </styled.div>
+        <ButtonRow flex="1">
+          <Button variant="outline" icon={<Camera size={18} weight="light" aria-hidden />} onClick={() => setOpen(true)}>{t('settings.changePhoto')}</Button>
+          {photoUrl && <Button variant="outline" icon={<Trash size={18} weight="light" aria-hidden />} onClick={() => void removePhoto()}>{t('settings.removePhoto')}</Button>}
+        </ButtonRow>
       </styled.div>
       <Field label={t('settings.displayName')}>
         <styled.div display="flex" gap="2">
           <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
-          <Button variant="outline" disabled={!dirty} onClick={() => void saveName(name.trim())}>{t('common.save')}</Button>
+          <Button variant="outline" icon={<FloppyDisk size={18} weight="light" aria-hidden />} disabled={!dirty} onClick={() => void saveName(name.trim())}>{t('common.save')}</Button>
         </styled.div>
       </Field>
       <styled.p mt="3" fontSize="13px" color="faint">{me!.email}</styled.p>
@@ -87,7 +88,7 @@ function RulesSection() {
         <Field label={t('settings.penaltyCap')}>{num('penaltyDailyCap')}</Field>
         <Field label={t('settings.tokenFloor')}>{num('tokenFloor')}</Field>
       </styled.div>
-      <Button mt="5" variant="outline" onClick={() => void save()}>{t('common.save')}</Button>
+      <Button mt="5" variant="outline" icon={<FloppyDisk size={18} weight="light" aria-hidden />} onClick={() => void save()}>{t('common.save')}</Button>
     </Section>
   )
 }
@@ -107,7 +108,7 @@ export function SettingsPage() {
       <AiSection />
       <RulesSection />
       <Section title={t('settings.session')}>
-        <Button variant="outline" onClick={() => void logout()}>{t('settings.logout')}</Button>
+        <Button variant="outline" icon={<SignOut size={18} weight="light" aria-hidden />} onClick={() => void logout()}>{t('settings.logout')}</Button>
       </Section>
     </styled.div>
   )

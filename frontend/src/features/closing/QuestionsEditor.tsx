@@ -1,4 +1,4 @@
-import { PencilSimple, Plus } from '@phosphor-icons/react'
+import { FloppyDisk, PencilSimple, Plus, Trash } from '@phosphor-icons/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -71,8 +71,8 @@ function QuestionForm({ initial, id, onDone }: { initial: QuestionInput; id?: st
       <Toggle label={t('closing.editor.active')} checked={q.active} onChange={(active) => setQ({ ...q, active })} />
       {error && <styled.p role="alert" color="negative" fontSize="sm">{t('closing.error')}</styled.p>}
       <styled.div display="flex" gap="3" justifyContent="space-between">
-        <Button variant="solid" disabled={save.isPending || !q.prompt.trim()} onClick={() => save.mutate()}>{t('common.save')}</Button>
-        {id && <Button variant="ghost" onClick={() => { if (window.confirm(t('closing.editor.removeConfirm'))) remove.mutate() }}>{t('closing.editor.remove')}</Button>}
+        <Button variant="solid" icon={<FloppyDisk size={18} weight="light" aria-hidden />} disabled={save.isPending || !q.prompt.trim()} onClick={() => save.mutate()}>{t('common.save')}</Button>
+        {id && <Button variant="outline" icon={<Trash size={18} weight="light" aria-hidden />} onClick={() => { if (window.confirm(t('closing.editor.removeConfirm'))) remove.mutate() }}>{t('closing.editor.remove')}</Button>}
       </styled.div>
     </styled.div>
   )
@@ -103,7 +103,7 @@ export function QuestionsEditor() {
           </styled.div>
         ))}
       </styled.div>
-      <Button mt="4" variant="outline" onClick={() => setEditing('new')}><Plus size={16} weight="light" aria-hidden /> {t('closing.editor.add')}</Button>
+      <Button mt="4" variant="outline" icon={<Plus size={18} weight="light" aria-hidden />} onClick={() => setEditing('new')}>{t('closing.editor.add')}</Button>
       <Muted mt="4" fontSize="13px">{t('closing.editor.reward')}</Muted>
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('closing.editor.add') : t('closing.editor.edit')}>
         {editing && (

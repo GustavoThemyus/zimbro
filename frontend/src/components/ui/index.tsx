@@ -11,16 +11,29 @@ import { button, dialog, input, select as selectRecipe, switchRecipe } from 'sty
 
 /* ---------- Buttons: 16px radius (C6-like), solid = pill glass. `solid` = glass, use at most once per screen. ---------- */
 const StyledButton = styled(ark.button, button)
-export function Button({ variant, className, ...props }: ComponentProps<typeof StyledButton>) {
+export function Button({ variant, className, icon, children, ...props }: ComponentProps<typeof StyledButton> & { icon?: ReactNode }) {
   const solid = variant === 'solid'
+  const outline = variant === 'outline'
   return (
     <StyledButton
       variant={solid ? undefined : variant}
-      className={cx(solid && 'glass', className)}
+      className={cx(solid && 'glass', outline && 'glass-chip', className)}
       borderRadius={solid ? 'pill' : 'control'} fontWeight="400" minH="44px" px={solid ? '6' : '4'} letterSpacing="-0.01em"
-      {...(variant === 'outline' ? { borderWidth: '0.5px' } : solid ? { borderWidth: '0' } : {})} {...(solid ? { cursor: 'pointer', position: 'relative' } : {})}
+      display="inline-flex" alignItems="center" justifyContent="center" gap="2"
+      {...(outline ? { borderWidth: '0', bg: 'surface.panel' } : solid ? { borderWidth: '0' } : {})} {...(solid ? { cursor: 'pointer', position: 'relative' } : {})}
       {...props}
-    />
+    >
+      {icon}{children}
+    </StyledButton>
+  )
+}
+
+/** Buttons side by side: same height and equal width. Wraps to a column on very narrow screens. */
+export function ButtonRow({ children, ...rest }: ComponentProps<typeof styled.div>) {
+  return (
+    <styled.div display="grid" gap="2" alignItems="stretch" gridTemplateColumns="repeat(auto-fit, minmax(140px, 1fr))" {...rest}>
+      {children}
+    </styled.div>
   )
 }
 

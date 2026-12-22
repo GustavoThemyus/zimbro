@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
+import { BellRinging, BellSlash } from '@phosphor-icons/react'
 import { Button, Badge, Muted } from '../../components/ui'
 
 const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
@@ -55,10 +56,10 @@ export function PushToggle() {
       {on ? (
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           <Badge tone="positive">{t('closing.push.on')}</Badge>
-          <Button variant="ghost" disabled={busy} onClick={() => void disable()}>{t('closing.push.disable')}</Button>
+          <Button variant="outline" icon={<BellSlash size={18} weight="light" aria-hidden />} disabled={busy} onClick={() => void disable()}>{t('closing.push.disable')}</Button>
         </div>
       ) : (
-        <Button variant="outline" disabled={busy || !cfg.data} onClick={() => void enable()}>{t('closing.push.enable')}</Button>
+        <Button variant="outline" icon={<BellRinging size={18} weight="light" aria-hidden />} disabled={busy || !cfg.data} onClick={() => void enable()}>{t('closing.push.enable')}</Button>
       )}
       {denied && <Muted mt="3" fontSize="13px">{t('closing.push.denied')}</Muted>}
     </div>

@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle } from '@phosphor-icons/react'
+import { ArrowRight, CheckCircle, House, SkipForward } from '@phosphor-icons/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -101,7 +101,7 @@ export function ClosingPage() {
             {error && <styled.p role="alert" mt="4" color="negative" fontSize="sm">{t('closing.error')}</styled.p>}
             <styled.div mt="6" display="flex" flexWrap="wrap" gap="3" alignItems="center">
               <Button variant="solid" disabled={submit.isPending} onClick={() => submit.mutate()}>{t('closing.submit')}</Button>
-              <Button variant="ghost" onClick={() => { setSkipped((s) => [...s, current.key]); setAnswers({}) }}>{t('closing.skip')}</Button>
+              <Button variant="outline" icon={<SkipForward size={18} weight="light" aria-hidden />} onClick={() => { setSkipped((s) => [...s, current.key]); setAnswers({}) }}>{t('closing.skip')}</Button>
             </styled.div>
             <Muted mt="3" fontSize="13px">{t('closing.skipHelp')}</Muted>
           </Card>
@@ -110,7 +110,7 @@ export function ClosingPage() {
         <Card>
           <styled.p fontFamily="display" fontSize="28px" mb="2">{t('closing.done')}</styled.p>
           <Muted>{t('closing.doneHelp')}</Muted>
-          <Link to="/"><Button mt="5" variant="outline">{t('nav.home')}</Button></Link>
+          <Link to="/"><Button mt="5" variant="outline" icon={<House size={18} weight="light" aria-hidden />}>{t('nav.home')}</Button></Link>
         </Card>
       )}
     </styled.div>

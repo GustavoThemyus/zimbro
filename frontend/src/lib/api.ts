@@ -1,5 +1,6 @@
-// In dev the API is on the same host as the page (so it works from a phone on the LAN); in prod VITE_API_URL is set.
-const BASE: string = import.meta.env.VITE_API_URL ?? `${location.protocol}//${location.hostname}:8080`
+// Dev: the API is on the same host as the page, port 8080 (works from a phone on the LAN).
+// Production: same origin (""), because Cloudflare Pages forwards /api/* to the API; set VITE_API_URL only to point elsewhere.
+const BASE: string = import.meta.env.VITE_API_URL ?? (import.meta.env.PROD ? '' : `${location.protocol}//${location.hostname}:8080`)
 
 export class ApiError extends Error {
   status: number

@@ -3,7 +3,7 @@ import { styled } from 'styled-system/jsx'
 import { useAuth } from '../../app/AuthContext'
 import { ACCENTS, CURRENCIES, type AppIcon, type Language, type Theme } from '../../lib/types'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
-import { ChoiceGroup, Chip, Field, IconSelect, Input, Muted, NativeSelect } from '../../components/ui'
+import { Chip, Segmented, Field, IconSelect, Input, Muted, NativeSelect } from '../../components/ui'
 
 export function AppearanceSection() {
   const { t } = useTranslation()
@@ -12,11 +12,11 @@ export function AppearanceSection() {
   return (
     <styled.div display="flex" flexDirection="column" gap="5">
       <Field label={t('settings.theme')}>
-        <ChoiceGroup<Theme> label={t('settings.theme')} value={s.theme} onChange={(theme) => void saveSettings({ theme })}
+        <Segmented<Theme> label={t('settings.theme')} value={s.theme} onChange={(theme) => void saveSettings({ theme })}
           options={[{ value: 'light', label: t('settings.themeLight') }, { value: 'dark', label: t('settings.themeDark') }, { value: 'system', label: t('settings.themeSystem') }]} />
       </Field>
       <Field label={t('settings.language')}>
-        <ChoiceGroup<Language> label={t('settings.language')} value={s.language} onChange={(language) => void saveSettings({ language })}
+        <Segmented<Language> label={t('settings.language')} value={s.language} onChange={(language) => void saveSettings({ language })}
           options={[{ value: 'pt-BR', label: 'Português' }, { value: 'en', label: 'English' }]} />
       </Field>
       <Field label={t('settings.accent')}>
@@ -30,7 +30,7 @@ export function AppearanceSection() {
         </styled.div>
       </Field>
       <Field label={t('settings.appIcon')} hint={t('settings.appIconHelp')}>
-        <ChoiceGroup<AppIcon> label={t('settings.appIcon')} value={s.appIcon} onChange={(appIcon) => void saveSettings({ appIcon })}
+        <Segmented<AppIcon> label={t('settings.appIcon')} value={s.appIcon} onChange={(appIcon) => void saveSettings({ appIcon })}
           options={[
             { value: 'light', label: t('settings.iconLight'), icon: <img src="/brand/icon-light-192.png" alt="" width={28} height={28} style={{ borderRadius: 6 }} /> },
             { value: 'dark', label: t('settings.iconDark'), icon: <img src="/brand/icon-dark-192.png" alt="" width={28} height={28} style={{ borderRadius: 6 }} /> },

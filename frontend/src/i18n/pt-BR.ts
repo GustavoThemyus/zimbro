@@ -58,7 +58,7 @@ const ptBR = {
   home: {
     greeting: 'Olá, {{name}}', today: 'Hoje', level: 'Nível', tokens: 'Tokens', toNext: '{{xp}} XP para o próximo nível',
     closingTitle: 'Fechamento do dia', closingDue: 'Seu fechamento está disponível.', closingLater: 'Disponível às {{time}}.',
-    closingStart: 'Fechar o dia',
+    closingStart: 'Fechar o dia', searchPlaceholder: 'Buscar no app', noResults: 'Nada encontrado.', settingsShortcut: 'Configurações', hideValues: 'Ocultar valores', showValues: 'Mostrar valores',
     rates: 'Cotações', ratesStale: 'Cotações desatualizadas (última leitura salva).', ratesEmpty: 'Cotações indisponíveis no momento.',
     modules: 'Seus módulos', recent: 'Atividade recente', recentEmpty: 'Nada por aqui ainda. Cada ação concluída aparece aqui.',
   },

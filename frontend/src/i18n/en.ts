@@ -60,7 +60,7 @@ const en: typeof ptBR = {
   home: {
     greeting: 'Hi, {{name}}', today: 'Today', level: 'Level', tokens: 'Tokens', toNext: '{{xp}} XP to next level',
     closingTitle: 'Daily close', closingDue: 'Your daily close is available.', closingLater: 'Available at {{time}}.',
-    closingStart: 'Close the day',
+    closingStart: 'Close the day', searchPlaceholder: 'Search the app', noResults: 'Nothing found.', settingsShortcut: 'Settings', hideValues: 'Hide values', showValues: 'Show values',
     rates: 'Exchange rates', ratesStale: 'Rates out of date (showing last saved reading).', ratesEmpty: 'Rates unavailable right now.',
     modules: 'Your modules', recent: 'Recent activity', recentEmpty: 'Nothing here yet. Every completed action shows up here.',
   },

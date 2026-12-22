@@ -62,7 +62,7 @@ export function AuthPage() {
       <styled.div w="full" maxW="350px" display="flex" flexDirection="column" gap="6">
         <styled.div display="flex" flexDirection="column" alignItems="center" gap="7" textAlign="center">
           <styled.div style={{ color: 'var(--accent)' }}><Monogram size={64} /></styled.div>
-          <styled.h1 fontFamily="mono" fontSize="28px" fontWeight="400" letterSpacing="-0.04em" lineHeight="1.1" color="gray.default">Zimbro</styled.h1>
+          <styled.h1 fontSize="28px" fontWeight="700" letterSpacing="-0.03em" lineHeight="1.1" color="gray.default">Zimbro</styled.h1>
         </styled.div>
         <styled.div display="flex" flexDirection="column" gap="5" mt="-3">
           <Muted textAlign="center">{reg ? t('auth.registerSubtitle') : t('auth.loginSubtitle')}</Muted>

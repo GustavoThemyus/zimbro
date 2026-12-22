@@ -15,7 +15,7 @@ export function Wordmark({ size = 40 }: { size?: number }) {
   return (
     <span role="img" aria-label="Zimbro" style={{ display: 'inline-flex', alignItems: 'flex-end', gap: size * 0.06, lineHeight: 1 }}>
       <Monogram size={size} />
-      <span aria-hidden style={{ fontFamily: 'var(--fonts-body)', fontWeight: 700, fontSize: size * 0.8, letterSpacing: '-0.035em', lineHeight: 1, paddingBottom: size * 0.04 }}>imbro</span>
+      <span aria-hidden style={{ fontFamily: 'var(--fonts-body)', fontWeight: 600, fontSize: size * 0.8, letterSpacing: '-0.035em', lineHeight: 1, paddingBottom: size * 0.04 }}>imbro</span>
     </span>
   )
 }

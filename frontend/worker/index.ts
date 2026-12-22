@@ -1,8 +1,9 @@
-// Cloudflare Pages Function: forwards /api/* to the Spring Boot API so the app and the API share one address.
+// Cloudflare Worker: forwards /api/* to the Spring Boot API so the app and the API share one address.
 // That keeps the refresh cookie first-party, which Safari/iOS requires (it blocks cookies between different sites).
-// Set API_ORIGIN (e.g. https://zimbro-api.onrender.com) in the Pages project settings.
+// Everything else is served from the static build (wrangler.jsonc: assets, single-page-app fallback).
+// API_ORIGIN (e.g. https://zimbro-api.onrender.com) is set in wrangler.jsonc.
 
-interface Env { API_ORIGIN?: string }
+interface Env { API_ORIGIN?: string; ASSETS?: { fetch(request: Request): Promise<Response> } }
 
 const json = (status: number, code: string, message: string) =>
   new Response(JSON.stringify({ code, message }), { status, headers: { 'Content-Type': 'application/json' } })
@@ -28,4 +29,12 @@ export const onRequest = async ({ request, env }: { request: Request; env: Env }
   } as RequestInit).catch(() => null)
   if (!upstream) return json(502, 'upstream_unreachable', 'The API did not answer')
   return new Response(upstream.body, upstream) // status, headers and every Set-Cookie pass through unchanged
+}
+
+export default {
+  fetch: (request: Request, env: Env): Promise<Response> => {
+    const { pathname } = new URL(request.url)
+    if (!pathname.startsWith('/api/') && env.ASSETS) return env.ASSETS.fetch(request)
+    return onRequest({ request, env })
+  },
 }

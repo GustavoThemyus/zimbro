@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
-import { Monogram } from '../Monogram'
+import { Wordmark } from '../Monogram'
 import { UserAvatar } from '../UserAvatar'
 import { useAuth } from '../../app/AuthContext'
 
@@ -68,7 +68,7 @@ export function Shell() {
     <styled.div minH="100dvh" color="gray.12">
       <styled.aside display={{ base: 'none', md: 'flex' }} position="fixed" top="0" left="0" bottom="0" w="240px" flexDirection="column"
         gap="6" p="5" borderRightWidth="1px" borderColor="hairline">
-        <styled.div px="3" py="1" color="gray.default"><Monogram size={34} title="Zimbro" /></styled.div>
+        <styled.div px="3" py="1" color="gray.default"><Wordmark size={30} /></styled.div>
         <styled.nav aria-label="Principal"><NavTabs side /></styled.nav>
         <styled.div mt="auto" display="flex" alignItems="center" gap="3" px="2">
           <UserAvatar name={me?.displayName ?? ''} src={photoUrl} size={36} />

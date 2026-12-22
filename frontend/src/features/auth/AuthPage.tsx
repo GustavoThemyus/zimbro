@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { useAuth } from '../../app/AuthContext'
 import { ApiError } from '../../lib/api'
-import { Monogram } from '../../components/Monogram'
+import { Wordmark } from '../../components/Monogram'
 import { Button, Card, Display, Field, Input, Muted, PasswordInput } from '../../components/ui'
 
 export function AuthPage() {
@@ -59,7 +59,7 @@ export function AuthPage() {
   return (
     <styled.main minH="100dvh" display="flex" alignItems="center" justifyContent="center" p="4" >
       <styled.div w="full" maxW="420px" display="flex" flexDirection="column" gap="6">
-        <styled.div display="flex" justifyContent="center" color="gray.default"><Monogram size={56} title="Zimbro" /></styled.div>
+        <styled.div display="flex" justifyContent="center" color="gray.default"><Wordmark size={52} /></styled.div>
         <Card>
           <Display>{reg ? t('auth.registerTitle') : t('auth.loginTitle')}</Display>
           <Muted mt="2" mb="6">{reg ? t('auth.registerSubtitle') : t('auth.loginSubtitle')}</Muted>

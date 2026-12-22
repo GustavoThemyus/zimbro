@@ -73,7 +73,7 @@ class FinanceIntegrationTest {
         acc = id(a);
         var c = api("GET", "/api/finance/categories", null);
         assertTrue(c.body().contains("Alimentação"), "default categories are seeded in the user's language");
-        var created = api("POST", "/api/finance/categories", "{\"name\":\"Mercado\",\"kind\":\"EXPENSE\",\"icon\":\"fork-knife\",\"monthlyLimit\":300,\"limitCurrency\":\"BRL\"}");
+        var created = api("POST", "/api/finance/categories", "{\"name\":\"Mercado\",\"kind\":\"EXPENSE\",\"icon\":\"fork-knife\",\"color\":\"#E8A33D\",\"monthlyLimit\":300,\"limitCurrency\":\"BRL\"}");
         assertEquals(201, created.statusCode(), created.body());
         cat = id(created);
         assertEquals(400, api("POST", "/api/finance/categories", "{\"name\":\"Z\",\"kind\":\"EXPENSE\",\"monthlyLimit\":-1,\"limitCurrency\":\"BRL\"}").statusCode());
@@ -102,6 +102,7 @@ class FinanceIntegrationTest {
         assertTrue(s.body().contains("\"streak\":1"), s.body());
         assertTrue(s.body().contains("\"spent\":120.50"), s.body());
         assertTrue(s.body().contains("\"monthExpense\":120.50"), s.body());
+        assertTrue(s.body().contains("\"spending\":[{\"categoryId\":\"" + cat + "\",\"name\":\"Mercado\",\"icon\":\"fork-knife\",\"color\":\"#e8a33d\",\"amount\":120.50}]"), s.body());
     }
 
     @Test @Order(5)

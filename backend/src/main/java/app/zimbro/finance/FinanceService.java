@@ -38,8 +38,8 @@ public class FinanceService {
     /* ---------------- DTOs ---------------- */
     public record Account(UUID id, String name, String kind, String currency, BigDecimal initialBalance, BigDecimal balance, boolean archived) {}
     public record AccountInput(String name, String kind, String currency, BigDecimal initialBalance) {}
-    public record Category(UUID id, String name, String kind, String icon, BigDecimal monthlyLimit, String limitCurrency) {}
-    public record CategoryInput(String name, String kind, String icon, BigDecimal monthlyLimit, String limitCurrency) {}
+    public record Category(UUID id, String name, String kind, String icon, String color, BigDecimal monthlyLimit, String limitCurrency) {}
+    public record CategoryInput(String name, String kind, String icon, String color, BigDecimal monthlyLimit, String limitCurrency) {}
     public record Tx(UUID id, UUID accountId, UUID categoryId, String kind, BigDecimal amount, String currency, String date, String note) {}
     public record TxInput(UUID accountId, UUID categoryId, String kind, BigDecimal amount, String date, String note) {}
     public record Goal(UUID id, String name, String currency, BigDecimal target, BigDecimal saved, String deadline, String completedOn) {}
@@ -49,8 +49,9 @@ public class FinanceService {
     public record Reward(int tokens, int xp) {}
     public record TxResult(Tx tx, Reward reward) {}
     public record BudgetLine(UUID categoryId, String name, String icon, BigDecimal limit, String currency, BigDecimal spent) {}
+    public record Slice(UUID categoryId, String name, String icon, String color, BigDecimal amount) {}
     public record Summary(String today, String month, String primaryCurrency, BigDecimal totalBalance, BigDecimal monthIncome, BigDecimal monthExpense,
-                          int streak, boolean ratesMissing, List<Account> accounts, List<BudgetLine> budgets, List<Goal> goals) {}
+                          int streak, boolean ratesMissing, List<Account> accounts, List<BudgetLine> budgets, List<Goal> goals, List<Slice> spending) {}
     public record ImportRow(String date, String description, BigDecimal amount, String kind, String hash, boolean duplicate) {}
     public record ImportItem(String date, String description, BigDecimal amount, String kind, String hash, UUID categoryId) {}
 
@@ -140,8 +141,8 @@ public class FinanceService {
     @Transactional
     public List<Category> categories(UUID userId) {
         ensureSeeded(userId);
-        return jdbc.query("select id, name, kind, icon, monthly_limit, limit_currency from finance_categories where user_id = ? and not archived order by kind desc, name",
-            (rs, i) -> new Category((UUID) rs.getObject("id"), rs.getString("name"), rs.getString("kind"), rs.getString("icon"), rs.getBigDecimal("monthly_limit"), rs.getString("limit_currency")), userId);
+        return jdbc.query("select id, name, kind, icon, color, monthly_limit, limit_currency from finance_categories where user_id = ? and not archived order by kind desc, name",
+            (rs, i) -> new Category((UUID) rs.getObject("id"), rs.getString("name"), rs.getString("kind"), rs.getString("icon"), rs.getString("color"), rs.getBigDecimal("monthly_limit"), rs.getString("limit_currency")), userId);
     }
 
     void ensureSeeded(UUID userId) {
@@ -149,13 +150,13 @@ public class FinanceService {
         if (n != null && n > 0) return;
         boolean pt = s(userId).getLanguage().startsWith("pt");
         String[][] defs = {
-            {"EXPENSE", "house", pt ? "Moradia" : "Housing"}, {"EXPENSE", "fork-knife", pt ? "Alimentação" : "Food"},
-            {"EXPENSE", "car", pt ? "Transporte" : "Transport"}, {"EXPENSE", "heartbeat", pt ? "Saúde" : "Health"},
-            {"EXPENSE", "film-strip", pt ? "Lazer" : "Leisure"}, {"EXPENSE", "graduation-cap", pt ? "Estudos" : "Education"},
-            {"EXPENSE", "tag", pt ? "Outros" : "Other"},
-            {"INCOME", "briefcase", pt ? "Salário" : "Salary"}, {"INCOME", "tag", pt ? "Outras receitas" : "Other income"},
+            {"EXPENSE", "house", pt ? "Moradia" : "Housing", "#6c8ebf"}, {"EXPENSE", "fork-knife", pt ? "Alimentação" : "Food", "#e8a33d"},
+            {"EXPENSE", "car", pt ? "Transporte" : "Transport", "#9b7fd1"}, {"EXPENSE", "heartbeat", pt ? "Saúde" : "Health", "#e0607e"},
+            {"EXPENSE", "film-strip", pt ? "Lazer" : "Leisure", "#4fb3a9"}, {"EXPENSE", "graduation-cap", pt ? "Estudos" : "Education", "#d9d36a"},
+            {"EXPENSE", "tag", pt ? "Outros" : "Other", "#8a8380"},
+            {"INCOME", "briefcase", pt ? "Salário" : "Salary", "#7fc46b"}, {"INCOME", "tag", pt ? "Outras receitas" : "Other income", "#5bb5d6"},
         };
-        for (String[] d : defs) jdbc.update("insert into finance_categories (user_id, name, kind, icon) values (?,?,?,?)", userId, d[2], d[0], d[1]);
+        for (String[] d : defs) jdbc.update("insert into finance_categories (user_id, name, kind, icon, color) values (?,?,?,?,?)", userId, d[2], d[0], d[1], d[3]);
     }
 
     private void checkLimit(CategoryInput in) {
@@ -166,8 +167,8 @@ public class FinanceService {
     public Category createCategory(UUID userId, CategoryInput in) {
         checkLimit(in);
         boolean limited = in.monthlyLimit() != null && "EXPENSE".equals(kind2(in.kind()));
-        UUID id = jdbc.queryForObject("insert into finance_categories (user_id, name, kind, icon, monthly_limit, limit_currency) values (?,?,?,?,?,?) returning id",
-            UUID.class, userId, name(in.name(), 60), kind2(in.kind()), icon(in.icon()), limited ? money(in.monthlyLimit()) : null, limited ? in.limitCurrency() : null);
+        UUID id = jdbc.queryForObject("insert into finance_categories (user_id, name, kind, icon, color, monthly_limit, limit_currency) values (?,?,?,?,?,?,?) returning id",
+            UUID.class, userId, name(in.name(), 60), kind2(in.kind()), icon(in.icon()), color(in.color()), limited ? money(in.monthlyLimit()) : null, limited ? in.limitCurrency() : null);
         return categories(userId).stream().filter((c) -> c.id().equals(id)).findFirst().orElseThrow();
     }
 
@@ -176,8 +177,8 @@ public class FinanceService {
         owns("finance_categories", id, userId);
         checkLimit(in);
         boolean limited = in.monthlyLimit() != null && "EXPENSE".equals(kind2(in.kind()));
-        jdbc.update("update finance_categories set name = ?, kind = ?, icon = ?, monthly_limit = ?, limit_currency = ? where id = ?",
-            name(in.name(), 60), in.kind(), icon(in.icon()), limited ? money(in.monthlyLimit()) : null, limited ? in.limitCurrency() : null, id);
+        jdbc.update("update finance_categories set name = ?, kind = ?, icon = ?, color = ?, monthly_limit = ?, limit_currency = ? where id = ?",
+            name(in.name(), 60), in.kind(), icon(in.icon()), color(in.color()), limited ? money(in.monthlyLimit()) : null, limited ? in.limitCurrency() : null, id);
         return categories(userId).stream().filter((c) -> c.id().equals(id)).findFirst().orElseThrow();
     }
 
@@ -188,6 +189,7 @@ public class FinanceService {
     }
 
     private static String icon(String i) { return i == null || !i.matches("[a-z-]{2,30}") ? "tag" : i; }
+    private static String color(String c) { return c == null || !c.matches("#[0-9a-fA-F]{6}") ? "#8a8380" : c.toLowerCase(); }
 
     /* ---------------- transactions ---------------- */
     private static Tx tx(java.sql.ResultSet rs) throws java.sql.SQLException {
@@ -404,13 +406,28 @@ public class FinanceService {
             if (c == null) { missing[0] = true; continue; }
             if ("INCOME".equals(r[0])) income = income.add(c); else expense = expense.add(c);
         }
+        Map<UUID, BigDecimal> bySlice = new LinkedHashMap<>();
+        var catRows = jdbc.query("select t.category_id, t.amount, a.currency from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? and t.kind = 'EXPENSE' and t.occurred_on between ? and ?",
+            (rs, i) -> new Object[]{rs.getObject(1), rs.getBigDecimal(2), rs.getString(3)}, userId, Date.valueOf(ym.atDay(1)), Date.valueOf(ym.atEndOfMonth()));
+        UUID NONE = new UUID(0, 0);
+        for (Object[] r : catRows) {
+            BigDecimal c = conv((BigDecimal) r[1], (String) r[2], primary, rates);
+            if (c != null) bySlice.merge(r[0] == null ? NONE : (UUID) r[0], c, BigDecimal::add);
+        }
+        List<Category> allCats = categories(userId);
+        List<Slice> spending = new ArrayList<>();
+        bySlice.forEach((id, amt) -> {
+            Category c = allCats.stream().filter((x) -> x.id().equals(id)).findFirst().orElse(null);
+            spending.add(new Slice(id.equals(NONE) || c == null ? null : id, c == null ? "" : c.name(), c == null ? "tag" : c.icon(), c == null ? "#8a8380" : c.color(), amt.setScale(2, RoundingMode.HALF_EVEN)));
+        });
+        spending.sort((x, y) -> y.amount().compareTo(x.amount()));
         List<BudgetLine> budgets = new ArrayList<>();
         for (Category c : categories(userId)) {
             if (c.monthlyLimit() == null) continue;
             budgets.add(new BudgetLine(c.id(), c.name(), c.icon(), c.monthlyLimit(), c.limitCurrency(), spentInMonth(userId, c.id(), ym, c.limitCurrency(), rates, missing)));
         }
         return new Summary(today.toString(), ym.toString(), primary, total.setScale(2, RoundingMode.HALF_EVEN), income.setScale(2, RoundingMode.HALF_EVEN),
-            expense.setScale(2, RoundingMode.HALF_EVEN), streak(userId, today), missing[0], accounts, budgets, goals(userId));
+            expense.setScale(2, RoundingMode.HALF_EVEN), streak(userId, today), missing[0], accounts, budgets, goals(userId), spending);
     }
 
     /** Rewards each category that stayed under its limit in the previous month (once), only if that month had entries. */

@@ -44,15 +44,15 @@ function NavTabs({ side }: { side?: boolean }) {
   }, [active])
 
   return (
-    <styled.div ref={box} position="relative" display="flex" flexDirection={side ? 'column' : 'row'} gap={side ? '1' : '0.5'} role="presentation">
+    <styled.div ref={box} position="relative" display="flex" flexDirection={side ? 'column' : 'row'} gap={side ? '1' : '0.5'} w={side ? 'auto' : 'full'} role="presentation">
       {rect && (
         <styled.span className="glass glass-tab" aria-hidden position="absolute" top="0" left="0" borderRadius="pill" pointerEvents="none"
           style={{ width: rect.w, height: rect.h, transform: `translate(${rect.x}px, ${rect.y}px)`, transition: ready ? 'transform .2s cubic-bezier(0.4,0,0.2,1), width .2s cubic-bezier(0.4,0,0.2,1), height .2s cubic-bezier(0.4,0,0.2,1)' : 'none' }} />
       )}
       {items.map(({ to, key, icon: Icon }, i) => (
-        <Link key={to} to={to} ref={(el) => { refs.current[i] = el }} aria-current={i === active ? 'page' : undefined} style={{ textDecoration: 'none', position: 'relative' }}>
+        <Link key={to} to={to} ref={(el) => { refs.current[i] = el }} aria-current={i === active ? 'page' : undefined} style={{ textDecoration: 'none', position: 'relative', flex: side ? undefined : 1, minWidth: 0 }}>
           <styled.span display="flex" flexDirection={side ? 'row' : 'column'} alignItems="center" justifyContent={side ? 'flex-start' : 'center'}
-            gap={side ? '3' : '2px'} minH="44px" minW={side ? 'auto' : '60px'} px={side ? '4' : '2'} borderRadius="pill"
+            gap={side ? '3' : '4px'} minH={side ? '44px' : '56px'} w="full" px={side ? '4' : '2'} borderRadius="pill"
             fontSize={side ? 'sm' : '11px'} color={i === active ? 'gray.default' : 'muted'} transition="color .15s" _hover={{ color: 'gray.default' }}>
             <Icon size={22} weight={i === active ? 'regular' : 'light'} aria-hidden />{t(`nav.${key}`)}
           </styled.span>
@@ -76,13 +76,13 @@ export function Shell() {
         </styled.div>
       </styled.aside>
 
-      <styled.main ml={{ base: '0', md: '240px' }} px={{ base: '4', md: '8' }} pt={{ base: '4', md: '8' }}
-        pb={{ base: 'calc(112px + env(safe-area-inset-bottom))', md: '10' }} maxW="1200px">
+      <styled.main ml={{ base: '0', md: '240px' }} px={{ base: '4', md: '8' }} pt={{ base: 'calc(16px + env(safe-area-inset-top))', md: '8' }}
+        pb={{ base: 'calc(120px + env(safe-area-inset-bottom))', md: '10' }} maxW="1200px">
         <Outlet />
       </styled.main>
 
-      <styled.nav aria-label="Principal" className="glass glass-bar" display={{ base: 'flex', md: 'none' }} position="fixed" left="50%" p="1.5"
-        borderRadius="pill" zIndex="10" style={{ bottom: 'calc(12px + env(safe-area-inset-bottom))', transform: 'translateX(-50%)' }}>
+      <styled.nav aria-label="Principal" className="glass glass-bar" display={{ base: 'flex', md: 'none' }} position="fixed" p="1.5"
+        borderRadius="pill" zIndex="10" style={{ left: 16, right: 16, bottom: 'max(16px, calc(env(safe-area-inset-bottom) - 12px))' }}>
         <NavTabs />
       </styled.nav>
     </styled.div>

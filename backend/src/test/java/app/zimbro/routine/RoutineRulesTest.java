@@ -1,0 +1,88 @@
+package app.zimbro.routine;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
+class RoutineRulesTest {
+    // 2026-03-02 is a Monday
+    static final LocalDate MON = LocalDate.of(2026, 3, 2);
+
+    @Test void weekdayMaskStartsOnMonday() {
+        assertTrue(RoutineRules.scheduled("WEEKDAYS", "1111100", MON));
+        assertTrue(RoutineRules.scheduled("WEEKDAYS", "1111100", MON.plusDays(4)));
+        assertFalse(RoutineRules.scheduled("WEEKDAYS", "1111100", MON.plusDays(5)));
+        assertTrue(RoutineRules.scheduled("DAILY", "0000000", MON.plusDays(6)));
+    }
+
+    @Test void dailyStreakCountsDoneAndIgnoresOpenToday() {
+        Map<LocalDate, String> logs = new HashMap<>();
+        for (int i = 1; i <= 3; i++) logs.put(MON.plusDays(5).minusDays(i), "DONE");
+        LocalDate today = MON.plusDays(5);
+        assertEquals(3, RoutineRules.streak("DAILY", "1111111", 3, logs, Set.of(), today, MON.minusDays(30)), "today still open does not break");
+        logs.put(today, "DONE");
+        assertEquals(4, RoutineRules.streak("DAILY", "1111111", 3, logs, Set.of(), today, MON.minusDays(30)));
+    }
+
+    @Test void missedDayBreaksButWildcardAndExcusedDoNot() {
+        LocalDate today = MON.plusDays(4);
+        Map<LocalDate, String> logs = new HashMap<>();
+        logs.put(today.minusDays(1), "DONE");
+        logs.put(today.minusDays(3), "DONE");
+        assertEquals(1, RoutineRules.streak("DAILY", "1111111", 3, logs, Set.of(), today, MON.minusDays(30)), "day -2 missed");
+        logs.put(today.minusDays(2), "SKIP");
+        assertEquals(2, RoutineRules.streak("DAILY", "1111111", 3, logs, Set.of(), today, MON.minusDays(30)), "wildcard keeps the streak alive without adding");
+        logs.remove(today.minusDays(2));
+        assertEquals(2, RoutineRules.streak("DAILY", "1111111", 3, logs, Set.of(today.minusDays(2)), today, MON.minusDays(30)), "excused day too");
+    }
+
+    @Test void unscheduledDaysAreIgnored() {
+        LocalDate fri = MON.plusDays(4), monNext = MON.plusDays(7);
+        Map<LocalDate, String> logs = Map.of(fri, "DONE", monNext, "DONE");
+        assertEquals(2, RoutineRules.streak("WEEKDAYS", "1111100", 3, logs, Set.of(), monNext, MON.minusDays(10)), "weekend between is not required");
+    }
+
+    @Test void streakNeverLooksBeforeCreation() {
+        assertEquals(0, RoutineRules.streak("DAILY", "1111111", 3, Map.of(), Set.of(), MON, MON));
+    }
+
+    @Test void timesPerWeekStreakCountsWeeks() {
+        LocalDate today = MON.plusDays(9); // Wednesday of the next week
+        Map<LocalDate, String> logs = new HashMap<>();
+        logs.put(MON, "DONE"); logs.put(MON.plusDays(2), "DONE"); logs.put(MON.plusDays(4), "DONE"); // last week met (3)
+        assertEquals(1, RoutineRules.streak("TIMES_PER_WEEK", "1111111", 3, logs, Set.of(), today, MON.minusDays(10)), "current week still in progress does not break");
+        logs.remove(MON.plusDays(4));
+        assertEquals(0, RoutineRules.streak("TIMES_PER_WEEK", "1111111", 3, logs, Set.of(), today, MON.minusDays(10)));
+    }
+
+    @Test void milestones() {
+        assertTrue(RoutineRules.streakMilestone("DAILY", 7));
+        assertFalse(RoutineRules.streakMilestone("DAILY", 8));
+        assertTrue(RoutineRules.streakMilestone("TIMES_PER_WEEK", 4));
+        assertFalse(RoutineRules.streakMilestone("TIMES_PER_WEEK", 7));
+    }
+
+    @Test void weekMetRequiresEveryScheduledDayCovered() {
+        Map<LocalDate, String> logs = new HashMap<>();
+        for (int k = 0; k < 5; k++) logs.put(MON.plusDays(k), "DONE");
+        assertTrue(RoutineRules.weekMet("WEEKDAYS", "1111100", 3, logs, Set.of(), MON, MON.minusDays(5)));
+        logs.remove(MON.plusDays(2));
+        assertFalse(RoutineRules.weekMet("WEEKDAYS", "1111100", 3, logs, Set.of(), MON, MON.minusDays(5)));
+        assertTrue(RoutineRules.weekMet("WEEKDAYS", "1111100", 3, logs, Set.of(MON.plusDays(2)), MON, MON.minusDays(5)));
+    }
+
+    @Test void weekMetIgnoresDaysBeforeCreation() {
+        assertTrue(RoutineRules.weekMet("DAILY", "1111111", 3, Map.of(MON.plusDays(5), "DONE", MON.plusDays(6), "DONE"), Set.of(), MON, MON.plusDays(5)));
+        assertFalse(RoutineRules.appliesToWeek(MON, MON.plusDays(7)));
+    }
+
+    @Test void taskRewardsGrowWithPriorityAndOnTime() {
+        assertTrue(RoutineRules.taskTokens("HIGH", false) > RoutineRules.taskTokens("NORMAL", false));
+        assertTrue(RoutineRules.taskTokens("NORMAL", false) > RoutineRules.taskTokens("LOW", false));
+        assertTrue(RoutineRules.taskXp("LOW", true) > RoutineRules.taskXp("LOW", false));
+    }
+}

@@ -1,0 +1,187 @@
+package app.zimbro.routine;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpRequest.BodyPublishers;
+import java.net.http.HttpResponse;
+import java.net.http.HttpResponse.BodyHandlers;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+
+@Testcontainers
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+class RoutineIntegrationTest {
+
+    @Container @ServiceConnection
+    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine");
+
+    @LocalServerPort int port;
+    @Autowired JdbcTemplate jdbc;
+    @Autowired RoutineService routine;
+    static final HttpClient http = HttpClient.newHttpClient();
+    static String access, other;
+    static String habit, habit2, task;
+
+    HttpResponse<String> send(String method, String path, String body, String... headers) throws Exception {
+        var b = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+                .method(method, body == null ? BodyPublishers.noBody() : BodyPublishers.ofString(body));
+        for (int i = 0; i < headers.length; i += 2) b.header(headers[i], headers[i + 1]);
+        return http.send(b.build(), BodyHandlers.ofString());
+    }
+    HttpResponse<String> api(String method, String path, String body) throws Exception { return as(access, method, path, body); }
+    HttpResponse<String> as(String token, String method, String path, String body) throws Exception {
+        return send(method, path, body, "Authorization", "Bearer " + token, "Content-Type", "application/json");
+    }
+    static String first(String s, String regex) {
+        Matcher m = Pattern.compile(regex).matcher(s);
+        assertTrue(m.find(), "no match for " + regex + " in " + s);
+        return m.group(1);
+    }
+    String id(HttpResponse<String> r) { return first(r.body(), "\"id\"\\s*:\\s*\"([^\"]*)\""); }
+    long tokens() { return jdbc.queryForObject("select tokens from gamification_profile where user_id = (select id from users where email = 'rot@example.com')", Long.class); }
+    String today() throws Exception { return first(api("GET", "/api/day", null).body(), "\"today\"\\s*:\\s*\"([^\"]*)\""); }
+    String register(String email) throws Exception {
+        var r = send("POST", "/api/auth/register", "{\"email\":\"" + email + "\",\"password\":\"senha-forte-1\",\"displayName\":\"R\",\"language\":\"pt-BR\"}", "Content-Type", "application/json");
+        assertEquals(200, r.statusCode(), r.body());
+        return first(r.body(), "\"accessToken\"\\s*:\\s*\"([^\"]*)\"");
+    }
+
+    @Test @Order(1)
+    void setUpAndValidation() throws Exception {
+        access = register("rot@example.com");
+        other = register("rot-other@example.com");
+        assertEquals(400, api("POST", "/api/routine/habits", "{\"name\":\" \",\"frequency\":\"DAILY\"}").statusCode());
+        assertEquals(400, api("POST", "/api/routine/habits", "{\"name\":\"X\",\"frequency\":\"MONTHLY\"}").statusCode());
+        assertEquals(400, api("POST", "/api/routine/habits", "{\"name\":\"X\",\"frequency\":\"WEEKDAYS\",\"weekdays\":\"0000000\"}").statusCode());
+        assertEquals(400, api("POST", "/api/routine/habits", "{\"name\":\"X\",\"frequency\":\"TIMES_PER_WEEK\",\"timesPerWeek\":9}").statusCode());
+        var h = api("POST", "/api/routine/habits", "{\"name\":\"Ler\",\"icon\":\"book\",\"color\":\"#E8A33D\",\"frequency\":\"DAILY\"}");
+        assertEquals(201, h.statusCode(), h.body());
+        assertTrue(h.body().contains("\"color\":\"#e8a33d\""), h.body());
+        habit = id(h);
+        habit2 = id(api("POST", "/api/routine/habits", "{\"name\":\"Alongar\",\"frequency\":\"DAILY\"}"));
+    }
+
+    @Test @Order(2)
+    void checkRewardsOncePerHabitAndDayAndCanBeUndone() throws Exception {
+        long t0 = tokens();
+        String d = today();
+        var r1 = api("POST", "/api/routine/habits/" + habit + "/check", "{\"day\":\"" + d + "\",\"status\":\"DONE\"}");
+        assertEquals(200, r1.statusCode(), r1.body());
+        assertTrue(first(r1.body(), "\"tokens\":(\\d+)").compareTo("0") > 0, r1.body());
+        long t1 = tokens();
+        assertTrue(t1 > t0);
+        api("POST", "/api/routine/habits/" + habit + "/check", "{\"day\":\"" + d + "\",\"status\":\"NONE\"}");
+        var again = api("POST", "/api/routine/habits/" + habit + "/check", "{\"day\":\"" + d + "\",\"status\":\"DONE\"}");
+        assertTrue(again.body().contains("\"tokens\":0"), "uncheck and check again pays nothing: " + again.body());
+        assertEquals(t1, tokens());
+        assertEquals(400, api("POST", "/api/routine/habits/" + habit + "/check", "{\"day\":\"2999-01-01\",\"status\":\"DONE\"}").statusCode(), "future");
+        assertEquals(400, api("POST", "/api/routine/habits/" + habit + "/check", "{\"day\":\"2000-01-01\",\"status\":\"DONE\"}").statusCode(), "too old");
+        assertEquals(400, api("POST", "/api/routine/habits/" + habit + "/check", "{\"day\":\"" + d + "\",\"status\":\"MAYBE\"}").statusCode());
+    }
+
+    @Test @Order(3)
+    void overviewShowsStreakAndWeek() throws Exception {
+        var o = api("GET", "/api/routine/overview", null);
+        assertEquals(200, o.statusCode(), o.body());
+        assertTrue(o.body().contains("\"streak\":1"), o.body());
+        assertTrue(o.body().contains("\"status\":\"DONE\""), o.body());
+    }
+
+    @Test @Order(4)
+    void wildcardsAreLimitedPerMonth() throws Exception {
+        assertEquals(400, api("PUT", "/api/routine/settings", "{\"wildcardsPerMonth\":99}").statusCode());
+        assertEquals(200, api("PUT", "/api/routine/settings", "{\"wildcardsPerMonth\":1}").statusCode());
+        String d = today();
+        var skip = api("POST", "/api/routine/habits/" + habit2 + "/check", "{\"day\":\"" + d + "\",\"status\":\"SKIP\"}");
+        assertEquals(200, skip.statusCode(), skip.body());
+        long t = tokens();
+        assertTrue(skip.body().contains("\"tokens\":0"), "a wildcard pays nothing: " + skip.body());
+        assertEquals(t, tokens());
+        String yesterday = LocalDate.parse(d).minusDays(1).toString();
+        var second = api("POST", "/api/routine/habits/" + habit2 + "/check", "{\"day\":\"" + yesterday + "\",\"status\":\"SKIP\"}");
+        // yesterday may belong to the previous month at the month boundary; only assert the limit when same month
+        if (yesterday.substring(0, 7).equals(d.substring(0, 7))) assertEquals(409, second.statusCode(), second.body());
+        // switching today's wildcard to done frees it again
+        assertEquals(200, api("POST", "/api/routine/habits/" + habit2 + "/check", "{\"day\":\"" + d + "\",\"status\":\"DONE\"}").statusCode());
+        assertEquals(200, api("PUT", "/api/routine/settings", "{\"wildcardsPerMonth\":3}").statusCode());
+    }
+
+    @Test @Order(5)
+    void tasksRewardOnceAndOverdueIsFlagged() throws Exception {
+        assertEquals(400, api("POST", "/api/routine/tasks", "{\"title\":\" \"}").statusCode());
+        assertEquals(400, api("POST", "/api/routine/tasks", "{\"title\":\"x\",\"priority\":\"URGENT\"}").statusCode());
+        assertEquals(400, api("POST", "/api/routine/tasks", "{\"title\":\"x\",\"dueOn\":\"banana\"}").statusCode());
+        var t = api("POST", "/api/routine/tasks", "{\"title\":\"Pagar conta\",\"priority\":\"HIGH\",\"dueOn\":\"" + today() + "\"}");
+        assertEquals(201, t.statusCode(), t.body());
+        task = id(t);
+        var late = api("POST", "/api/routine/tasks", "{\"title\":\"Atrasada\",\"dueOn\":\"2020-01-01\"}");
+        assertTrue(late.body().contains("\"overdue\":true"), late.body());
+        long t0 = tokens();
+        var done = api("POST", "/api/routine/tasks/" + task + "/complete", null);
+        assertEquals(200, done.statusCode(), done.body());
+        long t1 = tokens();
+        assertTrue(t1 > t0, "task reward");
+        api("POST", "/api/routine/tasks/" + task + "/reopen", null);
+        api("POST", "/api/routine/tasks/" + task + "/complete", null);
+        assertEquals(t1, tokens(), "reopen + complete again pays nothing");
+    }
+
+    @Test @Order(6)
+    void overdueTasksPenalizeSlowlyOncePerDay() throws Exception {
+        long before = tokens();
+        routine.applyTaskPenalties(Instant.now());
+        long after = tokens();
+        assertTrue(after <= before);
+        routine.applyTaskPenalties(Instant.now());
+        assertEquals(after, tokens(), "second run on the same day does nothing");
+    }
+
+    @Test @Order(7)
+    void closingAsksAboutPendingHabitsAndMarksThemDone() throws Exception {
+        String d = today();
+        var habit3 = id(api("POST", "/api/routine/habits", "{\"name\":\"Meditar\",\"frequency\":\"DAILY\"}"));
+        // force closing time: make "today" closable by asking pending with the day already due is time dependent, so use the previous day
+        String y = LocalDate.parse(d).minusDays(1).toString();
+        jdbc.update("update routine_habits set created_on = ? where id = ?::uuid", java.sql.Date.valueOf(y), habit3);
+        jdbc.update("update users set created_at = now() - interval '5 days' where email = 'rot@example.com'");
+        api("GET", "/api/closing/pending", null); // seeds the default questions
+        jdbc.update("update closing_questions set created_at = now() - interval '5 days' where user_id = (select id from users where email = 'rot@example.com')");
+        var p = api("GET", "/api/closing/pending", null);
+        assertEquals(200, p.statusCode(), p.body());
+        assertTrue(p.body().contains("Você fez: Meditar?"), p.body());
+        var ans = api("POST", "/api/closing/submit", "{\"day\":\"" + y + "\",\"topic\":\"ROUTINE\",\"answers\":[{\"questionId\":\"" + habit3 + "\",\"value\":\"yes\"}]}");
+        assertEquals(200, ans.statusCode(), ans.body());
+        Integer n = jdbc.queryForObject("select count(*) from routine_habit_logs where habit_id = ?::uuid and day = ?", Integer.class, habit3, java.sql.Date.valueOf(y));
+        assertEquals(1, n);
+    }
+
+    @Test @Order(8)
+    void otherUserCannotTouchMyData() throws Exception {
+        assertEquals(404, as(other, "POST", "/api/routine/habits/" + habit + "/check", "{\"day\":\"" + today() + "\",\"status\":\"DONE\"}").statusCode());
+        assertEquals(404, as(other, "PUT", "/api/routine/habits/" + habit, "{\"name\":\"x\",\"frequency\":\"DAILY\"}").statusCode());
+        assertEquals(404, as(other, "DELETE", "/api/routine/habits/" + habit, null).statusCode());
+        assertEquals(404, as(other, "POST", "/api/routine/tasks/" + task + "/complete", null).statusCode());
+        assertEquals(404, as(other, "DELETE", "/api/routine/tasks/" + task, null).statusCode());
+        assertFalse(as(other, "GET", "/api/routine/overview", null).body().contains("Ler"));
+        assertEquals(204, api("DELETE", "/api/routine/habits/" + habit2, null).statusCode());
+    }
+}

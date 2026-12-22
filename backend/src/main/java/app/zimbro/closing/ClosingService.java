@@ -3,6 +3,7 @@ package app.zimbro.closing;
 import app.zimbro.calendar.DayCalendar;
 import app.zimbro.config.ApiException;
 import app.zimbro.gamification.GamificationService;
+import app.zimbro.routine.RoutineService;
 import app.zimbro.settings.UserSettings;
 import app.zimbro.settings.UserSettingsRepository;
 import java.math.BigDecimal;
@@ -21,9 +22,10 @@ public class ClosingService {
     private final JdbcTemplate jdbc;
     private final UserSettingsRepository settings;
     private final GamificationService gamification;
+    private final RoutineService routine;
 
-    public ClosingService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification) {
-        this.jdbc = jdbc; this.settings = settings; this.gamification = gamification;
+    public ClosingService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, RoutineService routine) {
+        this.jdbc = jdbc; this.settings = settings; this.gamification = gamification; this.routine = routine;
     }
 
     /* ---------------- DTOs ---------------- */
@@ -170,7 +172,13 @@ public class ClosingService {
                 LocalDate from = firstDay.getOrDefault(t.name(), d);
                 if (d.isBefore(from)) continue;
                 if (done.contains(d + "|" + t.name())) continue;
-                topics.add(new TopicPending(t.name(), qs.stream().map(q -> new QuestionView(q.id(), q.prompt(), q.type(), q.choices())).toList()));
+                List<QuestionView> views = new ArrayList<>(qs.stream().map(q -> new QuestionView(q.id(), q.prompt(), q.type(), q.choices())).toList());
+                if (t == Topic.ROUTINE) {
+                    // each habit not yet checked in that day becomes its own yes/no question
+                    boolean en = "en".equals(s.getLanguage());
+                    for (var h : routine.pendingHabits(userId, d)) views.add(new QuestionView(h.habitId(), (en ? "Did you do: " : "Você fez: ") + h.name() + "?", "YESNO", List.of()));
+                }
+                topics.add(new TopicPending(t.name(), views));
             }
             if (!topics.isEmpty()) out.add(new DayPending(d.toString(), d.equals(today), DayCalendar.overdueDays(d, today), topics));
         }
@@ -189,11 +197,18 @@ public class ClosingService {
         var defs = new HashMap<UUID, QuestionDef>();
         for (var q : jdbc.query("select * from closing_questions where user_id = ? and topic = ? and active", this::map, userId, topicName)) defs.put(q.id(), q);
         Map<UUID, String> given = new HashMap<>();
+        Map<UUID, String> habitAnswers = new HashMap<>();
+        Set<UUID> habitIds = new HashSet<>();
+        if (topic == Topic.ROUTINE) for (var h : routine.pendingHabits(userId, day)) habitIds.add(h.habitId());
         for (var a : answers == null ? List.<Answer>of() : answers) {
+            if (a.questionId() != null && habitIds.contains(a.questionId())) { habitAnswers.put(a.questionId(), ClosingRules.normalize("YESNO", List.of(), a.value())); continue; }
             if (a.questionId() == null || !defs.containsKey(a.questionId())) throw ApiException.badRequest("validation", "Unknown question");
             given.put(a.questionId(), a.value());
         }
         int positives = 0;
+        for (var e : habitAnswers.entrySet()) {
+            if ("yes".equals(e.getValue())) { positives++; routine.markDoneFromClosing(userId, e.getKey(), day); }
+        }
         for (var q : defs.values()) {
             String v = ClosingRules.normalize(q.type(), q.choices(), given.get(q.id()));
             boolean pos = ClosingRules.isPositive(q.positiveRule(), q.threshold(), q.positiveValues(), v);

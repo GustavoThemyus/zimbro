@@ -1,0 +1,358 @@
+package app.zimbro.routine;
+
+import app.zimbro.calendar.DayCalendar;
+import app.zimbro.config.ApiException;
+import app.zimbro.gamification.GamificationService;
+import app.zimbro.gamification.Module;
+import app.zimbro.settings.UserSettings;
+import app.zimbro.settings.UserSettingsRepository;
+import java.sql.Date;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.util.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class RoutineService {
+    static final int MAX_HABIT_REWARDS_PER_DAY = 5, MAX_TASK_REWARDS_PER_DAY = 5, BACKFILL_DAYS = 7;
+
+    private final JdbcTemplate jdbc;
+    private final UserSettingsRepository settings;
+    private final GamificationService gamification;
+
+    public RoutineService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification) {
+        this.jdbc = jdbc; this.settings = settings; this.gamification = gamification;
+    }
+
+    /* ---------------- DTOs ---------------- */
+    public record Habit(UUID id, String name, String icon, String color, String frequency, String weekdays, int timesPerWeek, boolean archived) {}
+    public record HabitInput(String name, String icon, String color, String frequency, String weekdays, Integer timesPerWeek, Boolean archived) {}
+    public record HabitToday(Habit habit, boolean scheduledToday, String status, int streak, int weekCount, int weekTarget) {}
+    public record DayCell(String day, int scheduled, int done, int skipped, boolean excused, boolean today) {}
+    public record Task(UUID id, String title, String notes, String priority, String dueOn, String doneOn, boolean overdue) {}
+    public record TaskInput(String title, String notes, String priority, String dueOn) {}
+    public record Wildcards(int limit, int used) {}
+    public record Reward(int tokens, int xp) {}
+    public record Overview(String today, String weekStart, List<HabitToday> habits, List<DayCell> week, List<Task> tasks, Wildcards wildcards, boolean excusedToday) {}
+    public record CheckResult(Reward reward, int streak) {}
+    public record Pending(UUID habitId, String name) {}
+
+    /* ---------------- helpers ---------------- */
+    private UserSettings s(UUID userId) { return settings.findById(userId).orElseThrow(() -> ApiException.notFound("no_settings", "No settings")); }
+    private LocalDate today(UUID userId, Instant now) { UserSettings u = s(userId); return DayCalendar.today(now, ZoneId.of(u.getTimezone()), u.getDayStartTime()); }
+    private static String name(String n, int max) {
+        if (n == null || n.isBlank() || n.trim().length() > max) throw ApiException.badRequest("validation", "Invalid name");
+        return n.trim();
+    }
+    private void owns(String table, UUID id, UUID userId) {
+        Integer n = jdbc.queryForObject("select count(*) from " + table + " where id = ? and user_id = ?", Integer.class, id, userId);
+        if (n == null || n == 0) throw ApiException.notFound("not_found", "Not found");
+    }
+    private static LocalDate date(String v, String field) {
+        try { return LocalDate.parse(v); } catch (Exception e) { throw ApiException.badRequest("validation", "Invalid " + field); }
+    }
+
+    /* ---------------- habits ---------------- */
+    private static Habit habit(java.sql.ResultSet rs) throws java.sql.SQLException {
+        return new Habit((UUID) rs.getObject("id"), rs.getString("name"), rs.getString("icon"), rs.getString("color"), rs.getString("frequency"),
+            rs.getString("weekdays"), rs.getInt("times_per_week"), rs.getBoolean("archived"));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Habit> habits(UUID userId) {
+        return jdbc.query("select * from routine_habits where user_id = ? order by archived, position, created_at", (rs, i) -> habit(rs), userId);
+    }
+
+    private void validate(HabitInput in) {
+        if (!Set.of("DAILY", "WEEKDAYS", "TIMES_PER_WEEK").contains(in.frequency())) throw ApiException.badRequest("validation", "Invalid frequency");
+        if (in.weekdays() != null && !in.weekdays().matches("[01]{7}")) throw ApiException.badRequest("validation", "Invalid weekdays");
+        if ("WEEKDAYS".equals(in.frequency()) && (in.weekdays() == null || !in.weekdays().contains("1"))) throw ApiException.badRequest("validation", "Pick at least one weekday");
+        if (in.timesPerWeek() != null && (in.timesPerWeek() < 1 || in.timesPerWeek() > 7)) throw ApiException.badRequest("validation", "Invalid times per week");
+    }
+    private static String color(String c) { return c == null || !c.matches("#[0-9a-fA-F]{6}") ? "#8a8380" : c.toLowerCase(); }
+    private static String icon(String i) { return i == null || !i.matches("[a-z-]{2,30}") ? "check-circle" : i; }
+
+    @Transactional
+    public Habit createHabit(UUID userId, HabitInput in, Instant now) {
+        validate(in);
+        UUID id = jdbc.queryForObject("insert into routine_habits (user_id, name, icon, color, frequency, weekdays, times_per_week, created_on, position) values (?,?,?,?,?,?,?,?, (select coalesce(max(position),0)+1 from routine_habits where user_id = ?)) returning id",
+            UUID.class, userId, name(in.name(), 80), icon(in.icon()), color(in.color()), in.frequency(), in.weekdays() == null ? "1111111" : in.weekdays(),
+            in.timesPerWeek() == null ? 3 : in.timesPerWeek(), Date.valueOf(today(userId, now)), userId);
+        return habits(userId).stream().filter((h) -> h.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    @Transactional
+    public Habit updateHabit(UUID userId, UUID id, HabitInput in) {
+        owns("routine_habits", id, userId);
+        validate(in);
+        jdbc.update("update routine_habits set name = ?, icon = ?, color = ?, frequency = ?, weekdays = ?, times_per_week = ?, archived = coalesce(?, archived) where id = ?",
+            name(in.name(), 80), icon(in.icon()), color(in.color()), in.frequency(), in.weekdays() == null ? "1111111" : in.weekdays(), in.timesPerWeek() == null ? 3 : in.timesPerWeek(), in.archived(), id);
+        return habits(userId).stream().filter((h) -> h.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    @Transactional
+    public void deleteHabit(UUID userId, UUID id) { owns("routine_habits", id, userId); jdbc.update("delete from routine_habits where id = ?", id); }
+
+    /* ---------------- settings, wildcards ---------------- */
+    @Transactional
+    public int wildcardLimit(UUID userId) {
+        jdbc.update("insert into routine_settings (user_id) values (?) on conflict do nothing", userId);
+        return jdbc.queryForObject("select wildcards_per_month from routine_settings where user_id = ?", Integer.class, userId);
+    }
+
+    @Transactional
+    public int setWildcardLimit(UUID userId, int limit) {
+        if (limit < 0 || limit > 15) throw ApiException.badRequest("validation", "Invalid limit");
+        jdbc.update("insert into routine_settings (user_id, wildcards_per_month) values (?,?) on conflict (user_id) do update set wildcards_per_month = excluded.wildcards_per_month", userId, limit);
+        return limit;
+    }
+
+    private int wildcardsUsed(UUID userId, YearMonth ym) {
+        Date from = Date.valueOf(ym.atDay(1)), to = Date.valueOf(ym.atEndOfMonth());
+        Integer a = jdbc.queryForObject("select count(*) from routine_habit_logs where user_id = ? and status = 'SKIP' and day between ? and ?", Integer.class, userId, from, to);
+        Integer b = jdbc.queryForObject("select count(*) from routine_excused_days where user_id = ? and day between ? and ?", Integer.class, userId, from, to);
+        return (a == null ? 0 : a) + (b == null ? 0 : b);
+    }
+
+    private void checkDay(LocalDate day, LocalDate today) {
+        if (day.isAfter(today)) throw ApiException.badRequest("validation", "Date is in the future");
+        if (day.isBefore(today.minusDays(BACKFILL_DAYS))) throw ApiException.badRequest("validation", "Date is too old");
+    }
+
+    /* ---------------- check-in ---------------- */
+    @Transactional
+    public CheckResult check(UUID userId, UUID habitId, LocalDate day, String status, Instant now) {
+        owns("routine_habits", habitId, userId);
+        LocalDate today = today(userId, now);
+        checkDay(day, today);
+        if (!Set.of("DONE", "SKIP", "NONE").contains(status)) throw ApiException.badRequest("validation", "Invalid status");
+        String current = jdbc.query("select status from routine_habit_logs where habit_id = ? and day = ?", (rs, i) -> rs.getString(1), habitId, Date.valueOf(day)).stream().findFirst().orElse(null);
+        if ("NONE".equals(status)) {
+            jdbc.update("delete from routine_habit_logs where habit_id = ? and day = ?", habitId, Date.valueOf(day));
+            return new CheckResult(new Reward(0, 0), streakOf(userId, habitId, today));
+        }
+        if ("SKIP".equals(status) && !"SKIP".equals(current)) {
+            if (wildcardsUsed(userId, YearMonth.from(day)) >= wildcardLimit(userId)) throw ApiException.conflict("no_wildcards", "No wildcards left this month");
+        }
+        jdbc.update("insert into routine_habit_logs (habit_id, user_id, day, status) values (?,?,?,?) on conflict (habit_id, day) do update set status = excluded.status",
+            habitId, userId, Date.valueOf(day), status);
+        int tokens = 0, xp = 0;
+        int streak = streakOf(userId, habitId, today);
+        if ("DONE".equals(status) && !day.isBefore(today.minusDays(1))) {
+            var a = rewardOnce(userId, "habit:" + habitId + ":" + day, day, "habit:%:" + day, MAX_HABIT_REWARDS_PER_DAY, 1, 4, "routine.habit", today);
+            tokens += a.tokens(); xp += a.xp();
+            String freq = jdbc.queryForObject("select frequency from routine_habits where id = ?", String.class, habitId);
+            if (RoutineRules.streakMilestone(freq, streak)) {
+                var m = rewardOnce(userId, "streak:" + habitId + ":" + freq + ":" + streak, today, null, 0, 5, 20, "routine.streak." + streak, today);
+                tokens += m.tokens(); xp += m.xp();
+            }
+        }
+        return new CheckResult(new Reward(tokens, xp), streak);
+    }
+
+    /** Pays once per key; a cap per day (by key pattern) stops farming. */
+    private Reward rewardOnce(UUID userId, String key, LocalDate day, String capPattern, int cap, int tokens, int xp, String reason, LocalDate today) {
+        if (capPattern != null) {
+            Integer n = jdbc.queryForObject("select count(*) from routine_reward where user_id = ? and key like ? and day = ?", Integer.class, userId, capPattern, Date.valueOf(day));
+            if (n != null && n >= cap) return new Reward(0, 0);
+        }
+        if (jdbc.update("insert into routine_reward (user_id, key, day) values (?,?,?) on conflict do nothing", userId, key, Date.valueOf(day)) == 0) return new Reward(0, 0);
+        var a = gamification.award(userId, Module.ROUTINE, tokens, xp, reason, today);
+        return new Reward(a.tokens(), a.xp());
+    }
+
+    private record HabitRow(UUID id, String frequency, String weekdays, int times, LocalDate created) {}
+    private List<HabitRow> rows(UUID userId, boolean activeOnly) {
+        return jdbc.query("select id, frequency, weekdays, times_per_week, created_on from routine_habits where user_id = ?" + (activeOnly ? " and not archived" : ""),
+            (rs, i) -> new HabitRow((UUID) rs.getObject(1), rs.getString(2), rs.getString(3), rs.getInt(4), rs.getDate(5).toLocalDate()), userId);
+    }
+    private Map<LocalDate, String> logsOf(UUID habitId, LocalDate from, LocalDate to) {
+        Map<LocalDate, String> m = new HashMap<>();
+        jdbc.query("select day, status from routine_habit_logs where habit_id = ? and day between ? and ?", rs -> { m.put(rs.getDate(1).toLocalDate(), rs.getString(2)); }, habitId, Date.valueOf(from), Date.valueOf(to));
+        return m;
+    }
+    private Set<LocalDate> excusedOf(UUID userId, LocalDate from, LocalDate to) {
+        return new HashSet<>(jdbc.query("select day from routine_excused_days where user_id = ? and day between ? and ?", (rs, i) -> rs.getDate(1).toLocalDate(), userId, Date.valueOf(from), Date.valueOf(to)));
+    }
+    private int streakOf(UUID userId, UUID habitId, LocalDate today) {
+        HabitRow h = rows(userId, false).stream().filter((r) -> r.id().equals(habitId)).findFirst().orElseThrow();
+        LocalDate from = today.minusDays(800);
+        return RoutineRules.streak(h.frequency(), h.weekdays(), h.times(), logsOf(habitId, from, today), excusedOf(userId, from, today), today, h.created());
+    }
+
+    /* ---------------- excused day ("imprevisto") ---------------- */
+    @Transactional
+    public Wildcards excuse(UUID userId, LocalDate day, boolean on, Instant now) {
+        LocalDate today = today(userId, now);
+        checkDay(day, today);
+        boolean already = Boolean.TRUE.equals(jdbc.queryForObject("select exists(select 1 from routine_excused_days where user_id = ? and day = ?)", Boolean.class, userId, Date.valueOf(day)));
+        if (on && !already) {
+            if (wildcardsUsed(userId, YearMonth.from(day)) >= wildcardLimit(userId)) throw ApiException.conflict("no_wildcards", "No wildcards left this month");
+            jdbc.update("insert into routine_excused_days (user_id, day) values (?,?)", userId, Date.valueOf(day));
+        } else if (!on) jdbc.update("delete from routine_excused_days where user_id = ? and day = ?", userId, Date.valueOf(day));
+        return new Wildcards(wildcardLimit(userId), wildcardsUsed(userId, YearMonth.from(today)));
+    }
+
+    /* ---------------- tasks ---------------- */
+    private Task task(java.sql.ResultSet rs, LocalDate today) throws java.sql.SQLException {
+        LocalDate due = rs.getDate("due_on") == null ? null : rs.getDate("due_on").toLocalDate();
+        boolean done = rs.getDate("done_on") != null;
+        return new Task((UUID) rs.getObject("id"), rs.getString("title"), rs.getString("notes"), rs.getString("priority"), due == null ? null : due.toString(),
+            done ? rs.getDate("done_on").toString() : null, !done && due != null && due.isBefore(today));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Task> tasks(UUID userId, boolean includeDone, Instant now) {
+        LocalDate today = today(userId, now);
+        String sql = "select * from routine_tasks where user_id = ?" + (includeDone ? " and (done_on is null or done_on >= ?)" : " and done_on is null")
+            + " order by done_on nulls first, due_on nulls last, case priority when 'HIGH' then 0 when 'NORMAL' then 1 else 2 end, created_at";
+        return includeDone ? jdbc.query(sql, (rs, i) -> task(rs, today), userId, Date.valueOf(today.minusDays(14))) : jdbc.query(sql, (rs, i) -> task(rs, today), userId);
+    }
+
+    private Task one(UUID userId, UUID id, Instant now) {
+        LocalDate today = today(userId, now);
+        return jdbc.query("select * from routine_tasks where id = ?", (rs, i) -> task(rs, today), id).get(0);
+    }
+
+    private static String prio(String p) {
+        if (p == null) return "NORMAL";
+        if (!Set.of("LOW", "NORMAL", "HIGH").contains(p)) throw ApiException.badRequest("validation", "Invalid priority");
+        return p;
+    }
+
+    @Transactional
+    public Task createTask(UUID userId, TaskInput in, Instant now) {
+        UUID id = jdbc.queryForObject("insert into routine_tasks (user_id, title, notes, priority, due_on) values (?,?,?,?,?) returning id", UUID.class,
+            userId, name(in.title(), 160), in.notes() == null ? "" : in.notes().trim().substring(0, Math.min(500, in.notes().trim().length())), prio(in.priority()),
+            in.dueOn() == null || in.dueOn().isBlank() ? null : Date.valueOf(date(in.dueOn(), "due date")));
+        return one(userId, id, now);
+    }
+
+    @Transactional
+    public Task updateTask(UUID userId, UUID id, TaskInput in, Instant now) {
+        owns("routine_tasks", id, userId);
+        jdbc.update("update routine_tasks set title = ?, notes = ?, priority = ?, due_on = ? where id = ?", name(in.title(), 160),
+            in.notes() == null ? "" : in.notes().trim().substring(0, Math.min(500, in.notes().trim().length())), prio(in.priority()),
+            in.dueOn() == null || in.dueOn().isBlank() ? null : Date.valueOf(date(in.dueOn(), "due date")), id);
+        return one(userId, id, now);
+    }
+
+    @Transactional
+    public void deleteTask(UUID userId, UUID id) { owns("routine_tasks", id, userId); jdbc.update("delete from routine_tasks where id = ?", id); }
+
+    public record TaskResult(Task task, Reward reward) {}
+
+    @Transactional
+    public TaskResult completeTask(UUID userId, UUID id, Instant now) {
+        owns("routine_tasks", id, userId);
+        LocalDate today = today(userId, now);
+        var cur = jdbc.query("select done_on, due_on, priority from routine_tasks where id = ?", (rs, i) -> new Object[]{rs.getDate(1), rs.getDate(2), rs.getString(3)}, id).get(0);
+        if (cur[0] != null) return new TaskResult(one(userId, id, now), new Reward(0, 0));
+        jdbc.update("update routine_tasks set done_on = ? where id = ?", Date.valueOf(today), id);
+        boolean onTime = cur[1] != null && !today.isAfter(((Date) cur[1]).toLocalDate());
+        String p = (String) cur[2];
+        var r = rewardOnce(userId, "task:" + id, today, "task:%", MAX_TASK_REWARDS_PER_DAY, RoutineRules.taskTokens(p, onTime), RoutineRules.taskXp(p, onTime), "routine.task", today);
+        return new TaskResult(one(userId, id, now), r);
+    }
+
+    @Transactional
+    public Task reopenTask(UUID userId, UUID id, Instant now) {
+        owns("routine_tasks", id, userId);
+        jdbc.update("update routine_tasks set done_on = null where id = ?", id); // the reward key stays: reopening and completing again pays nothing
+        return one(userId, id, now);
+    }
+
+    /* ---------------- overview ---------------- */
+    @Transactional
+    public Overview overview(UUID userId, Instant now) {
+        LocalDate today = today(userId, now);
+        LocalDate monday = RoutineRules.weekStart(today);
+        settleWeek(userId, today);
+        Set<LocalDate> excused = excusedOf(userId, today.minusDays(800), today);
+        List<Habit> all = habits(userId).stream().filter((h) -> !h.archived()).toList();
+        Map<UUID, LocalDate> created = new HashMap<>();
+        for (HabitRow r : rows(userId, true)) created.put(r.id(), r.created());
+
+        List<HabitToday> list = new ArrayList<>();
+        Map<UUID, Map<LocalDate, String>> logs = new HashMap<>();
+        for (Habit h : all) {
+            Map<LocalDate, String> l = logsOf(h.id(), today.minusDays(800), today);
+            logs.put(h.id(), l);
+            int weekCount = 0;
+            for (int k = 0; k < 7; k++) { String st = l.get(monday.plusDays(k)); if ("DONE".equals(st) || "SKIP".equals(st) || excused.contains(monday.plusDays(k))) weekCount++; }
+            int target = "TIMES_PER_WEEK".equals(h.frequency()) ? h.timesPerWeek() : (int) java.util.stream.IntStream.range(0, 7).filter((k) -> RoutineRules.scheduled(h.frequency(), h.weekdays(), monday.plusDays(k))).count();
+            list.add(new HabitToday(h, RoutineRules.scheduled(h.frequency(), h.weekdays(), today), l.get(today),
+                RoutineRules.streak(h.frequency(), h.weekdays(), h.timesPerWeek(), l, excused, today, created.get(h.id())), weekCount, target));
+        }
+        List<DayCell> week = new ArrayList<>();
+        for (int k = 0; k < 7; k++) {
+            LocalDate d = monday.plusDays(k);
+            int sched = 0, done = 0, skipped = 0;
+            for (Habit h : all) {
+                if ("TIMES_PER_WEEK".equals(h.frequency()) || d.isBefore(created.get(h.id())) || !RoutineRules.scheduled(h.frequency(), h.weekdays(), d)) continue;
+                sched++;
+                String st = logs.get(h.id()).get(d);
+                if ("DONE".equals(st)) done++; else if ("SKIP".equals(st)) skipped++;
+            }
+            week.add(new DayCell(d.toString(), sched, done, skipped, excused.contains(d), d.equals(today)));
+        }
+        return new Overview(today.toString(), monday.toString(), list, week, tasks(userId, true, now),
+            new Wildcards(wildcardLimit(userId), wildcardsUsed(userId, YearMonth.from(today))), excused.contains(today));
+    }
+
+    /** Pays the weekly bonus for last week once, when every habit that applied was covered (done, skipped or excused). */
+    @Transactional
+    public int settleWeek(UUID userId, LocalDate today) {
+        LocalDate lastMonday = RoutineRules.weekStart(today).minusWeeks(1);
+        List<HabitRow> hs = rows(userId, true).stream().filter((h) -> RoutineRules.appliesToWeek(lastMonday, h.created())).toList();
+        if (hs.isEmpty()) return 0;
+        Set<LocalDate> excused = excusedOf(userId, lastMonday, lastMonday.plusDays(6));
+        for (HabitRow h : hs) {
+            if (!RoutineRules.weekMet(h.frequency(), h.weekdays(), h.times(), logsOf(h.id(), lastMonday, lastMonday.plusDays(6)), excused, lastMonday, h.created())) return 0;
+        }
+        var r = rewardOnce(userId, "week:" + lastMonday, today, null, 0, 8, 30, "routine.week", today);
+        return r.tokens() > 0 ? 1 : 0;
+    }
+
+    /* ---------------- tick: slow penalty for overdue tasks ---------------- */
+    @Transactional
+    public int applyTaskPenalties(Instant now) {
+        int n = 0;
+        for (UUID userId : jdbc.queryForList("select distinct user_id from routine_tasks where done_on is null and due_on is not null", UUID.class)) {
+            LocalDate today = today(userId, now);
+            Integer maxOverdue = jdbc.queryForObject("select max(? - due_on) from routine_tasks where user_id = ? and done_on is null and due_on < ?", Integer.class, Date.valueOf(today), userId, Date.valueOf(today));
+            if (maxOverdue == null || maxOverdue <= 0) continue;
+            if (jdbc.update("insert into routine_penalty_log (user_id, day) values (?,?) on conflict do nothing", userId, Date.valueOf(today)) == 0) continue;
+            var p = gamification.penalize(userId, Module.ROUTINE, maxOverdue, "routine.task-overdue", today, Math.max(1, gamification.dailyPenaltyCap(userId) / 2));
+            if (p.tokens() < 0) n++;
+        }
+        return n;
+    }
+
+    /* ---------------- closing integration ---------------- */
+    /** Habits scheduled that day with no check-in yet: the closing asks about them. */
+    @Transactional(readOnly = true)
+    public List<Pending> pendingHabits(UUID userId, LocalDate day) {
+        List<Pending> out = new ArrayList<>();
+        for (Habit h : habits(userId)) {
+            if (h.archived() || !"DAILY".equals(h.frequency()) && !"WEEKDAYS".equals(h.frequency())) continue;
+            if (!RoutineRules.scheduled(h.frequency(), h.weekdays(), day)) continue;
+            Date created = jdbc.queryForObject("select created_on from routine_habits where id = ?", Date.class, h.id());
+            if (day.isBefore(created.toLocalDate())) continue;
+            boolean logged = Boolean.TRUE.equals(jdbc.queryForObject("select exists(select 1 from routine_habit_logs where habit_id = ? and day = ?) or exists(select 1 from routine_excused_days where user_id = ? and day = ?)", Boolean.class, h.id(), Date.valueOf(day), userId, Date.valueOf(day)));
+            if (!logged) out.add(new Pending(h.id(), h.name()));
+        }
+        return out;
+    }
+
+    /** The closing answered "yes" for this habit: record it without a separate habit reward (the closing pays its own). */
+    @Transactional
+    public void markDoneFromClosing(UUID userId, UUID habitId, LocalDate day) {
+        owns("routine_habits", habitId, userId);
+        jdbc.update("insert into routine_habit_logs (habit_id, user_id, day, status) values (?,?,?,'DONE') on conflict (habit_id, day) do nothing", habitId, userId, Date.valueOf(day));
+    }
+}

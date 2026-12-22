@@ -1,0 +1,84 @@
+package app.zimbro.routine;
+
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.util.Map;
+import java.util.Set;
+
+/** Pure routine rules: no database, no clock. */
+public final class RoutineRules {
+    private RoutineRules() {}
+
+    public static final String DONE = "DONE", SKIP = "SKIP";
+    private static final Set<Integer> DAY_MILESTONES = Set.of(7, 14, 30, 60, 100, 200, 365);
+    private static final Set<Integer> WEEK_MILESTONES = Set.of(4, 8, 12, 26, 52);
+
+    /** weekdays is a 7-char mask, Monday first: "1111100" = Monday to Friday. */
+    public static boolean scheduled(String frequency, String weekdays, LocalDate day) {
+        return switch (frequency) {
+            case "DAILY", "TIMES_PER_WEEK" -> true;
+            case "WEEKDAYS" -> weekdays.charAt(day.getDayOfWeek().getValue() - 1) == '1';
+            default -> false;
+        };
+    }
+
+    public static LocalDate weekStart(LocalDate d) { return d.with(DayOfWeek.MONDAY); }
+
+    /**
+     * Current streak: days for DAILY/WEEKDAYS, weeks for TIMES_PER_WEEK.
+     * A skipped (wildcard) or excused day neither adds nor breaks. Today still open never breaks.
+     */
+    public static int streak(String frequency, String weekdays, int timesPerWeek, Map<LocalDate, String> logs, Set<LocalDate> excused, LocalDate today, LocalDate createdOn) {
+        int n = 0;
+        if ("TIMES_PER_WEEK".equals(frequency)) {
+            LocalDate w = weekStart(today);
+            for (int i = 0; i < 80 && !w.plusDays(6).isBefore(createdOn); i++, w = w.minusWeeks(1)) {
+                int count = 0;
+                for (int k = 0; k < 7; k++) {
+                    String s = logs.get(w.plusDays(k));
+                    if (s != null) count++; else if (excused.contains(w.plusDays(k))) count++;
+                }
+                if (count >= timesPerWeek) n++;
+                else if (!w.equals(weekStart(today))) break;
+            }
+            return n;
+        }
+        for (LocalDate d = today; !d.isBefore(createdOn) && today.toEpochDay() - d.toEpochDay() < 800; d = d.minusDays(1)) {
+            if (!scheduled(frequency, weekdays, d)) continue;
+            String s = logs.get(d);
+            if (DONE.equals(s)) n++;
+            else if (SKIP.equals(s) || excused.contains(d)) continue;
+            else if (!d.equals(today)) break;
+        }
+        return n;
+    }
+
+    public static boolean streakMilestone(String frequency, int streak) {
+        return "TIMES_PER_WEEK".equals(frequency) ? WEEK_MILESTONES.contains(streak) : DAY_MILESTONES.contains(streak);
+    }
+
+    /** Did this habit fully count for the week starting {@code monday}? Habits created later do not apply. */
+    public static boolean weekMet(String frequency, String weekdays, int timesPerWeek, Map<LocalDate, String> logs, Set<LocalDate> excused, LocalDate monday, LocalDate createdOn) {
+        int count = 0;
+        for (int k = 0; k < 7; k++) {
+            LocalDate d = monday.plusDays(k);
+            if (d.isBefore(createdOn)) continue;
+            boolean covered = logs.containsKey(d) || excused.contains(d);
+            if ("TIMES_PER_WEEK".equals(frequency)) { if (covered) count++; }
+            else if (scheduled(frequency, weekdays, d) && !covered) return false;
+        }
+        return !"TIMES_PER_WEEK".equals(frequency) || count >= timesPerWeek;
+    }
+
+    /** True when the habit has at least one applicable day that week (so an empty week never "completes"). */
+    public static boolean appliesToWeek(LocalDate monday, LocalDate createdOn) { return !monday.plusDays(6).isBefore(createdOn); }
+
+    public static int taskTokens(String priority, boolean onTime) {
+        int base = switch (priority) { case "HIGH" -> 3; case "LOW" -> 1; default -> 2; };
+        return base + (onTime ? 1 : 0);
+    }
+    public static int taskXp(String priority, boolean onTime) {
+        int base = switch (priority) { case "HIGH" -> 14; case "LOW" -> 4; default -> 8; };
+        return base + (onTime ? 4 : 0);
+    }
+}

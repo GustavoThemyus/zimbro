@@ -1,0 +1,177 @@
+package app.zimbro.finance;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpRequest.BodyPublishers;
+import java.net.http.HttpResponse;
+import java.net.http.HttpResponse.BodyHandlers;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+
+@Testcontainers
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+class FinanceIntegrationTest {
+
+    @Container @ServiceConnection
+    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine");
+
+    @LocalServerPort int port;
+    @Autowired JdbcTemplate jdbc;
+    static final HttpClient http = HttpClient.newHttpClient();
+    static String access;
+    static String acc, cat, goal;
+
+    HttpResponse<String> send(String method, String path, String body, String... headers) throws Exception {
+        var b = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+                .method(method, body == null ? BodyPublishers.noBody() : BodyPublishers.ofString(body));
+        for (int i = 0; i < headers.length; i += 2) b.header(headers[i], headers[i + 1]);
+        return http.send(b.build(), BodyHandlers.ofString());
+    }
+    HttpResponse<String> api(String method, String path, String body) throws Exception {
+        return send(method, path, body, "Authorization", "Bearer " + access, "Content-Type", "application/json");
+    }
+    static String first(String s, String regex) {
+        Matcher m = Pattern.compile(regex).matcher(s);
+        assertTrue(m.find(), "no match for " + regex + " in " + s);
+        return m.group(1);
+    }
+
+    String id(HttpResponse<String> r) { return first(r.body(), "\"id\"\\s*:\\s*\"([^\"]*)\""); }
+    long tokens() { return jdbc.queryForObject("select tokens from gamification_profile where user_id = (select id from users where email = 'fin@example.com')", Long.class); }
+    String today() throws Exception { return first(api("GET", "/api/day", null).body(), "\"today\"\\s*:\\s*\"([^\"]*)\""); }
+
+    @Test @Order(1)
+    void setUp() throws Exception {
+        var r = send("POST", "/api/auth/register", "{\"email\":\"fin@example.com\",\"password\":\"senha-forte-1\",\"displayName\":\"Fin\",\"language\":\"pt-BR\"}", "Content-Type", "application/json");
+        assertEquals(200, r.statusCode(), r.body());
+        access = first(r.body(), "\"accessToken\"\\s*:\\s*\"([^\"]*)\"");
+    }
+
+    @Test @Order(2)
+    void accountsCategoriesAndValidation() throws Exception {
+        assertEquals(400, api("POST", "/api/finance/accounts", "{\"name\":\"X\",\"kind\":\"CHECKING\",\"currency\":\"XXX\"}").statusCode());
+        assertEquals(400, api("POST", "/api/finance/accounts", "{\"name\":\" \",\"kind\":\"CHECKING\",\"currency\":\"BRL\"}").statusCode());
+        var a = api("POST", "/api/finance/accounts", "{\"name\":\"Conta\",\"kind\":\"CHECKING\",\"currency\":\"BRL\",\"initialBalance\":1000}");
+        assertEquals(201, a.statusCode(), a.body());
+        acc = id(a);
+        var c = api("GET", "/api/finance/categories", null);
+        assertTrue(c.body().contains("Alimentação"), "default categories are seeded in the user's language");
+        var created = api("POST", "/api/finance/categories", "{\"name\":\"Mercado\",\"kind\":\"EXPENSE\",\"icon\":\"fork-knife\",\"monthlyLimit\":300,\"limitCurrency\":\"BRL\"}");
+        assertEquals(201, created.statusCode(), created.body());
+        cat = id(created);
+        assertEquals(400, api("POST", "/api/finance/categories", "{\"name\":\"Z\",\"kind\":\"EXPENSE\",\"monthlyLimit\":-1,\"limitCurrency\":\"BRL\"}").statusCode());
+    }
+
+    @Test @Order(3)
+    void loggingRewardsOncePerDayAndBalanceFollows() throws Exception {
+        long before = tokens();
+        var t1 = api("POST", "/api/finance/transactions", "{\"accountId\":\"" + acc + "\",\"categoryId\":\"" + cat + "\",\"kind\":\"EXPENSE\",\"amount\":120.50,\"date\":\"" + today() + "\",\"note\":\"feira\"}");
+        assertEquals(201, t1.statusCode(), t1.body());
+        long afterFirst = tokens();
+        assertTrue(afterFirst > before, "first entry of the day rewards");
+        api("POST", "/api/finance/transactions", "{\"accountId\":\"" + acc + "\",\"kind\":\"INCOME\",\"amount\":50,\"date\":\"" + today() + "\"}");
+        assertEquals(afterFirst, tokens(), "a second entry the same day gives nothing, so it cannot be farmed");
+        var accounts = api("GET", "/api/finance/accounts", null).body();
+        assertTrue(accounts.contains("929.5"), accounts); // 1000 - 120.50 + 50
+        // a category of the other kind is refused
+        assertEquals(400, api("POST", "/api/finance/transactions", "{\"accountId\":\"" + acc + "\",\"categoryId\":\"" + cat + "\",\"kind\":\"INCOME\",\"amount\":5,\"date\":\"" + today() + "\"}").statusCode());
+        assertEquals(400, api("POST", "/api/finance/transactions", "{\"accountId\":\"" + acc + "\",\"kind\":\"EXPENSE\",\"amount\":0,\"date\":\"" + today() + "\"}").statusCode());
+    }
+
+    @Test @Order(4)
+    void summaryShowsBudgetAndTotals() throws Exception {
+        var s = api("GET", "/api/finance/summary", null);
+        assertEquals(200, s.statusCode(), s.body());
+        assertTrue(s.body().contains("\"streak\":1"), s.body());
+        assertTrue(s.body().contains("\"spent\":120.50"), s.body());
+        assertTrue(s.body().contains("\"monthExpense\":120.50"), s.body());
+    }
+
+    @Test @Order(5)
+    void goalsRewardContributionAndCompletionOnce() throws Exception {
+        var g = api("POST", "/api/finance/goals", "{\"name\":\"Viagem\",\"currency\":\"BRL\",\"target\":100}");
+        assertEquals(201, g.statusCode(), g.body());
+        goal = id(g);
+        long before = tokens();
+        var c1 = api("POST", "/api/finance/goals/" + goal + "/contribute", "{\"amount\":60}");
+        assertTrue(c1.body().contains("\"completed\":false"), c1.body());
+        var c2 = api("POST", "/api/finance/goals/" + goal + "/contribute", "{\"amount\":60}");
+        assertTrue(c2.body().contains("\"completed\":true"), c2.body());
+        long gained = tokens() - before;
+        assertTrue(gained >= 20, "completing a goal pays a lot, got " + gained);
+        var c3 = api("POST", "/api/finance/goals/" + goal + "/contribute", "{\"amount\":10}");
+        assertTrue(c3.body().contains("\"completed\":false"), "completion is paid only once");
+        assertEquals(400, api("POST", "/api/finance/goals/" + goal + "/contribute", "{\"amount\":-5}").statusCode());
+    }
+
+    @Test @Order(6)
+    void recurrenceCatchesUpWithoutRewardAndMonthlyClamps() throws Exception {
+        long before = tokens();
+        var r = api("POST", "/api/finance/recurrences", "{\"accountId\":\"" + acc + "\",\"kind\":\"EXPENSE\",\"amount\":10,\"note\":\"assinatura\",\"frequency\":\"WEEKLY\",\"startOn\":\"" + java.time.LocalDate.parse(today()).minusDays(14) + "\"}");
+        assertEquals(201, r.statusCode(), r.body());
+        int n = jdbc.queryForObject("select count(*) from finance_transactions where recurrence_id is not null", Integer.class);
+        assertEquals(3, n, "start, +7 and +14 days are all due today");
+        assertEquals(before, tokens(), "automatic entries are not rewarded");
+        api("GET", "/api/finance/summary", null);
+        assertEquals(3, (int) jdbc.queryForObject("select count(*) from finance_transactions where recurrence_id is not null", Integer.class), "no duplicates on later calls");
+    }
+
+    @Test @Order(7)
+    void importPreviewFlagsDuplicatesAndConfirmIsIdempotent() throws Exception {
+        String csv = "date,description,amount\\n" + today() + ",Padaria,-8.50\\n" + today() + ",Pix,20\\n";
+        var p = api("POST", "/api/finance/import/preview", "{\"accountId\":\"" + acc + "\",\"text\":\"" + csv + "\"}");
+        assertEquals(200, p.statusCode(), p.body());
+        assertTrue(p.body().contains("\"duplicate\":false"));
+        var hash = first(p.body(), "\"hash\"\\s*:\\s*\"([0-9a-f]{64})\"");
+        String items = "[{\"date\":\"" + today() + "\",\"description\":\"Padaria\",\"amount\":8.50,\"kind\":\"EXPENSE\",\"hash\":\"" + hash + "\"}]";
+        long before = tokens();
+        var ok = api("POST", "/api/finance/import/confirm", "{\"accountId\":\"" + acc + "\",\"items\":" + items + "}");
+        assertTrue(ok.body().contains("\"imported\":1"), ok.body());
+        assertTrue(api("POST", "/api/finance/import/confirm", "{\"accountId\":\"" + acc + "\",\"items\":" + items + "}").body().contains("\"imported\":0"));
+        assertTrue(api("POST", "/api/finance/import/preview", "{\"accountId\":\"" + acc + "\",\"text\":\"" + csv + "\"}").body().contains("\"duplicate\":true"));
+        assertEquals(before, tokens(), "imports are not rewarded");
+        assertEquals(400, api("POST", "/api/finance/import/preview", "{\"accountId\":\"" + acc + "\",\"text\":\"foo\\nbar\"}").statusCode());
+    }
+
+    @Test @Order(8)
+    void previousMonthBudgetIsRewardedOnlyWhenKept() throws Exception {
+        // an entry last month, under the limit
+        String lastMonth = java.time.LocalDate.parse(today()).minusMonths(1).withDayOfMonth(10).toString();
+        jdbc.update("insert into finance_transactions (user_id, account_id, category_id, kind, amount, occurred_on) select user_id, id, ?::uuid, 'EXPENSE', 50, ?::date from finance_accounts", cat, lastMonth);
+        long before = tokens();
+        api("GET", "/api/finance/summary", null);
+        long after = tokens();
+        assertTrue(after > before, "kept budget pays");
+        api("GET", "/api/finance/summary", null);
+        assertEquals(after, tokens(), "only once per category and month");
+    }
+
+    @Test @Order(9)
+    void otherUsersCannotTouchMyData() throws Exception {
+        var r = send("POST", "/api/auth/register", "{\"email\":\"other@example.com\",\"password\":\"senha-forte-1\",\"displayName\":\"Other\",\"language\":\"en\"}", "Content-Type", "application/json");
+        String mine = access;
+        access = first(r.body(), "\"accessToken\"\\s*:\\s*\"([^\"]*)\"");
+        assertEquals(404, api("DELETE", "/api/finance/accounts/" + acc, null).statusCode());
+        assertEquals(404, api("POST", "/api/finance/goals/" + goal + "/contribute", "{\"amount\":1}").statusCode());
+        assertEquals(404, api("POST", "/api/finance/transactions", "{\"accountId\":\"" + acc + "\",\"kind\":\"EXPENSE\",\"amount\":1,\"date\":\"" + today() + "\"}").statusCode());
+        assertFalse(api("GET", "/api/finance/accounts", null).body().contains(acc));
+        access = mine;
+    }
+}

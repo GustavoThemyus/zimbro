@@ -1,0 +1,58 @@
+package app.zimbro.finance;
+
+import app.zimbro.config.CurrentUser;
+import app.zimbro.finance.FinanceService.*;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/finance")
+public class FinanceController {
+    private final FinanceService svc;
+    public FinanceController(FinanceService svc) { this.svc = svc; }
+
+    public record ArchiveBody(AccountInput account, Boolean archived) {}
+    public record ContributeBody(BigDecimal amount) {}
+    public record ImportPreviewBody(UUID accountId, String text) {}
+    public record ImportConfirmBody(UUID accountId, List<ImportItem> items) {}
+
+    @GetMapping("/summary") public Summary summary(@AuthenticationPrincipal Jwt j) { return svc.summary(CurrentUser.id(j), Instant.now()); }
+
+    @GetMapping("/accounts") public List<Account> accounts(@AuthenticationPrincipal Jwt j) { return svc.accounts(CurrentUser.id(j)); }
+    @PostMapping("/accounts") @ResponseStatus(HttpStatus.CREATED) public Account createAccount(@AuthenticationPrincipal Jwt j, @RequestBody AccountInput in) { return svc.createAccount(CurrentUser.id(j), in); }
+    @PutMapping("/accounts/{id}") public Account updateAccount(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody ArchiveBody b) { return svc.updateAccount(CurrentUser.id(j), id, b.account(), b.archived()); }
+    @DeleteMapping("/accounts/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteAccount(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { svc.deleteAccount(CurrentUser.id(j), id); }
+
+    @GetMapping("/categories") public List<Category> categories(@AuthenticationPrincipal Jwt j) { return svc.categories(CurrentUser.id(j)); }
+    @PostMapping("/categories") @ResponseStatus(HttpStatus.CREATED) public Category createCategory(@AuthenticationPrincipal Jwt j, @RequestBody CategoryInput in) { return svc.createCategory(CurrentUser.id(j), in); }
+    @PutMapping("/categories/{id}") public Category updateCategory(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody CategoryInput in) { return svc.updateCategory(CurrentUser.id(j), id, in); }
+    @DeleteMapping("/categories/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteCategory(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { svc.deleteCategory(CurrentUser.id(j), id); }
+
+    @GetMapping("/transactions")
+    public List<Tx> transactions(@AuthenticationPrincipal Jwt j, @RequestParam(required = false) String month, @RequestParam(required = false) UUID accountId) {
+        return svc.transactions(CurrentUser.id(j), month, accountId, Instant.now());
+    }
+    @PostMapping("/transactions") @ResponseStatus(HttpStatus.CREATED) public TxResult createTx(@AuthenticationPrincipal Jwt j, @RequestBody TxInput in) { return svc.createTx(CurrentUser.id(j), in, Instant.now()); }
+    @PutMapping("/transactions/{id}") public Tx updateTx(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody TxInput in) { return svc.updateTx(CurrentUser.id(j), id, in); }
+    @DeleteMapping("/transactions/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteTx(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { svc.deleteTx(CurrentUser.id(j), id); }
+
+    @GetMapping("/goals") public List<Goal> goals(@AuthenticationPrincipal Jwt j) { return svc.goals(CurrentUser.id(j)); }
+    @PostMapping("/goals") @ResponseStatus(HttpStatus.CREATED) public Goal createGoal(@AuthenticationPrincipal Jwt j, @RequestBody GoalInput in) { return svc.createGoal(CurrentUser.id(j), in); }
+    @PutMapping("/goals/{id}") public Goal updateGoal(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody GoalInput in) { return svc.updateGoal(CurrentUser.id(j), id, in); }
+    @DeleteMapping("/goals/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteGoal(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { svc.deleteGoal(CurrentUser.id(j), id); }
+    @PostMapping("/goals/{id}/contribute") public ContributeResult contribute(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody ContributeBody b) { return svc.contribute(CurrentUser.id(j), id, b.amount(), Instant.now()); }
+
+    @GetMapping("/recurrences") public List<Recurrence> recurrences(@AuthenticationPrincipal Jwt j) { return svc.recurrences(CurrentUser.id(j)); }
+    @PostMapping("/recurrences") @ResponseStatus(HttpStatus.CREATED) public Recurrence createRecurrence(@AuthenticationPrincipal Jwt j, @RequestBody RecurrenceInput in) { return svc.createRecurrence(CurrentUser.id(j), in, Instant.now()); }
+    @DeleteMapping("/recurrences/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteRecurrence(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { svc.deleteRecurrence(CurrentUser.id(j), id); }
+
+    @PostMapping("/import/preview") public List<ImportRow> preview(@AuthenticationPrincipal Jwt j, @RequestBody ImportPreviewBody b) { return svc.importPreview(CurrentUser.id(j), b.accountId(), b.text()); }
+    @PostMapping("/import/confirm") public Map<String, Integer> confirm(@AuthenticationPrincipal Jwt j, @RequestBody ImportConfirmBody b) { return Map.of("imported", svc.importConfirm(CurrentUser.id(j), b.accountId(), b.items())); }
+}

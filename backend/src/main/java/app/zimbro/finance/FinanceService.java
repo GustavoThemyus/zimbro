@@ -1,0 +1,487 @@
+package app.zimbro.finance;
+
+import app.zimbro.calendar.DayCalendar;
+import app.zimbro.config.ApiException;
+import app.zimbro.fx.FxMath;
+import app.zimbro.fx.FxService;
+import app.zimbro.gamification.GamificationService;
+import app.zimbro.gamification.Module;
+import app.zimbro.settings.UserSettings;
+import app.zimbro.settings.UserSettingsRepository;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.sql.Date;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.util.*;
+import java.util.stream.Collectors;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class FinanceService {
+    static final Set<String> KINDS = Set.of("CHECKING", "WALLET", "SAVINGS", "INVESTMENT", "CRYPTO");
+    static final int MAX_RECURRENCE_CATCH_UP = 62;
+
+    private final JdbcTemplate jdbc;
+    private final UserSettingsRepository settings;
+    private final GamificationService gamification;
+    private final FxService fx;
+
+    public FinanceService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, FxService fx) {
+        this.jdbc = jdbc; this.settings = settings; this.gamification = gamification; this.fx = fx;
+    }
+
+    /* ---------------- DTOs ---------------- */
+    public record Account(UUID id, String name, String kind, String currency, BigDecimal initialBalance, BigDecimal balance, boolean archived) {}
+    public record AccountInput(String name, String kind, String currency, BigDecimal initialBalance) {}
+    public record Category(UUID id, String name, String kind, String icon, BigDecimal monthlyLimit, String limitCurrency) {}
+    public record CategoryInput(String name, String kind, String icon, BigDecimal monthlyLimit, String limitCurrency) {}
+    public record Tx(UUID id, UUID accountId, UUID categoryId, String kind, BigDecimal amount, String currency, String date, String note) {}
+    public record TxInput(UUID accountId, UUID categoryId, String kind, BigDecimal amount, String date, String note) {}
+    public record Goal(UUID id, String name, String currency, BigDecimal target, BigDecimal saved, String deadline, String completedOn) {}
+    public record GoalInput(String name, String currency, BigDecimal target, String deadline) {}
+    public record Recurrence(UUID id, UUID accountId, UUID categoryId, String kind, BigDecimal amount, String note, String frequency, String nextOn, boolean active) {}
+    public record RecurrenceInput(UUID accountId, UUID categoryId, String kind, BigDecimal amount, String note, String frequency, String startOn) {}
+    public record Reward(int tokens, int xp) {}
+    public record TxResult(Tx tx, Reward reward) {}
+    public record BudgetLine(UUID categoryId, String name, String icon, BigDecimal limit, String currency, BigDecimal spent) {}
+    public record Summary(String today, String month, String primaryCurrency, BigDecimal totalBalance, BigDecimal monthIncome, BigDecimal monthExpense,
+                          int streak, boolean ratesMissing, List<Account> accounts, List<BudgetLine> budgets, List<Goal> goals) {}
+    public record ImportRow(String date, String description, BigDecimal amount, String kind, String hash, boolean duplicate) {}
+    public record ImportItem(String date, String description, BigDecimal amount, String kind, String hash, UUID categoryId) {}
+
+    /* ---------------- helpers ---------------- */
+    private UserSettings s(UUID userId) { return settings.findById(userId).orElseThrow(() -> ApiException.notFound("no_settings", "No settings")); }
+    private LocalDate today(UserSettings s, Instant now) { return DayCalendar.today(now, ZoneId.of(s.getTimezone()), s.getDayStartTime()); }
+    private static BigDecimal bd(Object o) { return o == null ? null : (BigDecimal) o; }
+    private static BigDecimal money(BigDecimal v) { return v == null ? null : v.setScale(8, RoundingMode.HALF_EVEN); }
+    private static LocalDate date(String s, String field) {
+        try { return LocalDate.parse(s); } catch (Exception e) { throw ApiException.badRequest("validation", "Invalid " + field); }
+    }
+    private static String cur(String c) {
+        if (c == null || !FinanceRules.CURRENCIES.contains(c)) throw ApiException.badRequest("validation", "Unsupported currency");
+        return c;
+    }
+    private static String name(String n, int max) {
+        if (n == null || n.isBlank() || n.trim().length() > max) throw ApiException.badRequest("validation", "Invalid name");
+        return n.trim();
+    }
+    private static BigDecimal positive(BigDecimal v) {
+        if (v == null || v.signum() <= 0 || v.precision() - v.scale() > 15) throw ApiException.badRequest("validation", "Amount must be positive");
+        return v;
+    }
+    private static String kind2(String k) {
+        if (!"EXPENSE".equals(k) && !"INCOME".equals(k)) throw ApiException.badRequest("validation", "Invalid kind");
+        return k;
+    }
+    private Map<String, BigDecimal> rates() {
+        Map<String, BigDecimal> m = new HashMap<>();
+        for (var r : fx.rates().rates()) m.put(r.code(), r.usdPerUnit());
+        return m;
+    }
+    /** Null when no rate is known for the pair. */
+    private static BigDecimal conv(BigDecimal amount, String from, String to, Map<String, BigDecimal> rates) {
+        try { return FxMath.convert(amount, from, to, rates); } catch (IllegalArgumentException e) { return null; }
+    }
+    private void owns(String table, UUID id, UUID userId) {
+        Integer n = jdbc.queryForObject("select count(*) from " + table + " where id = ? and user_id = ?", Integer.class, id, userId);
+        if (n == null || n == 0) throw ApiException.notFound("not_found", "Not found");
+    }
+
+    /* ---------------- accounts ---------------- */
+    private static final String ACCOUNT_SQL = """
+        select a.id, a.name, a.kind, a.currency, a.initial_balance, a.archived,
+               a.initial_balance + coalesce((select sum(case when t.kind = 'INCOME' then t.amount else -t.amount end)
+                                             from finance_transactions t where t.account_id = a.id), 0) as balance
+          from finance_accounts a where a.user_id = ? """;
+
+    @Transactional(readOnly = true)
+    public List<Account> accounts(UUID userId) {
+        return jdbc.query(ACCOUNT_SQL + " order by a.archived, a.position, a.created_at",
+            (rs, i) -> new Account((UUID) rs.getObject("id"), rs.getString("name"), rs.getString("kind"), rs.getString("currency"),
+                rs.getBigDecimal("initial_balance"), rs.getBigDecimal("balance"), rs.getBoolean("archived")), userId);
+    }
+
+    @Transactional
+    public Account createAccount(UUID userId, AccountInput in) {
+        if (!KINDS.contains(in.kind())) throw ApiException.badRequest("validation", "Invalid kind");
+        BigDecimal init = in.initialBalance() == null ? BigDecimal.ZERO : in.initialBalance();
+        if (init.precision() - init.scale() > 15) throw ApiException.badRequest("validation", "Amount too large");
+        UUID id = jdbc.queryForObject("insert into finance_accounts (user_id, name, kind, currency, initial_balance, position) values (?,?,?,?,?, (select coalesce(max(position),0)+1 from finance_accounts where user_id = ?)) returning id",
+            UUID.class, userId, name(in.name(), 80), in.kind(), cur(in.currency()), money(init), userId);
+        return accounts(userId).stream().filter((a) -> a.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    @Transactional
+    public Account updateAccount(UUID userId, UUID id, AccountInput in, Boolean archived) {
+        owns("finance_accounts", id, userId);
+        if (!KINDS.contains(in.kind())) throw ApiException.badRequest("validation", "Invalid kind");
+        BigDecimal init = in.initialBalance() == null ? BigDecimal.ZERO : in.initialBalance();
+        // the currency is fixed once entries exist: they are stored in it
+        Integer used = jdbc.queryForObject("select count(*) from finance_transactions where account_id = ?", Integer.class, id);
+        String currentCur = jdbc.queryForObject("select currency from finance_accounts where id = ?", String.class, id);
+        String newCur = used != null && used > 0 ? currentCur : cur(in.currency());
+        jdbc.update("update finance_accounts set name = ?, kind = ?, currency = ?, initial_balance = ?, archived = coalesce(?, archived) where id = ?",
+            name(in.name(), 80), in.kind(), newCur, money(init), archived, id);
+        return accounts(userId).stream().filter((a) -> a.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    @Transactional
+    public void deleteAccount(UUID userId, UUID id) {
+        owns("finance_accounts", id, userId);
+        jdbc.update("delete from finance_accounts where id = ?", id);
+    }
+
+    /* ---------------- categories ---------------- */
+    @Transactional
+    public List<Category> categories(UUID userId) {
+        ensureSeeded(userId);
+        return jdbc.query("select id, name, kind, icon, monthly_limit, limit_currency from finance_categories where user_id = ? and not archived order by kind desc, name",
+            (rs, i) -> new Category((UUID) rs.getObject("id"), rs.getString("name"), rs.getString("kind"), rs.getString("icon"), rs.getBigDecimal("monthly_limit"), rs.getString("limit_currency")), userId);
+    }
+
+    void ensureSeeded(UUID userId) {
+        Integer n = jdbc.queryForObject("select count(*) from finance_categories where user_id = ?", Integer.class, userId);
+        if (n != null && n > 0) return;
+        boolean pt = s(userId).getLanguage().startsWith("pt");
+        String[][] defs = {
+            {"EXPENSE", "house", pt ? "Moradia" : "Housing"}, {"EXPENSE", "fork-knife", pt ? "Alimentação" : "Food"},
+            {"EXPENSE", "car", pt ? "Transporte" : "Transport"}, {"EXPENSE", "heartbeat", pt ? "Saúde" : "Health"},
+            {"EXPENSE", "film-strip", pt ? "Lazer" : "Leisure"}, {"EXPENSE", "graduation-cap", pt ? "Estudos" : "Education"},
+            {"EXPENSE", "tag", pt ? "Outros" : "Other"},
+            {"INCOME", "briefcase", pt ? "Salário" : "Salary"}, {"INCOME", "tag", pt ? "Outras receitas" : "Other income"},
+        };
+        for (String[] d : defs) jdbc.update("insert into finance_categories (user_id, name, kind, icon) values (?,?,?,?)", userId, d[2], d[0], d[1]);
+    }
+
+    private void checkLimit(CategoryInput in) {
+        if (in.monthlyLimit() != null) { positive(in.monthlyLimit()); cur(in.limitCurrency()); }
+    }
+
+    @Transactional
+    public Category createCategory(UUID userId, CategoryInput in) {
+        checkLimit(in);
+        boolean limited = in.monthlyLimit() != null && "EXPENSE".equals(kind2(in.kind()));
+        UUID id = jdbc.queryForObject("insert into finance_categories (user_id, name, kind, icon, monthly_limit, limit_currency) values (?,?,?,?,?,?) returning id",
+            UUID.class, userId, name(in.name(), 60), kind2(in.kind()), icon(in.icon()), limited ? money(in.monthlyLimit()) : null, limited ? in.limitCurrency() : null);
+        return categories(userId).stream().filter((c) -> c.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    @Transactional
+    public Category updateCategory(UUID userId, UUID id, CategoryInput in) {
+        owns("finance_categories", id, userId);
+        checkLimit(in);
+        boolean limited = in.monthlyLimit() != null && "EXPENSE".equals(kind2(in.kind()));
+        jdbc.update("update finance_categories set name = ?, kind = ?, icon = ?, monthly_limit = ?, limit_currency = ? where id = ?",
+            name(in.name(), 60), in.kind(), icon(in.icon()), limited ? money(in.monthlyLimit()) : null, limited ? in.limitCurrency() : null, id);
+        return categories(userId).stream().filter((c) -> c.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    @Transactional
+    public void deleteCategory(UUID userId, UUID id) {
+        owns("finance_categories", id, userId);
+        jdbc.update("update finance_categories set archived = true, monthly_limit = null, limit_currency = null where id = ?", id); // keeps history readable
+    }
+
+    private static String icon(String i) { return i == null || !i.matches("[a-z-]{2,30}") ? "tag" : i; }
+
+    /* ---------------- transactions ---------------- */
+    private static Tx tx(java.sql.ResultSet rs) throws java.sql.SQLException {
+        return new Tx((UUID) rs.getObject("id"), (UUID) rs.getObject("account_id"), (UUID) rs.getObject("category_id"), rs.getString("kind"),
+            rs.getBigDecimal("amount"), rs.getString("currency"), rs.getDate("occurred_on").toString(), rs.getString("note"));
+    }
+    private static final String TX_SQL = "select t.id, t.account_id, t.category_id, t.kind, t.amount, a.currency, t.occurred_on, t.note from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? ";
+
+    @Transactional
+    public List<Tx> transactions(UUID userId, String month, UUID accountId, Instant now) {
+        materializeRecurrences(userId, now);
+        YearMonth ym;
+        try { ym = month == null ? YearMonth.from(today(s(userId), now)) : YearMonth.parse(month); } catch (Exception e) { throw ApiException.badRequest("validation", "Invalid month"); }
+        List<Object> args = new ArrayList<>(List.of(userId, Date.valueOf(ym.atDay(1)), Date.valueOf(ym.atEndOfMonth())));
+        String extra = "";
+        if (accountId != null) { extra = " and t.account_id = ?"; args.add(accountId); }
+        return jdbc.query(TX_SQL + " and t.occurred_on between ? and ?" + extra + " order by t.occurred_on desc, t.created_at desc limit 500", (rs, i) -> tx(rs), args.toArray());
+    }
+
+    private void checkRefs(UUID userId, UUID accountId, UUID categoryId, String kind) {
+        owns("finance_accounts", accountId, userId);
+        if (categoryId != null) {
+            String ck = jdbc.query("select kind from finance_categories where id = ? and user_id = ?", (rs, i) -> rs.getString(1), categoryId, userId).stream().findFirst()
+                .orElseThrow(() -> ApiException.notFound("not_found", "Category not found"));
+            if (!ck.equals(kind)) throw ApiException.badRequest("validation", "Category kind does not match");
+        }
+    }
+
+    @Transactional
+    public TxResult createTx(UUID userId, TxInput in, Instant now) {
+        kind2(in.kind()); positive(in.amount());
+        LocalDate day = date(in.date(), "date");
+        UserSettings us = s(userId);
+        if (day.isAfter(today(us, now).plusDays(1))) throw ApiException.badRequest("validation", "Date is in the future");
+        checkRefs(userId, in.accountId(), in.categoryId(), in.kind());
+        UUID id = jdbc.queryForObject("insert into finance_transactions (user_id, account_id, category_id, kind, amount, occurred_on, note) values (?,?,?,?,?,?,?) returning id",
+            UUID.class, userId, in.accountId(), in.categoryId(), in.kind(), money(in.amount()), Date.valueOf(day), in.note() == null ? "" : in.note().trim().substring(0, Math.min(200, in.note().trim().length())));
+        Reward r = rewardEntry(userId, today(us, now));
+        Tx t = jdbc.query(TX_SQL + " and t.id = ?", (rs, i) -> tx(rs), userId, id).get(0);
+        return new TxResult(t, r);
+    }
+
+    @Transactional
+    public Tx updateTx(UUID userId, UUID id, TxInput in) {
+        owns("finance_transactions", id, userId);
+        kind2(in.kind()); positive(in.amount());
+        checkRefs(userId, in.accountId(), in.categoryId(), in.kind());
+        jdbc.update("update finance_transactions set account_id = ?, category_id = ?, kind = ?, amount = ?, occurred_on = ?, note = ? where id = ?",
+            in.accountId(), in.categoryId(), in.kind(), money(in.amount()), Date.valueOf(date(in.date(), "date")), in.note() == null ? "" : in.note().trim(), id);
+        return jdbc.query(TX_SQL + " and t.id = ?", (rs, i) -> tx(rs), userId, id).get(0);
+    }
+
+    @Transactional
+    public void deleteTx(UUID userId, UUID id) {
+        owns("finance_transactions", id, userId);
+        jdbc.update("delete from finance_transactions where id = ?", id);
+    }
+
+    /* ---------------- rewards (finance pays the most, see GamificationMath) ---------------- */
+    /** One reward per day for logging; a bonus when the streak reaches a multiple of 7. */
+    Reward rewardEntry(UUID userId, LocalDate today) {
+        int added = jdbc.update("insert into finance_daily_reward (user_id, day) values (?, ?) on conflict do nothing", userId, Date.valueOf(today));
+        if (added == 0) return new Reward(0, 0);
+        int streak = streak(userId, today);
+        boolean bonus = FinanceRules.streakMilestone(streak);
+        var a = gamification.award(userId, Module.FINANCE, bonus ? 6 : 1, bonus ? 24 : 3, bonus ? "finance.streak." + streak : "finance.log", today);
+        return new Reward(a.tokens(), a.xp());
+    }
+
+    int streak(UUID userId, LocalDate today) {
+        Set<LocalDate> days = new HashSet<>(jdbc.query("select distinct occurred_on from finance_transactions where user_id = ? and occurred_on >= ? and recurrence_id is null and import_hash is null",
+            (rs, i) -> rs.getDate("occurred_on").toLocalDate(), userId, Date.valueOf(today.minusDays(400))));
+        return FinanceRules.streak(days, today);
+    }
+
+    /* ---------------- goals ---------------- */
+    private static Goal goal(java.sql.ResultSet rs) throws java.sql.SQLException {
+        return new Goal((UUID) rs.getObject("id"), rs.getString("name"), rs.getString("currency"), rs.getBigDecimal("target"), rs.getBigDecimal("saved"),
+            rs.getDate("deadline") == null ? null : rs.getDate("deadline").toString(), rs.getDate("completed_on") == null ? null : rs.getDate("completed_on").toString());
+    }
+
+    @Transactional(readOnly = true)
+    public List<Goal> goals(UUID userId) {
+        return jdbc.query("select id, name, currency, target, saved, deadline, completed_on from finance_goals where user_id = ? order by completed_on nulls first, created_at", (rs, i) -> goal(rs), userId);
+    }
+
+    @Transactional
+    public Goal createGoal(UUID userId, GoalInput in) {
+        UUID id = jdbc.queryForObject("insert into finance_goals (user_id, name, currency, target, deadline) values (?,?,?,?,?) returning id", UUID.class,
+            userId, name(in.name(), 80), cur(in.currency()), money(positive(in.target())), in.deadline() == null || in.deadline().isBlank() ? null : Date.valueOf(date(in.deadline(), "deadline")));
+        return goals(userId).stream().filter((g) -> g.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    @Transactional
+    public Goal updateGoal(UUID userId, UUID id, GoalInput in) {
+        owns("finance_goals", id, userId);
+        jdbc.update("update finance_goals set name = ?, target = ?, deadline = ? where id = ?", name(in.name(), 80), money(positive(in.target())),
+            in.deadline() == null || in.deadline().isBlank() ? null : Date.valueOf(date(in.deadline(), "deadline")), id);
+        return goals(userId).stream().filter((g) -> g.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    @Transactional
+    public void deleteGoal(UUID userId, UUID id) {
+        owns("finance_goals", id, userId);
+        jdbc.update("delete from finance_goals where id = ?", id);
+    }
+
+    public record ContributeResult(Goal goal, Reward reward, boolean completed) {}
+
+    @Transactional
+    public ContributeResult contribute(UUID userId, UUID goalId, BigDecimal amount, Instant now) {
+        owns("finance_goals", goalId, userId);
+        positive(amount);
+        LocalDate today = today(s(userId), now);
+        jdbc.update("insert into finance_goal_contributions (goal_id, user_id, amount, occurred_on) values (?,?,?,?)", goalId, userId, money(amount), Date.valueOf(today));
+        jdbc.update("update finance_goals set saved = saved + ? where id = ?", money(amount), goalId);
+        Goal g = goals(userId).stream().filter((x) -> x.id().equals(goalId)).findFirst().orElseThrow();
+        int tokens = 0, xp = 0;
+        Integer todays = jdbc.queryForObject("select count(*) from finance_goal_contributions where user_id = ? and occurred_on = ?", Integer.class, userId, Date.valueOf(today));
+        if (todays != null && todays <= 3) { var a = gamification.award(userId, Module.FINANCE, 1, 4, "finance.goal.contribution", today); tokens += a.tokens(); xp += a.xp(); }
+        boolean completed = false;
+        if (g.completedOn() == null && FinanceRules.goalReached(g.saved(), g.target())) {
+            completed = true;
+            jdbc.update("update finance_goals set completed_on = ? where id = ?", Date.valueOf(today), goalId);
+            var a = gamification.award(userId, Module.FINANCE, 20, 60, "finance.goal.completed", today); tokens += a.tokens(); xp += a.xp();
+            g = goals(userId).stream().filter((x) -> x.id().equals(goalId)).findFirst().orElseThrow();
+        }
+        return new ContributeResult(g, new Reward(tokens, xp), completed);
+    }
+
+    /* ---------------- recurrences ---------------- */
+    @Transactional(readOnly = true)
+    public List<Recurrence> recurrences(UUID userId) {
+        return jdbc.query("select id, account_id, category_id, kind, amount, note, frequency, next_on, active from finance_recurrences where user_id = ? order by next_on",
+            (rs, i) -> new Recurrence((UUID) rs.getObject("id"), (UUID) rs.getObject("account_id"), (UUID) rs.getObject("category_id"), rs.getString("kind"),
+                rs.getBigDecimal("amount"), rs.getString("note"), rs.getString("frequency"), rs.getDate("next_on").toString(), rs.getBoolean("active")), userId);
+    }
+
+    @Transactional
+    public Recurrence createRecurrence(UUID userId, RecurrenceInput in, Instant now) {
+        kind2(in.kind()); positive(in.amount());
+        if (!"WEEKLY".equals(in.frequency()) && !"MONTHLY".equals(in.frequency())) throw ApiException.badRequest("validation", "Invalid frequency");
+        checkRefs(userId, in.accountId(), in.categoryId(), in.kind());
+        LocalDate start = date(in.startOn(), "start");
+        UUID id = jdbc.queryForObject("insert into finance_recurrences (user_id, account_id, category_id, kind, amount, note, frequency, next_on, day_anchor) values (?,?,?,?,?,?,?,?,?) returning id",
+            UUID.class, userId, in.accountId(), in.categoryId(), in.kind(), money(in.amount()), in.note() == null ? "" : in.note().trim(), in.frequency(), Date.valueOf(start), start.getDayOfMonth());
+        materializeRecurrences(userId, now);
+        return recurrences(userId).stream().filter((r) -> r.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    @Transactional
+    public void deleteRecurrence(UUID userId, UUID id) {
+        owns("finance_recurrences", id, userId);
+        jdbc.update("delete from finance_recurrences where id = ?", id);
+    }
+
+    /** Creates every due entry up to today (bounded). Entries made this way give no reward: only the user's own logging does. */
+    @Transactional
+    public int materializeRecurrences(UUID userId, Instant now) {
+        LocalDate today = today(s(userId), now);
+        int created = 0;
+        var due = jdbc.query("select id, account_id, category_id, kind, amount, note, frequency, next_on, day_anchor from finance_recurrences where user_id = ? and active and next_on <= ?",
+            (rs, i) -> new Object[]{rs.getObject("id"), rs.getObject("account_id"), rs.getObject("category_id"), rs.getString("kind"), rs.getBigDecimal("amount"),
+                rs.getString("note"), rs.getString("frequency"), rs.getDate("next_on").toLocalDate(), rs.getInt("day_anchor")}, userId, Date.valueOf(today));
+        for (Object[] r : due) {
+            LocalDate next = (LocalDate) r[7];
+            int guard = 0;
+            while (!next.isAfter(today) && guard++ < MAX_RECURRENCE_CATCH_UP) {
+                jdbc.update("insert into finance_transactions (user_id, account_id, category_id, kind, amount, occurred_on, note, recurrence_id) values (?,?,?,?,?,?,?,?)",
+                    userId, r[1], r[2], r[3], r[4], Date.valueOf(next), r[5], r[0]);
+                created++;
+                next = FinanceRules.nextOccurrence((String) r[6], next, (Integer) r[8]);
+            }
+            jdbc.update("update finance_recurrences set next_on = ? where id = ?", Date.valueOf(next), r[0]);
+        }
+        return created;
+    }
+
+    /* ---------------- summary, budgets ---------------- */
+    private BigDecimal spentInMonth(UUID userId, UUID categoryId, YearMonth ym, String targetCur, Map<String, BigDecimal> rates, boolean[] missing) {
+        BigDecimal total = BigDecimal.ZERO;
+        var rows = jdbc.query("select t.amount, a.currency from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? and t.category_id = ? and t.kind = 'EXPENSE' and t.occurred_on between ? and ?",
+            (rs, i) -> new Object[]{rs.getBigDecimal(1), rs.getString(2)}, userId, categoryId, Date.valueOf(ym.atDay(1)), Date.valueOf(ym.atEndOfMonth()));
+        for (Object[] r : rows) {
+            BigDecimal c = conv((BigDecimal) r[0], (String) r[1], targetCur, rates);
+            if (c == null) missing[0] = true; else total = total.add(c);
+        }
+        return total.setScale(2, RoundingMode.HALF_EVEN);
+    }
+
+    @Transactional
+    public Summary summary(UUID userId, Instant now) {
+        UserSettings us = s(userId);
+        LocalDate today = today(us, now);
+        materializeRecurrences(userId, now);
+        settleBudgets(userId, today);
+        YearMonth ym = YearMonth.from(today);
+        String primary = us.getPrimaryCurrency();
+        Map<String, BigDecimal> rates = rates();
+        boolean[] missing = {false};
+
+        List<Account> accounts = accounts(userId);
+        BigDecimal total = BigDecimal.ZERO;
+        for (Account a : accounts) {
+            if (a.archived()) continue;
+            BigDecimal c = conv(a.balance(), a.currency(), primary, rates);
+            if (c == null) missing[0] = true; else total = total.add(c);
+        }
+        BigDecimal income = BigDecimal.ZERO, expense = BigDecimal.ZERO;
+        var rows = jdbc.query("select t.kind, t.amount, a.currency from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? and t.occurred_on between ? and ?",
+            (rs, i) -> new Object[]{rs.getString(1), rs.getBigDecimal(2), rs.getString(3)}, userId, Date.valueOf(ym.atDay(1)), Date.valueOf(ym.atEndOfMonth()));
+        for (Object[] r : rows) {
+            BigDecimal c = conv((BigDecimal) r[1], (String) r[2], primary, rates);
+            if (c == null) { missing[0] = true; continue; }
+            if ("INCOME".equals(r[0])) income = income.add(c); else expense = expense.add(c);
+        }
+        List<BudgetLine> budgets = new ArrayList<>();
+        for (Category c : categories(userId)) {
+            if (c.monthlyLimit() == null) continue;
+            budgets.add(new BudgetLine(c.id(), c.name(), c.icon(), c.monthlyLimit(), c.limitCurrency(), spentInMonth(userId, c.id(), ym, c.limitCurrency(), rates, missing)));
+        }
+        return new Summary(today.toString(), ym.toString(), primary, total.setScale(2, RoundingMode.HALF_EVEN), income.setScale(2, RoundingMode.HALF_EVEN),
+            expense.setScale(2, RoundingMode.HALF_EVEN), streak(userId, today), missing[0], accounts, budgets, goals(userId));
+    }
+
+    /** Rewards each category that stayed under its limit in the previous month (once), only if that month had entries. */
+    @Transactional
+    public int settleBudgets(UUID userId, LocalDate today) {
+        YearMonth prev = YearMonth.from(today).minusMonths(1);
+        Map<String, BigDecimal> rates = rates();
+        int rewarded = 0;
+        for (Category c : categories(userId)) {
+            if (c.monthlyLimit() == null) continue;
+            Integer had = jdbc.queryForObject("select count(*) from finance_transactions where user_id = ? and occurred_on between ? and ?", Integer.class,
+                userId, Date.valueOf(prev.atDay(1)), Date.valueOf(prev.atEndOfMonth()));
+            if (had == null || had == 0) continue;
+            boolean[] missing = {false};
+            BigDecimal spent = spentInMonth(userId, c.id(), prev, c.limitCurrency(), rates, missing);
+            if (missing[0] || !FinanceRules.withinBudget(spent, c.monthlyLimit())) continue;
+            int ins = jdbc.update("insert into finance_budget_reward (user_id, category_id, month) values (?,?,?) on conflict do nothing", userId, c.id(), prev.toString());
+            if (ins == 0) continue;
+            gamification.award(userId, Module.FINANCE, 4, 15, "finance.budget." + prev, today);
+            rewarded++;
+        }
+        return rewarded;
+    }
+
+    /** Slow penalty for days without logging, once per day (called by the tick). */
+    @Transactional
+    public int applyStreakPenalties(Instant now) {
+        int n = 0;
+        for (UUID userId : jdbc.queryForList("select distinct user_id from finance_transactions", UUID.class)) {
+            UserSettings us = s(userId);
+            LocalDate today = today(us, now);
+            LocalDate last = jdbc.queryForObject("select max(occurred_on) from finance_transactions where user_id = ?", LocalDate.class, userId);
+            if (last == null) continue;
+            int missed = (int) DayCalendar.daysBetween(last, today) - 1; // today is still open
+            if (missed <= 0) continue;
+            if (jdbc.update("insert into finance_penalty_log (user_id, day) values (?, ?) on conflict do nothing", userId, Date.valueOf(today)) == 0) continue;
+            var p = gamification.penalize(userId, Module.FINANCE, missed, "finance.no-log", today, Math.max(1, gamification.dailyPenaltyCap(userId) / 2));
+            if (p.tokens() < 0) n++;
+        }
+        return n;
+    }
+
+    /* ---------------- import ---------------- */
+    @Transactional(readOnly = true)
+    public List<ImportRow> importPreview(UUID userId, UUID accountId, String text) {
+        owns("finance_accounts", accountId, userId);
+        List<FinanceImport.Row> rows;
+        try { rows = FinanceImport.parse(text); } catch (IllegalArgumentException e) { throw ApiException.badRequest("import_invalid", e.getMessage()); }
+        List<ImportRow> out = new ArrayList<>();
+        for (var r : rows) {
+            if (r.amount().signum() == 0) continue;
+            String h = FinanceImport.hash(accountId, r);
+            Integer dup = jdbc.queryForObject("select count(*) from finance_transactions where user_id = ? and import_hash = ?", Integer.class, userId, h);
+            out.add(new ImportRow(r.date().toString(), r.description(), r.amount().abs(), r.amount().signum() < 0 ? "EXPENSE" : "INCOME", h, dup != null && dup > 0));
+        }
+        return out;
+    }
+
+    @Transactional
+    public int importConfirm(UUID userId, UUID accountId, List<ImportItem> items) {
+        owns("finance_accounts", accountId, userId);
+        if (items == null || items.size() > FinanceImport.MAX_ROWS) throw ApiException.badRequest("validation", "Invalid import");
+        int n = 0;
+        for (ImportItem it : items) {
+            kind2(it.kind()); positive(it.amount());
+            if (it.hash() == null || !it.hash().matches("[0-9a-f]{64}")) throw ApiException.badRequest("validation", "Invalid import row");
+            checkRefs(userId, accountId, it.categoryId(), it.kind());
+            n += jdbc.update("insert into finance_transactions (user_id, account_id, category_id, kind, amount, occurred_on, note, import_hash) values (?,?,?,?,?,?,?,?) on conflict do nothing",
+                userId, accountId, it.categoryId(), it.kind(), money(it.amount()), Date.valueOf(date(it.date(), "date")),
+                it.description() == null ? "" : it.description().trim().substring(0, Math.min(200, it.description().trim().length())), it.hash());
+        }
+        return n; // imports give no reward: only entries made by hand do
+    }
+}

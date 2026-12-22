@@ -1,0 +1,99 @@
+import { useTranslation } from 'react-i18next'
+import { styled } from 'styled-system/jsx'
+import { useAuth } from '../../app/AuthContext'
+import { ACCENTS, CURRENCIES, type AppIcon, type Language, type Theme } from '../../lib/types'
+import { CurrencyIcon } from '../../components/CurrencyIcon'
+import { ChoiceGroup, Chip, Field, IconSelect, Input, Muted, NativeSelect } from '../../components/ui'
+
+export function AppearanceSection() {
+  const { t } = useTranslation()
+  const { me, saveSettings } = useAuth()
+  const s = me!.settings
+  return (
+    <styled.div display="flex" flexDirection="column" gap="5">
+      <Field label={t('settings.theme')}>
+        <ChoiceGroup<Theme> label={t('settings.theme')} value={s.theme} onChange={(theme) => void saveSettings({ theme })}
+          options={[{ value: 'light', label: t('settings.themeLight') }, { value: 'dark', label: t('settings.themeDark') }, { value: 'system', label: t('settings.themeSystem') }]} />
+      </Field>
+      <Field label={t('settings.language')}>
+        <ChoiceGroup<Language> label={t('settings.language')} value={s.language} onChange={(language) => void saveSettings({ language })}
+          options={[{ value: 'pt-BR', label: 'Português' }, { value: 'en', label: 'English' }]} />
+      </Field>
+      <Field label={t('settings.accent')}>
+        <styled.div role="radiogroup" aria-label={t('settings.accent')} display="flex" flexWrap="wrap" gap="2">
+          {ACCENTS.map((a) => (
+            <Chip key={a.value} role="radio" aria-checked={s.accent === a.value} active={s.accent === a.value} onClick={() => void saveSettings({ accent: a.value })}>
+              <span style={{ width: 12, height: 12, borderRadius: 2, background: a.dark, display: 'inline-block' }} />
+              {t(`settings.accentNames.${a.value}`)}
+            </Chip>
+          ))}
+        </styled.div>
+      </Field>
+      <Field label={t('settings.appIcon')} hint={t('settings.appIconHelp')}>
+        <ChoiceGroup<AppIcon> label={t('settings.appIcon')} value={s.appIcon} onChange={(appIcon) => void saveSettings({ appIcon })}
+          options={[
+            { value: 'light', label: t('settings.iconLight'), icon: <img src="/brand/icon-light-192.png" alt="" width={28} height={28} style={{ borderRadius: 6 }} /> },
+            { value: 'dark', label: t('settings.iconDark'), icon: <img src="/brand/icon-dark-192.png" alt="" width={28} height={28} style={{ borderRadius: 6 }} /> },
+          ]} />
+      </Field>
+    </styled.div>
+  )
+}
+
+export function CurrenciesSection() {
+  const { t } = useTranslation()
+  const { me, saveSettings } = useAuth()
+  const s = me!.settings
+  const toggle = (code: string) => {
+    if (code === s.primaryCurrency) return
+    const next = s.visibleCurrencies.includes(code) ? s.visibleCurrencies.filter((c) => c !== code) : [...s.visibleCurrencies, code]
+    void saveSettings({ visibleCurrencies: next })
+  }
+  return (
+    <styled.div display="flex" flexDirection="column" gap="5">
+      <Field label={t('settings.primaryCurrency')}>
+        <IconSelect label={t('settings.primaryCurrency')} value={s.primaryCurrency} onChange={(primaryCurrency) => void saveSettings({ primaryCurrency })}
+          options={CURRENCIES.map((c) => ({ value: c.code, label: c.code, icon: <CurrencyIcon code={c.code} size={24} /> }))} />
+      </Field>
+      <Field label={t('settings.visibleCurrencies')}>
+        <styled.div display="flex" flexWrap="wrap" gap="2">
+          {CURRENCIES.map((c) => (
+            <Chip key={c.code} active={s.visibleCurrencies.includes(c.code)} onClick={() => toggle(c.code)}><CurrencyIcon code={c.code} size={20} />{c.code}</Chip>
+          ))}
+        </styled.div>
+      </Field>
+    </styled.div>
+  )
+}
+
+const zones: string[] = (() => {
+  try { return (Intl as unknown as { supportedValuesOf(k: string): string[] }).supportedValuesOf('timeZone') } catch { return ['America/Sao_Paulo', 'UTC'] }
+})()
+
+export function TimeSection() {
+  const { t } = useTranslation()
+  const { me, saveSettings } = useAuth()
+  const s = me!.settings
+  const zoneList = zones.includes(s.timezone) ? zones : [s.timezone, ...zones]
+  return (
+    <styled.div display="flex" flexDirection="column" gap="5">
+      <Field label={t('settings.timezone')}>
+        <NativeSelect value={s.timezone} onChange={(e) => void saveSettings({ timezone: e.target.value })}>
+          {zoneList.map((z) => <option key={z} value={z}>{z}</option>)}
+        </NativeSelect>
+      </Field>
+      <styled.div display="grid" gridTemplateColumns="1fr 1fr" gap="4">
+        <Field label={t('settings.dayStart')}>
+          <Input type="time" value={s.dayStartTime.slice(0, 5)} onChange={(e) => e.target.value && void saveSettings({ dayStartTime: e.target.value })} />
+        </Field>
+        <Field label={t('settings.closingTime')}>
+          <Input type="time" value={s.closingTime.slice(0, 5)} onChange={(e) => e.target.value && void saveSettings({ closingTime: e.target.value })} />
+        </Field>
+      </styled.div>
+    </styled.div>
+  )
+}
+
+export function Hint({ children }: { children: string }) {
+  return <Muted>{children}</Muted>
+}

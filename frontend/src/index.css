@@ -1,0 +1,105 @@
+@layer reset, base, tokens, recipes, utilities;
+
+:root { --accent: #ee6018; }
+html.dark[data-accent='orange'], html:not(.light):not([data-accent]) { --accent: #ee6018; }
+html.dark[data-accent='green'] { --accent: #a0ca92; }
+html.dark[data-accent='amber'] { --accent: #d4a24c; }
+html.dark[data-accent='clay'] { --accent: #c98a7c; }
+html.light[data-accent='orange'] { --accent: #c94f0e; }
+html.light[data-accent='green'] { --accent: #4d8a3e; }
+html.light[data-accent='amber'] { --accent: #9a6b12; }
+html.light[data-accent='clay'] { --accent: #9c5b4c; }
+
+/* theme-dependent glass parameters */
+html.dark {
+  --canvas: #101010;
+  --bg-a: 3.5%; --bg-b: 2%;
+  --glass-bg: rgba(255, 255, 255, 0.07);
+  --glass-hi: rgba(255, 255, 255, 0.24);
+  --glass-mid: rgba(255, 255, 255, 0.04);
+  --glass-lo: rgba(255, 255, 255, 0.07);
+  --glass-inv: rgba(0, 0, 0, 0.15);
+  --glass-fg: #eeeeee;
+  --tab-bg: rgba(29, 26, 24, 0.9);
+}
+html.light {
+  --canvas: #f6f4f2;
+  --bg-a: 3%; --bg-b: 1.8%;
+  --glass-bg: rgba(16, 16, 16, 0.86);
+  --glass-hi: rgba(255, 255, 255, 0.22);
+  --glass-mid: rgba(255, 255, 255, 0.04);
+  --glass-lo: rgba(255, 255, 255, 0.06);
+  --glass-inv: rgba(0, 0, 0, 0.2);
+  --glass-fg: #f6f4f2;
+  --tab-bg: rgba(16, 16, 16, 0.07);
+}
+
+html, body, #root { min-height: 100%; }
+html { color-scheme: light dark; -webkit-text-size-adjust: 100%; background: var(--canvas, #101010); }
+html.light { color-scheme: light; }
+html.dark { color-scheme: dark; }
+body {
+  margin: 0;
+  background: transparent;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior-y: none;
+  letter-spacing: -0.01em;
+}
+
+/* Very soft accent glow, fixed behind everything. Almost imperceptible on purpose. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 620px at 12% -8%, color-mix(in srgb, var(--accent) var(--bg-a), transparent), transparent 70%),
+    radial-gradient(760px 520px at 100% 100%, color-mix(in srgb, var(--accent) var(--bg-b), transparent), transparent 70%);
+}
+
+/* ---------- Glass: luminous edge strong on top, light at the bottom, inverted (dark) on the right ---------- */
+.glass {
+  isolation: isolate;
+  background: var(--glass-bg);
+  color: var(--glass-fg);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  backdrop-filter: blur(16px) saturate(130%);
+  box-shadow: inset -1px 0 0 var(--glass-inv); /* right edge, inverted */
+  transition: background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1), color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--glass-hi) 0%, var(--glass-mid) 35%, var(--glass-mid) 70%, var(--glass-lo) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.glass:hover:not(:disabled) { background: color-mix(in srgb, var(--glass-bg) 100%, var(--glass-fg) 8%); }
+.glass:disabled { opacity: 0.45; }
+
+/* floating nav bar + sliding tab: translucent over the page */
+.glass-bar { background: color-mix(in srgb, var(--canvas) 55%, transparent); color: inherit; box-shadow: inset -1px 0 0 var(--glass-inv); }
+.glass-tab { background: var(--tab-bg); color: inherit; }
+html.light .glass-bar { --glass-hi: rgba(255, 255, 255, 0.6); --glass-lo: rgba(0, 0, 0, 0.04); --glass-mid: rgba(0, 0, 0, 0.03); --glass-inv: rgba(0, 0, 0, 0.05); }
+html.light .glass-tab { --glass-hi: rgba(255, 255, 255, 0.5); --glass-lo: rgba(0, 0, 0, 0.03); --glass-mid: rgba(0, 0, 0, 0.02); --glass-inv: rgba(0, 0, 0, 0.04); }
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-bar { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass-bar { background: var(--canvas); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-bar { background: var(--canvas); }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* status pulse dot */
+.pulse { width: 6px; height: 6px; border-radius: 9999px; background: var(--accent); display: inline-block; flex-shrink: 0; }

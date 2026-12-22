@@ -1,0 +1,163 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import i18n from '../i18n'
+import { api, refreshSession, setAccessToken, setSessionLostHandler, fetchBlob } from '../lib/api'
+import type { Me, Settings } from '../lib/types'
+
+type Status = 'loading' | 'anon' | 'authed'
+
+interface AuthValue {
+  status: Status
+  me: Me | null
+  photoUrl: string | null
+  login: (email: string, password: string) => Promise<void>
+  register: (input: { email: string; password: string; displayName: string; language: string }) => Promise<void>
+  logout: () => Promise<void>
+  saveSettings: (patch: Partial<Settings>) => Promise<void>
+  saveName: (name: string) => Promise<void>
+  uploadPhoto: (blob: Blob) => Promise<void>
+  removePhoto: () => Promise<void>
+}
+
+const Ctx = createContext<AuthValue | null>(null)
+export const useAuth = () => {
+  const v = useContext(Ctx)
+  if (!v) throw new Error('useAuth outside AuthProvider')
+  return v
+}
+
+function applyTheme(theme: Settings['theme']) {
+  const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+  const root = document.documentElement
+  root.classList.toggle('dark', dark)
+  root.classList.toggle('light', !dark)
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#101010' : '#f6f4f2')
+}
+
+function applyAccent(accent: string) {
+  document.documentElement.dataset.accent = accent
+}
+
+/** Swaps manifest, apple-touch-icon and favicon. Installed home-screen icons are fixed by the OS at install time. */
+function applyAppIcon(icon: 'light' | 'dark') {
+  const set = (sel: string, attr: string, value: string) => document.querySelector(sel)?.setAttribute(attr, value)
+  set('link[rel="manifest"]', 'href', `/manifest-${icon}.webmanifest`)
+  set('link[rel="apple-touch-icon"]', 'href', `/brand/icon-${icon}-180.png`)
+  set('link[rel="icon"]', 'href', `/brand/icon-${icon}.svg`)
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [status, setStatus] = useState<Status>('loading')
+  const [me, setMe] = useState<Me | null>(null)
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null)
+  const qc = useQueryClient()
+
+  const loadMe = useCallback(async () => {
+    const data = await api<Me>('/api/me')
+    setMe(data)
+    setStatus('authed')
+    return data
+  }, [])
+
+  const clear = useCallback(() => {
+    setAccessToken(null)
+    setMe(null)
+    setPhotoUrl(null)
+    setStatus('anon')
+    qc.clear()
+  }, [qc])
+
+  useEffect(() => {
+    setSessionLostHandler(clear)
+    void (async () => {
+      const t = await refreshSession()
+      if (!t) return setStatus('anon')
+      try { await loadMe() } catch { clear() }
+    })()
+  }, [clear, loadMe])
+
+  // theme + language follow the saved settings (and are remembered locally to avoid a flash on next load)
+  const theme = me?.settings.theme
+  const language = me?.settings.language
+  const accent = me?.settings.accent
+  const appIcon = me?.settings.appIcon
+  useEffect(() => {
+    if (!accent) return
+    applyAccent(accent)
+    localStorage.setItem('zimbro.accent', accent)
+  }, [accent])
+  useEffect(() => {
+    if (!appIcon) return
+    applyAppIcon(appIcon)
+    localStorage.setItem('zimbro.icon', appIcon)
+  }, [appIcon])
+  useEffect(() => {
+    const t = theme ?? ((localStorage.getItem('zimbro.theme') as Settings['theme'] | null) ?? 'system')
+    applyTheme(t)
+    if (theme) localStorage.setItem('zimbro.theme', theme)
+    if (t !== 'system') return
+    const mq = matchMedia('(prefers-color-scheme: dark)')
+    const on = () => applyTheme('system')
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [theme])
+  useEffect(() => {
+    if (!language) return
+    void i18n.changeLanguage(language)
+    localStorage.setItem('zimbro.lang', language)
+    document.documentElement.lang = language
+  }, [language])
+
+  // profile photo (needs the bearer token, so it is fetched as a blob)
+  const photoVersion = me?.photoVersion ?? null
+  useEffect(() => {
+    let url: string | null = null
+    let cancelled = false
+    if (photoVersion === null) { setPhotoUrl(null); return }
+    void fetchBlob('/api/me/photo').then((b) => {
+      if (cancelled || !b) return
+      url = URL.createObjectURL(b)
+      setPhotoUrl(url)
+    })
+    return () => { cancelled = true; if (url) URL.revokeObjectURL(url) }
+  }, [photoVersion])
+
+  const value = useMemo<AuthValue>(() => ({
+    status, me, photoUrl,
+    async login(email, password) {
+      const r = await api<{ accessToken: string }>('/api/auth/login', { method: 'POST', json: { email, password } })
+      setAccessToken(r.accessToken)
+      await loadMe()
+    },
+    async register(input) {
+      const r = await api<{ accessToken: string }>('/api/auth/register', { method: 'POST', json: input })
+      setAccessToken(r.accessToken)
+      await loadMe()
+    },
+    async logout() {
+      try { await api('/api/auth/logout', { method: 'POST', headers: { 'X-Zimbro-Client': 'web' } }) } finally { clear() }
+    },
+    async saveSettings(patch) {
+      if (!me) return
+      const next = { ...me.settings, ...patch }
+      const saved = await api<Settings>('/api/settings', { method: 'PUT', json: next })
+      setMe({ ...me, settings: saved })
+    },
+    async saveName(name) {
+      await api('/api/me/profile', { method: 'PUT', json: { displayName: name } })
+      await loadMe()
+    },
+    async uploadPhoto(blob) {
+      const form = new FormData()
+      form.append('file', blob, 'photo.webp')
+      await api('/api/me/photo', { method: 'PUT', body: form })
+      await loadMe()
+    },
+    async removePhoto() {
+      await api('/api/me/photo', { method: 'DELETE' })
+      await loadMe()
+    },
+  }), [status, me, photoUrl, loadMe, clear])
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+}

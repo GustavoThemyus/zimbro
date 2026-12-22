@@ -1,0 +1,89 @@
+export type Theme = 'light' | 'dark' | 'system'
+export type Language = 'pt-BR' | 'en'
+export type Accent = 'orange' | 'green' | 'amber' | 'clay'
+export type AppIcon = 'light' | 'dark'
+export const ACCENTS: { value: Accent; dark: string; light: string }[] = [
+  { value: 'orange', dark: '#ee6018', light: '#c94f0e' },
+  { value: 'green', dark: '#a0ca92', light: '#4d8a3e' },
+  { value: 'amber', dark: '#d4a24c', light: '#9a6b12' },
+  { value: 'clay', dark: '#c98a7c', light: '#9c5b4c' },
+]
+
+export interface Settings {
+  theme: Theme
+  language: Language
+  timezone: string
+  dayStartTime: string
+  closingTime: string
+  primaryCurrency: string
+  visibleCurrencies: string[]
+  accent: Accent
+  appIcon: AppIcon
+  aiFinance: boolean
+  aiRoutine: boolean
+  aiTraining: boolean
+  aiClosing: boolean
+  onboarded: boolean
+}
+
+export interface Me {
+  id: string
+  email: string
+  displayName: string
+  photoVersion: number | null
+  settings: Settings
+}
+
+export interface Level { level: number; xpIntoLevel: number; xpForNext: number; totalXp: number }
+export interface Rules { graceDays: number; penaltyBase: number; penaltyDailyCap: number; tokenFloor: number }
+export interface GamificationEvent { module: string; kind: string; tokens: number; xp: number; reason: string; date: string }
+export interface Gamification {
+  tokens: number
+  global: Level
+  finance: Level
+  routine: Level
+  training: Level
+  rules: Rules
+  recent: GamificationEvent[]
+}
+
+export interface Day { today: string; weekStart: string; zone: string; closingDue: boolean; closingTime: string }
+export interface FxRate { code: string; kind: 'fiat' | 'crypto'; usdPerUnit: number; fetchedAt: string }
+export interface Rates { stale: boolean; rates: FxRate[] }
+
+export const CURRENCIES: { code: string; kind: 'fiat' | 'crypto' }[] = [
+  { code: 'BRL', kind: 'fiat' },
+  { code: 'USD', kind: 'fiat' },
+  { code: 'EUR', kind: 'fiat' },
+  { code: 'BTC', kind: 'crypto' },
+  { code: 'ETH', kind: 'crypto' },
+  { code: 'USDT', kind: 'crypto' },
+  { code: 'SOL', kind: 'crypto' },
+  { code: 'LTC', kind: 'crypto' },
+]
+
+export type Topic = 'ROUTINE' | 'FINANCE' | 'TRAINING' | 'BJJ'
+export const TOPICS: Topic[] = ['ROUTINE', 'FINANCE', 'TRAINING', 'BJJ']
+export type QType = 'YESNO' | 'SCALE' | 'NUMBER' | 'TEXT' | 'CHOICE'
+export type PositiveRule = 'NONE' | 'YES' | 'NO' | 'GTE' | 'IN'
+
+/** Editor view: includes the user's own scoring rule. */
+export interface QuestionDef {
+  id: string
+  topic: Topic
+  prompt: string
+  type: QType
+  choices: string[]
+  positiveRule: PositiveRule
+  threshold: number | null
+  positiveValues: string[]
+  position: number
+  active: boolean
+}
+export type QuestionInput = Omit<QuestionDef, 'id' | 'position'>
+
+/** Closing flow view: no scoring rule, so answers are given impartially. */
+export interface QuestionView { id: string; prompt: string; type: QType; choices: string[] }
+export interface TopicPending { topic: Topic; questions: QuestionView[] }
+export interface DayPending { day: string; isToday: boolean; overdueDays: number; topics: TopicPending[] }
+export interface ClosingResult { tokens: number; xp: number; rewarded: boolean }

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/brand/icon-light.svg" />
+    <link rel="apple-touch-icon" href="/brand/icon-light-180.png" />
+    <link rel="manifest" href="/manifest-light.webmanifest" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101010" />
+    <title>Zimbro</title>
+    <script>
+      // Apply saved theme, accent and icon before first paint (no flash).
+      try {
+        var d = document.documentElement, ls = localStorage;
+        var t = ls.getItem('zimbro.theme') || 'system';
+        var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        d.classList.add(dark ? 'dark' : 'light');
+        d.dataset.accent = ls.getItem('zimbro.accent') || 'orange';
+        var ic = ls.getItem('zimbro.icon');
+        if (ic === 'dark' || ic === 'light') {
+          document.querySelector('link[rel=manifest]').href = '/manifest-' + ic + '.webmanifest';
+          document.querySelector('link[rel=apple-touch-icon]').href = '/brand/icon-' + ic + '-180.png';
+          document.querySelector('link[rel=icon]').href = '/brand/icon-' + ic + '.svg';
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

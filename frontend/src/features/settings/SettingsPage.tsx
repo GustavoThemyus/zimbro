@@ -1,0 +1,114 @@
+import { useEffect, useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import { styled } from 'styled-system/jsx'
+import { useAuth } from '../../app/AuthContext'
+import { api } from '../../lib/api'
+import type { Gamification } from '../../lib/types'
+import { Button, Card, Display, Eyebrow, Field, Input, Toggle } from '../../components/ui'
+import { UserAvatar } from '../../components/UserAvatar'
+import { PhotoCropper } from './PhotoCropper'
+import { PushToggle } from '../closing/PushToggle'
+import { QuestionsEditor } from '../closing/QuestionsEditor'
+import { AppearanceSection, CurrenciesSection, TimeSection, Hint } from './sections'
+
+function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <Card>
+      <Eyebrow mb="4">{title}</Eyebrow>
+      {hint && <Hint>{hint}</Hint>}
+      <styled.div mt={hint ? '4' : '0'}>{children}</styled.div>
+    </Card>
+  )
+}
+
+function ProfileSection() {
+  const { t } = useTranslation()
+  const { me, photoUrl, saveName, uploadPhoto, removePhoto } = useAuth()
+  const [name, setName] = useState(me!.displayName)
+  const [open, setOpen] = useState(false)
+  const dirty = name.trim() !== me!.displayName && name.trim().length > 0
+  return (
+    <Section title={t('settings.profile')}>
+      <styled.div display="flex" alignItems="center" gap="4" mb="5">
+        <UserAvatar name={me!.displayName} src={photoUrl} size={72} />
+        <styled.div display="flex" flexDirection="column" gap="2" alignItems="flex-start">
+          <Button size="sm" variant="outline" onClick={() => setOpen(true)}>{t('settings.changePhoto')}</Button>
+          {photoUrl && <Button size="sm" variant="ghost" onClick={() => void removePhoto()}>{t('settings.removePhoto')}</Button>}
+        </styled.div>
+      </styled.div>
+      <Field label={t('settings.displayName')}>
+        <styled.div display="flex" gap="2">
+          <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+          <Button variant="outline" disabled={!dirty} onClick={() => void saveName(name.trim())}>{t('common.save')}</Button>
+        </styled.div>
+      </Field>
+      <styled.p mt="3" fontSize="13px" color="faint">{me!.email}</styled.p>
+      <PhotoCropper open={open} onClose={() => setOpen(false)} onSave={uploadPhoto} />
+    </Section>
+  )
+}
+
+function AiSection() {
+  const { t } = useTranslation()
+  const { me, saveSettings } = useAuth()
+  const s = me!.settings
+  return (
+    <Section title={t('settings.ai')} hint={t('settings.aiHelp')}>
+      <styled.div display="flex" flexDirection="column">
+        <Toggle label={t('settings.aiFinance')} checked={s.aiFinance} onChange={(v) => void saveSettings({ aiFinance: v })} />
+        <Toggle label={t('settings.aiRoutine')} checked={s.aiRoutine} onChange={(v) => void saveSettings({ aiRoutine: v })} />
+        <Toggle label={t('settings.aiTraining')} checked={s.aiTraining} onChange={(v) => void saveSettings({ aiTraining: v })} />
+        <Toggle label={t('settings.aiClosing')} checked={s.aiClosing} onChange={(v) => void saveSettings({ aiClosing: v })} />
+      </styled.div>
+    </Section>
+  )
+}
+
+function RulesSection() {
+  const { t } = useTranslation()
+  const qc = useQueryClient()
+  const { data } = useQuery({ queryKey: ['gamification'], queryFn: () => api<Gamification>('/api/gamification') })
+  const [rules, setRules] = useState({ graceDays: 2, penaltyBase: 3, penaltyDailyCap: 10, tokenFloor: 0 })
+  useEffect(() => { if (data) setRules(data.rules) }, [data])
+  const save = async () => {
+    await api('/api/gamification/rules', { method: 'PUT', json: rules })
+    await qc.invalidateQueries({ queryKey: ['gamification'] })
+  }
+  const num = (key: keyof typeof rules) => (
+    <Input type="number" inputMode="numeric" min={0} value={rules[key]}
+      onChange={(e) => setRules({ ...rules, [key]: Math.max(0, Number(e.target.value) || 0) })} />
+  )
+  return (
+    <Section title={t('settings.gamification')} hint={t('settings.gamificationHelp')}>
+      <styled.div display="grid" gridTemplateColumns={{ base: '1fr', sm: '1fr 1fr' }} gap="4">
+        <Field label={t('settings.graceDays')}>{num('graceDays')}</Field>
+        <Field label={t('settings.penaltyBase')}>{num('penaltyBase')}</Field>
+        <Field label={t('settings.penaltyCap')}>{num('penaltyDailyCap')}</Field>
+        <Field label={t('settings.tokenFloor')}>{num('tokenFloor')}</Field>
+      </styled.div>
+      <Button mt="5" variant="outline" onClick={() => void save()}>{t('common.save')}</Button>
+    </Section>
+  )
+}
+
+export function SettingsPage() {
+  const { t } = useTranslation()
+  const { logout } = useAuth()
+  return (
+    <styled.div display="flex" flexDirection="column" gap="4" maxW="720px">
+      <Display>{t('settings.title')}</Display>
+      <ProfileSection />
+      <Section title={t('settings.appearance')}><AppearanceSection /></Section>
+      <Section title={t('settings.currencies')}><CurrenciesSection /></Section>
+      <Section title={t('settings.time')}><TimeSection /></Section>
+      <Section title={t('closing.editor.title')}><QuestionsEditor /></Section>
+      <Section title={t('closing.push.title')}><PushToggle /></Section>
+      <AiSection />
+      <RulesSection />
+      <Section title={t('settings.session')}>
+        <Button variant="outline" onClick={() => void logout()}>{t('settings.logout')}</Button>
+      </Section>
+    </styled.div>
+  )
+}

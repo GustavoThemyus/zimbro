@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ArrowsVertical, ImageSquare, Trash, UploadSimple } from '@phosphor-icons/react'
+import { ArrowsVertical, Images, Trash, UploadSimple } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { Button, ButtonRow, Muted } from '../../components/ui'
 import { fetchBlob } from '../../lib/api'
 import { shrinkImage } from '../../lib/shrinkImage'
 import type { FinGoal } from '../../lib/types'
+import { GOAL_PICTURES, GOAL_THEMES, pictureByKey, type GoalTheme } from './goalPictures'
 
 /** Address of a goal's picture: a ready-made one ships with the app, the user's own comes from the API (with auth). */
 export function useGoalPictureUrl(goal: Pick<FinGoal, 'id' | 'image' | 'imageVersion'> | null): string | null {
@@ -48,8 +49,11 @@ export interface PictureDraft { image: string | null; focus: number; file: Blob 
  */
 export function GoalPictureField({ goal, value, onChange }: { goal: FinGoal | null; value: PictureDraft; onChange: (v: PictureDraft) => void }) {
   const { t } = useTranslation()
-  const savedUrl = useGoalPictureUrl(goal && value.image === goal.image && !value.file ? goal : null)
-  const src = value.preview ?? (value.image ? savedUrl : null)
+  const savedUrl = useGoalPictureUrl(goal && value.image === 'custom' && goal.image === 'custom' && !value.file ? goal : null)
+  const ready = pictureByKey(value.image)
+  const src = value.preview ?? (ready ? `/goals/${ready.key}.webp` : value.image === 'custom' ? savedUrl : null)
+  const [gallery, setGallery] = useState(false)
+  const [theme, setTheme] = useState<GoalTheme>(ready?.theme ?? GOAL_THEMES[0])
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -82,9 +86,9 @@ export function GoalPictureField({ goal, value, onChange }: { goal: FinGoal | nu
           <span className="goal-strip-hint" aria-hidden><ArrowsVertical size={16} weight="bold" />{t('finance.picture.drag')}</span>
         </div>
       ) : (
-        <styled.button type="button" onClick={() => input.current?.click()} className="goal-strip-pick edge-dashed" disabled={busy}>
-          <ImageSquare size={28} weight="light" aria-hidden />
-          <span>{busy ? t('finance.picture.working') : t('finance.picture.add')}</span>
+        <styled.button type="button" onClick={() => setGallery(true)} className="goal-strip-pick edge-dashed" disabled={busy}>
+          <Images size={28} weight="light" aria-hidden />
+          <span>{busy ? t('finance.picture.working') : t('finance.picture.empty')}</span>
         </styled.button>
       )}
       {src && (
@@ -93,12 +97,34 @@ export function GoalPictureField({ goal, value, onChange }: { goal: FinGoal | nu
           <input type="range" min={0} max={100} value={value.focus} onChange={(e) => onChange({ ...value, focus: Number(e.target.value) })} className="range" />
         </styled.label>
       )}
+      {ready && (
+        <Muted fontSize="12px">
+          {t('finance.picture.credit')} <a href={`https://unsplash.com/photos/${ready.photo}`} target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>@{ready.author}</a> · Unsplash
+        </Muted>
+      )}
       <input ref={input} type="file" accept="image/*" hidden onChange={(e) => void pick(e.target.files?.[0])} />
-      {src && (
-        <ButtonRow>
-          <Button variant="outline" size="sm" icon={<UploadSimple size={18} weight="light" aria-hidden />} onClick={() => input.current?.click()} disabled={busy}>{t('finance.picture.change')}</Button>
-          <Button variant="outline" size="sm" icon={<Trash size={18} weight="light" aria-hidden />} onClick={() => onChange({ image: null, focus: 50, file: null, preview: null })}>{t('finance.picture.remove')}</Button>
-        </ButtonRow>
+      <ButtonRow>
+        <Button variant="outline" size="sm" icon={<UploadSimple size={18} weight="light" aria-hidden />} onClick={() => input.current?.click()} disabled={busy}>{src ? t('finance.picture.change') : t('finance.picture.add')}</Button>
+        <Button variant="outline" size="sm" icon={<Images size={18} weight="light" aria-hidden />} onClick={() => setGallery((g) => !g)} aria-expanded={gallery}>{t('finance.picture.ready')}</Button>
+        {src && <Button variant="outline" size="sm" icon={<Trash size={18} weight="light" aria-hidden />} onClick={() => onChange({ image: null, focus: 50, file: null, preview: null })}>{t('finance.picture.remove')}</Button>}
+      </ButtonRow>
+      {gallery && (
+        <styled.div display="flex" flexDirection="column" gap="3">
+          <div className="goal-themes" role="tablist" aria-label={t('finance.picture.ready')}>
+            {GOAL_THEMES.map((th) => (
+              <button key={th} type="button" role="tab" aria-selected={theme === th} className="goal-theme edge-chip" onClick={() => setTheme(th)}>{t(`finance.picture.themes.${th}`)}</button>
+            ))}
+          </div>
+          <div className="goal-gallery" role="tabpanel" aria-label={t(`finance.picture.themes.${theme}`)}>
+            {GOAL_PICTURES.filter((p) => p.theme === theme).map((p) => (
+              <button key={p.key} type="button" className="goal-thumb" aria-pressed={value.image === p.key}
+                aria-label={`${t(`finance.picture.themes.${p.theme}`)} ${p.key.split('-')[1]}`}
+                onClick={() => onChange({ image: p.key, focus: 50, file: null, preview: null })}>
+                <img src={`/goals/${p.key}.webp`} alt="" loading="lazy" decoding="async" />
+              </button>
+            ))}
+          </div>
+        </styled.div>
       )}
       {error && <Muted role="alert" color="negative" fontSize="13px">{error}</Muted>}
     </styled.div>

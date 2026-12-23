@@ -501,3 +501,17 @@ html.light .mcell { color: #fff; }
 /* the picture covers the card's inset hairline at the top: draw it again above the picture */
 .goal-card-pic::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--hair); pointer-events: none; z-index: 1; }
 .range { width: 100%; min-height: 32px; accent-color: var(--accent); cursor: pointer; }
+/* ready-made pictures: theme chips that scroll sideways, then a grid of 16:9 thumbnails */
+.goal-themes { display: flex; gap: 6px; overflow-x: auto; padding: 2px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.goal-themes::-webkit-scrollbar { display: none; }
+.goal-theme { flex-shrink: 0; min-height: 36px; padding: 0 12px; border-radius: 999px; font-size: 13px; background: transparent; color: var(--colors-muted); border: 0; cursor: pointer; white-space: nowrap; }
+.goal-theme[aria-selected="true"] { color: var(--colors-gray-12); box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.goal-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 560px) { .goal-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.goal-thumb { position: relative; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--colors-surface\.panel); }
+.goal-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s var(--ease-out); }
+@media (hover: hover) { .goal-thumb:hover img { transform: scale(1.04); } }
+.goal-thumb[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent); }
+.goal-thumb[aria-pressed="true"]::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--canvas); }
+.goal-thumb:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .goal-thumb img { transition: none; } }

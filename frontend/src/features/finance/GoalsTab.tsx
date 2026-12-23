@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PiggyBank, Plus, Trash } from '@phosphor-icons/react'
+import { Flag, PiggyBank, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import { CURRENCIES, type FinGoal, type FinReward } from '../../lib/types'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
-import { Badge, Button, ButtonRow, Card, Field, IconRing, IconSelect, Input, Muted, ProgressBar, Sheet } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, Field, IconRing, IconSelect, Input, Muted, ProgressBar, Sheet, EmptyState } from '../../components/ui'
 import { parseMoney, useGoals, useRefresh } from './common'
 
 function GoalForm({ goal, primary, onDone }: { goal: FinGoal | null; primary: string; onDone: () => void }) {
@@ -74,7 +74,7 @@ export function GoalsTab({ primary, onReward }: { primary: string; onReward: (r:
 
   return (
     <styled.div display="flex" flexDirection="column" gap="3">
-      {(data ?? []).length === 0 && <Muted>{t('finance.goalsEmpty')}</Muted>}
+      {(data ?? []).length === 0 && <EmptyState icon={Flag}>{t('finance.goalsEmpty')}</EmptyState>}
       {(data ?? []).map((g) => (
         <Card key={g.id}>
           <styled.div display="flex" alignItems="center" gap="3" mb="3">

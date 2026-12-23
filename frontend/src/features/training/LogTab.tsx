@@ -4,7 +4,7 @@ import { Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { ApiError, api } from '../../lib/api'
 import type { BjjType, SessionKind, TrHistory, TrResult } from '../../lib/types'
-import { Button, Card, Eyebrow, Field, Input, Muted, NativeSelect, Segmented } from '../../components/ui'
+import { Button, Card, ChoiceGroup, Eyebrow, Field, Input, Muted, NativeSelect } from '../../components/ui'
 import { parseNum, shiftDay, todayIso, useExercises, useRefresh, useRoutines } from './common'
 
 interface Row { exercise: string; sets: { reps: string; weight: string }[] }
@@ -73,10 +73,12 @@ export function LogTab({ onResult }: { onResult: (r: TrResult) => void }) {
 
   return (
     <styled.div display="flex" flexDirection="column" gap="3">
-      <Segmented<SessionKind> label={t('training.kind')} value={kind} onChange={setKind}
-        options={[{ value: 'STRENGTH', label: t('training.kinds.STRENGTH') }, { value: 'BJJ', label: t('training.kinds.BJJ') }, { value: 'OTHER', label: t('training.kinds.OTHER') }]} />
       <Card>
         <styled.div display="flex" flexDirection="column" gap="4">
+          <Field group label={t('training.kind')}>
+            <ChoiceGroup<SessionKind> label={t('training.kind')} value={kind} onChange={setKind}
+              options={[{ value: 'STRENGTH', label: t('training.kinds.STRENGTH') }, { value: 'BJJ', label: t('training.kinds.BJJ') }, { value: 'OTHER', label: t('training.kinds.OTHER') }]} />
+          </Field>
           <Field label={t('training.day')}><Input type="date" value={day} min={shiftDay(todayIso(), -7)} max={todayIso()} onChange={(e) => setDay(e.target.value)} /></Field>
           {kind === 'STRENGTH' && (
             <>
@@ -99,14 +101,14 @@ export function LogTab({ onResult }: { onResult: (r: TrResult) => void }) {
                       <Input inputMode="decimal" aria-label={t('training.weight')} placeholder={t('training.weight')} value={s.weight} onChange={(e) => patchSet(ri, si, 'weight', e.target.value)} />
                     </styled.div>
                   ))}
-                  <styled.div><Button size="sm" variant="solid" icon={<Plus size={20} weight="bold" aria-hidden />}
+                  <styled.div><Button size="sm" variant="outline" icon={<Plus size={20} weight="light" aria-hidden />}
                     onClick={() => setRows(rows.map((x, i) => (i !== ri ? x : { ...x, sets: [...x.sets, { ...(x.sets[x.sets.length - 1] ?? { reps: '', weight: '' }) }] })))}>{t('training.addSet')}</Button></styled.div>
                 </styled.div>
               ))}
               <styled.div display="grid" gridTemplateColumns="1fr auto" gap="2">
                 <Input list="tr-exercises" placeholder={t('training.exerciseName')} aria-label={t('training.exerciseName')} value={newEx} onChange={(e) => setNewEx(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addExercise() } }} />
                 <datalist id="tr-exercises">{known.map((k) => <option key={k.id} value={k.name} />)}</datalist>
-                <Button variant="solid" icon={<Plus size={20} weight="bold" aria-hidden />} onClick={addExercise}>{t('training.addExercise')}</Button>
+                <Button variant="outline" icon={<Plus size={20} weight="light" aria-hidden />} onClick={addExercise}>{t('training.addExercise')}</Button>
               </styled.div>
             </>
           )}

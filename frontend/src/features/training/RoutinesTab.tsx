@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plus, Trash } from '@phosphor-icons/react'
+import { Barbell, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { ApiError, api } from '../../lib/api'
 import type { TrRoutine } from '../../lib/types'
-import { Button, ButtonRow, Card, Eyebrow, Field, Input, Muted, Sheet } from '../../components/ui'
+import { Button, ButtonRow, Card, Eyebrow, Field, Input, Muted, Sheet, EmptyState } from '../../components/ui'
 import { AiSuggest } from '../ai/Suggest'
 import { useRefresh, useRoutines } from './common'
 
@@ -48,7 +48,7 @@ export function RoutinesTab() {
   const refresh = useRefresh()
   return (
     <styled.div display="flex" flexDirection="column" gap="3">
-      {(data ?? []).length === 0 && <Muted>{t('training.routinesEmpty')}</Muted>}
+      {(data ?? []).length === 0 && <EmptyState icon={Barbell}>{t('training.routinesEmpty')}</EmptyState>}
       {(data ?? []).map((r) => (
         <Card key={r.id}>
           <styled.button type="button" onClick={() => setEditing(r)} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" w="full" p="0">

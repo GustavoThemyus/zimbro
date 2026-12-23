@@ -54,7 +54,7 @@ const ptBR = {
       threshold: 'Valor mínimo', choices: 'Opções (uma por linha)', positiveValues: 'Opções positivas (uma por linha)',
       removeConfirm: 'Remover esta pergunta?', empty: 'Nenhuma pergunta neste tópico.', reward: 'Cada hábito positivo rende 1 token e 8 XP por tópico (máximo de 5 por dia).',
     },
-    push: { title: 'Lembrete no horário do fechamento', help: 'Receba uma notificação quando o fechamento do dia abrir.', on: 'Ativado neste dispositivo', enable: 'Ativar notificações', disable: 'Desativar', unsupported: 'Este navegador não suporta notificações push.', unavailable: 'As notificações não estão configuradas no servidor.', denied: 'Notificações bloqueadas no navegador. Libere nas permissões do site.' },
+    push: { title: 'Lembrete do fechamento', help: 'Receba uma notificação quando o fechamento do dia abrir.', on: 'Ativado neste dispositivo', enable: 'Ativar notificações', disable: 'Desativar', unsupported: 'Este navegador não suporta notificações push.', unavailable: 'As notificações não estão configuradas no servidor.', denied: 'Notificações bloqueadas no navegador. Libere nas permissões do site.' },
   },
   finance: {
     tabs: { summary: 'Resumo', entries: 'Lançamentos', accounts: 'Contas', goals: 'Metas' },
@@ -133,6 +133,14 @@ const ptBR = {
       r10: 'General de Brigada', r11: 'General de Divisão', r12: 'General de Exército', r13: 'Marechal',
       r14: 'Hoplita', r15: 'Discóbolo', r16: 'Campeão Olímpico', r17: 'Estratego', r18: 'Titã', r19: 'Portador do Céu', r20: 'Atlas',
     },
+  more: {
+    groups: { account: 'Conta e aparência', closing: 'Fechamento do dia', system: 'Sistema' },
+    desc: {
+      perfil: 'Nome e foto', aparencia: 'Tema, idioma, cor e ícone do app', moedas: 'Moeda principal e as que aparecem',
+      horarios: 'Início do dia, fuso e hora do fechamento', perguntas: 'O que o fechamento pergunta', notificacoes: 'Aviso na hora de fechar o dia',
+      ia: 'O que a IA pode analisar', regras: 'Como tokens e XP são calculados',
+    },
+  },
   home: {
     greeting: 'Olá, {{name}}', today: 'Hoje', level: 'Nível', tokens: 'Tokens', toNext: '{{xp}} XP para o próximo nível',
     closingTitle: 'Fechamento do dia', closingDue: 'Seu fechamento está disponível.', closingLater: 'Disponível às {{time}}.',

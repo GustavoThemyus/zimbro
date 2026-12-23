@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Archive, Plus } from '@phosphor-icons/react'
+import { Archive, Bank, Plus } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import { CURRENCIES, type AccountKind, type FinAccount } from '../../lib/types'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
-import { Badge, Button, ButtonRow, Card, Field, IconSelect, Input, Muted, NativeSelect, Sheet } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, Field, IconSelect, Input, Muted, NativeSelect, Sheet, EmptyState } from '../../components/ui'
 import { parseMoney, useAccounts, useRefresh } from './common'
 
 const KINDS: AccountKind[] = ['CHECKING', 'WALLET', 'SAVINGS', 'INVESTMENT', 'CRYPTO']
@@ -68,7 +68,7 @@ export function AccountsTab() {
   const [editing, setEditing] = useState<FinAccount | 'new' | null>(null)
   return (
     <styled.div display="flex" flexDirection="column" gap="3">
-      {(data ?? []).length === 0 && <Muted>{t('finance.accountsEmpty')}</Muted>}
+      {(data ?? []).length === 0 && <EmptyState icon={Bank}>{t('finance.accountsEmpty')}</EmptyState>}
       {(data ?? []).map((a) => (
         <styled.button key={a.id} type="button" onClick={() => setEditing(a)} textAlign="left" bg="transparent" borderWidth="0" p="0" cursor="pointer" color="inherit" opacity={a.archived ? 0.55 : 1}>
           <Card>

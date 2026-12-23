@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Plus, Trash } from '@phosphor-icons/react'
+import { CheckSquareOffset, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { ApiError, api } from '../../lib/api'
 import type { FinReward, RoutineOverview, RoutineTask, TaskPriority } from '../../lib/types'
-import { Badge, Button, ButtonRow, Card, Eyebrow, Field, Input, Muted, NativeSelect, Sheet, CheckBall } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, Eyebrow, Field, Input, Muted, NativeSelect, Sheet, CheckBall, EmptyState } from '../../components/ui'
 import { useOverview, useRefresh } from './common'
 
 function TaskForm({ task, onDone }: { task: RoutineTask | null; onDone: () => void }) {
@@ -83,7 +83,7 @@ export function TasksTab({ onReward }: { onReward: (r: FinReward) => void }) {
     <styled.div display="flex" flexDirection="column" gap="3">
       <Card>
         <Eyebrow mb="2">{t('routine.tasksOpen')}</Eyebrow>
-        {open.length === 0 ? <Muted>{t('routine.tasksEmpty')}</Muted> : open.map(row)}
+        {open.length === 0 ? <EmptyState icon={CheckSquareOffset}>{t('routine.tasksEmpty')}</EmptyState> : open.map(row)}
       </Card>
       {done.length > 0 && <Card><Eyebrow mb="2">{t('routine.tasksDone')}</Eyebrow>{done.map(row)}</Card>}
       <Button variant="solid" icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('routine.newTask')}</Button>

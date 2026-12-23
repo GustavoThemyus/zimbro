@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Fire, Plus, Prohibit, ShieldCheck } from '@phosphor-icons/react'
+import { Fire, Leaf, Plus, Prohibit, ShieldCheck } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { ApiError, api } from '../../lib/api'
 import { CATEGORY_COLORS } from '../finance/common'
 import type { FinReward, Habit, HabitFrequency, HabitToday, RoutineCheck, RoutineOverview } from '../../lib/types'
-import { Badge, Button, ButtonRow, Card, Chip, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Sheet, CheckBall } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, Chip, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Sheet, CheckBall, EmptyState } from '../../components/ui'
 import { AiInsightCard } from '../ai/ai'
 import { AiSuggest } from '../ai/Suggest'
 import { HABIT_ICONS, WEEKDAY_KEYS, habitIcon, useOverview, useRefresh } from './common'
@@ -140,27 +140,31 @@ export function TodayTab({ onReward }: { onReward: (r: FinReward, text?: string)
     const I = habitIcon(h.habit.icon)
     const done = h.status === 'DONE', skipped = h.status === 'SKIP'
     return (
-      <styled.div key={h.habit.id} display="flex" alignItems="center" gap="3" py="2">
+      <styled.div key={h.habit.id} className="habit-row" display="flex" alignItems="center" gap="3" minH="60px" py="2">
         <IconRing icon={I} size={40} color={h.habit.color} />
-        <styled.button type="button" onClick={() => setEditing(h.habit)} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" minW="0" p="0">
+        <styled.button type="button" onClick={() => setEditing(h.habit)} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" minW="0" p="0" minH="44px"
+          display="flex" flexDirection="column" justifyContent="center">
           <styled.p fontSize="15px" textDecoration={done ? 'line-through' : 'none'} color={done || skipped ? 'muted' : 'inherit'} truncate>{h.habit.name}</styled.p>
-          <styled.span display="inline-flex" alignItems="center" gap="2" fontSize="12px" color="muted">
-            {h.streak > 0 && <><Fire size={16} weight="fill" aria-hidden style={{ color: 'var(--warning)' }} />{h.streak}</>}
-            {h.habit.frequency === 'TIMES_PER_WEEK' && <span>{h.weekCount}/{h.weekTarget} {t('routine.thisWeek')}</span>}
-            {skipped && <span>{t('routine.wildcardUsed')}</span>}
-          </styled.span>
+          {(h.streak > 0 || h.habit.frequency === 'TIMES_PER_WEEK' || skipped) && (
+            <styled.span mt="0.5" display="inline-flex" alignItems="center" gap="2" fontSize="12px" color="muted" fontVariantNumeric="tabular-nums">
+              {h.streak > 0 && <styled.span display="inline-flex" alignItems="center" gap="1"><Fire size={16} weight="fill" aria-hidden style={{ color: 'var(--warning)' }} />{h.streak}</styled.span>}
+              {h.habit.frequency === 'TIMES_PER_WEEK' && <span>{h.weekCount}/{h.weekTarget} {t('routine.thisWeek')}</span>}
+              {skipped && <span>{t('routine.wildcardUsed')}</span>}
+            </styled.span>
+          )}
         </styled.button>
+        {!done && (
+          <styled.button type="button" aria-label={skipped ? t('routine.undo') : t('routine.useWildcard')} title={skipped ? t('routine.undo') : t('routine.useWildcard')}
+            onClick={() => check(h, skipped ? 'NONE' : 'SKIP')} disabled={!skipped && left <= 0}
+            className="icon-ghost" w="44px" h="44px" borderRadius="pill" borderWidth="0" bg="transparent" cursor="pointer" display="grid" placeItems="center" flexShrink="0"
+            opacity={!skipped && left <= 0 ? 0.35 : 1} style={{ color: skipped ? 'var(--warning)' : undefined }}>
+            <ShieldCheck size={20} weight={skipped ? 'fill' : 'light'} aria-hidden />
+          </styled.button>
+        )}
         <styled.button type="button" aria-label={done ? t('routine.undo') : t('routine.markDone')} aria-pressed={done} onClick={() => check(h, done ? 'NONE' : 'DONE')}
           w="44px" h="44px" display="grid" placeItems="center" bg="transparent" borderWidth="0" borderRadius="pill" cursor="pointer" p="0" flexShrink="0">
           <CheckBall checked={done} size={32} />
         </styled.button>
-        {!done && (
-          <styled.button type="button" aria-label={skipped ? t('routine.undo') : t('routine.useWildcard')} onClick={() => check(h, skipped ? 'NONE' : 'SKIP')} disabled={!skipped && left <= 0}
-            className="edge-chip" w="44px" h="44px" borderRadius="pill" borderWidth="0" cursor="pointer" display="grid" placeItems="center" opacity={!skipped && left <= 0 ? 0.4 : 1}
-            style={{ color: skipped ? 'var(--warning)' : undefined }}>
-            <ShieldCheck size={24} weight={skipped ? 'fill' : 'light'} aria-hidden />
-          </styled.button>
-        )}
       </styled.div>
     )
   }
@@ -173,7 +177,7 @@ export function TodayTab({ onReward }: { onReward: (r: FinReward, text?: string)
           <Badge tone={data.excusedToday ? 'muted' : 'positive'}>{data.excusedToday ? t('routine.excusedDay') : `${doneCount}/${due.length}`}</Badge>
         </styled.div>
         <ProgressBar label={t('routine.today')} value={due.length ? (doneCount / due.length) * 100 : 0} />
-        {data.habits.length === 0 ? <Muted mt="3">{t('routine.habitsEmpty')}</Muted> : <styled.div mt="2">{due.map(row)}</styled.div>}
+        {data.habits.length === 0 ? <styled.div mt="3"><EmptyState icon={Leaf}>{t('routine.habitsEmpty')}</EmptyState></styled.div> : <styled.div mt="2">{due.map(row)}</styled.div>}
         {error && <Muted role="alert" color="negative">{error}</Muted>}
       </Card>
       {rest.length > 0 && (

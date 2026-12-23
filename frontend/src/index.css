@@ -6,7 +6,7 @@ html.dark[data-accent='green'] { --accent: #a0ca92; }
 html.dark[data-accent='amber'] { --accent: #d4a24c; }
 html.dark[data-accent='clay'] { --accent: #c98a7c; }
 html.light[data-accent='orange'] { --accent: #c94f0e; }
-html.light[data-accent='green'] { --accent: #4d8a3e; }
+html.light[data-accent='green'] { --accent: #437a36; }
 html.light[data-accent='amber'] { --accent: #9a6b12; }
 html.light[data-accent='clay'] { --accent: #9c5b4c; }
 
@@ -244,3 +244,16 @@ html.light .check-ball[data-checked='true'] { color: #fff; }
   color: var(--colors-gray-12); box-shadow: inset 0 0 0 1px var(--hair-strong);
   background: color-mix(in srgb, var(--colors-gray-12) 4%, transparent);
 }
+
+/* quiet icon button: no ring at rest, accent on hover/focus */
+.icon-ghost { color: var(--colors-muted); transition: color .15s ease, background-color .15s ease; }
+.icon-ghost:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
+@media (hover: hover) { .icon-ghost:hover:not(:disabled) { color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); } }
+/* habit list: hairline between rows */
+.habit-row + .habit-row { border-top: 1px solid var(--colors-hairline); }
+/* reward feedback after an action: floats above the bottom bar, never pushes the content */
+.reward-note { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 96px); z-index: 40; pointer-events: none; }
+.reward-note > * { background: var(--canvas) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colors-positive) 40%, transparent), 0 8px 24px -12px rgba(0,0,0,.6); animation: rank-rise .2s ease both; }
+@media (min-width: 768px) { .reward-note { bottom: 32px; } }
+/* selected chip without a check ball (e.g. a 1–5 scale): the lit edge stays on */
+.chip-on { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow) !important; background: color-mix(in srgb, var(--accent) 7%, var(--canvas)) !important; }

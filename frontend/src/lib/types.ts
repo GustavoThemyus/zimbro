@@ -4,7 +4,7 @@ export type Accent = 'orange' | 'green' | 'amber' | 'clay'
 export type AppIcon = 'light' | 'dark'
 export const ACCENTS: { value: Accent; dark: string; light: string }[] = [
   { value: 'orange', dark: '#ee6018', light: '#c94f0e' },
-  { value: 'green', dark: '#a0ca92', light: '#4d8a3e' },
+  { value: 'green', dark: '#a0ca92', light: '#437a36' },
   { value: 'amber', dark: '#d4a24c', light: '#9a6b12' },
   { value: 'clay', dark: '#c98a7c', light: '#9c5b4c' },
 ]

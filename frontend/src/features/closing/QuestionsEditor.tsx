@@ -1,11 +1,11 @@
-import { FloppyDisk, PencilSimple, Plus, Trash } from '@phosphor-icons/react'
+import { ChatCircleText, FloppyDisk, PencilSimple, Plus, Trash } from '@phosphor-icons/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { api } from '../../lib/api'
 import { TOPICS, type PositiveRule, type QType, type QuestionDef, type QuestionInput, type Topic } from '../../lib/types'
-import { Button, Chip, ChoiceGroup, Eyebrow, Field, Input, Muted, NativeSelect, Sheet, Toggle } from '../../components/ui'
+import { Button, Chip, ChoiceGroup, Eyebrow, Field, Input, Muted, NativeSelect, Sheet, Toggle, EmptyState } from '../../components/ui'
 
 const TYPES: QType[] = ['YESNO', 'SCALE', 'NUMBER', 'TEXT', 'CHOICE']
 const rulesFor = (type: QType): PositiveRule[] =>
@@ -92,7 +92,7 @@ export function QuestionsEditor() {
         {TOPICS.map((x) => <Chip key={x} active={topic === x} onClick={() => setTopic(x)}>{t(`closing.topics.${x}`)}</Chip>)}
       </styled.div>
       <styled.div display="flex" flexDirection="column">
-        {list.length === 0 && <Muted>{t('closing.editor.empty')}</Muted>}
+        {list.length === 0 && <EmptyState icon={ChatCircleText}>{t('closing.editor.empty')}</EmptyState>}
         {list.map((q, i) => (
           <styled.div key={q.id} display="flex" alignItems="center" justifyContent="space-between" gap="3" py="3" minH="56px" borderTopWidth={i ? '1px' : '0'} borderColor="hairline" opacity={q.active ? 1 : 0.5}>
             <div>

@@ -98,6 +98,17 @@ export function IconSelect({ value, onChange, options, label }: { value: string;
   )
 }
 
+/* ---------- Empty state: dashed frame, thin icon, one sentence on what to do, optional action ---------- */
+export function EmptyState({ icon: Icon, children, action }: { icon?: React.ElementType; children: ReactNode; action?: ReactNode }) {
+  return (
+    <styled.div className="edge-dashed" borderRadius="control" p="4" display="flex" alignItems="center" gap="3" flexWrap="wrap">
+      {Icon && <Icon size={20} weight="light" aria-hidden style={{ color: 'var(--colors-muted)', flexShrink: 0 }} />}
+      <styled.p flex="1" minW="180px" fontSize="13px" lineHeight="1.5" color="muted">{children}</styled.p>
+      {action}
+    </styled.div>
+  )
+}
+
 /* ---------- Layout atoms ---------- */
 export function Card({ children, hero, hot, dashed, ...rest }: { hero?: boolean; hot?: boolean; dashed?: boolean } & ComponentProps<typeof styled.div>) {
   return (
@@ -162,8 +173,8 @@ export function IconRing({ icon: Icon, size = 40, color }: { icon: React.Element
 
 export function Chip({ children, active, ball, ...rest }: { active?: boolean; ball?: boolean } & ComponentProps<typeof styled.button>) {
   return (
-    <styled.button type="button" className="edge-chip" borderRadius="chip" borderWidth="0" px="3" minH="40px" fontSize="13px" cursor="pointer"
-      display="inline-flex" alignItems="center" gap="2"
+    <styled.button type="button" className={cx('edge-chip', active && !ball && 'chip-on')} borderRadius="chip" borderWidth="0" px="3" minH="44px" minW="44px" fontSize="13px" cursor="pointer"
+      display="inline-flex" alignItems="center" justifyContent="center" gap="2"
       color={active ? 'gray.default' : 'muted'} bg={active ? 'surface.panel' : 'transparent'}
       aria-pressed={!!active} {...rest}>
       {ball && <CheckBall checked={!!active} size={20} />}
@@ -246,13 +257,13 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
   )
 }
 
-export function ChoiceGroup<T extends string>({ value, onChange, options, label }: {
-  value: T; onChange: (v: T) => void; options: { value: T; label: string; icon?: ReactNode }[]; label: string
+export function ChoiceGroup<T extends string>({ value, onChange, options, label, ball = true }: {
+  value: T; onChange: (v: T) => void; options: { value: T; label: string; icon?: ReactNode }[]; label: string; ball?: boolean
 }) {
   return (
     <styled.div role="radiogroup" aria-label={label} display="flex" flexWrap="wrap" gap="2">
       {options.map((o) => (
-        <Chip key={o.value} ball role="radio" aria-checked={value === o.value} active={value === o.value} onClick={() => onChange(o.value)}>
+        <Chip key={o.value} ball={ball} role="radio" aria-checked={value === o.value} active={value === o.value} onClick={() => onChange(o.value)}>
           {o.icon}{o.label}
         </Chip>
       ))}

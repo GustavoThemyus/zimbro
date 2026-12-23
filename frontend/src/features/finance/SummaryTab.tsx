@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CaretLeft, Eye, EyeSlash, PencilSimple, Plus, Tag } from '@phosphor-icons/react'
+import { ArrowDownLeft, ArrowUpRight, CaretLeft, ChartDonut, Eye, EyeSlash, Fire, PencilSimple, Plus, Tag, Target } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import { CURRENCIES, type EntryKind, type FinCategory } from '../../lib/types'
-import { Badge, Button, ButtonRow, Card, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Segmented, Sheet } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, EmptyState, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Segmented, Sheet } from '../../components/ui'
 import { CATEGORY_ICONS, CATEGORY_COLORS, iconFor, parseMoney, useCategories, useRefresh, useSummary } from './common'
 import { Donut } from './Donut'
 import { AiInsightCard } from '../ai/ai'
@@ -123,33 +123,35 @@ export function SummaryTab() {
   const money = (v: number, c = data.primaryCurrency) => mask(hidden, formatMoney(v, c, loc))
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
-      <Card>
-        <styled.div display="flex" justifyContent="space-between" alignItems="center">
-          <Eyebrow>{t('finance.totalBalance')}</Eyebrow>
-          <styled.button type="button" onClick={toggle} aria-label={hidden ? t('home.showValues') : t('home.hideValues')} bg="transparent" borderWidth="0" cursor="pointer" color="muted" p="1">
-            {hidden ? <EyeSlash size={20} weight="light" aria-hidden /> : <Eye size={20} weight="light" aria-hidden />}
-          </styled.button>
+      <Card hero>
+        <styled.div display="flex" justifyContent="space-between" alignItems="center" gap="3">
+          <styled.p fontSize="13px" color="muted">{t('finance.totalBalance')}</styled.p>
+          <styled.div display="flex" alignItems="center" gap="2">
+            <Badge tone={data.streak > 0 ? 'positive' : 'muted'} pulse={data.streak > 0}><Fire size={16} weight="light" aria-hidden />{t('finance.days', { n: data.streak })}</Badge>
+            <styled.button type="button" onClick={toggle} aria-label={hidden ? t('home.showValues') : t('home.hideValues')} bg="transparent" borderWidth="0" cursor="pointer" color="muted" w="44px" h="44px" display="grid" placeItems="center" mr="-2">
+              {hidden ? <EyeSlash size={20} weight="light" aria-hidden /> : <Eye size={20} weight="light" aria-hidden />}
+            </styled.button>
+          </styled.div>
         </styled.div>
-        <styled.p mt="3" fontFamily="display" fontSize="40px" lineHeight="1.05" letterSpacing="0.005em" color="gray.default">{money(data.totalBalance)}</styled.p>
-        <styled.div mt="5" display="grid" gridTemplateColumns="1fr 1fr" gap="4">
-          <div><Eyebrow>{t('finance.income')}</Eyebrow><styled.p mt="2" fontSize="lg" color="positive">{money(data.monthIncome)}</styled.p></div>
-          <div><Eyebrow>{t('finance.expense')}</Eyebrow><styled.p mt="2" fontSize="lg" color="gray.default">{money(data.monthExpense)}</styled.p></div>
+        <styled.p mt="1" fontFamily="display" fontSize={{ base: '36px', md: '44px' }} lineHeight="1.05" letterSpacing="0.005em" color="gray.default" fontVariantNumeric="tabular-nums">{money(data.totalBalance)}</styled.p>
+        <styled.div mt="5" pt="4" borderTopWidth="1px" borderStyle="dashed" borderColor="hairlineStrong" display="grid" gridTemplateColumns="1fr 1fr" gap="4">
+          <div>
+            <styled.p fontSize="13px" color="muted" display="inline-flex" alignItems="center" gap="1.5"><ArrowDownLeft size={16} weight="light" aria-hidden style={{ color: 'var(--colors-positive)' }} />{t('finance.income')}</styled.p>
+            <styled.p mt="1" fontSize="lg" color="positive" fontVariantNumeric="tabular-nums">{money(data.monthIncome)}</styled.p>
+          </div>
+          <div>
+            <styled.p fontSize="13px" color="muted" display="inline-flex" alignItems="center" gap="1.5"><ArrowUpRight size={16} weight="light" aria-hidden style={{ color: 'var(--colors-negative)' }} />{t('finance.expense')}</styled.p>
+            <styled.p mt="1" fontSize="lg" color="gray.default" fontVariantNumeric="tabular-nums">{money(data.monthExpense)}</styled.p>
+          </div>
         </styled.div>
         {data.ratesMissing && <Muted mt="4" fontSize="13px">{t('finance.ratesMissing')}</Muted>}
-      </Card>
-
-      <Card>
-        <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3">
-          <Eyebrow>{t('finance.streak')}</Eyebrow>
-          <Badge tone={data.streak > 0 ? 'positive' : 'muted'} pulse={data.streak > 0}>{t('finance.days', { n: data.streak })}</Badge>
-        </styled.div>
       </Card>
 
       <AiInsightCard module="FINANCE" />
 
       <Card>
-        <Eyebrow mb="4">{t('finance.spendingByCategory')}</Eyebrow>
-        {data.spending.length === 0 ? <Muted>{t('finance.spendingEmpty')}</Muted> : (
+        <Eyebrow dash mb="4">{t('finance.spendingByCategory')}</Eyebrow>
+        {data.spending.length === 0 ? <EmptyState icon={ChartDonut}>{t('finance.spendingEmpty')}</EmptyState> : (
           <Donut slices={data.spending.map((s) => ({ key: s.categoryId ?? 'none', label: s.name || t('finance.noCategory'), color: s.color, value: s.amount }))}
             total={hidden ? '••••' : formatMoney(data.monthExpense, data.primaryCurrency, loc)} format={(v) => (hidden ? '••••' : formatMoney(v, data.primaryCurrency, loc))} />
         )}
@@ -157,10 +159,10 @@ export function SummaryTab() {
 
       <Card>
         <styled.div display="flex" alignItems="center" justifyContent="space-between" mb="4">
-          <Eyebrow>{t('finance.budgets')}</Eyebrow>
+          <Eyebrow dash>{t('finance.budgets')}</Eyebrow>
           <Button size="sm" variant="outline" icon={<Tag size={20} weight="light" aria-hidden />} onClick={() => setCatOpen(true)}>{t('finance.categories')}</Button>
         </styled.div>
-        {data.budgets.length === 0 ? <Muted>{t('finance.budgetsEmpty')}</Muted> : (
+        {data.budgets.length === 0 ? <EmptyState icon={Target}>{t('finance.budgetsEmpty')}</EmptyState> : (
           <styled.div display="flex" flexDirection="column" gap="5">
             {data.budgets.map((b) => {
               const I = iconFor(b.icon)

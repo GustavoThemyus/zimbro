@@ -373,3 +373,17 @@ Chosen from the C6 reference: controls (buttons, inputs, selects, action tiles) 
 - Botão principal preenchido com a cor de destaque (um por tela); secundários com contorno e texto na cor de destaque. Cor por módulo (Financeiro verde, Rotina azul, Treino âmbar) só em ícone, barra e título.
 - Marcação de feito/selecionado: bolinha vazia que enche de verde com brilho (`CheckBall`). Chaves liga/desliga usam a mesma bolinha.
 - Detalhes em linha: traço curto acima dos rótulos em mono, régua de 10% nas barras de progresso, borda tracejada em cartões secundários.
+
+
+## Revisão visual (dez/2026, segunda rodada)
+- Escala de tipo única: 12, 13, 15, 17, 22, 28, 36, 44 (tokens `2xs` a `4xl`; `sm` = 15). Números em `tabular-nums`.
+- Ícones Phosphor em 16, 20 ou 24, traço `light`.
+- Negativo (despesa e erro) tem vermelho próprio: `#f06a6a` no escuro e `#c0392b` no claro, nunca igual à cor de destaque.
+- Verde de destaque no tema claro: `#437a36` (5,15:1 com texto branco).
+- Moedas: um glifo em `currentColor` num círculo fino (`CurrencyIcon`). Cripto vem do cryptocurrency-icons (CC0), R$, $ e € foram traçados da Inter (OFL). Gerar com `node scripts/build-currency-icons.mjs` e remedir as caixas em `CurrencyIcon.tsx`.
+- Um ponto de foco por tela: na Home, o card da patente com a próxima ação. No Financeiro, o saldo. Na Rotina, a lista de hábitos com as bolinhas. Os módulos mostram o nível no cabeçalho (`ModuleHeader`), não num card.
+- Um botão sólido por área. Ações em linha (adicionar exercício, mais e menos) usam contorno.
+- Rótulos em caixa-alta mono só nos cabeçalhos de seção (com traço curto acima). Rótulos de número e de campo vão em caixa normal.
+- Estado vazio: `EmptyState` (moldura tracejada, ícone fino, uma frase do que fazer).
+- Linhas de lista que abrem algo (`edge-row`) não têm caixa em repouso: o divisor separa, e a borda acende no hover, no toque e no foco.
+- Aviso de recompensa flutua acima da barra (`reward-note`) e não empurra o conteúdo.

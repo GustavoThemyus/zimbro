@@ -111,7 +111,9 @@ export function HomePage() {
             </div>
           </styled.div>
           {pendingTopics > 0 && (
-            <Link to="/fechamento"><Button variant="solid" icon={<Moon size={20} weight="fill" aria-hidden />}>{t('home.closingStart')}</Button></Link>
+            <styled.div w={{ base: 'full', sm: 'auto' }}>
+              <Link to="/fechamento" style={{ display: 'block' }}><Button variant="solid" w="full" icon={<Moon size={20} weight="fill" aria-hidden />}>{t('home.closingStart')}</Button></Link>
+            </styled.div>
           )}
         </styled.div>
       </Card>

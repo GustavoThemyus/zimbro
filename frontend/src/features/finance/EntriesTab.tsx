@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowsClockwise, CaretLeft, CaretRight, Plus, Trash, UploadSimple } from '@phosphor-icons/react'
+import { ArrowsClockwise, CaretLeft, CaretRight, Plus, Receipt, Repeat, Trash, UploadSimple } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import type { AiExpenseDraft, EntryKind, FinAccount, FinCategory, FinImportRow, FinReward, FinTx } from '../../lib/types'
-import { Button, ButtonRow, Card, Field, IconRing, Input, Muted, NativeSelect, Segmented, Sheet } from '../../components/ui'
+import { Button, ButtonRow, Card, Field, IconRing, Input, Muted, NativeSelect, Segmented, Sheet, EmptyState } from '../../components/ui'
 import { AccountForm } from './AccountsTab'
 import { ExpenseText } from '../ai/ExpenseText'
 import { iconFor, parseMoney, shiftMonth, todayIso, useAccounts, useCategories, useRecurrences, useRefresh, useSummary, useTransactions } from './common'
@@ -95,7 +95,7 @@ function RecurrenceSheet({ open, onClose, accounts, categories }: { open: boolea
     <Sheet open={open} onClose={onClose} title={t('finance.recurrences')}>
       <Muted mb="4" fontSize="13px">{t('finance.recurrenceHelp')}</Muted>
       <styled.div display="flex" flexDirection="column" gap="2" mb="5">
-        {(data ?? []).length === 0 && <Muted>{t('finance.recurrencesEmpty')}</Muted>}
+        {(data ?? []).length === 0 && <EmptyState icon={Repeat}>{t('finance.recurrencesEmpty')}</EmptyState>}
         {(data ?? []).map((r) => {
           const a = accounts.find((x) => x.id === r.accountId)
           return (
@@ -259,7 +259,7 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
         <Button variant="outline" icon={<ArrowsClockwise size={20} weight="light" aria-hidden />} onClick={() => setRecOpen(true)}>{t('finance.recurrences')}</Button>
       </ButtonRow>
       <Card p="2">
-        {(tx.data ?? []).length === 0 && <Muted p="3">{t('finance.entriesEmpty')}</Muted>}
+        {(tx.data ?? []).length === 0 && <EmptyState icon={Receipt}>{t('finance.entriesEmpty')}</EmptyState>}
         {(tx.data ?? []).map((x) => {
           const c = cats.find((k) => k.id === x.categoryId)
           const I = iconFor(c?.icon ?? 'tag')

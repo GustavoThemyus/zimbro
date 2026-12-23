@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Fire, Minus, Plus, Trash } from '@phosphor-icons/react'
+import { ClockCounterClockwise, Fire, Minus, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { api } from '../../lib/api'
 import type { Belt, TrHistory, TrSession } from '../../lib/types'
-import { Badge, Button, Card, Eyebrow, Muted, NativeSelect } from '../../components/ui'
+import { Badge, Button, Card, Eyebrow, Muted, NativeSelect, EmptyState } from '../../components/ui'
 import { AiInsightCard } from '../ai/ai'
 import { useExercises, useOverview, useRefresh } from './common'
 
@@ -63,7 +63,7 @@ export function ProgressTab() {
           <styled.div display="flex" alignItems="center" gap="2">
             <Button size="sm" variant="outline" aria-label={t('routine.less')} icon={<Minus size={20} weight="light" aria-hidden />} disabled={s.weeklyGoal <= 1} onClick={() => save({ weeklyGoal: s.weeklyGoal - 1 })} />
             <styled.span minW="24px" textAlign="center">{s.weeklyGoal}</styled.span>
-            <Button size="sm" variant="solid" aria-label={t('routine.more')} icon={<Plus size={20} weight="bold" aria-hidden />} disabled={s.weeklyGoal >= 7} onClick={() => save({ weeklyGoal: s.weeklyGoal + 1 })} />
+            <Button size="sm" variant="outline" aria-label={t('routine.more')} icon={<Plus size={20} weight="light" aria-hidden />} disabled={s.weeklyGoal >= 7} onClick={() => save({ weeklyGoal: s.weeklyGoal + 1 })} />
           </styled.div>
         </styled.div>
       </Card>
@@ -97,7 +97,7 @@ export function ProgressTab() {
       </Card>
       <Card>
         <Eyebrow mb="2">{t('training.recent')}</Eyebrow>
-        {data.recent.length === 0 ? <Muted>{t('training.recentEmpty')}</Muted> : data.recent.map((x) => (
+        {data.recent.length === 0 ? <EmptyState icon={ClockCounterClockwise}>{t('training.recentEmpty')}</EmptyState> : data.recent.map((x) => (
           <styled.div key={x.id} display="flex" alignItems="center" gap="3" py="2">
             <styled.div flex="1" minW="0">
               <styled.p fontSize="15px" truncate>{label(x)}</styled.p>

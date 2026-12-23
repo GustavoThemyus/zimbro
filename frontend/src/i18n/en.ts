@@ -135,6 +135,14 @@ const en: typeof ptBR = {
       r10: 'Brigadier General', r11: 'Major General', r12: 'General', r13: 'Marshal',
       r14: 'Hoplite', r15: 'Discobolus', r16: 'Olympic Champion', r17: 'Strategos', r18: 'Titan', r19: 'Sky-Bearer', r20: 'Atlas',
     },
+  more: {
+    groups: { account: 'Account and look', closing: 'Daily close', system: 'System' },
+    desc: {
+      perfil: 'Name and photo', aparencia: 'Theme, language, colour and app icon', moedas: 'Main currency and the ones shown',
+      horarios: 'Day start, time zone and closing time', perguntas: 'What the daily close asks', notificacoes: 'A reminder when it is time to close',
+      ia: 'What the AI may analyse', regras: 'How tokens and XP are counted',
+    },
+  },
   home: {
     greeting: 'Hi, {{name}}', today: 'Today', level: 'Level', tokens: 'Tokens', toNext: '{{xp}} XP to next level',
     closingTitle: 'Daily close', closingDue: 'Your daily close is available.', closingLater: 'Available at {{time}}.',

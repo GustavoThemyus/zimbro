@@ -3,9 +3,10 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Wallet } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { ModuleHeader } from '../../components/layout/ModuleHeader'
 import { api } from '../../lib/api'
 import type { FinReward, Gamification } from '../../lib/types'
-import { Badge, Card, Display, Eyebrow, IconRing, Muted, ProgressBar, Segmented, Stat } from '../../components/ui'
+import { Badge, Segmented } from '../../components/ui'
 import { AccountsTab } from './AccountsTab'
 import { EntriesTab } from './EntriesTab'
 import { GoalsTab } from './GoalsTab'
@@ -31,24 +32,13 @@ export function FinancePage() {
 
   return (
     <styled.div display="flex" flexDirection="column" gap="4" maxW="720px">
-      <styled.div display="flex" alignItems="center" gap="4">
-        <IconRing icon={Wallet} size={48} />
-        <div>
-          <Display>{t('modules.finance.name')}</Display>
-          <Muted>{t('modules.finance.tagline')}</Muted>
-        </div>
-      </styled.div>
-      <Card hero>
-        <Eyebrow dash mb="4" color="muted">{t('home.level')}</Eyebrow>
-        <Stat value={level?.level ?? 1} label={t('home.toNext', { xp: level ? level.xpForNext - level.xpIntoLevel : 100 })} />
-        <styled.div mt="4"><ProgressBar color="var(--mod-finance)" label={t('home.level')} value={level ? (level.xpIntoLevel / level.xpForNext) * 100 : 0} /></styled.div>
-      </Card>
+      <ModuleHeader icon={Wallet} name={t('modules.finance.name')} tagline={t('modules.finance.tagline')} color="var(--mod-finance)" level={level} />
       <Segmented<Tab> label={t('modules.finance.name')} value={tab} onChange={setTab}
         options={[
           { value: 'summary', label: t('finance.tabs.summary') }, { value: 'entries', label: t('finance.tabs.entries') },
           { value: 'accounts', label: t('finance.tabs.accounts') }, { value: 'goals', label: t('finance.tabs.goals') },
         ]} />
-      {note && <styled.div role="status" display="flex" justifyContent="center"><Badge tone="positive" pulse>{note}</Badge></styled.div>}
+      <styled.div role="status" aria-live="polite" className="reward-note">{note && <Badge tone="positive" pulse>{note}</Badge>}</styled.div>
       {tab === 'summary' && <SummaryTab />}
       {tab === 'entries' && <EntriesTab onReward={(r) => onReward(r)} />}
       {tab === 'accounts' && <AccountsTab />}

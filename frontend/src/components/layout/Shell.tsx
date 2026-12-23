@@ -24,6 +24,8 @@ const items = [
 function activeIndex(pathname: string) {
   // achievements, shop and rewards are reached from "Mais"
   if (pathname.startsWith('/conquistas')) pathname = '/mais'
+  // the Goals page is opened from Home's strip, so Home stays lit
+  if (pathname.startsWith('/metas')) pathname = '/'
   const i = items.findIndex((it) => (it.to === '/' ? pathname === '/' : pathname.startsWith(it.to)))
   return i < 0 ? 0 : i
 }

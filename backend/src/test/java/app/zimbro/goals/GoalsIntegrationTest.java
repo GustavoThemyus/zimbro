@@ -1,0 +1,181 @@
+package app.zimbro.goals;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpRequest.BodyPublishers;
+import java.net.http.HttpResponse;
+import java.net.http.HttpResponse.BodyHandlers;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+
+@Testcontainers
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+class GoalsIntegrationTest {
+
+    @Container @ServiceConnection
+    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine");
+
+    @LocalServerPort int port;
+    @Autowired JdbcTemplate jdbc;
+    static final HttpClient http = HttpClient.newHttpClient();
+    static String access, other, stepsGoal, numberGoal, habit;
+
+    HttpResponse<String> send(String method, String path, String body, String... headers) throws Exception {
+        var b = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+                .method(method, body == null ? BodyPublishers.noBody() : BodyPublishers.ofString(body));
+        for (int i = 0; i < headers.length; i += 2) b.header(headers[i], headers[i + 1]);
+        return http.send(b.build(), BodyHandlers.ofString());
+    }
+    HttpResponse<String> api(String method, String path, String body) throws Exception { return as(access, method, path, body); }
+    HttpResponse<String> as(String token, String method, String path, String body) throws Exception {
+        return send(method, path, body, "Authorization", "Bearer " + token, "Content-Type", "application/json");
+    }
+    static String first(String s, String regex) {
+        Matcher m = Pattern.compile(regex).matcher(s);
+        assertTrue(m.find(), "no match for " + regex + " in " + s);
+        return m.group(1);
+    }
+    static String id(HttpResponse<String> r) { return first(r.body(), "\"id\"\\s*:\\s*\"([^\"]*)\""); }
+    long tokens() { return jdbc.queryForObject("select tokens from gamification_profile where user_id = (select id from users where email = 'goals@example.com')", Long.class); }
+    String register(String email) throws Exception {
+        var r = send("POST", "/api/auth/register", "{\"email\":\"" + email + "\",\"password\":\"senha-forte-1\",\"displayName\":\"G\",\"language\":\"pt-BR\"}", "Content-Type", "application/json");
+        assertEquals(200, r.statusCode(), r.body());
+        return first(r.body(), "\"accessToken\"\\s*:\\s*\"([^\"]*)\"");
+    }
+    /** Step ids of a goal, in order. */
+    java.util.List<String> steps(String goalBody) {
+        String s = goalBody.substring(goalBody.indexOf("\"steps\""));
+        s = s.substring(0, s.indexOf(']'));
+        java.util.List<String> out = new java.util.ArrayList<>();
+        Matcher m = Pattern.compile("\"id\":\"([^\"]*)\"").matcher(s);
+        while (m.find()) out.add(m.group(1));
+        return out;
+    }
+
+    @Test @Order(1)
+    void createBothKindsAndValidate() throws Exception {
+        access = register("goals@example.com");
+        other = register("goals-other@example.com");
+        assertEquals(400, api("POST", "/api/goals", "{\"area\":\"HOBBY\",\"name\":\"X\",\"mode\":\"STEPS\"}").statusCode());
+        assertEquals(400, api("POST", "/api/goals", "{\"area\":\"PERSONAL\",\"name\":\" \",\"mode\":\"STEPS\"}").statusCode());
+        assertEquals(400, api("POST", "/api/goals", "{\"area\":\"PERSONAL\",\"name\":\"X\",\"mode\":\"NUMBER\",\"target\":0}").statusCode());
+        assertEquals(400, api("POST", "/api/goals", "{\"area\":\"PERSONAL\",\"name\":\"X\",\"mode\":\"STEPS\",\"image\":\"../../x\"}").statusCode());
+        var s = api("POST", "/api/goals", "{\"area\":\"PERSONAL\",\"name\":\"Faixa azul\",\"why\":\"Disciplina\",\"mode\":\"STEPS\",\"image\":\"jiujitsu-2\",\"steps\":[\"Treinar 3x por semana\",\"Passar no exame\"]}");
+        assertEquals(201, s.statusCode(), s.body());
+        stepsGoal = id(s);
+        assertEquals(2, steps(s.body()).size());
+        assertTrue(s.body().contains("\"image\":\"jiujitsu-2\""), s.body());
+        var n = api("POST", "/api/goals", "{\"area\":\"PROFESSIONAL\",\"name\":\"Ler livros\",\"mode\":\"NUMBER\",\"target\":3,\"unit\":\"livros\"}");
+        assertEquals(201, n.statusCode(), n.body());
+        numberGoal = id(n);
+        assertEquals(2, first(api("GET", "/api/goals", null).body(), "^(\\[.*)$").split("\"area\"").length - 1);
+        assertEquals("[]", as(other, "GET", "/api/goals", null).body());
+    }
+
+    @Test @Order(2)
+    void stepsPayReachOnceAndGiveBack() throws Exception {
+        var ids = steps(api("GET", "/api/goals", null).body().split("\"name\":\"Ler livros\"")[0]);
+        long t0 = tokens();
+        var a = api("POST", "/api/goals/steps/" + ids.get(0) + "/check", "{\"done\":true}");
+        assertEquals(200, a.statusCode(), a.body());
+        assertTrue(a.body().contains("\"reached\":false"), a.body());
+        long t1 = tokens();
+        assertTrue(t1 > t0, "a step pays");
+        assertTrue(api("POST", "/api/goals/steps/" + ids.get(0) + "/check", "{\"done\":true}").body().contains("\"tokens\":0"), "ticking twice pays nothing");
+        var b = api("POST", "/api/goals/steps/" + ids.get(1) + "/check", "{\"done\":true}");
+        assertTrue(b.body().contains("\"reached\":true"), b.body());
+        assertNotNull(jdbc.queryForObject("select completed_on from life_goals where id = ?::uuid", java.sql.Date.class, stepsGoal));
+        long t2 = tokens();
+        assertTrue(t2 - t1 >= 15, "reaching pays its bonus: " + (t2 - t1));
+        var undo = api("POST", "/api/goals/steps/" + ids.get(1) + "/check", "{\"done\":false}");
+        assertTrue(undo.body().contains("\"reopened\":true"), undo.body());
+        assertEquals(t1, tokens(), "unticking takes back the step and the bonus");
+        // a new step on a reached goal reopens it too
+        api("POST", "/api/goals/steps/" + ids.get(1) + "/check", "{\"done\":true}");
+        var add = api("POST", "/api/goals/" + stepsGoal + "/steps", "{\"title\":\"Competir\"}");
+        assertTrue(add.body().contains("\"reopened\":true"), add.body());
+        var all = steps(add.body());
+        assertEquals(3, all.size());
+        var order = api("PUT", "/api/goals/" + stepsGoal + "/steps/order", "{\"ids\":[\"" + all.get(2) + "\",\"" + all.get(0) + "\",\"" + all.get(1) + "\"]}");
+        assertEquals(200, order.statusCode(), order.body());
+        assertEquals(all.get(2), steps(order.body()).get(0));
+        assertEquals(400, api("PUT", "/api/goals/" + stepsGoal + "/steps/order", "{\"ids\":[\"" + all.get(0) + "\"]}").statusCode());
+        assertEquals(200, api("PUT", "/api/goals/steps/" + all.get(2), "{\"title\":\"Competir no estadual\"}").statusCode());
+        // deleting the only open step reaches the goal again
+        var del = api("DELETE", "/api/goals/steps/" + all.get(2), null);
+        assertTrue(del.body().contains("\"reached\":true"), del.body());
+    }
+
+    @Test @Order(3)
+    void numberMovesForwardPaysOncePerDayAndReaches() throws Exception {
+        long t0 = tokens();
+        var p1 = api("PUT", "/api/goals/" + numberGoal + "/progress", "{\"current\":1}");
+        assertEquals(200, p1.statusCode(), p1.body());
+        long t1 = tokens();
+        assertTrue(t1 > t0);
+        api("PUT", "/api/goals/" + numberGoal + "/progress", "{\"current\":2}");
+        assertEquals(t1, tokens(), "once per goal per day");
+        assertEquals(400, api("PUT", "/api/goals/" + numberGoal + "/progress", "{\"current\":-1}").statusCode());
+        assertEquals(400, api("PUT", "/api/goals/" + stepsGoal + "/progress", "{\"current\":1}").statusCode());
+        var done = api("PUT", "/api/goals/" + numberGoal + "/progress", "{\"current\":3}");
+        assertTrue(done.body().contains("\"reached\":true"), done.body());
+        var back = api("PUT", "/api/goals/" + numberGoal + "/progress", "{\"current\":2}");
+        assertTrue(back.body().contains("\"reopened\":true"), back.body());
+        assertEquals(t1, tokens());
+        // raising the target is an edit; the mode cannot change
+        assertEquals(400, api("PUT", "/api/goals/" + numberGoal, "{\"area\":\"PROFESSIONAL\",\"name\":\"Ler livros\",\"mode\":\"STEPS\"}").statusCode());
+        var edit = api("PUT", "/api/goals/" + numberGoal, "{\"area\":\"PROFESSIONAL\",\"name\":\"Ler livros\",\"target\":2,\"unit\":\"livros\"}");
+        assertTrue(edit.body().contains("\"reached\":true"), "lowering the target to where it stands reaches it: " + edit.body());
+    }
+
+    @Test @Order(4)
+    void habitsPictureAndOwnership() throws Exception {
+        var h = api("POST", "/api/routine/habits", "{\"name\":\"Treinar\",\"frequency\":\"DAILY\"}");
+        habit = id(h);
+        String otherHabit = id(as(other, "POST", "/api/routine/habits", "{\"name\":\"Dele\",\"frequency\":\"DAILY\"}"));
+        assertEquals(404, api("PUT", "/api/goals/" + stepsGoal + "/habits", "{\"ids\":[\"" + otherHabit + "\"]}").statusCode());
+        var link = api("PUT", "/api/goals/" + stepsGoal + "/habits", "{\"ids\":[\"" + habit + "\"]}");
+        assertEquals(200, link.statusCode(), link.body());
+        assertTrue(link.body().contains("\"name\":\"Treinar\"") && link.body().contains("\"streak\":0"), link.body());
+        // someone else's goal and steps are not found
+        assertEquals(404, as(other, "PUT", "/api/goals/" + stepsGoal + "/progress", "{\"current\":1}").statusCode());
+        assertEquals(404, as(other, "DELETE", "/api/goals/" + stepsGoal, null).statusCode());
+        assertEquals(404, as(other, "GET", "/api/goals/" + stepsGoal + "/image", null).statusCode());
+        String sid = steps(api("GET", "/api/goals", null).body().split("\"name\":\"Ler livros\"")[0]).get(0);
+        assertEquals(404, as(other, "POST", "/api/goals/steps/" + sid + "/check", "{\"done\":false}").statusCode());
+        // own picture up and back, then removed
+        byte[] png = new byte[64]; png[0] = (byte) 0x89; png[1] = 'P'; png[2] = 'N'; png[3] = 'G';
+        var up = http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/goals/" + numberGoal + "/image"))
+            .header("Authorization", "Bearer " + access).header("Content-Type", "image/png").PUT(BodyPublishers.ofByteArray(png)).build(), BodyHandlers.ofString());
+        assertEquals(200, up.statusCode(), up.body());
+        assertTrue(up.body().contains("\"image\":\"custom\""), up.body());
+        var img = http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/goals/" + numberGoal + "/image?v=1"))
+            .header("Authorization", "Bearer " + access).build(), BodyHandlers.ofByteArray());
+        assertEquals(200, img.statusCode());
+        assertEquals(64, img.body().length);
+        api("PUT", "/api/goals/" + numberGoal, "{\"area\":\"PROFESSIONAL\",\"name\":\"Ler livros\",\"target\":2,\"image\":\"\"}");
+        assertEquals(0, jdbc.queryForObject("select count(*) from life_goal_images where goal_id = ?::uuid", Integer.class, numberGoal));
+        // a deleted habit leaves the goal; a deleted goal takes its steps along
+        assertEquals(204, api("DELETE", "/api/routine/habits/" + habit, null).statusCode());
+        assertTrue(api("GET", "/api/goals", null).body().contains("\"habits\":[]"));
+        assertEquals(204, api("DELETE", "/api/goals/" + stepsGoal, null).statusCode());
+        assertEquals(0, jdbc.queryForObject("select count(*) from life_goal_steps where goal_id = ?::uuid", Integer.class, stepsGoal));
+    }
+}

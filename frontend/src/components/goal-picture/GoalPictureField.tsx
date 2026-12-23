@@ -75,7 +75,7 @@ export function GoalPictureField({ saved, value, onChange }: { saved: SavedPictu
         <Button variant="outline" size="sm" icon={<Images size={18} weight="light" aria-hidden />} onClick={() => setGallery((g) => !g)} aria-expanded={gallery}>{t('picture.ready')}</Button>
         {src && <Button variant="outline" size="sm" icon={<Trash size={18} weight="light" aria-hidden />} onClick={() => onChange({ image: null, focus: 50, file: null, preview: null })}>{t('picture.remove')}</Button>}
       </ButtonRow>
-      {gallery && <PictureGallery selected={value.image} initial={ready?.theme} onPick={(key) => onChange({ image: key, focus: 50, file: null, preview: null })} />}
+      {gallery && <PictureGallery selected={value.image} initial={ready?.theme} onPick={(key) => { onChange({ image: key, focus: 50, file: null, preview: null }); setGallery(false) }} />}
       {error && <Muted role="alert" color="negative" fontSize="13px">{error}</Muted>}
     </styled.div>
   )

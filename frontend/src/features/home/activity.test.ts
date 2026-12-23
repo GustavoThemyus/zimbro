@@ -7,7 +7,7 @@ import { reasonLabel } from './activity'
 // every code the server writes today (FinanceService, RoutineService, TrainingService, ClosingService, ShopService, AchievementService)
 const CODES = ['finance.log', 'finance.streak.7', 'finance.budget.2026-11', 'finance.goal.contribution', 'finance.goal.completed', 'finance.no-log',
   'routine.habit', 'routine.task', 'routine.week', 'routine.appointment', 'routine.streak.30', 'routine.task-overdue',
-  'training.session', 'training.pr', 'training.week', 'training.streak.4', 'closing:FINANCE', 'closing-pending:ROUTINE']
+  'training.session', 'training.pr', 'training.week', 'training.streak.4', 'closing:FINANCE', 'closing-pending:ROUTINE', 'goals.step', 'goals.progress', 'goals.completed']
 
 describe('reasonLabel', () => {
   beforeAll(async () => { await i18n.init({ lng: 'pt-BR', resources: { 'pt-BR': { translation: ptBR }, en: { translation: en } } }) })
@@ -17,7 +17,7 @@ describe('reasonLabel', () => {
       await i18n.changeLanguage(lng)
       for (const c of CODES) {
         const s = reasonLabel(c, i18n.t)
-        expect(s, c).not.toMatch(/^(finance|routine|training|closing|activity)[.:]/)
+        expect(s, c).not.toMatch(/^(finance|routine|training|goals|closing|activity)[.:]/)
         expect(s, c).not.toContain('activity.')
         expect(s.length, c).toBeGreaterThan(3)
       }

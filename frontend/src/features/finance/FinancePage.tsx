@@ -12,14 +12,19 @@ import { EntriesTab } from './EntriesTab'
 import { GoalsTab } from './GoalsTab'
 import { SummaryTab } from './SummaryTab'
 import { useSummary } from './common'
+import { useSearchParams } from 'react-router-dom'
 
 type Tab = 'summary' | 'entries' | 'accounts' | 'goals'
+// the tab also lives in the address (?aba=metas), so the Goals page can open it
+const SLUG: Record<Tab, string> = { summary: 'resumo', entries: 'lancamentos', accounts: 'contas', goals: 'metas' }
 
 export function FinancePage() {
   const { t } = useTranslation()
   const { data } = useQuery({ queryKey: ['gamification'], queryFn: () => api<Gamification>('/api/gamification') })
   const summary = useSummary()
-  const [tab, setTab] = useState<Tab>('summary')
+  const [params, setParams] = useSearchParams()
+  const tab = (Object.keys(SLUG) as Tab[]).find((k) => SLUG[k] === params.get('aba')) ?? 'summary'
+  const setTab = (v: Tab) => setParams(v === 'summary' ? {} : { aba: SLUG[v] }, { replace: true })
   const [note, setNote] = useState<string | null>(null)
   const level = data?.finance
 

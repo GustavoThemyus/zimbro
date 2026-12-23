@@ -397,6 +397,31 @@ public class RoutineService {
         return new Month(m.toString(), today.toString(), hs, days);
     }
 
+    /** What a goal shows of a habit it leans on: its streak and how much of this month it met. */
+    public record HabitSummary(UUID id, String name, String icon, String color, int streak, Integer monthPct) {}
+
+    /** The given habits of this user (others are left out), with streak and this month's share, in the order of the ids. */
+    @Transactional(readOnly = true)
+    public List<HabitSummary> habitSummaries(UUID userId, Collection<UUID> ids, Instant now) {
+        if (ids.isEmpty()) return List.of();
+        LocalDate today = today(userId, now), first = today.withDayOfMonth(1), from = today.minusDays(800);
+        Set<LocalDate> excused = excusedOf(userId, from, today);
+        Map<UUID, HabitRow> rows = new HashMap<>();
+        for (HabitRow r : rows(userId, false)) rows.put(r.id(), r);
+        Map<UUID, Habit> byId = new HashMap<>();
+        for (Habit h : habits(userId)) byId.put(h.id(), h);
+        List<HabitSummary> out = new ArrayList<>();
+        for (UUID id : ids) {
+            Habit h = byId.get(id); HabitRow r = rows.get(id);
+            if (h == null || r == null) continue;
+            Map<LocalDate, String> logs = logsOf(id, from, today);
+            int streak = RoutineRules.streak(r.frequency(), r.weekdays(), r.times(), logs, excused, today, r.created());
+            int[] score = RoutineRules.monthScore(r.frequency(), r.weekdays(), r.times(), r.created(), logs, excused, first, today, today);
+            out.add(new HabitSummary(id, h.name(), h.icon(), h.color(), streak, pctOf(score)));
+        }
+        return out;
+    }
+
     private static Integer pctOf(int[] score) { return score[2] == 0 ? null : Math.min(100, Math.round(score[1] * 100f / score[2])); }
 
     /* ---------------- overview ---------------- */

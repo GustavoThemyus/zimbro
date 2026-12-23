@@ -15,7 +15,7 @@ export function reasonLabel(reason: string, t: TFunction): string {
   if (kind === 'closing-pending' && code) return t('activity.closingPending', { topic: t(`closing.topics.${code}`, { defaultValue: code }) })
 
   const [module, what, extra] = reason.split('.')
-  if (!['finance', 'routine', 'training'].includes(module)) return t('activity.other')
+  if (!['finance', 'routine', 'training', 'goals'].includes(module)) return t('activity.other')
   const n = Number(extra)
   if (what === 'streak' && Number.isFinite(n)) return t(`activity.${module}.streak`, { count: n })
   if (what === 'budget') return t('activity.finance.budget')

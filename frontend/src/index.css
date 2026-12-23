@@ -533,3 +533,23 @@ html.light .mcell { color: #fff; }
 .goal-gallery-head:first-child { margin-top: 0; }
 .goal-strip-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--check); transform-origin: left; box-shadow: 0 0 10px color-mix(in srgb, var(--check) 60%, transparent); }
 @media (prefers-reduced-motion: reduce) { .scroll-row-arrow { transition: none; } }
+
+/* goals: small square step buttons, linked-habit pills, Home covers */
+.step-btn { flex-shrink: 0; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--colors-muted); cursor: pointer; }
+.step-btn:hover:not(:disabled) { color: var(--colors-gray-12); background: var(--colors-surface\.panel); }
+.step-btn:disabled { opacity: .3; cursor: default; }
+.step-btn:focus-visible { outline: 1px solid var(--focus); }
+.goal-habit { background: var(--colors-surface\.panel); }
+.goal-cover { flex: 0 0 auto; width: min(78vw, 280px); display: block; border-radius: 14px; overflow: hidden; color: inherit; text-decoration: none; box-shadow: inset 0 0 0 1px var(--hair); }
+.goal-cover .goal-strip { border-radius: inherit; }
+.goal-cover .goal-strip-empty { background: radial-gradient(120% 90% at 20% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%), var(--colors-surface\.panel); }
+.goal-cover .goal-strip-vignette { background: linear-gradient(to bottom, transparent 35%, rgba(0, 0, 0, .72)); }
+.goal-cover-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: #fff; }
+.goal-cover-name { font-size: 15px; font-weight: 600; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.goal-cover-sub { font-size: 12px; opacity: .8; font-variant-numeric: tabular-nums; }
+.goal-cover:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) { .goal-cover:hover { box-shadow: inset 0 0 0 1px var(--edge), 0 0 18px -8px var(--edge-glow); } }
+.goal-cover-all, .goal-cover-new { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--colors-muted); font-size: 13px; box-shadow: none; }
+.goal-cover-all { aspect-ratio: 16 / 9; width: 140px; flex-direction: column; }
+.goal-cover-new { width: 100%; padding: 20px; justify-content: flex-start; gap: 14px; line-height: 1.5; }
+.goal-cover-new strong { color: var(--colors-gray-12); font-weight: 500; }

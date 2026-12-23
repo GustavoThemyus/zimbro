@@ -119,6 +119,18 @@ export interface FinAccount { id: string; name: string; kind: AccountKind; curre
 export interface FinCategory { id: string; name: string; kind: EntryKind; icon: string; color: string; monthlyLimit: number | null; limitCurrency: string | null }
 export interface FinTx { id: string; accountId: string; categoryId: string | null; kind: EntryKind; amount: number; currency: string; date: string; note: string }
 export interface FinGoal { id: string; name: string; currency: string; target: number; saved: number; deadline: string | null; completedOn: string | null; image: string | null; imageFocus: number; imageVersion: number }
+/** Personal and professional goals (/api/goals). */
+export type GoalArea = 'PERSONAL' | 'PROFESSIONAL'
+export type GoalMode = 'STEPS' | 'NUMBER'
+export interface LifeGoalStep { id: string; title: string; position: number; doneOn: string | null }
+export interface LinkedHabit { id: string; name: string; icon: string; color: string; streak: number; monthPct: number | null }
+export interface LifeGoal {
+  id: string; area: GoalArea; name: string; why: string | null; mode: GoalMode; target: number | null; current: number; unit: string | null
+  deadline: string | null; completedOn: string | null; image: string | null; imageFocus: number; imageVersion: number; position: number
+  steps: LifeGoalStep[]; habits: LinkedHabit[]
+}
+/** reached / reopened: the change made the goal reach its end, or undid that. */
+export interface GoalChange { goal: LifeGoal; reward: FinReward; reached: boolean; reopened: boolean }
 export interface FinRecurrence { id: string; accountId: string; categoryId: string | null; kind: EntryKind; amount: number; note: string; frequency: 'WEEKLY' | 'MONTHLY'; nextOn: string; active: boolean }
 export interface FinBudgetLine { categoryId: string; name: string; icon: string; limit: number; currency: string; spent: number }
 export interface FinSummary {

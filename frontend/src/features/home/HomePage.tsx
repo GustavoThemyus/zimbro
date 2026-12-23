@@ -18,6 +18,7 @@ import { useShop } from '../../lib/progress'
 import { BalanceRadarCard } from '../stats/StatCards'
 import { useSections } from '../settings/SettingsPage'
 import { AiWeeklyCard } from '../ai/ai'
+import { HomeGoalsStrip } from '../goals/HomeGoalsStrip'
 import { reasonLabel } from './activity'
 import { HomeHeroSkeleton } from '../../components/skeletons'
 
@@ -140,6 +141,8 @@ export function HomePage() {
           )}
         </styled.div>
       </Card>}
+
+      <HomeGoalsStrip />
 
       <AiWeeklyCard />
 

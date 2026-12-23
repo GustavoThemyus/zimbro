@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
+import { UserAvatar } from '../../components/UserAvatar'
 import { useAuth } from '../../app/AuthContext'
 import { api } from '../../lib/api'
 import { convert, formatMoney } from '../../lib/money'
@@ -25,7 +26,7 @@ const modules = [
 
 export function HomePage() {
   const { t, i18n } = useTranslation()
-  const { me } = useAuth()
+  const { me, photoUrl } = useAuth()
   const s = me!.settings
   const g = useQuery({ queryKey: ['gamification'], queryFn: () => api<Gamification>('/api/gamification') })
   const day = useQuery({ queryKey: ['day', s.timezone, s.dayStartTime, s.closingTime], queryFn: () => api<Day>('/api/day'), refetchInterval: 60_000 })
@@ -56,7 +57,13 @@ export function HomePage() {
     <styled.div display="flex" flexDirection="column" gap="4">
       <div>
         <styled.p fontSize="13px" color="muted" mb="2">{dateLabel ? dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1) : t('home.today')}</styled.p>
-        <Greeting>{t('home.greeting', { name: me!.displayName.split(' ')[0] })}</Greeting>
+        <styled.div display="flex" alignItems="center" gap={{ base: '3', md: '4' }}>
+          <Link to="/mais/perfil" aria-label={t('settings.profile')} className="avatar-link">
+            <styled.span display={{ base: 'inline-flex', md: 'none' }}><UserAvatar name={me!.displayName} src={photoUrl} size={48} /></styled.span>
+            <styled.span display={{ base: 'none', md: 'inline-flex' }}><UserAvatar name={me!.displayName} src={photoUrl} size={56} /></styled.span>
+          </Link>
+          <Greeting minW="0">{t('home.greeting', { name: me!.displayName.split(' ')[0] })}</Greeting>
+        </styled.div>
       </div>
 
       <styled.div display="flex" alignItems="center" gap="2">
@@ -66,9 +73,9 @@ export function HomePage() {
             onKeyDown={(e) => { if (e.key === 'Enter' && results[0]) navigate(results[0].to) }} />
         </styled.div>
         <styled.button type="button" onClick={toggleHidden} aria-label={hidden ? t('home.showValues') : t('home.hideValues')} aria-pressed={hidden} bg="transparent" borderWidth="0" p="0" cursor="pointer">
-          <IconRing icon={hidden ? EyeSlash : Eye} size={44} />
+          <IconRing icon={hidden ? EyeSlash : Eye} size={44} framed />
         </styled.button>
-        <Link to="/mais" aria-label={t('home.settingsShortcut')}><IconRing icon={GearSix} size={44} /></Link>
+        <Link to="/mais" aria-label={t('home.settingsShortcut')}><IconRing icon={GearSix} size={44} framed /></Link>
       </styled.div>
       {q.trim() && (
         <Card p="2">

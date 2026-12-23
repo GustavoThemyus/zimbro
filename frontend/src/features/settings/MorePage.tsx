@@ -32,7 +32,7 @@ export function MorePage() {
               <Link key={id} to={`/mais/${id}`} style={{ textDecoration: 'none', display: 'block' }}>
                 <styled.span className="edge-row" display="flex" alignItems="center" gap="3" minH="60px" px="3" mx="-3" borderRadius="control" color="gray.12"
                   style={i ? { borderTop: '1px solid var(--colors-hairline)' } : undefined}>
-                  <IconRing icon={x.icon} size={40} />
+                  <IconRing icon={x.icon} size={40} framed />
                   <styled.span flex="1" minW="0" display="flex" flexDirection="column">
                     <styled.span fontSize="15px" fontWeight="500" truncate>{x.label}</styled.span>
                     <styled.span fontSize="13px" color="muted" truncate>{t(`more.desc.${id}`)}</styled.span>

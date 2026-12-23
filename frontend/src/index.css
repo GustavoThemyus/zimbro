@@ -21,7 +21,7 @@ html.dark {
   --rim-bot: rgba(255, 255, 255, 0.095);
   --rim-inv: rgba(0, 0, 0, 0.14);
   --glass-fg: #eeeeee;
-  --tab-bg: rgba(29, 26, 24, 0.9);
+  --tab-bg: rgba(237, 232, 227, 0.09);
 }
 html.light {
   --check: #17a354;
@@ -33,7 +33,7 @@ html.light {
   --rim-bot: rgba(255, 255, 255, 0.095);
   --rim-inv: rgba(0, 0, 0, 0.14);
   --glass-fg: #f6f4f2;
-  --tab-bg: rgba(16, 16, 16, 0.07);
+  --tab-bg: rgba(16, 16, 16, 0.06);
 }
 
 /* motion: short, only in answer to an action or while loading */
@@ -116,7 +116,10 @@ body::before {
 
 /* floating nav bar + sliding tab: translucent over the page */
 .glass-bar { background: color-mix(in srgb, var(--canvas) 55%, transparent); color: inherit; }
-.glass-tab { background: var(--tab-bg); color: inherit; }
+.glass-tab { background: var(--tab-bg); color: inherit; -webkit-backdrop-filter: blur(8px) saturate(120%); backdrop-filter: blur(8px) saturate(120%); }
+.avatar-link { display: inline-flex; border-radius: 999px; flex-shrink: 0; transition: transform var(--dur-1) var(--ease-out); }
+.avatar-link:active { transform: scale(.96); }
+.avatar-link:focus-visible { outline: 1px solid var(--focus); outline-offset: 2px; }
 html.light .glass-bar { --rim-top: rgba(255, 255, 255, 0.44); --rim-bot: rgba(255, 255, 255, 0.33); --rim-inv: rgba(0, 0, 0, 0.05); }
 html.light .glass-tab { --rim-top: rgba(255, 255, 255, 0.37); --rim-bot: rgba(255, 255, 255, 0.28); --rim-inv: rgba(0, 0, 0, 0.04); }
 
@@ -155,8 +158,9 @@ html.light { --edge: color-mix(in srgb, var(--accent) 55%, transparent); --edge-
 .edge-hero { background-image: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%) !important; }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glass, .glass-bar { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass, .glass-bar, .glass-tab { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass-bar { background: var(--canvas); }
+  .glass-tab { background: var(--colors-gray-3); }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-bar { background: var(--canvas); }

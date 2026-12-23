@@ -406,3 +406,8 @@ Chosen from the C6 reference: controls (buttons, inputs, selects, action tiles) 
 - Ponto na cor de destaque, sem ✓ (`RadioDot`): para **escolher uma entre várias** (`ChoiceGroup`, cor de destaque, perguntas do fechamento). Na cor de destaque, cada opção usa a própria cor.
 - Abas (`Segmented`) não têm marcador.
 - Conteúdo centralizado à direita da barra lateral, até 1200 px. A partir de `lg`, as abas usam `TwoCol` (principal 3/5, apoio 2/5) ou `CardGrid` (2 colunas). No celular, uma coluna; com `asideFirst`, as ações vêm antes da lista.
+
+## Ícones soltos, foto na saudação e aba em vidro (dez/2026)
+- Ícones de item (cabeçalho dos módulos, hábitos, categorias, metas, módulos da Home) ficam soltos: o desenho no tamanho do antigo quadrado, na cor do item. O quadrado tingido (`IconRing framed`) fica só na lista de configurações (Mais) e nos botões de olho/engrenagem da Home.
+- A Home mostra a foto de perfil (ou a inicial) ao lado de "Olá, fulano"; tocar leva a Mais > Perfil.
+- A pílula da aba ativa (`.glass-tab`) é vidro mais leve que a barra: fundo 9% e desfoque de 8 px (a barra usa 55% e 16 px).

@@ -70,7 +70,7 @@ export function HomeHeroSkeleton() {
   return (
     <Card aria-hidden>
       <styled.div display="flex" alignItems="center" gap="4">
-        <Skeleton w="64px" h="64px" radius="16px" />
+        <Skeleton w="64px" h="64px" radius="999px" />
         <styled.div flex="1" display="flex" flexDirection="column" gap="2"><Skeleton w="80px" h="12px" /><Skeleton w="120px" h="36px" radius="8px" /></styled.div>
         <styled.div display="flex" flexDirection="column" alignItems="flex-end" gap="2"><Skeleton w="48px" h="22px" /><Skeleton w="44px" h="12px" /></styled.div>
       </styled.div>
@@ -91,7 +91,7 @@ export function AppSkeleton() {
     <Loading label={t('common.loading')} minH="100dvh" bg="surface.void" px={{ base: '4', md: '8' }} pt={{ base: '12', md: '10' }}>
       <styled.div maxW="720px" mx="auto" display="flex" flexDirection="column" gap="4">
         <Skeleton w="120px" h="12px" />
-        <Skeleton w="55%" h="40px" radius="8px" />
+        <styled.div display="flex" alignItems="center" gap="3"><Skeleton w="48px" h="48px" radius="999px" /><Skeleton w="50%" h="40px" radius="8px" /></styled.div>
         <Skeleton h="44px" radius="10px" />
         <HomeHeroSkeleton />
         <Card><SkeletonRows n={3} end="none" /></Card>

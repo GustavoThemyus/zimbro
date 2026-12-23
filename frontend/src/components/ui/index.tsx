@@ -120,7 +120,7 @@ export function SkeletonRows({ n = 4, end = 'ball' }: { n?: number; end?: 'ball'
     <styled.div display="flex" flexDirection="column">
       {Array.from({ length: n }, (_, i) => (
         <styled.div key={i} display="flex" alignItems="center" gap="3" minH="60px" style={i ? { borderTop: '1px solid var(--colors-hairline)' } : undefined}>
-          <Skeleton w="40px" h="40px" radius="10px" />
+          <Skeleton w="40px" h="40px" radius="999px" />
           <styled.div flex="1" display="flex" flexDirection="column" gap="2"><Skeleton w={widths[i % widths.length]} h="13px" /><Skeleton w="28%" h="10px" /></styled.div>
           {end === 'ball' && <Skeleton w="32px" h="32px" radius="999px" />}
           {end === 'value' && <Skeleton w="64px" h="13px" />}
@@ -194,7 +194,16 @@ export function Stat({ value, label }: { value: ReactNode; label: string }) {
 }
 
 /** Thin-stroke icon in a hairline square; `color` tints it with a module colour. */
-export function IconRing({ icon: Icon, size = 40, color }: { icon: React.ElementType; size?: number; color?: string }) {
+/** Item icon. Bare by default: the glyph alone, as large as the old square, in the item's colour.
+ *  `framed` keeps the tinted square (settings list and toolbar buttons only). */
+export function IconRing({ icon: Icon, size = 40, color, framed }: { icon: React.ElementType; size?: number; color?: string; framed?: boolean }) {
+  if (!framed) {
+    return (
+      <styled.span display="inline-flex" alignItems="center" justifyContent="center" flexShrink="0" color="gray.11" style={{ width: size, height: size, ...(color ? { color } : {}) }}>
+        <Icon size={size} weight="light" aria-hidden />
+      </styled.span>
+    )
+  }
   return (
     <styled.span className="edge-quiet" display="inline-flex" alignItems="center" justifyContent="center" flexShrink="0" borderRadius="control" color="gray.11"
       style={{ width: size, height: size, ...(color ? { color, background: `color-mix(in srgb, ${color} 16%, transparent)` } : {}) }}>

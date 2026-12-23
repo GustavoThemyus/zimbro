@@ -45,8 +45,8 @@ export function RankBadge({ rank, size = 96, glow = false }: { rank: number; siz
       ))}
       {bolt && <path d="M54 22 L38 52 H49 L45 78 L63 44 H51 Z" fill={p.a} />}
       {figure && (
-        <g transform="translate(21 19) scale(0.9)" color={p.a}>
-          {figure === 'atlas' ? <AtlasShape /> : <DiscobolusShape />}
+        <g transform="translate(18.5 17) scale(0.98)" color={p.a}>
+          {figure === 'atlas' ? <AtlasShape detail={size >= 120} /> : <DiscobolusShape detail={size >= 120} />}
         </g>
       )}
     </svg>

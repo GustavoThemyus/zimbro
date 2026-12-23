@@ -1,4 +1,5 @@
 import type { SVGProps } from 'react'
+import { ATLAS_PATH, ATLAS_T, DISC_PATH, DISC_T } from './classicalArt'
 
 const limb = (d: string, w: number) => <path d={d} fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />
 
@@ -6,7 +7,7 @@ const limb = (d: string, w: number) => <path d={d} fill="none" stroke="currentCo
  * Discobolus (Myron): body coiled forward, disc arm swung far back, free arm down to the knee, head turned to the disc.
  * Own silhouette drawn on a 64 grid from the classic pose; limbs are round-capped tubes so it reads as a statue at small sizes.
  */
-export function DiscobolusShape() {
+export function DiscobolusMini() {
   return (
     <>
       <circle cx="46.4" cy="14" r="4.3" fill="currentColor" />
@@ -26,7 +27,7 @@ export function DiscobolusShape() {
 /**
  * Atlas: kneeling and bent under an armillary sphere, both arms raised to steady it, head low and forward.
  */
-export function AtlasShape() {
+export function AtlasMini() {
   return (
     <>
       <g fill="none" stroke="currentColor" strokeLinecap="round">
@@ -46,13 +47,21 @@ export function AtlasShape() {
   )
 }
 
+/** Detailed line art (the owner's drawings). Fine strokes: only worth it from about 120 px up. */
+export function AtlasShape({ detail = false }: { detail?: boolean }) {
+  return detail ? <path d={ATLAS_PATH} transform={ATLAS_T} fill="currentColor" fillRule="evenodd" /> : <AtlasMini />
+}
+export function DiscobolusShape({ detail = false }: { detail?: boolean }) {
+  return detail ? <path d={DISC_PATH} transform={DISC_T} fill="currentColor" fillRule="evenodd" /> : <DiscobolusMini />
+}
+
 type IconProps = { size?: number } & Omit<SVGProps<SVGSVGElement>, 'width' | 'height'>
 
-function wrap(Shape: () => React.ReactElement) {
+function wrap(Shape: (p: { detail?: boolean }) => React.ReactElement) {
   return function Icon({ size = 24, ...rest }: IconProps) {
     return (
       <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden {...rest}>
-        <Shape />
+        <Shape detail={size >= 120} />
       </svg>
     )
   }

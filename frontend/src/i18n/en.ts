@@ -81,6 +81,11 @@ const en: typeof ptBR = {
     save: 'Save', delete: 'Delete', deleteConfirm: 'Delete? This cannot be undone.', invalidAmount: 'Enter an amount above zero.', nameRequired: 'Enter a name.',
   },
   routine: {
+    view: { label: 'View', list: 'List', grid: 'Month grid' },
+    grid: { prev: 'Previous month', next: 'Next month', avg: 'Month average: {{avg}}%', chartEmpty: 'No habits scheduled yet', chartLabel: 'Habits done per day, {{avg}}% on average',
+      caption: 'Habits in {{month}}', habit: 'Habit', day: 'Day', line: '% of the day', lineShort: '%', total: 'Done', totalShort: 'Done',
+      state: { DONE: 'done', SKIP: 'wildcard', EXCUSED: 'excused day', MISSED: 'not done', OPEN: 'open', OFF: 'not scheduled' },
+      legend: { DONE: 'Done', SKIP: 'Wildcard or excused', MISSED: 'Not done', OFF: 'Not scheduled' } },
     shift: { label: 'Part of the day', any: 'Any time', MORNING: 'Morning', AFTERNOON: 'Afternoon', NIGHT: 'Night', now: 'now' },
     reorder: { start: 'Reorder', done: 'Done', help: 'Drag by the handle or use the arrows.', up: 'Move {{name}} up', down: 'Move {{name}} down', handle: 'Drag {{name}}', saveError: 'Could not save the order. Try again.' },
     takenBack: 'Undone: −{{tokens}} tokens, −{{xp}} XP',

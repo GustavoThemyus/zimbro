@@ -141,6 +141,11 @@ export interface RoutineTask { id: string; title: string; notes: string; priorit
 export interface Wildcards { limit: number; used: number }
 export interface RoutineOverview { today: string; weekStart: string; habits: HabitToday[]; week: DayCell[]; tasks: RoutineTask[]; wildcards: Wildcards; excusedToday: boolean; shift: Shift }
 export interface RoutineCheck { reward: FinReward; streak: number }
+/** Month grid: one cell per habit per day. */
+export type MonthCell = 'DONE' | 'SKIP' | 'EXCUSED' | 'MISSED' | 'OPEN' | 'OFF'
+export interface MonthHabit { id: string; name: string; icon: string; color: string; shift: Shift | null; frequency: HabitFrequency; cells: MonthCell[] }
+export interface MonthDay { day: string; due: number; met: number; pct: number | null; excused: boolean; editable: boolean }
+export interface RoutineMonth { month: string; today: string; habits: MonthHabit[]; days: MonthDay[] }
 
 // ---- training ----
 export type SessionKind = 'STRENGTH' | 'BJJ' | 'OTHER'

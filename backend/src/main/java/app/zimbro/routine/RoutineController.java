@@ -28,6 +28,7 @@ public class RoutineController {
         try { return LocalDate.parse(s); } catch (Exception e) { throw ApiException.badRequest("validation", "Invalid day"); }
     }
 
+    @GetMapping("/month") public Month month(@AuthenticationPrincipal Jwt j, @RequestParam(required = false) String month) { return svc.month(CurrentUser.id(j), month, Instant.now()); }
     @GetMapping("/overview") public Overview overview(@AuthenticationPrincipal Jwt j) { return svc.overview(CurrentUser.id(j), Instant.now()); }
 
     @GetMapping("/habits") public List<Habit> habits(@AuthenticationPrincipal Jwt j) { return svc.habits(CurrentUser.id(j)); }

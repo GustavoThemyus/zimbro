@@ -215,6 +215,21 @@ class RoutineIntegrationTest {
         assertEquals(404, as(other, "PUT", "/api/routine/habits/order", "{\"ids\":[\"" + a + "\"]}").statusCode(), "not theirs");
     }
 
+    @Test @Order(10)
+    void monthGridHasOneCellPerDayAndATotalPerDay() throws Exception {
+        var r = api("GET", "/api/routine/month", null);
+        assertEquals(200, r.statusCode(), r.body());
+        String month = first(r.body(), "\"month\":\"([0-9-]+)\"");
+        int days = java.time.YearMonth.parse(month).lengthOfMonth();
+        assertEquals(days, r.body().split("\"editable\"").length - 1, r.body());
+        assertTrue(r.body().contains("\"cells\":[\""), r.body());
+        assertTrue(r.body().contains("\"editable\":true"), "today can be marked: " + r.body());
+        assertEquals(200, api("GET", "/api/routine/month?month=" + java.time.YearMonth.parse(month).minusMonths(1), null).statusCode());
+        assertEquals(400, api("GET", "/api/routine/month?month=" + java.time.YearMonth.parse(month).plusMonths(1), null).statusCode(), "no future months");
+        assertEquals(400, api("GET", "/api/routine/month?month=banana", null).statusCode());
+        assertFalse(as(other, "GET", "/api/routine/month", null).body().contains("Treinar"), "only my habits");
+    }
+
     @Test @Order(99)
     void uncheckingTakesBackAnAchievementItCompleted() throws Exception {
         var h = api("POST", "/api/routine/habits", "{\"name\":\"Conquista\",\"frequency\":\"DAILY\"}");

@@ -95,4 +95,17 @@ class RoutineRulesTest {
         assertEquals("NIGHT", RoutineRules.shiftAt(java.time.LocalTime.of(18, 0), four));
         assertEquals("MORNING", RoutineRules.shiftAt(java.time.LocalTime.of(2, 0), java.time.LocalTime.MIDNIGHT), "a midnight day start has no small hours");
     }
+
+    @Test void monthCellsTellDoneMissedOpenAndOff() {
+        LocalDate today = LocalDate.of(2026, 12, 23), created = LocalDate.of(2026, 12, 10); // 23 Dec 2026 is a Wednesday
+        assertEquals("OFF", RoutineRules.cell("DAILY", "1111111", created, null, false, LocalDate.of(2026, 12, 9), today), "before it existed");
+        assertEquals("OFF", RoutineRules.cell("DAILY", "1111111", created, null, false, LocalDate.of(2026, 12, 24), today), "future");
+        assertEquals("DONE", RoutineRules.cell("DAILY", "1111111", created, "DONE", false, LocalDate.of(2026, 12, 20), today));
+        assertEquals("SKIP", RoutineRules.cell("DAILY", "1111111", created, "SKIP", false, LocalDate.of(2026, 12, 20), today));
+        assertEquals("MISSED", RoutineRules.cell("DAILY", "1111111", created, null, false, LocalDate.of(2026, 12, 20), today));
+        assertEquals("EXCUSED", RoutineRules.cell("DAILY", "1111111", created, null, true, LocalDate.of(2026, 12, 20), today));
+        assertEquals("OPEN", RoutineRules.cell("DAILY", "1111111", created, null, false, today, today), "today is still open");
+        assertEquals("OFF", RoutineRules.cell("WEEKDAYS", "1111100", created, null, false, LocalDate.of(2026, 12, 20), today), "Sunday is not due");
+        assertEquals("OPEN", RoutineRules.cell("TIMES_PER_WEEK", "1111111", created, null, false, LocalDate.of(2026, 12, 20), today), "weekly count has no missed days");
+    }
 }

@@ -79,6 +79,11 @@ const ptBR = {
     save: 'Salvar', delete: 'Excluir', deleteConfirm: 'Excluir? Isso não pode ser desfeito.', invalidAmount: 'Informe um valor maior que zero.', nameRequired: 'Informe um nome.',
   },
   routine: {
+    view: { label: 'Visualização', list: 'Lista', grid: 'Grade do mês' },
+    grid: { prev: 'Mês anterior', next: 'Próximo mês', avg: 'Média do mês: {{avg}}%', chartEmpty: 'Sem hábitos programados ainda', chartLabel: 'Hábitos cumpridos por dia, média de {{avg}}%',
+      caption: 'Hábitos de {{month}}', habit: 'Hábito', day: 'Dia', line: '% do dia', lineShort: '%', total: 'Feitos', totalShort: 'Feitos',
+      state: { DONE: 'feito', SKIP: 'coringa', EXCUSED: 'dia com imprevisto', MISSED: 'não feito', OPEN: 'em aberto', OFF: 'não programado' },
+      legend: { DONE: 'Feito', SKIP: 'Coringa ou imprevisto', MISSED: 'Não feito', OFF: 'Não programado' } },
     shift: { label: 'Turno', any: 'Qualquer hora', MORNING: 'Manhã', AFTERNOON: 'Tarde', NIGHT: 'Noite', now: 'agora' },
     reorder: { start: 'Reordenar', done: 'Concluir', help: 'Arraste pela alça ou use as setas.', up: 'Subir {{name}}', down: 'Descer {{name}}', handle: 'Arrastar {{name}}', saveError: 'Não deu para salvar a ordem. Tente de novo.' },
     takenBack: 'Desfeito: −{{tokens}} tokens, −{{xp}} XP',

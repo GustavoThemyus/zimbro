@@ -341,6 +341,49 @@ public class RoutineService {
         return one(userId, id, now);
     }
 
+    /* ---------------- month grid ---------------- */
+    public record MonthHabit(UUID id, String name, String icon, String color, String shift, String frequency, List<String> cells) {}
+    /** due/met count habits with fixed days (done, wildcard or excused = met); pct is null when nothing was due or the day has not come. */
+    public record MonthDay(String day, int due, int met, Integer pct, boolean excused, boolean editable) {}
+    public record Month(String month, String today, List<MonthHabit> habits, List<MonthDay> days) {}
+
+    @Transactional(readOnly = true)
+    public Month month(UUID userId, String ym, Instant now) {
+        LocalDate today = today(userId, now);
+        YearMonth m;
+        try { m = ym == null || ym.isBlank() ? YearMonth.from(today) : YearMonth.parse(ym); } catch (Exception e) { throw ApiException.badRequest("validation", "Invalid month"); }
+        if (m.isAfter(YearMonth.from(today)) || m.isBefore(YearMonth.from(today).minusYears(5))) throw ApiException.badRequest("validation", "Invalid month");
+        LocalDate first = m.atDay(1), last = m.atEndOfMonth();
+        Set<LocalDate> excused = excusedOf(userId, first, last);
+        Map<UUID, LocalDate> created = new HashMap<>();
+        for (HabitRow r : rows(userId, true)) created.put(r.id(), r.created());
+        List<MonthHabit> hs = new ArrayList<>();
+        int n = m.lengthOfMonth();
+        int[] due = new int[n], met = new int[n];
+        for (Habit h : habits(userId)) {
+            if (h.archived()) continue;
+            Map<LocalDate, String> logs = logsOf(h.id(), first, last);
+            List<String> cells = new ArrayList<>(n);
+            for (int i = 0; i < n; i++) {
+                LocalDate d = first.plusDays(i);
+                String c = RoutineRules.cell(h.frequency(), h.weekdays(), created.get(h.id()), logs.get(d), excused.contains(d), d, today);
+                cells.add(c);
+                boolean fixed = !"TIMES_PER_WEEK".equals(h.frequency());
+                if (fixed && !"OFF".equals(c)) { due[i]++; if (!"MISSED".equals(c) && !"OPEN".equals(c)) met[i]++; }
+            }
+            hs.add(new MonthHabit(h.id(), h.name(), h.icon(), h.color(), h.shift(), h.frequency(), cells));
+        }
+        List<MonthDay> days = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) {
+            LocalDate d = first.plusDays(i);
+            boolean editable = !d.isAfter(today) && !d.isBefore(today.minusDays(1));
+            // today is still open: it only gets a point once something was done, so the line does not dive to 0% every morning
+            boolean noPoint = due[i] == 0 || d.isAfter(today) || (d.equals(today) && met[i] == 0);
+            days.add(new MonthDay(d.toString(), due[i], met[i], noPoint ? null : Math.round(met[i] * 100f / due[i]), excused.contains(d), editable));
+        }
+        return new Month(m.toString(), today.toString(), hs, days);
+    }
+
     /* ---------------- overview ---------------- */
     @Transactional
     public Overview overview(UUID userId, Instant now) {

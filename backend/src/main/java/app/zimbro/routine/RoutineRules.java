@@ -24,6 +24,22 @@ public final class RoutineRules {
 
     public static LocalDate weekStart(LocalDate d) { return d.with(DayOfWeek.MONDAY); }
 
+    /**
+     * State of one habit on one day, for the month grid: DONE, SKIP (wildcard), EXCUSED (day with an excuse),
+     * MISSED (was due and the day is over), OPEN (due today, or a weekly-count habit not done that day),
+     * OFF (not due: other weekday, before the habit existed, or in the future).
+     */
+    public static String cell(String frequency, String weekdays, LocalDate created, String logStatus, boolean excused, LocalDate day, LocalDate today) {
+        if (day.isBefore(created) || day.isAfter(today)) return "OFF";
+        if ("DONE".equals(logStatus)) return "DONE";
+        if ("SKIP".equals(logStatus)) return "SKIP";
+        boolean weekly = "TIMES_PER_WEEK".equals(frequency);
+        if (!weekly && !scheduled(frequency, weekdays, day)) return "OFF";
+        if (excused) return "EXCUSED";
+        if (weekly || day.equals(today)) return "OPEN";
+        return "MISSED";
+    }
+
     public static final java.util.List<String> SHIFTS = java.util.List.of("MORNING", "AFTERNOON", "NIGHT");
 
     /**

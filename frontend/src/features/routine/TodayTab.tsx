@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ArrowsDownUp, Clock, Fire, Leaf, Moon, Plus, Prohibit, ShieldCheck, Sun, SunHorizon, type Icon } from '@phosphor-icons/react'
+import { ArrowsDownUp, Clock, Fire, Leaf, ListBullets, Moon, Plus, Prohibit, ShieldCheck, SquaresFour, Sun, SunHorizon, type Icon } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { TwoCol } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
@@ -14,8 +14,28 @@ import { AiInsightCard } from '../ai/ai'
 import { AiSuggest } from '../ai/Suggest'
 import { HABIT_ICONS, WEEKDAY_KEYS, habitIcon, useOverview, useRefresh } from './common'
 import { TodayAppointments } from './AppointmentsTab'
+import { MonthGrid } from './MonthGrid'
 import { ReorderHabits } from './ReorderHabits'
 import { SHIFTS, sectionsFor } from './shifts'
+
+type View = 'list' | 'grid'
+const VIEW_KEY = 'zimbro.routine.view'
+
+/** Two-position switch with icons only: list (today) or the month grid. */
+function ViewSwitch({ value, onChange }: { value: View; onChange: (v: View) => void }) {
+  const { t } = useTranslation()
+  return (
+    <styled.div role="radiogroup" aria-label={t('routine.view.label')} display="inline-flex" p="1" gap="1" borderRadius="12px" bg="surface.panel">
+      {([['list', ListBullets], ['grid', SquaresFour]] as const).map(([v, I]) => (
+        <styled.button key={v} type="button" role="radio" aria-checked={value === v} aria-label={t(`routine.view.${v}`)} title={t(`routine.view.${v}`)} onClick={() => onChange(v)}
+          className={value === v ? 'seg-ind' : undefined} w="40px" h="36px" display="grid" placeItems="center" borderWidth="0" borderRadius="9px" cursor="pointer"
+          bg="transparent" color={value === v ? 'gray.default' : 'muted'} _focusVisible={{ outline: '1px solid var(--focus)' }}>
+          <I size={20} weight={value === v ? 'regular' : 'light'} aria-hidden />
+        </styled.button>
+      ))}
+    </styled.div>
+  )
+}
 
 const SHIFT_ICON: Record<Shift | 'ANY', Icon> = { MORNING: SunHorizon, AFTERNOON: Sun, NIGHT: Moon, ANY: Clock }
 
@@ -117,6 +137,8 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
   const [editing, setEditing] = useState<Habit | 'new' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [reordering, setReordering] = useState(false)
+  const [view, setViewState] = useState<View>(() => (localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'list'))
+  const setView = (v: View) => { localStorage.setItem(VIEW_KEY, v); setViewState(v) }
   if (!data) return <ListSkeleton rows={3} />
 
   const key = ['routine', 'overview']
@@ -194,8 +216,12 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
     )
   }
 
+  const switchRow = <styled.div display="flex" justifyContent="flex-end" mb="3"><ViewSwitch value={view} onChange={setView} /></styled.div>
+  if (view === 'grid') return <>{switchRow}<MonthGrid onReward={onReward} /></>
+
   return (
     <>
+    {switchRow}
     <TwoCol main={
       <Card>
         <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="2" mb="3">

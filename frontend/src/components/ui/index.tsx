@@ -2,14 +2,13 @@ import { ark } from '@ark-ui/react/factory'
 import { Dialog } from '@ark-ui/react/dialog'
 import { Portal } from '@ark-ui/react/portal'
 import { Select as ArkSelect, createListCollection } from '@ark-ui/react/select'
-import { Switch as ArkSwitch } from '@ark-ui/react/switch'
 import { CaretDown, Check, Eye, EyeSlash } from '@phosphor-icons/react'
 import { useState, type ComponentProps, type ReactNode } from 'react'
 import { css, cx } from 'styled-system/css'
 import { styled } from 'styled-system/jsx'
-import { button, dialog, input, select as selectRecipe, switchRecipe } from 'styled-system/recipes'
+import { button, dialog, input, select as selectRecipe } from 'styled-system/recipes'
 
-/* ---------- Buttons: 16px radius (C6-like), solid = pill glass. `solid` = glass, use at most once per screen. ---------- */
+/* ---------- Buttons: `solid` is filled with the accent (one per screen), `outline` has a hairline that lights up, `ghost` is accent text. ---------- */
 const StyledButton = styled(ark.button, button)
 export function Button({ variant, className, icon, children, ...props }: ComponentProps<typeof StyledButton> & { icon?: ReactNode }) {
   const solid = variant === 'solid'
@@ -17,10 +16,10 @@ export function Button({ variant, className, icon, children, ...props }: Compone
   return (
     <StyledButton
       variant={solid ? undefined : variant}
-      className={cx(solid && 'glass', outline && 'glass-chip', className)}
-      borderRadius={solid ? 'pill' : 'control'} fontWeight="400" minH="44px" px={solid ? '6' : '4'} letterSpacing="-0.01em"
+      className={cx(solid && 'btn-solid', outline && 'edge-chip btn-outline', variant === 'ghost' && 'btn-ghost', className)}
+      borderRadius={solid ? 'pill' : 'control'} fontWeight={solid ? '500' : '400'} minH="44px" px={solid ? '6' : '4'} letterSpacing="-0.01em"
       display="inline-flex" alignItems="center" justifyContent="center" gap="2"
-      {...(outline ? { borderWidth: '0', bg: 'surface.panel' } : solid ? { borderWidth: '0' } : {})} {...(solid ? { cursor: 'pointer', position: 'relative' } : {})}
+      {...(outline ? { borderWidth: '0', bg: 'transparent' } : solid ? { borderWidth: '0', cursor: 'pointer', position: 'relative' } : {})}
       {...props}
     >
       {icon}{children}
@@ -40,7 +39,7 @@ export function ButtonRow({ children, ...rest }: ComponentProps<typeof styled.di
 /* ---------- Inputs ---------- */
 const StyledInput = styled(ark.input, input)
 export function Input(props: ComponentProps<typeof StyledInput>) {
-  return <StyledInput className={cx('glass-field', props.className)} borderRadius="control" minH="44px" px="4" bg="surface.panel" borderWidth="0" {...props} />
+  return <StyledInput className={cx('edge-field', props.className)} borderRadius="control" minH="44px" px="4" bg="surface.panel" borderWidth="0" {...props} />
 }
 
 /** Password field with a show/hide eye button. */
@@ -60,7 +59,7 @@ export function PasswordInput({ showLabel, hideLabel, ...props }: ComponentProps
 
 export function NativeSelect(props: ComponentProps<typeof ark.select>) {
   return (
-    <styled.select className="glass-field" minH="44px" px="3" borderRadius="control" borderWidth="0" bg="surface.panel"
+    <styled.select className="edge-field" minH="44px" px="3" borderRadius="control" borderWidth="0" bg="surface.panel"
       color="gray.12" fontSize="sm" width="full" outline="none" _focusVisible={{ borderColor: 'gray.9' }} {...(props as object)} />
   )
 }
@@ -77,14 +76,14 @@ export function IconSelect({ value, onChange, options, label }: { value: string;
       className={cx(c.root, css({ width: 'full' }))}>
       <ArkSelect.Label className={css({ srOnly: true })}>{label}</ArkSelect.Label>
       <ArkSelect.Control className={c.control}>
-        <ArkSelect.Trigger className={cx(c.trigger, cx('glass-field', css({ minH: '44px', borderRadius: 'control', bg: 'surface.panel', borderWidth: '0', justifyContent: 'space-between', gap: '3' })))}>
+        <ArkSelect.Trigger className={cx(c.trigger, cx('edge-field', css({ minH: '44px', borderRadius: 'control', bg: 'surface.panel', borderWidth: '0', justifyContent: 'space-between', gap: '3' })))}>
           <styled.span display="inline-flex" alignItems="center" gap="3">{current?.icon}<span>{current?.label}</span></styled.span>
           <CaretDown size={16} weight="light" aria-hidden />
         </ArkSelect.Trigger>
       </ArkSelect.Control>
       <Portal>
         <ArkSelect.Positioner className={c.positioner}>
-          <ArkSelect.Content className={cx(c.content, 'glass-sheet', css({ borderWidth: '0', borderRadius: 'card', p: '1' }))}>
+          <ArkSelect.Content className={cx(c.content, 'edge-sheet', css({ borderWidth: '0', borderRadius: 'card', p: '1' }))}>
             {options.map((o) => (
               <ArkSelect.Item key={o.value} item={o} className={cx(c.item, css({ minH: '44px', borderRadius: 'control', gap: '3', justifyContent: 'space-between' }))}>
                 <styled.span display="inline-flex" alignItems="center" gap="3">{o.icon}<ArkSelect.ItemText>{o.label}</ArkSelect.ItemText></styled.span>
@@ -100,10 +99,9 @@ export function IconSelect({ value, onChange, options, label }: { value: string;
 }
 
 /* ---------- Layout atoms ---------- */
-export function Card({ children, tone, ...rest }: { tone?: 'light' } & ComponentProps<typeof styled.div>) {
-  const light = tone === 'light'
+export function Card({ children, hero, hot, dashed, ...rest }: { hero?: boolean; hot?: boolean; dashed?: boolean } & ComponentProps<typeof styled.div>) {
   return (
-    <styled.div className={cx('glass-edge', light && 'glass-edge-inv')} bg={light ? 'surface.highlight' : 'surface.card'} color={light ? 'fg.highlight' : undefined}
+    <styled.div className={cx(dashed ? 'edge-dashed' : 'edge', hot && 'edge-hot', hero && 'edge-hero')} bg="surface.card"
       borderWidth="0" borderRadius="card" p={{ base: '4', md: '6' }} {...rest}>
       {children}
     </styled.div>
@@ -111,9 +109,9 @@ export function Card({ children, tone, ...rest }: { tone?: 'light' } & Component
 }
 
 /** Mono 12px uppercase: the "instrument" voice of Factory. */
-export function Eyebrow({ children, ...rest }: ComponentProps<typeof styled.p>) {
+export function Eyebrow({ children, dash, ...rest }: { dash?: boolean } & ComponentProps<typeof styled.p>) {
   return (
-    <styled.p fontFamily="mono" fontSize="12px" lineHeight="1" letterSpacing="-0.02em" textTransform="uppercase" color="gray.11" fontWeight="600" {...rest}>
+    <styled.p className={dash ? 'eyebrow-dash' : undefined} fontFamily="mono" fontSize="12px" lineHeight="1" letterSpacing="-0.02em" textTransform="uppercase" color="gray.11" fontWeight="600" {...rest}>
       {children}
     </styled.p>
   )
@@ -143,11 +141,11 @@ export function Muted({ children, ...rest }: ComponentProps<typeof styled.p>) {
   return <styled.p color="muted" fontSize="sm" lineHeight="1.5" {...rest}>{children}</styled.p>
 }
 
-export function Stat({ value, label, tone }: { value: ReactNode; label: string; tone?: 'light' }) {
+export function Stat({ value, label }: { value: ReactNode; label: string }) {
   return (
     <div>
-      <styled.p fontFamily="display" fontSize="36px" lineHeight="1.05" letterSpacing="0.005em" color={tone === 'light' ? 'fg.highlight' : 'gray.default'}>{value}</styled.p>
-      <styled.p mt="2" fontFamily="mono" fontSize="12px" fontWeight="600" textTransform="uppercase" letterSpacing="-0.02em" color={tone === 'light' ? 'fg.highlightMuted' : 'gray.11'}>{label}</styled.p>
+      <styled.p fontFamily="display" fontSize="36px" lineHeight="1.05" letterSpacing="0.005em" color="gray.default">{value}</styled.p>
+      <styled.p mt="2" fontFamily="mono" fontSize="12px" fontWeight="600" textTransform="uppercase" letterSpacing="-0.02em" color="gray.11">{label}</styled.p>
     </div>
   )
 }
@@ -155,38 +153,39 @@ export function Stat({ value, label, tone }: { value: ReactNode; label: string; 
 /** Monochrome thin-stroke icon in a 1px ring. Never coloured. */
 export function IconRing({ icon: Icon, size = 40, color }: { icon: React.ElementType; size?: number; color?: string }) {
   return (
-    <styled.span className="glass-chip" display="inline-flex" alignItems="center" justifyContent="center" flexShrink="0" borderRadius="control" color="gray.11"
+    <styled.span className="edge-quiet" display="inline-flex" alignItems="center" justifyContent="center" flexShrink="0" borderRadius="control" color="gray.11"
       style={{ width: size, height: size, ...(color ? { color, background: `color-mix(in srgb, ${color} 16%, transparent)` } : {}) }}>
       <Icon size={Math.round(size * 0.5)} weight="light" aria-hidden />
     </styled.span>
   )
 }
 
-export function Chip({ children, active, ...rest }: { active?: boolean } & ComponentProps<typeof styled.button>) {
+export function Chip({ children, active, ball, ...rest }: { active?: boolean; ball?: boolean } & ComponentProps<typeof styled.button>) {
   return (
-    <styled.button type="button" className="glass-chip" borderRadius="chip" borderWidth="0" px="3" minH="40px" fontSize="13px" cursor="pointer"
+    <styled.button type="button" className="edge-chip" borderRadius="chip" borderWidth="0" px="3" minH="40px" fontSize="13px" cursor="pointer"
       display="inline-flex" alignItems="center" gap="2"
       color={active ? 'gray.default' : 'muted'} bg={active ? 'surface.panel' : 'transparent'}
-      transition="background-color .15s, color .15s" _hover={{ color: 'gray.default' }} aria-pressed={!!active} {...rest}>
+      aria-pressed={!!active} {...rest}>
+      {ball && <CheckBall checked={!!active} size={20} />}
       {children}
     </styled.button>
   )
 }
 
-/** Progress bar. Colour is meaning, not preference: green = fine, amber = close to the limit, orange = over. */
-export function ProgressBar({ value, label, onLight, tone = 'positive' }: { value: number; label: string; onLight?: boolean; tone?: 'positive' | 'warning' | 'negative' }) {
+/** Progress bar with ruler ticks every 10%. Colour is meaning: green = fine, amber = close to the limit, orange = over. `color` overrides with a module colour. */
+export function ProgressBar({ value, label, tone = 'positive', color }: { value: number; label: string; tone?: 'positive' | 'warning' | 'negative'; color?: string }) {
   const pct = Math.max(0, Math.min(100, value))
   return (
     <styled.div role="progressbar" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}
-      h="4px" borderRadius="pill" bg={onLight ? 'rgba(16,16,16,0.14)' : 'gray.4'} overflow="hidden">
-      <styled.div h="full" bg={tone} style={{ width: `${pct}%`, transition: 'width .5s cubic-bezier(0.4,0,0.2,1)' }} />
+      className="ruler" position="relative" h="6px" borderRadius="pill" bg="gray.4" overflow="hidden">
+      <styled.div h="full" bg={color ? undefined : tone} borderRadius="pill" style={{ width: `${pct}%`, transition: 'width .5s cubic-bezier(0.4,0,0.2,1)', ...(color ? { background: color } : {}) }} />
     </styled.div>
   )
 }
 
 export function Badge({ tone = 'muted', children, pulse }: { tone?: 'muted' | 'positive' | 'negative'; children: ReactNode; pulse?: boolean }) {
   return (
-    <styled.span className="glass-chip" display="inline-flex" alignItems="center" gap="2" borderRadius="chip" borderWidth={tone === 'muted' ? '0' : '1px'} px="2.5" py="1"
+    <styled.span className="edge-quiet" display="inline-flex" alignItems="center" gap="2" borderRadius="chip" borderWidth={tone === 'muted' ? '0' : '1px'} px="2.5" py="1"
       fontFamily="mono" fontSize="12px" textTransform="uppercase" letterSpacing="-0.02em"
       color={tone === 'muted' ? 'muted' : tone} borderColor={tone === 'muted' ? 'hairlineStrong' : tone}>
       {pulse && <span className="pulse" />}{children}
@@ -204,15 +203,23 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
   )
 }
 
-export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
-  const c = switchRecipe()
+/** Empty ball that fills green with a soft glow when checked. Use as the one "done / selected" mark everywhere. */
+export function CheckBall({ checked, size = 24, ...rest }: { checked: boolean; size?: 20 | 24 | 32 | 44 } & Omit<ComponentProps<'span'>, 'children'>) {
   return (
-    <ArkSwitch.Root className={cx(c.root, css({ width: 'full', justifyContent: 'space-between', minH: '44px' }))}
-      checked={checked} onCheckedChange={(d) => onChange(d.checked)}>
-      <ArkSwitch.Label className={cx(c.label, css({ flex: 1, textAlign: 'left', fontSize: 'sm' }))}>{label}</ArkSwitch.Label>
-      <ArkSwitch.Control className={c.control}><ArkSwitch.Thumb className={c.thumb} /></ArkSwitch.Control>
-      <ArkSwitch.HiddenInput />
-    </ArkSwitch.Root>
+    <span className="check-ball" data-checked={checked ? 'true' : 'false'} aria-hidden style={{ width: size, height: size }} {...rest}>
+      <Check size={Math.round(size * 0.58)} weight="bold" />
+    </span>
+  )
+}
+
+/** On/off row: label on the left, check ball on the right (replaces the sliding switch). */
+export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <styled.button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className="edge-chip"
+      display="flex" alignItems="center" justifyContent="space-between" gap="3" w="full" minH="48px" px="4" borderRadius="control" borderWidth="0" bg="transparent" color="inherit" cursor="pointer" textAlign="left">
+      <styled.span flex="1" fontSize="sm">{label}</styled.span>
+      <CheckBall checked={checked} size={24} />
+    </styled.button>
   )
 }
 
@@ -244,7 +251,7 @@ export function ChoiceGroup<T extends string>({ value, onChange, options, label 
   return (
     <styled.div role="radiogroup" aria-label={label} display="flex" flexWrap="wrap" gap="2">
       {options.map((o) => (
-        <Chip key={o.value} role="radio" aria-checked={value === o.value} active={value === o.value} onClick={() => onChange(o.value)}>
+        <Chip key={o.value} ball role="radio" aria-checked={value === o.value} active={value === o.value} onClick={() => onChange(o.value)}>
           {o.icon}{o.label}
         </Chip>
       ))}
@@ -260,7 +267,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
       <Portal>
         <Dialog.Backdrop className={cx(c.backdrop, css({ bg: 'blackAlpha.700' }))} />
         <Dialog.Positioner className={cx(c.positioner, css({ alignItems: { base: 'flex-end', md: 'center' }, p: { base: '0', md: '4' } }))}>
-          <Dialog.Content className={cx(c.content, 'glass-sheet', css({
+          <Dialog.Content className={cx(c.content, 'edge-sheet', css({
             borderWidth: '0',
             borderRadius: { base: '28px 28px 0 0', md: '28px' }, width: 'full', maxW: { base: 'full', md: '440px' },
             maxH: '92dvh', overflowY: 'auto', p: '5', pb: 'calc(20px + env(safe-area-inset-bottom))',

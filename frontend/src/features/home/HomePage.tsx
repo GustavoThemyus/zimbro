@@ -17,9 +17,9 @@ import { useSections } from '../settings/SettingsPage'
 import { AiWeeklyCard } from '../ai/ai'
 
 const modules = [
-  { key: 'finance', to: '/financeiro', icon: Wallet },
-  { key: 'routine', to: '/rotina', icon: ListChecks },
-  { key: 'training', to: '/treino', icon: Barbell },
+  { key: 'finance', to: '/financeiro', icon: Wallet, color: 'var(--mod-finance)' },
+  { key: 'routine', to: '/rotina', icon: ListChecks, color: 'var(--mod-routine)' },
+  { key: 'training', to: '/treino', icon: Barbell, color: 'var(--mod-training)' },
 ] as const
 
 export function HomePage() {
@@ -80,24 +80,24 @@ export function HomePage() {
       )}
 
       <styled.div display="grid" gridTemplateColumns={{ base: '1fr', lg: '1.4fr 1fr' }} gap="4">
-        <Card tone="light">
+        <Card hero>
           <styled.div display="flex" justifyContent="space-between" alignItems="flex-start" gap="4">
             <styled.div display="flex" alignItems="center" gap="4">
               <RankBadge rank={g.data?.rankIndex ?? 0} size={64} />
               <div>
-                <Stat tone="light" value={lvl?.level ?? 1} label={t('home.level')} />
-                <styled.p mt="1" fontSize="13px" fontWeight="600" color="fg.highlightMuted" display="inline-flex" alignItems="center" gap="1.5"><RankIcon level={lvl?.level ?? 1} size={16} />{t(`ranks.r${g.data?.rankIndex ?? 0}`)}</styled.p>
+                <Stat value={lvl?.level ?? 1} label={t('home.level')} />
+                <styled.p mt="1" fontSize="13px" fontWeight="600" color="muted" display="inline-flex" alignItems="center" gap="1.5"><RankIcon level={lvl?.level ?? 1} size={16} />{t(`ranks.r${g.data?.rankIndex ?? 0}`)}</styled.p>
               </div>
             </styled.div>
             <styled.div textAlign="right">
               <styled.p fontFamily="display" fontSize="36px" lineHeight="1.05" display="inline-flex" alignItems="center" gap="2">
                 <Coin size={26} weight="light" aria-hidden />{mask(hidden, g.data?.tokens ?? 0)}
               </styled.p>
-              <styled.p mt="2" fontFamily="mono" fontSize="12px" fontWeight="600" textTransform="uppercase" letterSpacing="-0.02em" color="fg.highlightMuted">{t('home.tokens')}</styled.p>
+              <styled.p mt="2" fontFamily="mono" fontSize="12px" fontWeight="600" textTransform="uppercase" letterSpacing="-0.02em" color="muted">{t('home.tokens')}</styled.p>
             </styled.div>
           </styled.div>
-          <styled.div mt="5" mb="2"><ProgressBar onLight label={t('home.level')} value={lvl ? (lvl.xpIntoLevel / lvl.xpForNext) * 100 : 0} /></styled.div>
-          <styled.p fontSize="13px" color="fg.highlightMuted">{t('home.toNext', { xp: toNext })}</styled.p>
+          <styled.div mt="5" mb="2"><ProgressBar label={t('home.level')} value={lvl ? (lvl.xpIntoLevel / lvl.xpForNext) * 100 : 0} /></styled.div>
+          <styled.p fontSize="13px" color="muted">{t('home.toNext', { xp: toNext })}</styled.p>
         </Card>
 
         <Card>
@@ -119,17 +119,17 @@ export function HomePage() {
       <AiWeeklyCard />
 
       <Card>
-        <Eyebrow mb="4">{t('home.modules')}</Eyebrow>
+        <Eyebrow dash mb="4">{t('home.modules')}</Eyebrow>
         <styled.div display="flex" flexDirection="column">
-          {modules.map(({ key, to, icon }, i) => {
+          {modules.map(({ key, to, icon, color }, i) => {
             const l = g.data?.[key]
             return (
               <Link key={key} to={to} style={{ textDecoration: 'none' }}>
                 <styled.div display="flex" alignItems="center" gap="4" py="3" minH="64px" borderTopWidth={i ? '1px' : '0'} borderColor="hairline" color="gray.12">
-                  <IconRing icon={icon} />
+                  <IconRing icon={icon} color={color} />
                   <styled.div flex="1" minW="0">
                     <styled.p fontSize="15px" fontWeight="500">{t(`modules.${key}.name`)}</styled.p>
-                    <styled.div mt="2"><ProgressBar label={t(`modules.${key}.name`)} value={l ? (l.xpIntoLevel / l.xpForNext) * 100 : 0} /></styled.div>
+                    <styled.div mt="2"><ProgressBar color={color} label={t(`modules.${key}.name`)} value={l ? (l.xpIntoLevel / l.xpForNext) * 100 : 0} /></styled.div>
                   </styled.div>
                   <Muted fontSize="13px">{t('home.level')} {l?.level ?? 1}</Muted>
                 </styled.div>

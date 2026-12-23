@@ -30,10 +30,10 @@ export function RoutinePage() {
           <Muted>{t('modules.routine.tagline')}</Muted>
         </div>
       </styled.div>
-      <Card tone="light">
-        <Eyebrow mb="4" color="fg.highlightMuted">{t('home.level')}</Eyebrow>
-        <Stat tone="light" value={level?.level ?? 1} label={t('home.toNext', { xp: level ? level.xpForNext - level.xpIntoLevel : 100 })} />
-        <styled.div mt="4"><ProgressBar onLight label={t('home.level')} value={level ? (level.xpIntoLevel / level.xpForNext) * 100 : 0} /></styled.div>
+      <Card hero>
+        <Eyebrow dash mb="4" color="muted">{t('home.level')}</Eyebrow>
+        <Stat value={level?.level ?? 1} label={t('home.toNext', { xp: level ? level.xpForNext - level.xpIntoLevel : 100 })} />
+        <styled.div mt="4"><ProgressBar color="var(--mod-routine)" label={t('home.level')} value={level ? (level.xpIntoLevel / level.xpForNext) * 100 : 0} /></styled.div>
       </Card>
       <Segmented<Tab> label={t('modules.routine.name')} value={tab} onChange={setTab}
         options={[{ value: 'today', label: t('routine.tabs.today') }, { value: 'tasks', label: t('routine.tabs.tasks') }, { value: 'week', label: t('routine.tabs.week') }]} />

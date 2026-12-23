@@ -12,6 +12,7 @@ html.light[data-accent='clay'] { --accent: #9c5b4c; }
 
 /* theme-dependent glass parameters */
 html.dark {
+  --mod-finance: #a0ca92; --mod-routine: #7fb0e8; --mod-training: #d4a24c;
   --canvas: #101010;
   --bg-a: 17%; --bg-b: 11%; --positive: #a0ca92; --warning: #d4a24c; --focus: rgba(238, 238, 238, 0.45);
   --glass-bg: rgba(255, 255, 255, 0.07);
@@ -22,6 +23,7 @@ html.dark {
   --tab-bg: rgba(29, 26, 24, 0.9);
 }
 html.light {
+  --mod-finance: #3b6e32; --mod-routine: #2f67a8; --mod-training: #9a6b12;
   --canvas: #f6f4f2;
   --bg-a: 15%; --bg-b: 10%; --positive: #3b6e32; --warning: #9a6b12; --focus: rgba(16, 16, 16, 0.4);
   --glass-bg: rgba(16, 16, 16, 0.86);
@@ -101,10 +103,6 @@ body::before {
   backdrop-filter: blur(16px) saturate(130%);
   transition: background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1), color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
-/* hover only on real pointers (touch keeps :hover after a tap) and never on the nav bar / sliding tab */
-@media (hover: hover) {
-  .glass:not(.glass-bar):not(.glass-tab):hover:not(:disabled) { background: color-mix(in srgb, var(--glass-bg) 100%, var(--glass-fg) 8%); }
-}
 .glass:disabled { opacity: 0.45; }
 
 /* floating nav bar + sliding tab: translucent over the page */
@@ -113,45 +111,46 @@ body::before {
 html.light .glass-bar { --rim-top: rgba(255, 255, 255, 0.44); --rim-bot: rgba(255, 255, 255, 0.33); --rim-inv: rgba(0, 0, 0, 0.05); }
 html.light .glass-tab { --rim-top: rgba(255, 255, 255, 0.37); --rim-bot: rgba(255, 255, 255, 0.28); --rim-inv: rgba(0, 0, 0, 0.04); }
 
-/* ---------- Glass spread over cards, fields, chips and sheets. Same feathered inset rim as the buttons, weaker
-   (cards: no blur, almost opaque, so text stays readable). Strength comes from --e-* per class. ---------- */
-.glass-edge, .glass-field, .glass-chip, .glass-sheet {
-  isolation: isolate;
-  box-shadow:
-    inset 0 1px 0.5px -0.25px var(--e-top),
-    inset 0 3px 5px -3px var(--e-top),
-    inset 0 -1px 0.5px -0.25px var(--e-bot),
-    inset 0 -3px 5px -3px var(--e-bot),
-    inset -1px 0 3px -2px var(--e-inv);
+/* ---------- Edges (everything except the tab pill). At rest: a hairline. On hover / press / keyboard focus the
+   hairline takes the accent colour and a soft glow appears. Colour is earned by interaction, not worn all the time. ---------- */
+:root { --hair: rgba(255,255,255,0.09); --hair-strong: rgba(255,255,255,0.18); }
+html.light { --hair: rgba(16,16,16,0.10); --hair-strong: rgba(16,16,16,0.2); }
+html { --edge: color-mix(in srgb, var(--accent) 58%, transparent); --edge-glow: color-mix(in srgb, var(--accent) 26%, transparent); }
+html.light { --edge: color-mix(in srgb, var(--accent) 62%, transparent); --edge-glow: color-mix(in srgb, var(--accent) 16%, transparent); }
+
+.edge, .edge-field, .edge-chip, .edge-sheet {
+  box-shadow: inset 0 0 0 1px var(--hair);
+  transition: box-shadow .18s ease, background-color .15s ease, color .15s ease;
 }
-html.dark .glass-edge  { --e-top: rgba(255,255,255,0.075); --e-bot: rgba(255,255,255,0.05);  --e-inv: rgba(0,0,0,0.12); }
-html.dark .glass-field { --e-top: rgba(255,255,255,0.06);  --e-bot: rgba(255,255,255,0.04);  --e-inv: rgba(0,0,0,0.10); }
-html.dark .glass-chip  { --e-top: rgba(255,255,255,0.09);  --e-bot: rgba(255,255,255,0.06);  --e-inv: rgba(0,0,0,0.10); }
-html.dark .glass-sheet { --e-top: rgba(255,255,255,0.11);  --e-bot: rgba(255,255,255,0.07);  --e-inv: rgba(0,0,0,0.14); }
-html.light .glass-edge  { --e-top: rgba(255,255,255,0.9); --e-bot: rgba(0,0,0,0.045); --e-inv: rgba(0,0,0,0.06); }
-html.light .glass-field { --e-top: rgba(0,0,0,0.05);      --e-bot: rgba(255,255,255,0.8); --e-inv: rgba(0,0,0,0.04); }
-html.light .glass-chip  { --e-top: rgba(255,255,255,0.8); --e-bot: rgba(0,0,0,0.05); --e-inv: rgba(0,0,0,0.05); }
-html.light .glass-sheet { --e-top: rgba(255,255,255,0.8); --e-bot: rgba(0,0,0,0.05); --e-inv: rgba(0,0,0,0.07); }
-/* highlight card is inverted (light on dark theme, dark on light theme): flip the rim */
-html.dark  .glass-edge.glass-edge-inv { --e-top: rgba(255,255,255,0.9); --e-bot: rgba(0,0,0,0.06); --e-inv: rgba(0,0,0,0.07); }
-html.light .glass-edge.glass-edge-inv { --e-top: rgba(255,255,255,0.12); --e-bot: rgba(255,255,255,0.08); --e-inv: rgba(0,0,0,0.2); }
-/* fields: rim rises on focus */
-.glass-field:focus-within, .glass-field:focus-visible { outline: 1px solid var(--focus); outline-offset: 0; }
-.glass-sheet {
+.edge-quiet { box-shadow: inset 0 0 0 1px var(--hair); }
+.edge-dashed { border: 1px dashed var(--hair-strong) !important; transition: border-color .18s ease, box-shadow .18s ease; }
+/* only things you can interact with light up */
+.edge-chip:active, .edge-chip:focus-visible, .edge-field:focus-within, .edge-field:focus-visible, .edge-hot:active, .edge-hot:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--edge), 0 0 16px -4px var(--edge-glow);
+}
+.edge-dashed:active, .edge-dashed:focus-visible { border-color: var(--edge) !important; }
+@media (hover: hover) {
+  .edge-chip:hover:not(:disabled), .edge-hot:hover { box-shadow: inset 0 0 0 1px var(--edge), 0 0 16px -4px var(--edge-glow); }
+  .edge-dashed:hover { border-color: var(--edge) !important; }
+}
+.edge-field:focus-within, .edge-field:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
+.edge-sheet {
   -webkit-backdrop-filter: blur(20px) saturate(130%);
   backdrop-filter: blur(20px) saturate(130%);
   background: color-mix(in srgb, var(--canvas) 78%, transparent) !important;
 }
+/* the one coloured card per screen: accent gradient in the corner, same hairline as the rest */
+.edge-hero { background-image: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%) !important; }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glass, .glass-bar, .glass-sheet { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass, .glass-bar, .edge-sheet { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass-bar { background: var(--canvas); }
-  .glass-sheet { background: var(--canvas) !important; }
+  .edge-sheet { background: var(--canvas) !important; }
   .rank-overlay { background: color-mix(in srgb, var(--canvas) 94%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-bar { background: var(--canvas); }
-  .glass-sheet { background: var(--canvas) !important; }
+  .edge-sheet { background: var(--canvas) !important; }
   .rank-overlay { background: color-mix(in srgb, var(--canvas) 94%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -161,9 +160,6 @@ html.light .glass-edge.glass-edge-inv { --e-top: rgba(255,255,255,0.12); --e-bot
 /* status pulse dot */
 .pulse { width: 6px; height: 6px; border-radius: 9999px; background: var(--positive); display: inline-block; flex-shrink: 0; }
 
-/* Login primary button: filled with the user's accent colour (deliberate exception, login screen only). */
-.btn-accent { background: var(--accent) !important; color: #101010 !important; }
-html.light .btn-accent { color: #ffffff !important; }
 
 /* Text link that turns green on hover (only the link, not the whole line). */
 @media (hover: hover) { .link-accent:hover { color: var(--positive) !important; } }
@@ -175,7 +171,7 @@ html.light .btn-accent { color: #ffffff !important; }
 @keyframes lv-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .lv-toast {
   position: fixed; z-index: 60; right: 16px; top: calc(16px + env(safe-area-inset-top)); max-width: calc(100vw - 32px);
-  display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-radius: 20px; overflow: hidden;
+  display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-radius: 16px; overflow: hidden;
   background: color-mix(in srgb, var(--canvas) 88%, var(--accent) 12%); color: inherit;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 10px 30px rgba(0,0,0,0.35);
   animation: lv-in .35s cubic-bezier(.2,.8,.2,1) both, lv-out .3s ease 2.9s forwards;
@@ -206,3 +202,39 @@ html.light .btn-accent { color: #ffffff !important; }
   .lv-toast, .rank-badge, .rank-eyebrow, .rank-name, .rank-level, .rank-line, .rank-card > div:last-child { animation: rank-fade .01ms both !important; }
   .lv-toast-bar { animation: none; }
 }
+
+
+/* ---------- Buttons ---------- */
+.btn-solid {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 100%, #fff 14%), var(--accent)) !important;
+  color: #101010 !important; box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 70%, #fff 30%) inset, 0 6px 20px -8px var(--accent);
+  transition: filter .15s ease, box-shadow .18s ease, transform .1s ease;
+}
+html.light .btn-solid { color: #ffffff !important; }
+.btn-solid:disabled { opacity: .45; box-shadow: none; }
+.btn-solid:active:not(:disabled) { transform: scale(0.98); }
+@media (hover: hover) { .btn-solid:hover:not(:disabled) { filter: brightness(1.08); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 70%, #fff 30%) inset, 0 8px 26px -6px var(--accent); } }
+.btn-outline { color: var(--accent) !important; }
+.btn-ghost { color: var(--accent) !important; }
+.btn-outline:disabled, .btn-ghost:disabled { opacity: .45; }
+
+/* ---------- Line details ---------- */
+.eyebrow-dash::before { content: ''; display: block; width: 14px; height: 1px; background: currentColor; opacity: .55; margin-bottom: 10px; }
+.ruler::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(to right, transparent 0, transparent calc(10% - 1px), color-mix(in srgb, var(--canvas) 70%, transparent) calc(10% - 1px), color-mix(in srgb, var(--canvas) 70%, transparent) 10%);
+}
+
+/* ---------- Check ball: empty ring, fills green with a soft glow ---------- */
+.check-ball {
+  display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 9999px;
+  box-shadow: inset 0 0 0 1.5px var(--hair-strong); color: transparent; background: transparent;
+  transition: background-color .15s ease, box-shadow .2s ease, color .15s ease, transform .2s cubic-bezier(.3,1.6,.5,1);
+}
+.check-ball[data-checked='true'] {
+  background: var(--positive); color: #101010; transform: scale(1.04);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--positive) 70%, #fff 30%), 0 0 14px color-mix(in srgb, var(--positive) 55%, transparent);
+}
+html.light .check-ball[data-checked='true'] { color: #fff; }
+@media (hover: hover) { button:hover > .check-ball[data-checked='false'], .check-ball-host:hover .check-ball[data-checked='false'] { box-shadow: inset 0 0 0 1.5px var(--edge); } }
+@media (prefers-reduced-motion: reduce) { .check-ball, .check-ball[data-checked='true'] { transition: none; transform: none; } }

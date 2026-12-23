@@ -4,7 +4,7 @@ import { Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { ApiError, api } from '../../lib/api'
 import type { FinReward, RoutineTask, TaskPriority } from '../../lib/types'
-import { Badge, Button, ButtonRow, Card, Eyebrow, Field, Input, Muted, NativeSelect, Sheet } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, Eyebrow, Field, Input, Muted, NativeSelect, Sheet, CheckBall } from '../../components/ui'
 import { useOverview, useRefresh } from './common'
 
 function TaskForm({ task, onDone }: { task: RoutineTask | null; onDone: () => void }) {
@@ -61,8 +61,9 @@ export function TasksTab({ onReward }: { onReward: (r: FinReward) => void }) {
   }
   const row = (x: RoutineTask) => (
     <styled.div key={x.id} display="flex" alignItems="center" gap="3" py="2">
-      <styled.button type="button" role="checkbox" aria-checked={!!x.doneOn} aria-label={x.title} onClick={() => toggle(x)} className="glass-chip" w="32px" h="32px" borderRadius="pill" borderWidth="0" cursor="pointer" flexShrink="0"
-        style={{ background: x.doneOn ? 'var(--positive)' : undefined }} />
+      <styled.button type="button" role="checkbox" aria-checked={!!x.doneOn} aria-label={x.title} onClick={() => toggle(x)} bg="transparent" borderWidth="0" p="0" cursor="pointer" flexShrink="0" display="grid" placeItems="center" w="44px" h="44px">
+        <CheckBall checked={!!x.doneOn} size={32} />
+      </styled.button>
       <styled.button type="button" onClick={() => setEditing(x)} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" minW="0" p="0">
         <styled.p fontSize="15px" textDecoration={x.doneOn ? 'line-through' : 'none'} color={x.doneOn ? 'muted' : 'inherit'} truncate>{x.title}</styled.p>
         {x.dueOn && <styled.span fontSize="12px" color={x.overdue ? 'negative' : 'muted'}>{x.overdue ? `${t('routine.overdue')} · ` : ''}{fmt(x.dueOn)}</styled.span>}

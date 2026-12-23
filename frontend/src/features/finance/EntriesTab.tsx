@@ -179,7 +179,7 @@ function ImportSheet({ open, onClose, accounts, categories }: { open: boolean; o
         </Field>
         <label>
           <input type="file" accept=".csv,.ofx,.qfx,text/csv" hidden onChange={(e) => void onFile(e.target.files?.[0])} />
-          <styled.span className="glass-chip" display="flex" alignItems="center" justifyContent="center" gap="2" minH="44px" borderRadius="control" bg="surface.panel" cursor="pointer" fontSize="sm">
+          <styled.span className="edge-chip" display="flex" alignItems="center" justifyContent="center" gap="2" minH="44px" borderRadius="control" bg="surface.panel" cursor="pointer" fontSize="sm">
             <UploadSimple size={18} weight="light" aria-hidden />{t('finance.chooseFile')}
           </styled.span>
         </label>

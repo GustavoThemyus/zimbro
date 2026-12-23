@@ -87,7 +87,7 @@ export function AuthPage() {
                 autoComplete={reg ? 'new-password' : 'current-password'} />
             </Field>
             {error && <styled.p role="alert" color="negative" fontSize="sm">{error}</styled.p>}
-            <Button type="submit" variant="solid" className="btn-accent" borderRadius="control" w="full" disabled={busy} mt="2">
+            <Button type="submit" variant="solid" borderRadius="control" w="full" disabled={busy} mt="2">
               {reg ? t('auth.register') : t('auth.continue')} <ArrowRight size={16} weight="regular" aria-hidden />
             </Button>
           </styled.form>

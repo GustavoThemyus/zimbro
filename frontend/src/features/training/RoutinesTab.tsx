@@ -30,7 +30,7 @@ function RoutineForm({ routine, onDone }: { routine: TrRoutine | null; onDone: (
     <styled.div display="flex" flexDirection="column" gap="4">
       <Field label={t('training.routineName')}><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Treino A" /></Field>
       <Field label={t('training.exercisesOnePerLine')}>
-        <styled.textarea value={text} onChange={(e) => setText(e.target.value)} rows={8} className="glass-field" w="full" borderRadius="control" borderWidth="0" bg="surface.panel" color="inherit" p="3" fontSize="15px" resize="vertical" fontFamily="inherit" />
+        <styled.textarea value={text} onChange={(e) => setText(e.target.value)} rows={8} className="edge-field" w="full" borderRadius="control" borderWidth="0" bg="surface.panel" color="inherit" p="3" fontSize="15px" resize="vertical" fontFamily="inherit" />
       </Field>
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <ButtonRow>

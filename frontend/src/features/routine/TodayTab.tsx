@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Check, Fire, Plus, Prohibit, ShieldCheck } from '@phosphor-icons/react'
+import { Fire, Plus, Prohibit, ShieldCheck } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { ApiError, api } from '../../lib/api'
 import { CATEGORY_COLORS } from '../finance/common'
 import type { FinReward, Habit, HabitFrequency, HabitToday, RoutineCheck } from '../../lib/types'
-import { Badge, Button, ButtonRow, Card, Chip, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Sheet } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, Chip, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Sheet, CheckBall } from '../../components/ui'
 import { AiInsightCard } from '../ai/ai'
 import { AiSuggest } from '../ai/Suggest'
 import { HABIT_ICONS, WEEKDAY_KEYS, habitIcon, useOverview, useRefresh } from './common'
@@ -46,7 +46,7 @@ function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void 
       {frequency === 'WEEKDAYS' && (
         <styled.div display="flex" flexWrap="wrap" gap="2" role="group" aria-label={t('routine.days')}>
           {WEEKDAY_KEYS.map((k, i) => (
-            <Chip key={k} active={weekdays[i] === '1'} onClick={() => setWeekdays(weekdays.slice(0, i) + (weekdays[i] === '1' ? '0' : '1') + weekdays.slice(i + 1))}>{t(`routine.weekday.${k}`)}</Chip>
+            <Chip key={k} ball active={weekdays[i] === '1'} onClick={() => setWeekdays(weekdays.slice(0, i) + (weekdays[i] === '1' ? '0' : '1') + weekdays.slice(i + 1))}>{t(`routine.weekday.${k}`)}</Chip>
           ))}
         </styled.div>
       )}
@@ -60,7 +60,7 @@ function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void 
       <Field label={t('finance.icon')}>
         <styled.div display="flex" flexWrap="wrap" gap="2">
           {Object.entries(HABIT_ICONS).map(([k, I]) => (
-            <styled.button key={k} type="button" aria-label={k} aria-pressed={icon === k} onClick={() => setIcon(k)} className="glass-chip" w="44px" h="44px" borderRadius="chip" borderWidth="0" cursor="pointer" display="grid" placeItems="center"
+            <styled.button key={k} type="button" aria-label={k} aria-pressed={icon === k} onClick={() => setIcon(k)} className="edge-chip" w="44px" h="44px" borderRadius="chip" borderWidth="0" cursor="pointer" display="grid" placeItems="center"
               bg={icon === k ? 'surface.panel' : 'transparent'} color={icon === k ? 'gray.default' : 'muted'}>
               <I size={22} weight="light" aria-hidden style={{ color: icon === k ? color : undefined }} />
             </styled.button>
@@ -125,13 +125,12 @@ export function TodayTab({ onReward }: { onReward: (r: FinReward, text?: string)
           </styled.span>
         </styled.button>
         <styled.button type="button" aria-label={done ? t('routine.undo') : t('routine.markDone')} aria-pressed={done} onClick={() => check(h, done ? 'NONE' : 'DONE')}
-          className="glass-chip" w="44px" h="44px" borderRadius="pill" borderWidth="0" cursor="pointer" display="grid" placeItems="center"
-          style={{ background: done ? 'var(--positive)' : undefined, color: done ? '#101010' : undefined }}>
-          <Check size={22} weight={done ? 'bold' : 'light'} aria-hidden />
+          w="44px" h="44px" display="grid" placeItems="center" bg="transparent" borderWidth="0" borderRadius="pill" cursor="pointer" p="0" flexShrink="0">
+          <CheckBall checked={done} size={32} />
         </styled.button>
         {!done && (
           <styled.button type="button" aria-label={skipped ? t('routine.undo') : t('routine.useWildcard')} onClick={() => check(h, skipped ? 'NONE' : 'SKIP')} disabled={!skipped && left <= 0}
-            className="glass-chip" w="44px" h="44px" borderRadius="pill" borderWidth="0" cursor="pointer" display="grid" placeItems="center" opacity={!skipped && left <= 0 ? 0.4 : 1}
+            className="edge-chip" w="44px" h="44px" borderRadius="pill" borderWidth="0" cursor="pointer" display="grid" placeItems="center" opacity={!skipped && left <= 0 ? 0.4 : 1}
             style={{ color: skipped ? 'var(--warning)' : undefined }}>
             <ShieldCheck size={22} weight={skipped ? 'fill' : 'light'} aria-hidden />
           </styled.button>

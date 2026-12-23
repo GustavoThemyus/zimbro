@@ -365,3 +365,11 @@ Two voices, one family. Geist 400 carries all marketing and body copy — flat, 
 
 ## Zimbro override: radii (replaces the 3px / 10px / 20px values above)
 Chosen from the C6 reference: controls (buttons, inputs, selects, action tiles) 16px, chips/badges 12px, cards 24px, sheets/large panels 28px. Only the floating nav, its sliding tab and the primary glass button stay pill (9999px).
+
+
+## Atualização visual (dez/2026)
+- Raios: controle 10px, chip 6px, card 16px, painel 20px, pílula inalterada.
+- Liquid glass só na barra flutuante e na pílula deslizante das abas. Cards, campos, chips e sheets têm um fio de 1px em repouso; a borda ganha a cor de destaque e um brilho suave só em hover, toque (active) e foco por teclado.
+- Botão principal preenchido com a cor de destaque (um por tela); secundários com contorno e texto na cor de destaque. Cor por módulo (Financeiro verde, Rotina azul, Treino âmbar) só em ícone, barra e título.
+- Marcação de feito/selecionado: bolinha vazia que enche de verde com brilho (`CheckBall`). Chaves liga/desliga usam a mesma bolinha.
+- Detalhes em linha: traço curto acima dos rótulos em mono, régua de 10% nas barras de progresso, borda tracejada em cartões secundários.

@@ -46,7 +46,7 @@ export function ProgressTab() {
           {data.week.map((c) => (
             <styled.div key={c.day} display="flex" flexDirection="column" alignItems="center" gap="2">
               <Muted fontSize="11px" style={{ textTransform: 'capitalize' }}>{weekday(c.day)}</Muted>
-              <styled.div role="img" aria-label={String(c.sessions)} w="full" maxW="44px" aspectRatio="1" borderRadius="chip" display="grid" placeItems="center" fontSize="12px" className="glass-chip"
+              <styled.div role="img" aria-label={String(c.sessions)} w="full" maxW="44px" aspectRatio="1" borderRadius="chip" display="grid" placeItems="center" fontSize="12px" className="edge-chip"
                 style={{ background: c.sessions > 0 ? 'var(--positive)' : undefined, color: c.sessions > 0 ? '#101010' : undefined, outline: c.today ? '1px solid var(--focus)' : 'none' }}>
                 {c.sessions > 0 ? c.sessions : '–'}
               </styled.div>

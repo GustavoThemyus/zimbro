@@ -23,7 +23,7 @@ export function WeekTab() {
             return (
               <styled.div key={c.day} display="flex" flexDirection="column" alignItems="center" gap="2">
                 <Muted fontSize="11px" style={{ textTransform: 'capitalize' }}>{weekday(c.day)}</Muted>
-                <styled.div aria-label={`${c.done}/${c.scheduled}`} role="img" w="full" maxW="44px" aspectRatio="1" borderRadius="chip" display="grid" placeItems="center" fontSize="12px" className="glass-chip"
+                <styled.div aria-label={`${c.done}/${c.scheduled}`} role="img" w="full" maxW="44px" aspectRatio="1" borderRadius="chip" display="grid" placeItems="center" fontSize="12px" className="edge-chip"
                   style={{ background: full ? 'var(--positive)' : c.excused ? 'color-mix(in srgb, var(--warning) 22%, transparent)' : pct > 0 ? `color-mix(in srgb, var(--positive) ${Math.round(pct * 55)}%, transparent)` : undefined,
                     color: full ? '#101010' : undefined, outline: c.today ? '1px solid var(--focus)' : 'none' }}>
                   {c.scheduled > 0 ? `${c.done}/${c.scheduled}` : '–'}

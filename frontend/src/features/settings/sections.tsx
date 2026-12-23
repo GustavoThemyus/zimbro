@@ -25,7 +25,7 @@ export function AppearanceSection() {
       <Field label={t('settings.accent')}>
         <styled.div role="radiogroup" aria-label={t('settings.accent')} display="flex" flexWrap="wrap" gap="2">
           {ACCENTS.map((a) => (
-            <Chip key={a.value} role="radio" aria-checked={s.accent === a.value} active={s.accent === a.value} onClick={() => void saveSettings({ accent: a.value })}>
+            <Chip key={a.value} ball role="radio" aria-checked={s.accent === a.value} active={s.accent === a.value} onClick={() => void saveSettings({ accent: a.value })}>
               <span style={{ width: 12, height: 12, borderRadius: 2, background: a.dark, display: 'inline-block' }} />
               {t(`settings.accentNames.${a.value}`)}
             </Chip>
@@ -65,7 +65,7 @@ export function CurrenciesSection() {
       <Field label={t('settings.visibleCurrencies')}>
         <styled.div display="flex" flexWrap="wrap" gap="2">
           {CURRENCIES.map((c) => (
-            <Chip key={c.code} active={s.visibleCurrencies.includes(c.code)} onClick={() => toggle(c.code)}><CurrencyIcon code={c.code} size={20} />{c.code}</Chip>
+            <Chip key={c.code} ball active={s.visibleCurrencies.includes(c.code)} onClick={() => toggle(c.code)}><CurrencyIcon code={c.code} size={20} />{c.code}</Chip>
           ))}
         </styled.div>
       </Field>

@@ -23,10 +23,10 @@ export default defineConfig({
           display: { value: "'Playfair Display', Georgia, 'Times New Roman', serif" },
         },
         radii: {
-          control: { value: '16px' },
-          chip: { value: '12px' },
-          card: { value: '24px' },
-          panel: { value: '28px' },
+          control: { value: '10px' },
+          chip: { value: '6px' },
+          card: { value: '16px' },
+          panel: { value: '20px' },
           pill: { value: '9999px' },
         },
       },
@@ -38,9 +38,10 @@ export default defineConfig({
           'surface.panel': { value: { _light: '{colors.gray.2}', _dark: '{colors.gray.3}' } },
           'surface.floating': { value: { _light: '#ffffff', _dark: '{colors.gray.3}' } },
           // the single "light card on dark ground" per screen; inverts in light mode
-          'surface.highlight': { value: { _light: '#101010', _dark: '#eeeeee' } },
-          'fg.highlight': { value: { _light: '#eeeeee', _dark: '#101010' } },
-          'fg.highlightMuted': { value: { _light: '#8a8380', _dark: '#655f5d' } },
+          // one colour per module (data voice only; the accent stays for buttons and borders)
+          'mod.finance': { value: { _light: '#3b6e32', _dark: '#a0ca92' } },
+          'mod.routine': { value: { _light: '#2f67a8', _dark: '#7fb0e8' } },
+          'mod.training': { value: { _light: '#9a6b12', _dark: '#d4a24c' } },
           hairline: { value: { _light: '{colors.gray.4}', _dark: '{colors.gray.4}' } },
           hairlineStrong: { value: { _light: '{colors.gray.6}', _dark: '{colors.gray.6}' } },
           muted: { value: { _light: '{colors.gray.10}', _dark: '#8a8380' } },

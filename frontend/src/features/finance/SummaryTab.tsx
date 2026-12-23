@@ -49,7 +49,7 @@ function CategoryForm({ cat, primary, onDone, onBack }: { cat: FinCategory | nul
           {Object.keys(CATEGORY_ICONS).map((k) => {
             const I = CATEGORY_ICONS[k]
             return (
-              <styled.button key={k} type="button" aria-label={k} aria-pressed={icon === k} onClick={() => setIcon(k)} className="glass-chip" w="44px" h="44px" borderRadius="control" borderWidth="0"
+              <styled.button key={k} type="button" aria-label={k} aria-pressed={icon === k} onClick={() => setIcon(k)} className="edge-chip" w="44px" h="44px" borderRadius="control" borderWidth="0"
                 display="inline-flex" alignItems="center" justifyContent="center" cursor="pointer" bg={icon === k ? 'surface.panel' : 'transparent'} color={icon === k ? 'gray.default' : 'muted'}>
                 <I size={22} weight="light" aria-hidden style={{ color: icon === k ? color : undefined }} />
               </styled.button>

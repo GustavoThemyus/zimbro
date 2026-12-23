@@ -11,7 +11,7 @@ export function MorePage() {
   const { t } = useTranslation()
   const { logout } = useAuth()
   const sections = useSections()
-  const tile = { className: 'glass-edge', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '5', minH: '116px', p: '4', borderRadius: 'card',
+  const tile = { className: 'edge edge-hot', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '5', minH: '116px', p: '4', borderRadius: 'card',
     bg: 'surface.card', textAlign: 'left', cursor: 'pointer', color: 'gray.12', fontSize: 'sm', lineHeight: '1.3', borderWidth: '0' } as const
   return (
     <styled.div display="flex" flexDirection="column" gap="5" maxW="720px">

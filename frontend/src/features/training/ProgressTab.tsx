@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ClockCounterClockwise, Fire, Minus, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { useConfirm } from '../../components/ui/Confirm'
 import { ListSkeleton, WeekSkeleton } from '../../components/skeletons'
 import { api } from '../../lib/api'
 import type { Belt, TrHistory, TrSession } from '../../lib/types'
@@ -22,6 +23,7 @@ function Spark({ points }: { points: number[] }) {
 
 export function ProgressTab() {
   const { t, i18n } = useTranslation()
+  const confirm = useConfirm()
   const { data } = useOverview()
   const exercises = useExercises().data ?? []
   const refresh = useRefresh()
@@ -32,7 +34,7 @@ export function ProgressTab() {
   const save = async (patch: Partial<typeof s>) => { await api('/api/training/settings', { method: 'PUT', json: { ...s, ...patch } }); await refresh() }
   const weekday = (d: string) => new Intl.DateTimeFormat(i18n.language, { weekday: 'short' }).format(new Date(`${d}T12:00:00`))
   const fmt = (d: string) => new Intl.DateTimeFormat(i18n.language, { day: '2-digit', month: 'short' }).format(new Date(`${d}T12:00:00`))
-  const remove = async (x: TrSession) => { if (!window.confirm(t('training.deleteSessionConfirm'))) return; await api(`/api/training/sessions/${x.id}`, { method: 'DELETE' }); await refresh() }
+  const remove = async (x: TrSession) => { if (!(await confirm(t('training.deleteSessionConfirm')))) return; await api(`/api/training/sessions/${x.id}`, { method: 'DELETE' }); void refresh() }
   const label = (x: TrSession) => x.kind === 'BJJ' ? `${t('training.kinds.BJJ')}${x.bjjType ? ` · ${t(`training.bjj.${x.bjjType}`)}` : ''}` : x.kind === 'STRENGTH' ? (x.name || t('training.kinds.STRENGTH')) : (x.name || t('training.kinds.OTHER'))
 
   return (

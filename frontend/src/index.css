@@ -293,3 +293,6 @@ button:not(:disabled):active, [role='button']:active { transition: transform var
   .skeleton { animation: none; background-image: none; }
   .bar-fill, .tab-in, .fade-in, .check-ball svg { transition: none; animation: none; }
 }
+/* destructive confirm: the solid button turns red instead of the accent */
+.btn-danger { background: var(--colors-negative) !important; color: #fff !important; box-shadow: none !important; }
+html.dark .btn-danger { color: #1a0808 !important; }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowDownLeft, ArrowUpRight, CaretLeft, ChartDonut, Eye, EyeSlash, Fire, PencilSimple, Plus, Tag, Target } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { useConfirm } from '../../components/ui/Confirm'
 import { BalanceSkeleton } from '../../components/skeletons'
 import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
@@ -14,6 +15,7 @@ import { AiInsightCard } from '../ai/ai'
 
 function CategoryForm({ cat, primary, onDone, onBack }: { cat: FinCategory | null; primary: string; onDone: () => void; onBack: () => void }) {
   const { t } = useTranslation()
+  const confirm = useConfirm()
   const refresh = useRefresh()
   const [name, setName] = useState(cat?.name ?? '')
   const [kind, setKind] = useState<EntryKind>(cat?.kind ?? 'EXPENSE')
@@ -32,12 +34,12 @@ function CategoryForm({ cat, primary, onDone, onBack }: { cat: FinCategory | nul
     try {
       const body = { name: name.trim(), kind, icon, color, monthlyLimit: kind === 'EXPENSE' ? lim : null, limitCurrency: kind === 'EXPENSE' && lim ? limitCur : null }
       await api(cat ? `/api/finance/categories/${cat.id}` : '/api/finance/categories', { method: cat ? 'PUT' : 'POST', json: body })
-      await refresh(); onDone()
+      onDone(); void refresh()
     } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) } finally { setBusy(false) }
   }
   const remove = async () => {
-    if (!cat || !window.confirm(t('finance.deleteConfirm'))) return
-    await api(`/api/finance/categories/${cat.id}`, { method: 'DELETE' }); await refresh(); onDone()
+    if (!cat || !(await confirm(t('finance.deleteConfirm')))) return
+    await api(`/api/finance/categories/${cat.id}`, { method: 'DELETE' }); onDone(); void refresh()
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">

@@ -316,10 +316,10 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         <Dialog.Positioner className={cx(c.positioner, css({ alignItems: { base: 'flex-end', md: 'center' }, p: { base: '0', md: '4' } }))}>
           <Dialog.Content className={cx(c.content, 'edge-sheet', css({
             borderWidth: '0',
-            borderRadius: { base: '28px 28px 0 0', md: '28px' }, width: 'full', maxW: { base: 'full', md: '440px' },
+            borderRadius: { base: '20px 20px 0 0', md: '20px' }, width: 'full', maxW: { base: 'full', md: '440px' },
             maxH: '92dvh', overflowY: 'auto', p: '5', pb: 'calc(20px + env(safe-area-inset-bottom))',
           }))}>
-            <Dialog.Title className={css({ fontSize: '28px', fontWeight: 400, letterSpacing: '-0.03em', mb: '4', color: 'gray.default' })}>{title}</Dialog.Title>
+            <Dialog.Title className={css({ fontSize: '22px', fontWeight: 600, letterSpacing: '-0.02em', mb: '4', color: 'gray.default' })}>{title}</Dialog.Title>
             {children}
           </Dialog.Content>
         </Dialog.Positioner>

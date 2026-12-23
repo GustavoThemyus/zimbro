@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Fire, Leaf, Plus, Prohibit, ShieldCheck } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { useConfirm } from '../../components/ui/Confirm'
 import { ListSkeleton } from '../../components/skeletons'
 import { ApiError, api } from '../../lib/api'
 import { CATEGORY_COLORS } from '../finance/common'
@@ -14,6 +15,8 @@ import { HABIT_ICONS, WEEKDAY_KEYS, habitIcon, useOverview, useRefresh } from '.
 
 function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void }) {
   const { t } = useTranslation()
+  const confirm = useConfirm()
+  const qc = useQueryClient()
   const refresh = useRefresh()
   const [name, setName] = useState(habit?.name ?? '')
   const [icon, setIcon] = useState(habit?.icon ?? 'check-circle')
@@ -28,12 +31,18 @@ function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void 
     try {
       const body = { name: name.trim(), icon, color, frequency, weekdays, timesPerWeek: times }
       await api(habit ? `/api/routine/habits/${habit.id}` : '/api/routine/habits', { method: habit ? 'PUT' : 'POST', json: body })
-      await refresh(); onDone()
+      onDone(); void refresh()
     } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) }
   }
   const remove = async () => {
-    if (!habit || !window.confirm(t('routine.deleteHabitConfirm'))) return
-    await api(`/api/routine/habits/${habit.id}`, { method: 'DELETE' }); await refresh(); onDone()
+    if (!habit || !(await confirm(t('routine.deleteHabitConfirm')))) return
+    // optimistic: the habit leaves the list at once; the server catches up (or it comes back on error)
+    const key = ['routine', 'overview']
+    const prev = qc.getQueryData<RoutineOverview>(key)
+    if (prev) qc.setQueryData<RoutineOverview>(key, { ...prev, habits: prev.habits.filter((h) => h.habit.id !== habit.id) })
+    onDone()
+    try { await api(`/api/routine/habits/${habit.id}`, { method: 'DELETE' }) } catch { if (prev) qc.setQueryData(key, prev) }
+    void refresh()
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">

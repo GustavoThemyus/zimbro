@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
+import { useConfirm } from '../../components/ui/Confirm'
 import { api } from '../../lib/api'
 import { TOPICS, type PositiveRule, type QType, type QuestionDef, type QuestionInput, type Topic } from '../../lib/types'
 import { Button, Chip, ChoiceGroup, Eyebrow, Field, Input, Muted, NativeSelect, Sheet, Toggle, EmptyState } from '../../components/ui'
@@ -15,6 +16,7 @@ const lines = (s: string) => s.split('\n').map((x) => x.trim()).filter(Boolean)
 
 function QuestionForm({ initial, id, onDone }: { initial: QuestionInput; id?: string; onDone: () => void }) {
   const { t } = useTranslation()
+  const confirm = useConfirm()
   const qc = useQueryClient()
   const [q, setQ] = useState(initial)
   const [choices, setChoices] = useState(initial.choices.join('\n'))
@@ -72,7 +74,7 @@ function QuestionForm({ initial, id, onDone }: { initial: QuestionInput; id?: st
       {error && <styled.p role="alert" color="negative" fontSize="sm">{t('closing.error')}</styled.p>}
       <styled.div display="flex" gap="3" justifyContent="space-between">
         <Button variant="solid" icon={<FloppyDisk size={20} weight="light" aria-hidden />} disabled={save.isPending || !q.prompt.trim()} onClick={() => save.mutate()}>{t('common.save')}</Button>
-        {id && <Button variant="outline" icon={<Trash size={20} weight="light" aria-hidden />} onClick={() => { if (window.confirm(t('closing.editor.removeConfirm'))) remove.mutate() }}>{t('closing.editor.remove')}</Button>}
+        {id && <Button variant="outline" icon={<Trash size={20} weight="light" aria-hidden />} onClick={async () => { if ((await confirm(t('closing.editor.removeConfirm')))) remove.mutate() }}>{t('closing.editor.remove')}</Button>}
       </styled.div>
     </styled.div>
   )

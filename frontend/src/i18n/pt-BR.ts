@@ -1,5 +1,5 @@
 const ptBR = {
-  common: { save: 'Salvar', saving: 'Salvando…', cancel: 'Cancelar', remove: 'Remover', loading: 'Carregando…', back: 'Voltar', continue: 'Continuar', done: 'Concluir', error: 'Algo deu errado. Tente de novo.', soon: 'Em breve' },
+  common: { save: 'Salvar', saving: 'Salvando…', cancel: 'Cancelar', remove: 'Remover', delete: 'Excluir', loading: 'Carregando…', back: 'Voltar', continue: 'Continuar', done: 'Concluir', error: 'Algo deu errado. Tente de novo.', soon: 'Em breve' },
   nav: { home: 'Início', finance: 'Financeiro', routine: 'Rotina', training: 'Treino', more: 'Mais', collapse: 'Recolher menu', expand: 'Expandir menu' },
   modules: {
     finance: { name: 'Financeiro', tagline: 'Dinheiro com calma e visão de longo prazo.' },

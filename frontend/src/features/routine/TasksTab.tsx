@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { CheckSquareOffset, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { useConfirm } from '../../components/ui/Confirm'
 import { ListSkeleton } from '../../components/skeletons'
 import { ApiError, api } from '../../lib/api'
 import type { FinReward, RoutineOverview, RoutineTask, TaskPriority } from '../../lib/types'
@@ -11,6 +12,8 @@ import { useOverview, useRefresh } from './common'
 
 function TaskForm({ task, onDone }: { task: RoutineTask | null; onDone: () => void }) {
   const { t } = useTranslation()
+  const confirm = useConfirm()
+  const qc = useQueryClient()
   const refresh = useRefresh()
   const [title, setTitle] = useState(task?.title ?? '')
   const [notes, setNotes] = useState(task?.notes ?? '')
@@ -21,12 +24,17 @@ function TaskForm({ task, onDone }: { task: RoutineTask | null; onDone: () => vo
     if (!title.trim()) return setError(t('routine.nameRequired'))
     try {
       await api(task ? `/api/routine/tasks/${task.id}` : '/api/routine/tasks', { method: task ? 'PUT' : 'POST', json: { title: title.trim(), notes, priority, dueOn: dueOn || null } })
-      await refresh(); onDone()
+      onDone(); void refresh()
     } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) }
   }
   const remove = async () => {
-    if (!task || !window.confirm(t('routine.deleteTaskConfirm'))) return
-    await api(`/api/routine/tasks/${task.id}`, { method: 'DELETE' }); await refresh(); onDone()
+    if (!task || !(await confirm(t('routine.deleteTaskConfirm')))) return
+    const key = ['routine', 'overview']
+    const prev = qc.getQueryData<RoutineOverview>(key)
+    if (prev) qc.setQueryData<RoutineOverview>(key, { ...prev, tasks: prev.tasks.filter((x) => x.id !== task.id) })
+    onDone()
+    try { await api(`/api/routine/tasks/${task.id}`, { method: 'DELETE' }) } catch { if (prev) qc.setQueryData(key, prev) }
+    void refresh()
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">

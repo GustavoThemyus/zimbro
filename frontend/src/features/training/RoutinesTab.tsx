@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Barbell, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { useConfirm } from '../../components/ui/Confirm'
 import { ApiError, api } from '../../lib/api'
 import type { TrRoutine } from '../../lib/types'
 import { Button, ButtonRow, Card, Eyebrow, Field, Input, Muted, Sheet, EmptyState } from '../../components/ui'
@@ -10,6 +11,7 @@ import { useRefresh, useRoutines } from './common'
 
 function RoutineForm({ routine, onDone }: { routine: TrRoutine | null; onDone: () => void }) {
   const { t } = useTranslation()
+  const confirm = useConfirm()
   const refresh = useRefresh()
   const [name, setName] = useState(routine?.name ?? '')
   const [text, setText] = useState(routine?.exercises.map((e) => e.name).join('\n') ?? '')
@@ -19,12 +21,12 @@ function RoutineForm({ routine, onDone }: { routine: TrRoutine | null; onDone: (
     const exercises = text.split('\n').map((s) => s.trim()).filter(Boolean)
     try {
       await api(routine ? `/api/training/routines/${routine.id}` : '/api/training/routines', { method: routine ? 'PUT' : 'POST', json: { name: name.trim(), exercises } })
-      await refresh(); onDone()
+      onDone(); void refresh()
     } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) }
   }
   const remove = async () => {
-    if (!routine || !window.confirm(t('training.deleteRoutineConfirm'))) return
-    await api(`/api/training/routines/${routine.id}`, { method: 'DELETE' }); await refresh(); onDone()
+    if (!routine || !(await confirm(t('training.deleteRoutineConfirm')))) return
+    await api(`/api/training/routines/${routine.id}`, { method: 'DELETE' }); onDone(); void refresh()
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">

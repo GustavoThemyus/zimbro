@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Flag, PiggyBank, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { useConfirm } from '../../components/ui/Confirm'
 import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
@@ -12,6 +13,7 @@ import { parseMoney, useGoals, useRefresh } from './common'
 
 function GoalForm({ goal, primary, onDone }: { goal: FinGoal | null; primary: string; onDone: () => void }) {
   const { t } = useTranslation()
+  const confirm = useConfirm()
   const refresh = useRefresh()
   const [name, setName] = useState(goal?.name ?? '')
   const [currency, setCurrency] = useState(goal?.currency ?? primary)
@@ -25,12 +27,12 @@ function GoalForm({ goal, primary, onDone }: { goal: FinGoal | null; primary: st
     try {
       const body = { name: name.trim(), currency, target: tv, deadline: deadline || null }
       await api(goal ? `/api/finance/goals/${goal.id}` : '/api/finance/goals', { method: goal ? 'PUT' : 'POST', json: body })
-      await refresh(); onDone()
+      onDone(); void refresh()
     } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) }
   }
   const remove = async () => {
-    if (!goal || !window.confirm(t('finance.deleteConfirm'))) return
-    await api(`/api/finance/goals/${goal.id}`, { method: 'DELETE' }); await refresh(); onDone()
+    if (!goal || !(await confirm(t('finance.deleteConfirm')))) return
+    await api(`/api/finance/goals/${goal.id}`, { method: 'DELETE' }); onDone(); void refresh()
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">

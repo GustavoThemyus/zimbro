@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Archive, Bank, Plus } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { useConfirm } from '../../components/ui/Confirm'
 import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
@@ -14,6 +15,7 @@ const KINDS: AccountKind[] = ['CHECKING', 'WALLET', 'SAVINGS', 'INVESTMENT', 'CR
 
 export function AccountForm({ acc, onDone }: { acc: FinAccount | null; onDone: () => void }) {
   const { t } = useTranslation()
+  const confirm = useConfirm()
   const refresh = useRefresh()
   const [name, setName] = useState(acc?.name ?? '')
   const [kind, setKind] = useState<AccountKind>(acc?.kind ?? 'CHECKING')
@@ -31,12 +33,12 @@ export function AccountForm({ acc, onDone }: { acc: FinAccount | null; onDone: (
       const account = { name: name.trim(), kind, currency, initialBalance: init }
       if (acc) await api(`/api/finance/accounts/${acc.id}`, { method: 'PUT', json: { account, archived } })
       else await api('/api/finance/accounts', { method: 'POST', json: account })
-      await refresh(); onDone()
+      onDone(); void refresh()
     } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) } finally { setBusy(false) }
   }
   const remove = async () => {
-    if (!acc || !window.confirm(t('finance.deleteConfirm'))) return
-    await api(`/api/finance/accounts/${acc.id}`, { method: 'DELETE' }); await refresh(); onDone()
+    if (!acc || !(await confirm(t('finance.deleteConfirm')))) return
+    await api(`/api/finance/accounts/${acc.id}`, { method: 'DELETE' }); onDone(); void refresh()
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">

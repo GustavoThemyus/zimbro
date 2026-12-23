@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowsClockwise, CaretLeft, CaretRight, Plus, Receipt, Repeat, Trash, UploadSimple } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { useConfirm } from '../../components/ui/Confirm'
 import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
@@ -13,6 +14,7 @@ import { iconFor, parseMoney, shiftMonth, todayIso, useAccounts, useCategories, 
 
 function TxForm({ tx, draft, accounts, categories, onDone, onReward }: { tx: FinTx | null; draft?: AiExpenseDraft | null; accounts: FinAccount[]; categories: FinCategory[]; onDone: () => void; onReward: (r: FinReward) => void }) {
   const { t } = useTranslation()
+  const confirm = useConfirm()
   const refresh = useRefresh()
   const [kind, setKind] = useState<EntryKind>(tx?.kind ?? draft?.kind ?? 'EXPENSE')
   const [accountId, setAccountId] = useState(tx?.accountId ?? draft?.accountId ?? accounts.find((a) => !a.archived)?.id ?? '')
@@ -33,12 +35,12 @@ function TxForm({ tx, draft, accounts, categories, onDone, onReward }: { tx: Fin
       const body = { accountId, categoryId: categoryId && cats.some((c) => c.id === categoryId) ? categoryId : null, kind, amount: v, date, note }
       if (tx) await api(`/api/finance/transactions/${tx.id}`, { method: 'PUT', json: body })
       else { const r = await api<{ reward: FinReward }>('/api/finance/transactions', { method: 'POST', json: body }); onReward(r.reward) }
-      await refresh(); onDone()
+      onDone(); void refresh()
     } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) } finally { setBusy(false) }
   }
   const remove = async () => {
-    if (!tx || !window.confirm(t('finance.deleteConfirm'))) return
-    await api(`/api/finance/transactions/${tx.id}`, { method: 'DELETE' }); await refresh(); onDone()
+    if (!tx || !(await confirm(t('finance.deleteConfirm')))) return
+    await api(`/api/finance/transactions/${tx.id}`, { method: 'DELETE' }); onDone(); void refresh()
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
@@ -90,7 +92,7 @@ function RecurrenceSheet({ open, onClose, accounts, categories }: { open: boolea
       await refresh(); setAmount(''); setNote(''); setError(null)
     } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) }
   }
-  const remove = async (id: string) => { await api(`/api/finance/recurrences/${id}`, { method: 'DELETE' }); await refresh() }
+  const remove = async (id: string) => { await api(`/api/finance/recurrences/${id}`, { method: 'DELETE' }); void refresh() }
   return (
     <Sheet open={open} onClose={onClose} title={t('finance.recurrences')}>
       <Muted mb="4" fontSize="13px">{t('finance.recurrenceHelp')}</Muted>

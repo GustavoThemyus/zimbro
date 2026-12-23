@@ -26,7 +26,7 @@ export function AchievementsTab() {
   const fmt = (n: number) => new Intl.NumberFormat(i18n.language).format(n)
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
-      <Card hero>
+      <Card>
         <styled.div display="flex" alignItems="center" gap="4">
           <RankIcon level={allGold ? 200 : 150} size={56} />
           <styled.div flex="1" minW="0">

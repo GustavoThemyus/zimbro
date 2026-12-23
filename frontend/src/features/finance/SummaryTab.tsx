@@ -129,7 +129,7 @@ export function SummaryTab() {
   return (
     <>
     <TwoCol main={<>
-      <Card hero>
+      <Card hero="finance">
         <styled.div display="flex" justifyContent="space-between" alignItems="center" gap="3">
           <styled.p fontSize="13px" color="muted">{t('finance.totalBalance')}</styled.p>
           <styled.div display="flex" alignItems="center" gap="2">

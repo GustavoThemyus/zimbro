@@ -355,13 +355,13 @@ html.dark .btn-danger { color: #1a0808 !important; }
   to { transform: translate(var(--dx), 105vh) rotate(var(--rot)); opacity: 0; }
 }
 /* app drop-down menu: glass list, accent-tinted highlight, caret turns when open */
-.select-menu { background: color-mix(in srgb, var(--colors-surface-card) 88%, transparent); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); }
+.select-menu { background: color-mix(in srgb, var(--colors-surface\.card) 88%, transparent); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); }
 .select-item[data-highlighted] { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .select-item[data-state='checked'] { color: var(--colors-gray-12); font-weight: 500; }
 .select-item[data-disabled] { opacity: .45; }
 .select-caret { display: inline-flex; color: var(--colors-muted); transition: transform var(--dur-1) var(--ease-out); }
 .select-caret[data-state='open'] { transform: rotate(180deg); }
-@media (prefers-reduced-transparency: reduce) { .select-menu { background: var(--colors-surface-card); backdrop-filter: none; } }
+@media (prefers-reduced-transparency: reduce) { .select-menu { background: var(--colors-surface\.card); backdrop-filter: none; } }
 /* soft glow behind module header icons, in the module colour */
 .icon-glow { display: inline-flex; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--glow) 38%, transparent)); }
 @media (prefers-reduced-transparency: reduce) { .icon-glow { filter: none; } .bar-fill { box-shadow: none; } }
@@ -388,7 +388,7 @@ html.dark .btn-danger { color: #1a0808 !important; }
 .chart-key { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
 .chart-tip { position: absolute; top: -6px; transform: translate(-50%, -100%); pointer-events: none; z-index: 2; display: flex; flex-direction: column; gap: 2px;
   padding: 6px 10px; border-radius: 10px; font-size: 12px; white-space: nowrap; color: var(--colors-gray-12);
-  background: color-mix(in srgb, var(--colors-surface-card) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--colors-surface\.card) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 0 0 1px var(--colors-hairline-strong), 0 6px 18px -8px rgba(0,0,0,.5); }
 .chart-tip span { color: var(--colors-muted); }
 .chart-tip b { font-weight: 600; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 6px; }

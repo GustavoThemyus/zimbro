@@ -32,4 +32,17 @@ public final class FinanceRules {
 
     /** Contribution that lands the goal at or over its target. */
     public static boolean goalReached(BigDecimal saved, BigDecimal target) { return saved.compareTo(target) >= 0; }
+
+    /** Ready-made goal pictures served by the app (frontend/public/goals/<key>.webp). Filled once their licences are approved. */
+    public static final java.util.Set<String> GOAL_IMAGES = java.util.Set.of();
+    public static final int GOAL_IMAGE_MAX = 400 * 1024;
+
+    /** The picture's type from its first bytes, or null when it is not WebP, JPEG or PNG. */
+    public static String imageMime(byte[] b) {
+        if (b == null || b.length < 12) return null;
+        if ((b[0] & 0xff) == 0xFF && (b[1] & 0xff) == 0xD8 && (b[2] & 0xff) == 0xFF) return "image/jpeg";
+        if ((b[0] & 0xff) == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G') return "image/png";
+        if (b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F' && b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P') return "image/webp";
+        return null;
+    }
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Flag, PiggyBank, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
@@ -11,6 +11,7 @@ import { CURRENCIES, type FinGoal, type FinReward } from '../../lib/types'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
 import { Badge, Button, ButtonRow, Card, Field, IconRing, IconSelect, Input, Muted, ProgressBar, Sheet, EmptyState } from '../../components/ui'
 import { parseMoney, useGoals, useRefresh } from './common'
+import { GoalPictureField, GoalStrip, useGoalPictureUrl, type PictureDraft } from './GoalPicture'
 
 function GoalForm({ goal, primary, onDone }: { goal: FinGoal | null; primary: string; onDone: () => void }) {
   const { t } = useTranslation()
@@ -20,14 +21,18 @@ function GoalForm({ goal, primary, onDone }: { goal: FinGoal | null; primary: st
   const [currency, setCurrency] = useState(goal?.currency ?? primary)
   const [target, setTarget] = useState(goal ? String(goal.target) : '')
   const [deadline, setDeadline] = useState(goal?.deadline ?? '')
+  const [picture, setPicture] = useState<PictureDraft>({ image: goal?.image ?? null, focus: goal?.imageFocus ?? 50, file: null, preview: null })
   const [error, setError] = useState<string | null>(null)
   const save = async () => {
     const tv = parseMoney(target)
     if (!name.trim()) return setError(t('finance.nameRequired'))
     if (tv === null || tv <= 0) return setError(t('finance.invalidAmount'))
     try {
-      const body = { name: name.trim(), currency, target: tv, deadline: deadline || null }
-      await api(goal ? `/api/finance/goals/${goal.id}` : '/api/finance/goals', { method: goal ? 'PUT' : 'POST', json: body })
+      // the picture: a new photo goes up after the goal is saved; otherwise keep, pick or remove ("" removes)
+      const image = picture.file ? undefined : picture.image ?? ''
+      const body = { name: name.trim(), currency, target: tv, deadline: deadline || null, image, imageFocus: picture.focus }
+      const saved = await api<FinGoal>(goal ? `/api/finance/goals/${goal.id}` : '/api/finance/goals', { method: goal ? 'PUT' : 'POST', json: body })
+      if (picture.file) await api(`/api/finance/goals/${saved.id}/image`, { method: 'PUT', body: picture.file, headers: { 'Content-Type': picture.file.type } })
       onDone(); void refresh()
     } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) }
   }
@@ -46,12 +51,44 @@ function GoalForm({ goal, primary, onDone }: { goal: FinGoal | null; primary: st
       </Field>
       <Field label={t('finance.target')}><Input inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="0,00" /></Field>
       <Field label={t('finance.deadline')}><Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} /></Field>
+      <Field group label={t('finance.picture.label')}><GoalPictureField goal={goal} value={picture} onChange={setPicture} /></Field>
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <ButtonRow>
         <Button variant="solid" onClick={save}>{t('finance.save')}</Button>
         {goal && <Button variant="outline" icon={<Trash size={20} weight="light" aria-hidden />} onClick={remove}>{t('finance.delete')}</Button>}
       </ButtonRow>
     </styled.div>
+  )
+}
+
+/** A goal's card: with a picture, the title sits over its vignette at the top; without one, the piggy-bank row. */
+function GoalCard({ goal: g, onEdit, children }: { goal: FinGoal; onEdit: () => void; children: ReactNode }) {
+  const { t } = useTranslation()
+  const src = useGoalPictureUrl(g)
+  const title = (
+    <styled.button type="button" onClick={onEdit} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" p="0" minW="0">
+      <styled.p fontSize="15px" fontWeight={g.image ? '600' : undefined}>{g.name}</styled.p>
+      <Muted fontSize="12px">{g.deadline ?? ''}</Muted>
+    </styled.button>
+  )
+  const badge = g.completedOn && <Badge tone="positive">{t('finance.reached')}</Badge>
+  if (g.image) {
+    return (
+      <Card className="goal-card-pic">
+        <GoalStrip src={src} focus={g.imageFocus} top={badge}>{title}</GoalStrip>
+        <styled.div mt="3">{children}</styled.div>
+      </Card>
+    )
+  }
+  return (
+    <Card>
+      <styled.div display="flex" alignItems="center" gap="3" mb="3">
+        <IconRing icon={PiggyBank} size={40} />
+        {title}
+        {badge}
+      </styled.div>
+      {children}
+    </Card>
   )
 }
 
@@ -80,21 +117,13 @@ export function GoalsTab({ primary, onReward }: { primary: string; onReward: (r:
       {(data ?? []).length === 0 && <EmptyState icon={Flag}>{t('finance.goalsEmpty')}</EmptyState>}
       <CardGrid>
         {(data ?? []).map((g) => (
-          <Card key={g.id}>
-            <styled.div display="flex" alignItems="center" gap="3" mb="3">
-              <IconRing icon={PiggyBank} size={40} />
-              <styled.button type="button" onClick={() => setEditing(g)} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" p="0">
-                <styled.p fontSize="15px">{g.name}</styled.p>
-                <Muted fontSize="12px">{g.deadline ?? ''}</Muted>
-              </styled.button>
-              {g.completedOn && <Badge tone="positive">{t('finance.reached')}</Badge>}
-            </styled.div>
+          <GoalCard key={g.id} goal={g} onEdit={() => setEditing(g)}>
             <ProgressBar label={g.name} value={Math.min(100, (g.saved / g.target) * 100)} />
             <styled.div mt="2" display="flex" justifyContent="space-between" alignItems="center" gap="3">
               <Muted fontSize="13px">{mask(hidden, `${formatMoney(g.saved, g.currency, loc)} ${t('finance.of')} ${formatMoney(g.target, g.currency, loc)}`)}</Muted>
               <Button size="sm" variant="outline" icon={<PiggyBank size={20} weight="light" aria-hidden />} onClick={() => { setSaving(g); setAmount(''); setError(null) }}>{t('finance.contribute')}</Button>
             </styled.div>
-          </Card>
+          </GoalCard>
         ))}
       </CardGrid>
       <Button variant="solid" alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }} icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newGoal')}</Button>

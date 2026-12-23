@@ -477,3 +477,27 @@ html.light .mcell { color: #fff; }
 .mcell-btn:focus-visible { outline: 1px solid var(--focus); }
 @media (hover: hover) { .mcell-btn:hover .mcell { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); } }
 .mcell-wrap { display: grid; place-items: center; width: 100%; height: 38px; }
+
+/* ---------- goal picture: 16:9 strip at the top of the card, a vignette fading into it, the title over the vignette ---------- */
+.goal-card-pic { overflow: hidden; position: relative; }
+.goal-strip { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--colors-surface\.panel); }
+.goal-card-pic > .goal-strip { margin: calc(-1 * var(--spacing-4)) calc(-1 * var(--spacing-4)) 0; }
+@media (min-width: 768px) { .goal-card-pic > .goal-strip { margin: calc(-1 * var(--spacing-6)) calc(-1 * var(--spacing-6)) 0; } }
+.goal-strip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.goal-strip-vignette { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0%, transparent 52%, color-mix(in srgb, var(--canvas) 55%, transparent) 78%, var(--canvas) 100%); }
+.goal-card-pic .goal-strip-vignette { background: linear-gradient(to bottom, transparent 0%, transparent 52%, color-mix(in srgb, var(--colors-surface\.card) 70%, transparent) 80%, var(--colors-surface\.card) 100%),
+  linear-gradient(to bottom, transparent 66%, color-mix(in srgb, var(--canvas) 60%, transparent) 100%); }
+.goal-strip-title { position: absolute; left: var(--spacing-4); right: var(--spacing-4); bottom: var(--spacing-2); display: flex; align-items: flex-end; gap: 8px; text-shadow: 0 1px 8px color-mix(in srgb, var(--canvas) 80%, transparent); }
+@media (min-width: 768px) { .goal-card-pic .goal-strip-title { left: var(--spacing-6); right: var(--spacing-6); } }
+.goal-strip-top { position: absolute; top: var(--spacing-3); right: var(--spacing-3); }
+.goal-strip-empty { position: absolute; inset: 0; }
+.goal-strip-edit { position: relative; border-radius: 14px; overflow: hidden; cursor: ns-resize; touch-action: none; box-shadow: inset 0 0 0 1px var(--hair); }
+.goal-strip-hint { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px;
+  background: color-mix(in srgb, var(--canvas) 70%, transparent); color: var(--colors-gray-12); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); pointer-events: none; }
+.goal-strip-pick { aspect-ratio: 16 / 9; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; background: transparent; color: var(--colors-muted); font-size: 14px; cursor: pointer; }
+.goal-strip-pick:focus-visible { outline: 1px solid var(--focus); }
+@media (prefers-reduced-transparency: reduce) { .goal-strip-hint { background: var(--canvas); backdrop-filter: none; } }
+/* the picture covers the card's inset hairline at the top: draw it again above the picture */
+.goal-card-pic::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--hair); pointer-events: none; z-index: 1; }
+.range { width: 100%; min-height: 32px; accent-color: var(--accent); cursor: pointer; }

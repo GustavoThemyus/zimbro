@@ -59,6 +59,7 @@ const en: typeof ptBR = {
     push: { title: 'Reminder at closing time', help: 'Get a notification when the daily closing opens.', on: 'Enabled on this device', enable: 'Enable notifications', disable: 'Disable', unsupported: 'This browser does not support push notifications.', unavailable: 'Notifications are not configured on the server.', denied: 'Notifications are blocked in the browser. Allow them in site permissions.' },
   },
   finance: {
+    picture: { label: 'Picture', add: 'Choose a photo', change: 'Change photo', remove: 'Remove', focus: 'Part that shows', drag: 'Drag to adjust', working: 'Preparing the photo…', error: 'That photo could not be used. Try another JPEG, PNG or WebP.' },
     tabs: { summary: 'Summary', entries: 'Entries', accounts: 'Accounts', goals: 'Goals' },
     totalBalance: 'Total balance', income: 'Income', expense: 'Expenses', month: 'Month', streak: 'Streak', days: '{{n}} day(s)',
     ratesMissing: 'Some currencies have no rate and were left out of the total.',

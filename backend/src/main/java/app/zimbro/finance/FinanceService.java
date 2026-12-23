@@ -42,8 +42,12 @@ public class FinanceService {
     public record CategoryInput(String name, String kind, String icon, String color, BigDecimal monthlyLimit, String limitCurrency) {}
     public record Tx(UUID id, UUID accountId, UUID categoryId, String kind, BigDecimal amount, String currency, String date, String note) {}
     public record TxInput(UUID accountId, UUID categoryId, String kind, BigDecimal amount, String date, String note) {}
-    public record Goal(UUID id, String name, String currency, BigDecimal target, BigDecimal saved, String deadline, String completedOn) {}
-    public record GoalInput(String name, String currency, BigDecimal target, String deadline) {}
+    /** image: null (none), a ready-made key or "custom"; imageVersion changes whenever the picture does, for caching. */
+    public record Goal(UUID id, String name, String currency, BigDecimal target, BigDecimal saved, String deadline, String completedOn,
+                       String image, int imageFocus, long imageVersion) {}
+    /** image: null keeps it, "" removes it, a ready-made key picks it, "custom" keeps the uploaded one. imageFocus: null keeps it. */
+    public record GoalInput(String name, String currency, BigDecimal target, String deadline, String image, Integer imageFocus) {}
+    public record GoalImage(String mime, byte[] bytes) {}
     public record Recurrence(UUID id, UUID accountId, UUID categoryId, String kind, BigDecimal amount, String note, String frequency, String nextOn, boolean active) {}
     public record RecurrenceInput(UUID accountId, UUID categoryId, String kind, BigDecimal amount, String note, String frequency, String startOn) {}
     public record Reward(int tokens, int xp) {}
@@ -268,18 +272,20 @@ public class FinanceService {
     /* ---------------- goals ---------------- */
     private static Goal goal(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new Goal((UUID) rs.getObject("id"), rs.getString("name"), rs.getString("currency"), rs.getBigDecimal("target"), rs.getBigDecimal("saved"),
-            rs.getDate("deadline") == null ? null : rs.getDate("deadline").toString(), rs.getDate("completed_on") == null ? null : rs.getDate("completed_on").toString());
+            rs.getDate("deadline") == null ? null : rs.getDate("deadline").toString(), rs.getDate("completed_on") == null ? null : rs.getDate("completed_on").toString(),
+            rs.getString("image"), rs.getInt("image_focus"), rs.getLong("image_version"));
     }
 
     @Transactional(readOnly = true)
     public List<Goal> goals(UUID userId) {
-        return jdbc.query("select id, name, currency, target, saved, deadline, completed_on from finance_goals where user_id = ? order by completed_on nulls first, created_at", (rs, i) -> goal(rs), userId);
+        return jdbc.query("select id, name, currency, target, saved, deadline, completed_on, image, image_focus, image_version from finance_goals where user_id = ? order by completed_on nulls first, created_at", (rs, i) -> goal(rs), userId);
     }
 
     @Transactional
     public Goal createGoal(UUID userId, GoalInput in) {
         UUID id = jdbc.queryForObject("insert into finance_goals (user_id, name, currency, target, deadline) values (?,?,?,?,?) returning id", UUID.class,
             userId, name(in.name(), 80), cur(in.currency()), money(positive(in.target())), in.deadline() == null || in.deadline().isBlank() ? null : Date.valueOf(date(in.deadline(), "deadline")));
+        applyImage(id, in);
         return goals(userId).stream().filter((g) -> g.id().equals(id)).findFirst().orElseThrow();
     }
 
@@ -288,7 +294,49 @@ public class FinanceService {
         owns("finance_goals", id, userId);
         jdbc.update("update finance_goals set name = ?, target = ?, deadline = ? where id = ?", name(in.name(), 80), money(positive(in.target())),
             in.deadline() == null || in.deadline().isBlank() ? null : Date.valueOf(date(in.deadline(), "deadline")), id);
+        applyImage(id, in);
         return goals(userId).stream().filter((g) -> g.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    private void applyImage(UUID goalId, GoalInput in) {
+        if (in.imageFocus() != null) {
+            if (in.imageFocus() < 0 || in.imageFocus() > 100) throw ApiException.badRequest("validation", "Invalid image focus");
+            jdbc.update("update finance_goals set image_focus = ? where id = ?", in.imageFocus(), goalId);
+        }
+        String img = in.image();
+        if (img == null) return;
+        if (img.isEmpty()) {
+            jdbc.update("delete from finance_goal_images where goal_id = ?", goalId);
+            jdbc.update("update finance_goals set image = null, image_version = image_version + 1 where id = ?", goalId);
+        } else if ("custom".equals(img)) {
+            Integer has = jdbc.queryForObject("select count(*) from finance_goal_images where goal_id = ?", Integer.class, goalId);
+            if (has == null || has == 0) throw ApiException.badRequest("validation", "No picture uploaded");
+            jdbc.update("update finance_goals set image = 'custom' where id = ?", goalId);
+        } else {
+            if (!FinanceRules.GOAL_IMAGES.contains(img)) throw ApiException.badRequest("validation", "Unknown picture");
+            jdbc.update("delete from finance_goal_images where goal_id = ?", goalId);
+            jdbc.update("update finance_goals set image = ?, image_version = image_version + 1 where id = ?", img, goalId);
+        }
+    }
+
+    /** The user's own picture, already shrunk by the app: WebP, JPEG or PNG, checked by its first bytes, at most 400 KB. */
+    @Transactional
+    public Goal uploadGoalImage(UUID userId, UUID goalId, byte[] bytes) {
+        owns("finance_goals", goalId, userId);
+        String mime = FinanceRules.imageMime(bytes);
+        if (mime == null) throw ApiException.badRequest("validation", "Send a WebP, JPEG or PNG picture");
+        if (bytes.length > FinanceRules.GOAL_IMAGE_MAX) throw ApiException.badRequest("validation", "Picture too large");
+        jdbc.update("insert into finance_goal_images (goal_id, mime, bytes) values (?,?,?) on conflict (goal_id) do update set mime = excluded.mime, bytes = excluded.bytes", goalId, mime, bytes);
+        jdbc.update("update finance_goals set image = 'custom', image_version = image_version + 1 where id = ?", goalId);
+        return goals(userId).stream().filter((g) -> g.id().equals(goalId)).findFirst().orElseThrow();
+    }
+
+    @Transactional(readOnly = true)
+    public GoalImage goalImage(UUID userId, UUID goalId) {
+        owns("finance_goals", goalId, userId);
+        var list = jdbc.query("select mime, bytes from finance_goal_images where goal_id = ?", (rs, i) -> new GoalImage(rs.getString("mime"), rs.getBytes("bytes")), goalId);
+        if (list.isEmpty()) throw ApiException.notFound("not_found", "No picture");
+        return list.get(0);
     }
 
     @Transactional

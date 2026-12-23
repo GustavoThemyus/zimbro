@@ -57,6 +57,7 @@ const ptBR = {
     push: { title: 'Lembrete do fechamento', help: 'Receba uma notificação quando o fechamento do dia abrir.', on: 'Ativado neste dispositivo', enable: 'Ativar notificações', disable: 'Desativar', unsupported: 'Este navegador não suporta notificações push.', unavailable: 'As notificações não estão configuradas no servidor.', denied: 'Notificações bloqueadas no navegador. Libere nas permissões do site.' },
   },
   finance: {
+    picture: { label: 'Imagem', add: 'Escolher foto', change: 'Trocar foto', remove: 'Remover', focus: 'Parte que aparece', drag: 'Arraste para ajustar', working: 'Preparando a foto…', error: 'Não deu para usar essa foto. Tente outra em JPEG, PNG ou WebP.' },
     tabs: { summary: 'Resumo', entries: 'Lançamentos', accounts: 'Contas', goals: 'Metas' },
     totalBalance: 'Saldo total', income: 'Receitas', expense: 'Despesas', month: 'Mês', streak: 'Sequência', days: '{{n}} dia(s)',
     ratesMissing: 'Algumas moedas estão sem cotação e ficaram fora do total.',

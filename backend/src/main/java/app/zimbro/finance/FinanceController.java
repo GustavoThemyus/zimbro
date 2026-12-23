@@ -47,6 +47,15 @@ public class FinanceController {
     @PostMapping("/goals") @ResponseStatus(HttpStatus.CREATED) public Goal createGoal(@AuthenticationPrincipal Jwt j, @RequestBody GoalInput in) { return svc.createGoal(CurrentUser.id(j), in); }
     @PutMapping("/goals/{id}") public Goal updateGoal(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody GoalInput in) { return svc.updateGoal(CurrentUser.id(j), id, in); }
     @DeleteMapping("/goals/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteGoal(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { svc.deleteGoal(CurrentUser.id(j), id); }
+    @PutMapping(value = "/goals/{id}/image", consumes = { "image/webp", "image/jpeg", "image/png" })
+    public Goal uploadGoalImage(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody byte[] bytes) { return svc.uploadGoalImage(CurrentUser.id(j), id, bytes); }
+    @GetMapping("/goals/{id}/image")
+    public org.springframework.http.ResponseEntity<byte[]> goalImage(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) {
+        var img = svc.goalImage(CurrentUser.id(j), id);
+        // the app asks with ?v=<imageVersion>, so a new picture is a new address
+        return org.springframework.http.ResponseEntity.ok().contentType(org.springframework.http.MediaType.parseMediaType(img.mime()))
+            .cacheControl(org.springframework.http.CacheControl.maxAge(java.time.Duration.ofDays(365)).cachePrivate()).body(img.bytes());
+    }
     @PostMapping("/goals/{id}/contribute") public ContributeResult contribute(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody ContributeBody b) { return svc.contribute(CurrentUser.id(j), id, b.amount(), Instant.now()); }
 
     @GetMapping("/recurrences") public List<Recurrence> recurrences(@AuthenticationPrincipal Jwt j) { return svc.recurrences(CurrentUser.id(j)); }

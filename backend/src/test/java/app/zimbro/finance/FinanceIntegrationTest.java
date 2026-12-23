@@ -36,7 +36,7 @@ class FinanceIntegrationTest {
     @Autowired JdbcTemplate jdbc;
     static final HttpClient http = HttpClient.newHttpClient();
     static String access;
-    static String acc, cat, goal;
+    static String acc, cat, goal, other;
 
     HttpResponse<String> send(String method, String path, String body, String... headers) throws Exception {
         var b = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
@@ -173,6 +173,47 @@ class FinanceIntegrationTest {
         assertEquals(404, api("POST", "/api/finance/goals/" + goal + "/contribute", "{\"amount\":1}").statusCode());
         assertEquals(404, api("POST", "/api/finance/transactions", "{\"accountId\":\"" + acc + "\",\"kind\":\"EXPENSE\",\"amount\":1,\"date\":\"" + today() + "\"}").statusCode());
         assertFalse(api("GET", "/api/finance/accounts", null).body().contains(acc));
+        other = access;
         access = mine;
+    }
+
+    HttpResponse<byte[]> bytes(String method, String path, byte[] body, String type, String token) throws Exception {
+        var b = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).header("Authorization", "Bearer " + token)
+                .method(method, body == null ? BodyPublishers.noBody() : BodyPublishers.ofByteArray(body));
+        if (type != null) b.header("Content-Type", type);
+        return http.send(b.build(), BodyHandlers.ofByteArray());
+    }
+
+    @Test @Order(10)
+    void goalPictureUploadServeFocusAndRemove() throws Exception {
+        byte[] webp = new byte[64];
+        System.arraycopy("RIFF\0\0\0\0WEBPVP8 ".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1), 0, webp, 0, 16);
+        String path = "/api/finance/goals/" + goal + "/image";
+
+        assertEquals(400, bytes("PUT", path, "not a picture at all".getBytes(), "image/png", access).statusCode(), "checked by its bytes, not its label");
+        assertEquals(400, bytes("PUT", path, new byte[500 * 1024], "image/jpeg", access).statusCode());
+        assertEquals(404, bytes("PUT", path, webp, "image/webp", other).statusCode(), "someone else's goal");
+
+        var up = bytes("PUT", path, webp, "image/webp", access);
+        assertEquals(200, up.statusCode(), new String(up.body()));
+        var g = api("GET", "/api/finance/goals", null).body();
+        assertTrue(g.contains("\"image\":\"custom\""), g);
+
+        var got = bytes("GET", path, null, null, access);
+        assertEquals(200, got.statusCode());
+        assertEquals("image/webp", got.headers().firstValue("Content-Type").orElse(""));
+        assertArrayEquals(webp, got.body());
+        assertEquals(404, bytes("GET", path, null, null, other).statusCode());
+
+        // editing the goal without image keeps the picture; focus moves; unknown ready-made keys are refused
+        var keep = api("PUT", "/api/finance/goals/" + goal, "{\"name\":\"Viagem\",\"target\":100,\"imageFocus\":20}");
+        assertTrue(keep.body().contains("\"image\":\"custom\"") && keep.body().contains("\"imageFocus\":20"), keep.body());
+        assertEquals(400, api("PUT", "/api/finance/goals/" + goal, "{\"name\":\"Viagem\",\"target\":100,\"imageFocus\":101}").statusCode());
+        assertEquals(400, api("PUT", "/api/finance/goals/" + goal, "{\"name\":\"Viagem\",\"target\":100,\"image\":\"banana\"}").statusCode());
+
+        var off = api("PUT", "/api/finance/goals/" + goal, "{\"name\":\"Viagem\",\"target\":100,\"image\":\"\"}");
+        assertTrue(off.body().contains("\"image\":null"), off.body());
+        assertEquals(404, bytes("GET", path, null, null, access).statusCode(), "the bytes are gone too");
+        assertEquals(400, api("PUT", "/api/finance/goals/" + goal, "{\"name\":\"Viagem\",\"target\":100,\"image\":\"custom\"}").statusCode(), "custom needs an upload");
     }
 }

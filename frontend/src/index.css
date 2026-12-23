@@ -12,6 +12,7 @@ html.light[data-accent='clay'] { --accent: #9c5b4c; }
 
 /* theme-dependent glass parameters */
 html.dark {
+  --check: #34d683;
   --mod-finance: #a0ca92; --mod-routine: #7fb0e8; --mod-training: #d4a24c;
   --canvas: #101010;
   --bg-a: 17%; --bg-b: 11%; --positive: #a0ca92; --warning: #d4a24c; --focus: rgba(238, 238, 238, 0.45);
@@ -23,6 +24,7 @@ html.dark {
   --tab-bg: rgba(29, 26, 24, 0.9);
 }
 html.light {
+  --check: #17a354;
   --mod-finance: #3b6e32; --mod-routine: #2f67a8; --mod-training: #9a6b12;
   --canvas: #f6f4f2;
   --bg-a: 15%; --bg-b: 10%; --positive: #3b6e32; --warning: #9a6b12; --focus: rgba(16, 16, 16, 0.4);
@@ -232,8 +234,8 @@ html.light .btn-solid { color: #ffffff !important; }
   transition: background-color .15s ease, box-shadow .2s ease, color .15s ease, transform .2s cubic-bezier(.3,1.6,.5,1);
 }
 .check-ball[data-checked='true'] {
-  background: var(--positive); color: #101010; transform: scale(1.04);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--positive) 70%, #fff 30%), 0 0 14px color-mix(in srgb, var(--positive) 55%, transparent);
+  background: var(--check); color: #06210f; transform: scale(1.04);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--check) 70%, #fff 30%), 0 0 16px color-mix(in srgb, var(--check) 60%, transparent);
 }
 html.light .check-ball[data-checked='true'] { color: #fff; }
 @media (hover: hover) { button:hover > .check-ball[data-checked='false'], .check-ball-host:hover .check-ball[data-checked='false'] { box-shadow: inset 0 0 0 1.5px var(--edge); } }

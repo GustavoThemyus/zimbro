@@ -193,9 +193,10 @@ export function Badge({ tone = 'muted', children, pulse }: { tone?: 'muted' | 'p
   )
 }
 
-export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+/** `group`: the children are buttons/chips, not one input. A <label> there would pass :hover and clicks to the first button. */
+export function Field({ label, hint, children, group }: { label: string; hint?: string; children: ReactNode; group?: boolean }) {
   return (
-    <styled.label display="flex" flexDirection="column" gap="2">
+    <styled.label as={group ? 'div' : 'label'} role={group ? 'group' : undefined} aria-label={group ? label : undefined} display="flex" flexDirection="column" gap="2">
       <styled.span fontSize="sm" color="gray.12">{label}</styled.span>
       {children}
       {hint && <Muted fontSize="13px">{hint}</Muted>}
@@ -232,7 +233,7 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
   return (
     <styled.div role="radiogroup" aria-label={label} position="relative" display="grid" p="1" borderRadius="14px" bg="surface.panel"
       style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}>
-      <styled.span aria-hidden className="glass glass-tab" position="absolute" top="1" bottom="1" left="1" borderRadius="10px" pointerEvents="none"
+      <styled.span aria-hidden className="seg-ind" position="absolute" top="1" bottom="1" left="1" borderRadius="10px" pointerEvents="none"
         style={{ width: `calc((100% - 8px) / ${n})`, transform: `translateX(${idx * 100}%)`, transition: 'transform .2s cubic-bezier(0.4,0,0.2,1)' }} />
       {options.map((o) => (
         <styled.button key={o.value} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}

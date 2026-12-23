@@ -113,6 +113,9 @@ body::before {
 html.light .glass-bar { --rim-top: rgba(255, 255, 255, 0.44); --rim-bot: rgba(255, 255, 255, 0.33); --rim-inv: rgba(0, 0, 0, 0.05); }
 html.light .glass-tab { --rim-top: rgba(255, 255, 255, 0.37); --rim-bot: rgba(255, 255, 255, 0.28); --rim-inv: rgba(0, 0, 0, 0.04); }
 
+/* selected option of a Segmented control: lit hairline in the accent colour, no glass */
+.seg-ind { background: color-mix(in srgb, var(--accent) 7%, var(--canvas)); box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); }
+
 /* ---------- Edges (everything except the tab pill). At rest: a hairline. On hover / press / keyboard focus the
    hairline takes the accent colour and a soft glow appears. Colour is earned by interaction, not worn all the time. ---------- */
 :root { --hair: rgba(255,255,255,0.09); --hair-strong: rgba(255,255,255,0.18); }

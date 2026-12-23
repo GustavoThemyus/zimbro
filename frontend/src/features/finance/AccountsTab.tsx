@@ -46,7 +46,7 @@ export function AccountForm({ acc, onDone }: { acc: FinAccount | null; onDone: (
           {KINDS.map((k) => <option key={k} value={k}>{t(`finance.kinds.${k}`)}</option>)}
         </NativeSelect>
       </Field>
-      <Field label={t('finance.currency')} hint={acc ? t('finance.currencyLocked') : undefined}>
+      <Field group label={t('finance.currency')} hint={acc ? t('finance.currencyLocked') : undefined}>
         <IconSelect label={t('finance.currency')} value={currency} onChange={setCurrency}
           options={CURRENCIES.map((c) => ({ value: c.code, label: c.code, icon: <CurrencyIcon code={c.code} size={24} /> }))} />
       </Field>

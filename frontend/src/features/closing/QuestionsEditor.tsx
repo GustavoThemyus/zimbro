@@ -54,7 +54,7 @@ function QuestionForm({ initial, id, onDone }: { initial: QuestionInput; id?: st
           <styled.textarea className="edge-field" rows={4} value={choices} onChange={(e) => setChoices(e.target.value)} minH="96px" p="3" borderRadius="control" borderWidth="0" bg="surface.panel" color="gray.12" outline="none" />
         </Field>
       )}
-      <Field label={t('closing.editor.rule')}>
+      <Field group label={t('closing.editor.rule')}>
         <ChoiceGroup<PositiveRule> label={t('closing.editor.rule')} value={q.positiveRule} onChange={(positiveRule) => setQ({ ...q, positiveRule })}
           options={rules.map((r) => ({ value: r, label: t(`closing.editor.rules.${r}`) }))} />
       </Field>

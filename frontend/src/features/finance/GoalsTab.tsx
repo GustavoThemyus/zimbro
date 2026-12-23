@@ -35,7 +35,7 @@ function GoalForm({ goal, primary, onDone }: { goal: FinGoal | null; primary: st
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
       <Field label={t('finance.goalName')}><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></Field>
-      <Field label={t('finance.currency')} hint={goal ? t('finance.currencyLocked') : undefined}>
+      <Field group label={t('finance.currency')} hint={goal ? t('finance.currencyLocked') : undefined}>
         {goal ? <Input value={currency} readOnly /> : (
           <IconSelect label={t('finance.currency')} value={currency} onChange={setCurrency}
             options={CURRENCIES.map((c) => ({ value: c.code, label: c.code, icon: <CurrencyIcon code={c.code} size={24} /> }))} />

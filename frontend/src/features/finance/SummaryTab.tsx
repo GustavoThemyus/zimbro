@@ -57,7 +57,7 @@ function CategoryForm({ cat, primary, onDone, onBack }: { cat: FinCategory | nul
           })}
         </styled.div>
       </Field>
-      <Field label={t('finance.color')}>
+      <Field group label={t('finance.color')}>
         <styled.div role="radiogroup" aria-label={t('finance.color')} display="flex" flexWrap="wrap" gap="3">
           {CATEGORY_COLORS.map((c) => (
             <styled.button key={c} type="button" role="radio" aria-checked={color === c} aria-label={c} onClick={() => setColor(c)} w="32px" h="32px" borderRadius="pill" cursor="pointer" borderWidth="0"

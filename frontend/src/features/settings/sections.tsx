@@ -14,15 +14,15 @@ export function AppearanceSection() {
   const [feedback, setFeedback] = useFeedbackPref()
   return (
     <styled.div display="flex" flexDirection="column" gap="5">
-      <Field label={t('settings.theme')}>
+      <Field group label={t('settings.theme')}>
         <Segmented<Theme> label={t('settings.theme')} value={s.theme} onChange={(theme) => void saveSettings({ theme })}
           options={[{ value: 'light', label: t('settings.themeLight'), icon: <Sun size={18} weight="light" aria-hidden /> }, { value: 'dark', label: t('settings.themeDark'), icon: <Moon size={18} weight="light" aria-hidden /> }, { value: 'system', label: t('settings.themeSystem'), icon: <Desktop size={18} weight="light" aria-hidden /> }]} />
       </Field>
-      <Field label={t('settings.language')}>
+      <Field group label={t('settings.language')}>
         <Segmented<Language> label={t('settings.language')} value={s.language} onChange={(language) => void saveSettings({ language })}
           options={[{ value: 'pt-BR', label: 'Português', icon: <Translate size={18} weight="light" aria-hidden /> }, { value: 'en', label: 'English', icon: <Translate size={18} weight="light" aria-hidden /> }]} />
       </Field>
-      <Field label={t('settings.accent')}>
+      <Field group label={t('settings.accent')}>
         <styled.div role="radiogroup" aria-label={t('settings.accent')} display="flex" flexWrap="wrap" gap="2">
           {ACCENTS.map((a) => (
             <Chip key={a.value} ball role="radio" aria-checked={s.accent === a.value} active={s.accent === a.value} onClick={() => void saveSettings({ accent: a.value })}>
@@ -32,7 +32,7 @@ export function AppearanceSection() {
           ))}
         </styled.div>
       </Field>
-      <Field label={t('settings.appIcon')} hint={t('settings.appIconHelp')}>
+      <Field group label={t('settings.appIcon')} hint={t('settings.appIconHelp')}>
         <Segmented<AppIcon> label={t('settings.appIcon')} value={s.appIcon} onChange={(appIcon) => void saveSettings({ appIcon })}
           options={[
             { value: 'light', label: t('settings.iconLight'), icon: <img src="/brand/icon-light-192.png" alt="" width={28} height={28} style={{ borderRadius: 6 }} /> },
@@ -58,11 +58,11 @@ export function CurrenciesSection() {
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="5">
-      <Field label={t('settings.primaryCurrency')}>
+      <Field group label={t('settings.primaryCurrency')}>
         <IconSelect label={t('settings.primaryCurrency')} value={s.primaryCurrency} onChange={(primaryCurrency) => void saveSettings({ primaryCurrency })}
           options={CURRENCIES.map((c) => ({ value: c.code, label: c.code, icon: <CurrencyIcon code={c.code} size={24} /> }))} />
       </Field>
-      <Field label={t('settings.visibleCurrencies')}>
+      <Field group label={t('settings.visibleCurrencies')}>
         <styled.div display="flex" flexWrap="wrap" gap="2">
           {CURRENCIES.map((c) => (
             <Chip key={c.code} ball active={s.visibleCurrencies.includes(c.code)} onClick={() => toggle(c.code)}><CurrencyIcon code={c.code} size={20} />{c.code}</Chip>

@@ -148,7 +148,7 @@ export interface FinImportRow { date: string; description: string; amount: numbe
 export type HabitFrequency = 'DAILY' | 'WEEKDAYS' | 'TIMES_PER_WEEK'
 /** Optional part of the day; null = any time. */
 export type Shift = 'MORNING' | 'AFTERNOON' | 'NIGHT'
-export interface Habit { id: string; name: string; icon: string; color: string; frequency: HabitFrequency; weekdays: string; timesPerWeek: number; archived: boolean; shift: Shift | null; image: string | null; challenge: boolean }
+export interface Habit { id: string; name: string; icon: string; color: string; frequency: HabitFrequency; weekdays: string; timesPerWeek: number; archived: boolean; shift: Shift | null; image: string | null; challenge: boolean; prayerRule: 'ANY' | 'ALL'; prayerIds: string[] }
 export interface HabitToday { habit: Habit; scheduledToday: boolean; status: 'DONE' | 'SKIP' | null; streak: number; weekCount: number; weekTarget: number; doneTotal: number }
 export interface DayCell { day: string; scheduled: number; done: number; skipped: number; excused: boolean; today: boolean; doneAny: number }
 export type TaskPriority = 'LOW' | 'NORMAL' | 'HIGH'
@@ -182,3 +182,12 @@ export interface TrResult { session: TrSession; reward: FinReward; records: stri
 export type AiModule = 'FINANCE' | 'ROUTINE' | 'TRAINING'
 export interface AiExpenseDraft { amount: number; kind: EntryKind; categoryId: string | null; accountId: string | null; date: string; note: string }
 export interface AiSuggestion { routines: { name: string; exercises: string[] }[]; habits: { name: string; frequency: HabitFrequency; timesPerWeek: number }[] }
+
+export type PrayerKind = 'PRAYER' | 'NOVENA' | 'LITANY'
+export interface NovenaRun { startedOn: string; prayed: number; days: number; dayNow: number; missed: boolean; finishedOn: string | null }
+export interface Prayer {
+  id: string; kind: PrayerKind; name: string; purpose: string; description: string; body: string; beads: number; days: number; packKey: string | null
+  prayedToday: boolean; habits: { id: string; name: string }[]; novena: NovenaRun | null
+}
+export interface PrayerCollection { today: string; prayers: Prayer[] }
+export interface PrayResult { prayer: Prayer; habitsDone: string[]; reward: FinReward }

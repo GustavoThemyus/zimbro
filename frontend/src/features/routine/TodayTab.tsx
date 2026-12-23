@@ -20,6 +20,7 @@ import { SHIFTS, sectionsFor } from './shifts'
 import { FocusHabit, FormedMark, HabitCoverField, StarterPack, WeekCompareCard } from './HabitBits'
 import { splitToday } from './gridMath'
 import { pictureByKey, readyPictureUrl } from '../../components/goal-picture'
+import { HabitPrayers } from '../prayer/HabitPrayers'
 
 type View = 'list' | 'grid'
 const VIEW_KEY = 'zimbro.routine.view'
@@ -56,12 +57,14 @@ function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void 
   const [shift, setShift] = useState<Shift | 'ANY'>(habit?.shift ?? 'ANY')
   const [image, setImage] = useState<string | null>(habit?.image ?? null)
   const [challenge, setChallenge] = useState(habit?.challenge ?? false)
+  const [prayerIds, setPrayerIds] = useState<string[]>(habit?.prayerIds ?? [])
+  const [prayerRule, setPrayerRule] = useState<'ANY' | 'ALL'>(habit?.prayerRule ?? 'ANY')
   const [error, setError] = useState<string | null>(null)
   const save = async () => {
     if (!name.trim()) return setError(t('routine.nameRequired'))
     if (frequency === 'WEEKDAYS' && !weekdays.includes('1')) return setError(t('routine.pickDay'))
     try {
-      const body = { name: name.trim(), icon, color, frequency, weekdays, timesPerWeek: times, shift: shift === 'ANY' ? null : shift, image: image ?? '', challenge }
+      const body = { name: name.trim(), icon, color, frequency, weekdays, timesPerWeek: times, shift: shift === 'ANY' ? null : shift, image: image ?? '', challenge, prayerIds, prayerRule }
       await api(habit ? `/api/routine/habits/${habit.id}` : '/api/routine/habits', { method: habit ? 'PUT' : 'POST', json: body })
       onDone(); void refresh()
     } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) }
@@ -130,6 +133,7 @@ function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void 
         <Toggle checked={challenge} onChange={setChallenge} label={t('routine.challenge.label')} />
         <Muted fontSize="12px" mt="1" px="4">{t('routine.challenge.hint')}</Muted>
       </div>
+      <HabitPrayers ids={prayerIds} onIds={setPrayerIds} rule={prayerRule} onRule={setPrayerRule} />
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <ButtonRow>
         <Button variant="solid" onClick={save}>{t('finance.save')}</Button>

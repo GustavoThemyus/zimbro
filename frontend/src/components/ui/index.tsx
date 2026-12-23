@@ -43,6 +43,12 @@ export function Input(props: ComponentProps<typeof StyledInput>) {
   return <StyledInput className={cx('edge-field', props.className)} borderRadius="control" minH="44px" px="4" bg="surface.panel" borderWidth="0" {...props} />
 }
 
+const StyledTextarea = styled(ark.textarea, input)
+/** Long text (a prayer, a note): same look as Input, grows with rows. */
+export function Textarea(props: ComponentProps<typeof StyledTextarea>) {
+  return <StyledTextarea className={cx('edge-field', props.className)} borderRadius="control" minH="120px" px="4" py="3" bg="surface.panel" borderWidth="0" lineHeight="1.6" resize="vertical" {...props} />
+}
+
 /** Password field with a show/hide eye button. */
 export function PasswordInput({ showLabel, hideLabel, ...props }: ComponentProps<typeof StyledInput> & { showLabel: string; hideLabel: string }) {
   const [shown, setShown] = useState(false)

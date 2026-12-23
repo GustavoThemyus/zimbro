@@ -143,7 +143,9 @@ export interface RoutineCheck { reward: FinReward; streak: number }
 export type SessionKind = 'STRENGTH' | 'BJJ' | 'OTHER'
 export type BjjType = 'TECHNIQUE' | 'SPARRING' | 'COMPETITION' | 'OPEN_MAT'
 export type Belt = 'WHITE' | 'BLUE' | 'PURPLE' | 'BROWN' | 'BLACK'
-export interface TrExercise { id: string; name: string }
+export interface TrExercise { id: string; name: string; primary: string[]; secondary: string[]; musclesSource: 'AUTO' | 'MANUAL' | 'AI' }
+export type TechPosition = 'GUARD' | 'PASSING' | 'SWEEP' | 'SUBMISSION' | 'DEFENSE' | 'TAKEDOWN' | 'MOUNT' | 'BACK' | 'OTHER'
+export interface Technique { id: string; name: string; position: TechPosition; mastery: number; affinity: number; notes: string; lastDrilledOn: string | null; drilledCount: number }
 export interface TrRoutine { id: string; name: string; exercises: TrExercise[] }
 export interface TrSetView { exercise: string; setNo: number; reps: number; weight: number }
 export interface TrSession { id: string; day: string; kind: SessionKind; routineId: string | null; name: string; durationMin: number | null; bjjType: BjjType | null; notes: string; source: 'MANUAL' | 'CLOSING'; sets: TrSetView[] }

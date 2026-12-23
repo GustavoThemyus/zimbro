@@ -12,6 +12,8 @@ import type { Belt, TrHistory, TrSession } from '../../lib/types'
 import { Badge, Button, Card, Eyebrow, Muted, NativeSelect, EmptyState } from '../../components/ui'
 import { AiInsightCard } from '../ai/ai'
 import { useExercises, useOverview, useRefresh } from './common'
+import { BodyMap } from '../../components/body/BodyMap'
+import { MuscleEditorSheet } from './MuscleEditor'
 
 const BELT_COLORS: Record<Belt, string> = { WHITE: '#e8e6e3', BLUE: '#4a7bd0', PURPLE: '#8a5cc7', BROWN: '#8b5a3c', BLACK: '#2b2b2b' }
 const BELTS: Belt[] = ['WHITE', 'BLUE', 'PURPLE', 'BROWN', 'BLACK']
@@ -30,7 +32,9 @@ export function ProgressTab() {
   const exercises = useExercises().data ?? []
   const refresh = useRefresh()
   const [exId, setExId] = useState('')
+  const [editMuscles, setEditMuscles] = useState(false)
   const hist = useQuery({ queryKey: ['training', 'history', exId], enabled: !!exId, queryFn: () => api<TrHistory>(`/api/training/exercises/${exId}/history`) })
+  const selected = exercises.find((e) => e.id === exId)
   if (!data) return <styled.div display="flex" flexDirection="column" gap="4"><WeekSkeleton /><ListSkeleton rows={3} end="value" /></styled.div>
   const s = data.settings
   const save = async (patch: Partial<typeof s>) => { await api('/api/training/settings', { method: 'PUT', json: { ...s, ...patch } }); await refresh() }
@@ -111,6 +115,14 @@ export function ProgressTab() {
                 <Muted fontSize="13px">{t('training.bestEstimate', { value: Math.max(0, ...hist.data.points.map((p) => p.best)).toFixed(1) })}</Muted>
               </styled.div>
             )}
+            {selected && (
+              <styled.div mt="4" display="flex" flexDirection="column" alignItems="center" gap="3">
+                <BodyMap primary={selected.primary} secondary={selected.secondary} width="min(100%, 240px)" />
+                <Muted fontSize="12px" textAlign="center">{selected.primary.length ? t('muscles.mainly', { list: selected.primary.map((m) => t(`muscles.${m}`)).join(', ') }) : t('muscles.unknown')}</Muted>
+                <Button size="sm" variant="outline" onClick={() => setEditMuscles(true)}>{t('muscles.adjust')}</Button>
+              </styled.div>
+            )}
+            <MuscleEditorSheet exercise={editMuscles && selected ? selected : null} onClose={() => setEditMuscles(false)} />
           </>
         )}
       </Card>

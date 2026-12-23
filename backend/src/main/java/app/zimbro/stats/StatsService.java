@@ -74,7 +74,26 @@ public class StatsService {
     }
 
     /** Sets per muscle group in the period; exercises without muscles yet are left out. */
-    protected Map<String, Integer> muscles(UUID u, LocalDate from) { return Map.of(); }
+    protected Map<String, Integer> muscles(UUID u, LocalDate from) {
+        Map<String, Double> by = new LinkedHashMap<>();
+        for (String g : List.of("chest", "back", "shoulders", "arms", "core", "legs", "glutes")) by.put(g, 0.0);
+        jdbc.query("""
+            select e.id, e.name, e.muscles, e.muscles_source, count(*) from training_sets st
+            join training_sessions se on se.id = st.session_id join training_exercises e on e.id = st.exercise_id
+            where se.user_id = ? and se.day >= ? group by e.id, e.name, e.muscles, e.muscles_source""", rs -> {
+            var ex = app.zimbro.training.TrainingService.exercise(rs);
+            int sets = rs.getInt(5);
+            // a set counts whole for each group it mainly works, half for groups it helps; a group counts once per set
+            Map<String, Double> w = new HashMap<>();
+            for (String m : ex.secondary()) w.merge(app.zimbro.training.ExerciseMuscles.GROUP.get(m), 0.5, Math::max);
+            for (String m : ex.primary()) w.merge(app.zimbro.training.ExerciseMuscles.GROUP.get(m), 1.0, Math::max);
+            w.forEach((g, f) -> by.merge(g, f * sets, Double::sum));
+        }, u, Date.valueOf(from));
+        if (by.values().stream().allMatch((v) -> v == 0)) return Map.of();
+        Map<String, Integer> out = new LinkedHashMap<>();
+        by.forEach((g, v) -> out.put(g, (int) Math.round(v)));
+        return out;
+    }
 
     public Balance balance(UUID u, Instant now) {
         LocalDate today = today(u, now), from = today.minusDays(29);

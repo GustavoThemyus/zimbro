@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { ClockCounterClockwise, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { ApiError, api } from '../../lib/api'
-import type { BjjType, SessionKind, TrHistory, TrResult, TrSession } from '../../lib/types'
-import { Button, Card, ChoiceGroup, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, SkeletonRows } from '../../components/ui'
+import type { BjjType, SessionKind, TrExercise, TrHistory, TrResult, TrSession } from '../../lib/types'
+import { Button, Card, Chip, ChoiceGroup, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, SkeletonRows } from '../../components/ui'
 import { TwoCol } from '../../components/layout/TwoCol'
 import { parseNum, shiftDay, todayIso, useExercises, useOverview, useRefresh, useRoutines } from './common'
+import { MuscleEditorSheet, MuscleThumb } from './MuscleEditor'
+import { useTechniques } from './TechniquesTab'
 
 interface Row { exercise: string; sets: { reps: string; weight: string }[] }
 
@@ -26,6 +28,10 @@ export function LogTab({ onResult }: { onResult: (r: TrResult) => void }) {
   const [notes, setNotes] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const techniques = useTechniques().data ?? []
+  const [drilled, setDrilled] = useState<string[]>([])
+  const [muscleEx, setMuscleEx] = useState<TrExercise | null>(null)
+  const knownEx = (n: string) => known.find((k) => k.name.toLowerCase() === n.toLowerCase())
 
   const pickRoutine = async (id: string) => {
     setRoutineId(id)
@@ -66,9 +72,9 @@ export function LogTab({ onResult }: { onResult: (r: TrResult) => void }) {
     try {
       const r = await api<TrResult>('/api/training/sessions', { method: 'POST', json: {
         day, kind, routineId: kind === 'STRENGTH' && routineId ? routineId : null, name: kind === 'OTHER' ? name : (routines.find((x) => x.id === routineId)?.name ?? ''),
-        durationMin: dur, bjjType: kind === 'BJJ' ? bjj : null, notes, sets } })
+        durationMin: dur, bjjType: kind === 'BJJ' ? bjj : null, notes, sets, techniqueIds: kind === 'BJJ' ? drilled : [] } })
       await refresh(); onResult(r)
-      setRows([]); setRoutineId(''); setNotes(''); setMinutes(''); setName('')
+      setRows([]); setRoutineId(''); setNotes(''); setMinutes(''); setName(''); setDrilled([])
     } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) } finally { setBusy(false) }
   }
 
@@ -92,7 +98,10 @@ export function LogTab({ onResult }: { onResult: (r: TrResult) => void }) {
               {rows.map((r, ri) => (
                 <styled.div key={r.exercise} display="flex" flexDirection="column" gap="2">
                   <styled.div display="flex" alignItems="center" justifyContent="space-between">
-                    <Eyebrow>{r.exercise}</Eyebrow>
+                    <styled.div display="flex" alignItems="center" gap="1" ml={knownEx(r.exercise) ? '-2' : '0'}>
+                      {knownEx(r.exercise) && <MuscleThumb exercise={knownEx(r.exercise)!} onOpen={() => setMuscleEx(knownEx(r.exercise)!)} size={20} />}
+                      <Eyebrow>{r.exercise}</Eyebrow>
+                    </styled.div>
                     <styled.button type="button" aria-label={t('training.removeExercise')} onClick={() => setRows(rows.filter((_, i) => i !== ri))} bg="transparent" borderWidth="0" cursor="pointer" color="muted"><Trash size={20} weight="light" aria-hidden /></styled.button>
                   </styled.div>
                   {r.sets.map((s, si) => (
@@ -120,6 +129,15 @@ export function LogTab({ onResult }: { onResult: (r: TrResult) => void }) {
               </NativeSelect>
             </Field>
           )}
+          {kind === 'BJJ' && techniques.length > 0 && (
+            <Field group label={t('training.tech.drilled')} hint={t('training.tech.drilledHint')}>
+              <styled.div display="flex" flexWrap="wrap" gap="2">
+                {[...techniques].sort((a, b) => a.name.localeCompare(b.name)).map((x) => (
+                  <Chip key={x.id} ball active={drilled.includes(x.id)} onClick={() => setDrilled((d) => d.includes(x.id) ? d.filter((i) => i !== x.id) : [...d, x.id])}>{x.name}</Chip>
+                ))}
+              </styled.div>
+            </Field>
+          )}
           {kind === 'OTHER' && <Field label={t('training.activity')}><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></Field>}
           <Field label={t('training.minutes')}><Input inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value)} placeholder="60" /></Field>
           {kind !== 'STRENGTH' && <Field label={t('training.notes')}><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} /></Field>}
@@ -127,7 +145,7 @@ export function LogTab({ onResult }: { onResult: (r: TrResult) => void }) {
           <Button variant="solid" onClick={save} disabled={busy}>{t('training.save')}</Button>
         </styled.div>
       </Card>
-    } aside={<RecentSessions />} />
+    } aside={<><RecentSessions /><MuscleEditorSheet exercise={muscleEx} onClose={() => setMuscleEx(null)} /></>} />
   )
 }
 

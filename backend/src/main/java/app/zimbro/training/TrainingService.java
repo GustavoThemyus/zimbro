@@ -28,11 +28,13 @@ public class TrainingService {
     }
 
     /* ---------------- DTOs ---------------- */
-    public record Exercise(UUID id, String name) {}
+    /** primary/secondary are muscle codes from {@link ExerciseMuscles}; source AUTO means guessed from the name. */
+    public record Exercise(UUID id, String name, List<String> primary, List<String> secondary, String musclesSource) {}
+    public record MusclesInput(List<String> primary, List<String> secondary, Boolean auto) {}
     public record Routine(UUID id, String name, List<Exercise> exercises) {}
     public record RoutineInput(String name, List<String> exercises) {}
     public record SetInput(String exercise, Integer reps, java.math.BigDecimal weight) {}
-    public record SessionInput(String day, String kind, UUID routineId, String name, Integer durationMin, String bjjType, String notes, List<SetInput> sets) {}
+    public record SessionInput(String day, String kind, UUID routineId, String name, Integer durationMin, String bjjType, String notes, List<SetInput> sets, List<UUID> techniqueIds) {}
     public record SetView(String exercise, int setNo, int reps, java.math.BigDecimal weight) {}
     public record Session(UUID id, String day, String kind, UUID routineId, String name, Integer durationMin, String bjjType, String notes, String source, List<SetView> sets) {}
     public record Reward(int tokens, int xp) {}
@@ -76,6 +78,26 @@ public class TrainingService {
     }
 
     /* ---------------- exercises and routines ---------------- */
+    /** Columns id, name, muscles, muscles_source. AUTO keeps no stored value, so a better dictionary improves old exercises too. */
+    public static Exercise exercise(java.sql.ResultSet rs) throws java.sql.SQLException {
+        String name = rs.getString(2), source = rs.getString(4);
+        var m = "AUTO".equals(source) ? ExerciseMuscles.guess(name) : ExerciseMuscles.Muscles.decode(rs.getString(3));
+        return new Exercise((UUID) rs.getObject(1), name, m.primary(), m.secondary(), source);
+    }
+
+    /** The user's correction, or back to the guess from the name. */
+    @Transactional
+    public Exercise setMuscles(UUID userId, UUID exerciseId, MusclesInput in) {
+        owns("training_exercises", exerciseId, userId);
+        if (in == null || Boolean.TRUE.equals(in.auto())) {
+            jdbc.update("update training_exercises set muscles = null, muscles_source = 'AUTO' where id = ?", exerciseId);
+        } else {
+            var m = ExerciseMuscles.Muscles.of(in.primary(), in.secondary());
+            jdbc.update("update training_exercises set muscles = ?, muscles_source = 'MANUAL' where id = ?", m.encode(), exerciseId);
+        }
+        return jdbc.queryForObject("select id, name, muscles, muscles_source from training_exercises where id = ?", (rs, i) -> exercise(rs), exerciseId);
+    }
+
     private UUID exerciseId(UUID userId, String raw) {
         String n = name(raw, 80);
         var found = jdbc.query("select id from training_exercises where user_id = ? and lower(name) = lower(?)", (rs, i) -> (UUID) rs.getObject(1), userId, n);
@@ -85,15 +107,15 @@ public class TrainingService {
 
     @Transactional(readOnly = true)
     public List<Exercise> exercises(UUID userId) {
-        return jdbc.query("select id, name from training_exercises where user_id = ? order by lower(name)", (rs, i) -> new Exercise((UUID) rs.getObject(1), rs.getString(2)), userId);
+        return jdbc.query("select id, name, muscles, muscles_source from training_exercises where user_id = ? order by lower(name)", (rs, i) -> exercise(rs), userId);
     }
 
     @Transactional(readOnly = true)
     public List<Routine> routines(UUID userId) {
         List<Routine> out = new ArrayList<>();
         for (var r : jdbc.query("select id, name from training_routines where user_id = ? order by position, name", (rs, i) -> new Object[]{rs.getObject(1), rs.getString(2)}, userId)) {
-            var ex = jdbc.query("select e.id, e.name from training_routine_exercises re join training_exercises e on e.id = re.exercise_id where re.routine_id = ? order by re.position",
-                (rs, i) -> new Exercise((UUID) rs.getObject(1), rs.getString(2)), r[0]);
+            var ex = jdbc.query("select e.id, e.name, e.muscles, e.muscles_source from training_routine_exercises re join training_exercises e on e.id = re.exercise_id where re.routine_id = ? order by re.position",
+                (rs, i) -> exercise(rs), r[0]);
             out.add(new Routine((UUID) r[0], (String) r[1], ex));
         }
         return out;
@@ -165,6 +187,14 @@ public class TrainingService {
             UUID.class, userId, Date.valueOf(d), in.kind(), in.routineId(), in.name() == null ? "" : in.name().trim().substring(0, Math.min(80, in.name().trim().length())),
             in.durationMin(), "BJJ".equals(in.kind()) ? in.bjjType() : null, notes.substring(0, Math.min(1000, notes.length())));
 
+        if ("BJJ".equals(in.kind()) && in.techniqueIds() != null) {
+            if (in.techniqueIds().size() > 30) throw ApiException.badRequest("validation", "Too many techniques");
+            for (UUID t : new LinkedHashSet<>(in.techniqueIds())) {
+                owns("bjj_techniques", t, userId);
+                jdbc.update("insert into bjj_session_techniques (session_id, technique_id) values (?,?)", id, t);
+                jdbc.update("update bjj_techniques set drilled_count = drilled_count + 1, last_drilled_on = greatest(coalesce(last_drilled_on, ?), ?) where id = ?", Date.valueOf(d), Date.valueOf(d), t);
+            }
+        }
         // records are computed against history that existed before this session
         Map<UUID, Double> prior = new LinkedHashMap<>(), best = new LinkedHashMap<>();
         Map<UUID, String> names = new HashMap<>();

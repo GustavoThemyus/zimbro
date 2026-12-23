@@ -180,6 +180,28 @@ public class AiService {
         return new ExpenseDraft(amount, kind, catId, accId, date.toString(), clean(n.path("note").asText(""), 60));
     }
 
+    /* ---------------- exercise muscles ---------------- */
+    /** Asks the model which muscles an exercise works and stores the answer (source AI). Only the exercise name is sent. */
+    @Transactional
+    public app.zimbro.training.TrainingService.Exercise exerciseMuscles(UUID userId, UUID exerciseId, Instant now) {
+        String name = jdbc.query("select name from training_exercises where id = ? and user_id = ?", (rs, i) -> rs.getString(1), exerciseId, userId).stream().findFirst()
+            .orElseThrow(() -> ApiException.notFound("not_found", "Not found"));
+        UserSettings s = gate(userId, "TRAINING", now);
+        String codes = String.join(", ", app.zimbro.training.ExerciseMuscles.CODES);
+        String out = call(sys(s, "Identify the gym exercise and the muscles it works. Reply with JSON only: {\"primary\":[codes],\"secondary\":[codes]}. "
+            + "Use only these codes: " + codes + ". primary: the 1 to 3 muscles that do most of the work; secondary: up to 3 that help. Empty lists if it is not an exercise."),
+            "<data>\nExercise: " + clean(name, 80) + "\n</data>", true);
+        JsonNode n;
+        try { n = JSON.readTree(out); } catch (Exception e) { throw err(HttpStatus.UNPROCESSABLE_ENTITY, "ai_unparseable", "Could not understand the answer"); }
+        List<String> p = new ArrayList<>(), sec = new ArrayList<>();
+        n.path("primary").forEach((x) -> p.add(x.asText()));
+        n.path("secondary").forEach((x) -> sec.add(x.asText()));
+        var m = app.zimbro.training.ExerciseMuscles.Muscles.of(p.subList(0, Math.min(3, p.size())), sec.subList(0, Math.min(3, sec.size())));
+        if (m.primary().isEmpty()) throw err(HttpStatus.UNPROCESSABLE_ENTITY, "ai_unparseable", "Could not identify the exercise");
+        jdbc.update("update training_exercises set muscles = ?, muscles_source = 'AI' where id = ?", m.encode(), exerciseId);
+        return jdbc.queryForObject("select id, name, muscles, muscles_source from training_exercises where id = ?", (rs, i) -> app.zimbro.training.TrainingService.exercise(rs), exerciseId);
+    }
+
     /* ---------------- 3. routines and habits ---------------- */
     @Transactional
     public Suggestion suggest(UUID userId, String module, String goalRaw, Integer daysPerWeek, Instant now) {

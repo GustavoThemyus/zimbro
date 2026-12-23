@@ -10,8 +10,9 @@ import { Badge, Segmented } from '../../components/ui'
 import { LogTab } from './LogTab'
 import { ProgressTab } from './ProgressTab'
 import { RoutinesTab } from './RoutinesTab'
+import { TechniquesTab } from './TechniquesTab'
 
-type Tab = 'log' | 'progress' | 'routines'
+type Tab = 'log' | 'progress' | 'routines' | 'techniques'
 
 export function TrainingPage() {
   const { t } = useTranslation()
@@ -28,12 +29,13 @@ export function TrainingPage() {
     <styled.div display="flex" flexDirection="column" gap="4" w="full">
       <ModuleHeader icon={Barbell} name={t('modules.training.name')} tagline={t('modules.training.tagline')} color="var(--mod-training)" level={level} />
       <Segmented<Tab> label={t('modules.training.name')} value={tab} onChange={setTab}
-        options={[{ value: 'log', label: t('training.tabs.log') }, { value: 'progress', label: t('training.tabs.progress') }, { value: 'routines', label: t('training.tabs.routines') }]} />
+        options={[{ value: 'log', label: t('training.tabs.log') }, { value: 'progress', label: t('training.tabs.progress') }, { value: 'routines', label: t('training.tabs.routines') }, { value: 'techniques', label: t('training.tabs.techniques') }]} />
       <styled.div role="status" aria-live="polite" className="reward-note">{note && <Badge tone="positive" pulse>{note}</Badge>}</styled.div>
       <div key={tab} className="tab-in">
         {tab === 'log' && <LogTab onResult={onResult} />}
         {tab === 'progress' && <ProgressTab />}
         {tab === 'routines' && <RoutinesTab />}
+        {tab === 'techniques' && <TechniquesTab />}
       </div>
     </styled.div>
   )

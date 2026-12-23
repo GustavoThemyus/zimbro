@@ -9,6 +9,7 @@ import type { TrRoutine } from '../../lib/types'
 import { Button, ButtonRow, Card, Eyebrow, Field, Input, Muted, Sheet, EmptyState } from '../../components/ui'
 import { AiSuggest } from '../ai/Suggest'
 import { useRefresh, useRoutines } from './common'
+import { BodyMap } from '../../components/body/BodyMap'
 
 function RoutineForm({ routine, onDone }: { routine: TrRoutine | null; onDone: () => void }) {
   const { t } = useTranslation()
@@ -44,6 +45,14 @@ function RoutineForm({ routine, onDone }: { routine: TrRoutine | null; onDone: (
   )
 }
 
+/** The routine's muscles at a glance: main in one, helping in any other exercise. */
+function RoutineMap({ r }: { r: TrRoutine }) {
+  const primary = [...new Set(r.exercises.flatMap((e) => e.primary))]
+  const secondary = [...new Set(r.exercises.flatMap((e) => e.secondary))].filter((m) => !primary.includes(m))
+  if (!primary.length && !secondary.length) return null
+  return <styled.span flexShrink={0} w="64px"><BodyMap primary={primary} secondary={secondary} width={64} /></styled.span>
+}
+
 export function RoutinesTab() {
   const { t } = useTranslation()
   const { data } = useRoutines()
@@ -55,9 +64,12 @@ export function RoutinesTab() {
       <CardGrid>
         {(data ?? []).map((r) => (
           <Card key={r.id}>
-            <styled.button type="button" onClick={() => setEditing(r)} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" w="full" p="0">
-              <Eyebrow mb="2">{r.name}</Eyebrow>
-              <Muted fontSize="13px">{r.exercises.map((e) => e.name).join(' · ') || t('training.noExercises')}</Muted>
+            <styled.button type="button" onClick={() => setEditing(r)} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" w="full" p="0" display="flex" gap="4" alignItems="flex-start">
+              <styled.span flex="1" minW="0">
+                <Eyebrow mb="2">{r.name}</Eyebrow>
+                <Muted fontSize="13px">{r.exercises.map((e) => e.name).join(' · ') || t('training.noExercises')}</Muted>
+              </styled.span>
+              {r.exercises.length > 0 && <RoutineMap r={r} />}
             </styled.button>
           </Card>
         ))}

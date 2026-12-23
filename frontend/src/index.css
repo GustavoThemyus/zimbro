@@ -376,3 +376,19 @@ html.dark .btn-danger { color: #1a0808 !important; }
   .chart-line, .chart-area, .chart-dot, .chart-bar, .chart-radar { animation: none; stroke-dashoffset: 0; opacity: 1; transform: none; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---- muscle map: a light figure on dark, a soft grey one on light; the accent marks the work ---- */
+:root, html.dark {
+  --body-seam: color-mix(in srgb, var(--colors-gray-12) 14%, transparent);
+  --body-base: color-mix(in srgb, var(--colors-gray-12) 46%, transparent);
+  --body-muscle: color-mix(in srgb, var(--colors-gray-12) 84%, transparent);
+  --body-help: color-mix(in srgb, var(--accent) 42%, var(--body-muscle));
+}
+html.light {
+  --body-seam: color-mix(in srgb, var(--colors-gray-12) 26%, transparent);
+  --body-base: color-mix(in srgb, var(--colors-gray-12) 10%, #fff);
+  --body-muscle: #fff;
+  --body-help: color-mix(in srgb, var(--accent) 38%, #fff);
+}
+.body-hit { cursor: pointer; transition: fill var(--dur-1, 120ms) ease; }
+.body-hit:hover { filter: brightness(1.08); }

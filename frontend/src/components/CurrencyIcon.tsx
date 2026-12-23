@@ -1,20 +1,39 @@
-import { styled } from 'styled-system/jsx'
-import { CRYPTO_GLYPHS } from './currencyGlyphs'
+import { CURRENCY_GLYPHS } from './currencyGlyphs'
 
-const symbol: Record<string, string> = { BRL: 'R$', USD: '$', EUR: '€' }
+/**
+ * Bounding box of each glyph in its 32-unit grid [x, y, w, h], measured with getBBox() after
+ * `node scripts/build-currency-icons.mjs` (re-measure if the glyphs are regenerated).
+ * Each glyph gets its own viewBox, so all of them sit optically centred at the same size.
+ */
+const BOX: Record<string, [number, number, number, number]> = {
+  BTC: [8.16, 6, 15.07, 19.95],
+  ETH: [9, 4, 15, 24],
+  LTC: [9, 8, 14, 16],
+  SOL: [7, 9, 18, 14],
+  USDT: [6.3, 7.82, 19.32, 17.79],
+  BRL: [5.17, 7.48, 21.61, 17],
+  USD: [9.39, 5, 13.2, 22],
+  EUR: [8.48, 6.48, 15.07, 18.99],
+}
+/** Tall, narrow marks read larger than wide ones at the same box: pull them in a little. */
+const OPTICAL: Record<string, number> = { ETH: 1.04, USD: 1.04, BRL: 0.94 }
 
-/** Monochrome currency mark in a rounded square ring, in line with the guide (no brand colours). */
-export function CurrencyIcon({ code, size = 28 }: { code: string; size?: number }) {
-  const glyph = CRYPTO_GLYPHS[code]
+function viewBox(code: string) {
+  const [x, y, w, h] = BOX[code]
+  const side = Math.max(w, h) * (OPTICAL[code] ?? 1)
+  const cx = x + w / 2, cy = y + h / 2
+  return `${cx - side / 2} ${cy - side / 2} ${side} ${side}`
+}
+
+/** Monochrome currency mark: one glyph in currentColor inside a hairline circle. Same weight for fiat and crypto. */
+export function CurrencyIcon({ code, size = 28 }: { code: string; size?: 20 | 24 | 28 | 32 | number }) {
+  const glyph = CURRENCY_GLYPHS[code]
+  const inner = Math.round(size * 0.54)
   return (
-    <styled.span display="inline-flex" alignItems="center" justifyContent="center" flexShrink="0" borderRadius="chip"
-      color="gray.11" fontFamily="mono" fontWeight="500" aria-hidden
-      style={{ width: size, height: size, boxShadow: '0 0 0 1px var(--colors-hairline-strong)', fontSize: size * (symbol[code]?.length > 1 ? 0.34 : 0.46) }}>
-      {glyph ? (
-        <svg width={size * 0.62} height={size * 0.62} viewBox="0 0 32 32" fill="currentColor"><path fillRule="evenodd" d={glyph} /></svg>
-      ) : (
-        symbol[code] ?? code.slice(0, 2)
-      )}
-    </styled.span>
+    <span aria-hidden className="currency-icon" style={{ width: size, height: size }}>
+      {glyph && BOX[code]
+        ? <svg width={inner} height={inner} viewBox={viewBox(code)} fill="currentColor"><path fillRule="evenodd" d={glyph} /></svg>
+        : <span style={{ fontSize: size * 0.36, fontWeight: 600 }}>{code.slice(0, 3)}</span>}
+    </span>
   )
 }

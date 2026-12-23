@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { linePoints } from './gridMath'
+import { linePoints, splitToday, weekCompare } from './gridMath'
 
 describe('linePoints', () => {
   it('puts one point in the middle of each day that had something due', () => {
@@ -31,5 +31,23 @@ describe('leadingBlanks', () => {
   it('counts the empty slots before day 1 when weeks start on Sunday', () => {
     expect(leadingBlanks('2026-12-01')).toBe(2)
     expect(leadingBlanks('2026-11-01')).toBe(0)
+  })
+})
+
+describe('week against last week', () => {
+  const wk = (vals: number[], today: number) => vals.map((v, i) => ({ doneAny: v, today: i === today }))
+  it('compares the same days so far', () => {
+    // Wednesday: 2+3+1 now against 2+2+1 last week; Thursday on of last week does not count yet
+    expect(weekCompare(wk([2, 3, 1, 0, 0, 0, 0], 2), wk([2, 2, 1, 9, 9, 9, 9], -1))).toEqual({ now: 6, before: 5, pct: 20 })
+  })
+  it('has no percent when last week was empty', () => {
+    expect(weekCompare(wk([1, 0, 0, 0, 0, 0, 0], 0), wk([0, 0, 0, 0, 0, 0, 0], -1)).pct).toBeNull()
+  })
+})
+
+describe('today split', () => {
+  it('puts each habit in its tab', () => {
+    const r = splitToday([{ status: null }, { status: 'DONE' as const }, { status: 'SKIP' as const }, { status: null }])
+    expect([r.todo.length, r.done.length, r.skipped.length]).toEqual([2, 1, 1])
   })
 })

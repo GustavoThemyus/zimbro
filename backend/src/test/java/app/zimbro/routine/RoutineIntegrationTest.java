@@ -251,4 +251,34 @@ class RoutineIntegrationTest {
         assertEquals(0, jdbc.queryForObject("select count(*) from user_achievements where user_id = ? and code = 'HABITS_DONE'", Integer.class, u), "tier taken back");
         assertTrue(tokens() < withDay, "both the habit reward and the bronze went back: " + tokens() + " vs " + withDay);
     }
+
+    @Test @Order(100)
+    void habitCoverDoneTotalAndFormedHabit() throws Exception {
+        // a cover is a ready-made key; an unknown one is refused; leaving it out keeps it; "" removes it
+        assertEquals(400, api("POST", "/api/routine/habits", "{\"name\":\"Capa\",\"frequency\":\"DAILY\",\"image\":\"nao-existe\"}").statusCode());
+        var h = api("POST", "/api/routine/habits", "{\"name\":\"Capa\",\"frequency\":\"DAILY\",\"image\":\"estudo-1\"}");
+        assertEquals(201, h.statusCode(), h.body());
+        assertTrue(h.body().contains("\"image\":\"estudo-1\""), h.body());
+        String hid = id(h);
+        var kept = api("PUT", "/api/routine/habits/" + hid, "{\"name\":\"Capa 2\",\"frequency\":\"DAILY\"}");
+        assertTrue(kept.body().contains("\"image\":\"estudo-1\""), kept.body());
+        var gone = api("PUT", "/api/routine/habits/" + hid, "{\"name\":\"Capa 2\",\"frequency\":\"DAILY\",\"image\":\"\"}");
+        assertTrue(gone.body().contains("\"image\":null"), gone.body());
+        // 65 done days in the past: today's check is the 66th, which pays the formed bonus once; unchecking gives it back
+        java.util.UUID u = jdbc.queryForObject("select id from users where email = 'rot@example.com'", java.util.UUID.class);
+        jdbc.update("update routine_habits set created_on = current_date - 80 where id = ?::uuid", hid);
+        for (int i = 1; i <= 65; i++) jdbc.update("insert into routine_habit_logs (habit_id, user_id, day, status) values (?::uuid, ?, current_date - ?, 'DONE')", hid, u, i);
+        assertTrue(api("GET", "/api/routine/overview", null).body().contains("\"doneTotal\":65"));
+        String d = today();
+        var c = api("POST", "/api/routine/habits/" + hid + "/check", "{\"day\":\"" + d + "\",\"status\":\"DONE\"}");
+        assertEquals(200, c.statusCode(), c.body());
+        assertEquals(1, jdbc.queryForObject("select count(*) from routine_reward where user_id = ? and key = ?", Integer.class, u, "formed:" + hid));
+        assertTrue(api("GET", "/api/routine/overview", null).body().contains("\"doneTotal\":66"));
+        long before = tokens();
+        api("POST", "/api/routine/habits/" + hid + "/check", "{\"day\":\"" + d + "\",\"status\":\"NONE\"}");
+        assertEquals(0, jdbc.queryForObject("select count(*) from routine_reward where user_id = ? and key = ?", Integer.class, u, "formed:" + hid));
+        assertTrue(tokens() <= before - 10, "the formed bonus went back: " + tokens() + " vs " + before);
+        // the overview carries last week to compare with
+        assertTrue(api("GET", "/api/routine/overview", null).body().contains("\"lastWeek\":[{"), "last week");
+    }
 }

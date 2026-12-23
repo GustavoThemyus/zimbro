@@ -553,3 +553,27 @@ html.light .mcell { color: #fff; }
 .goal-cover-all { aspect-ratio: 16 / 9; width: 140px; flex-direction: column; }
 .goal-cover-new { width: 100%; padding: 20px; justify-content: flex-start; gap: 14px; line-height: 1.5; }
 .goal-cover-new strong { color: var(--colors-gray-12); font-weight: 500; }
+
+/* ---- Rotina: next habit, habit covers, starter pack ---- */
+.habit-focus { position: relative; border-radius: 16px; overflow: hidden; background: var(--colors-surface\.panel); }
+.habit-focus-img { display: block; width: 100%; aspect-ratio: 21 / 9; max-height: 190px; object-fit: cover; }
+/* the picture fades into the panel so the name below reads as part of it */
+.habit-focus:has(.habit-focus-img) .habit-focus-body { margin-top: -36px; position: relative;
+  background: linear-gradient(to bottom, transparent, var(--colors-surface\.panel) 36px); padding-top: 28px; }
+.habit-focus-body { display: flex; flex-direction: column; gap: var(--spacing-3); padding: var(--spacing-4); }
+.habit-thumb { width: 56px; height: 40px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+.habit-cover-preview { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; border-radius: 12px; }
+
+.starter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 640px) { .starter-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.starter-tile { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; border: 0; padding: 0; cursor: pointer;
+  background: var(--colors-surface\.panel); color: #fff; text-align: left; }
+.starter-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: filter 0.15s ease, opacity 0.15s ease; }
+.starter-tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 35%, rgba(0, 0, 0, 0.72)); pointer-events: none; }
+.starter-tile[aria-pressed='false'] img { filter: grayscale(1); opacity: 0.45; }
+.starter-tile-name { position: absolute; left: 10px; right: 30px; bottom: 8px; z-index: 1; font-size: 13px; font-weight: 600; line-height: 1.25; }
+.starter-tile-mark { position: absolute; top: 8px; right: 8px; z-index: 1; width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center;
+  border: 1.5px solid rgba(255, 255, 255, 0.85); color: #fff; }
+.starter-tile[aria-pressed='true'] .starter-tile-mark { background: var(--check); border-color: var(--check); }
+.starter-tile:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .starter-tile img { transition: none; } }

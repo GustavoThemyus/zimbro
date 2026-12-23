@@ -28,3 +28,23 @@ function close(w: WeekSpan & { due: number; met: number }): WeekSpan {
 export function leadingBlanks(firstDay: string): number {
   return new Date(`${firstDay}T12:00:00`).getDay()
 }
+
+/** The days it takes a habit to form: what the "n/66" beside a habit counts to. */
+export const FORMED_DAYS = 66
+
+/**
+ * This week against the last one, over the same days so far (Monday up to today), counting every habit done.
+ * pct: change in percent, null when last week had nothing to compare with.
+ */
+export function weekCompare(week: { doneAny: number; today: boolean }[], lastWeek: { doneAny: number }[]) {
+  const upto = Math.max(0, week.findIndex((d) => d.today))
+  const n = upto + 1
+  const now = week.slice(0, n).reduce((a, d) => a + d.doneAny, 0)
+  const before = lastWeek.slice(0, n).reduce((a, d) => a + d.doneAny, 0)
+  return { now, before, pct: before ? Math.round(((now - before) / before) * 100) : null }
+}
+
+/** Today's habits split the way the Today list filters them. */
+export function splitToday<T extends { status: 'DONE' | 'SKIP' | null }>(habits: T[]) {
+  return { todo: habits.filter((h) => !h.status), done: habits.filter((h) => h.status === 'DONE'), skipped: habits.filter((h) => h.status === 'SKIP') }
+}

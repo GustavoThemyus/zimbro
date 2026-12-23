@@ -7,6 +7,9 @@ import java.util.Set;
 
 /** Pure routine rules: no database, no clock. */
 public final class RoutineRules {
+    /** A habit done on 66 days counts as formed (the usual time it takes a habit to become automatic); paid once. */
+    public static final int FORMED_DAYS = 66, FORMED_TOKENS = 10, FORMED_XP = 30;
+
     private RoutineRules() {}
 
     public static final String DONE = "DONE", SKIP = "SKIP";

@@ -32,16 +32,21 @@ public class RoutineService {
     }
 
     /* ---------------- DTOs ---------------- */
-    public record Habit(UUID id, String name, String icon, String color, String frequency, String weekdays, int timesPerWeek, boolean archived, String shift) {}
-    public record HabitInput(String name, String icon, String color, String frequency, String weekdays, Integer timesPerWeek, Boolean archived, String shift) {}
-    public record HabitToday(Habit habit, boolean scheduledToday, String status, int streak, int weekCount, int weekTarget) {}
-    public record DayCell(String day, int scheduled, int done, int skipped, boolean excused, boolean today) {}
+    /** image: a ready-made picture key used as the habit's cover, or null. */
+    public record Habit(UUID id, String name, String icon, String color, String frequency, String weekdays, int timesPerWeek, boolean archived, String shift, String image) {}
+    /** image: null keeps the cover, "" removes it, a ready-made key picks it. */
+    public record HabitInput(String name, String icon, String color, String frequency, String weekdays, Integer timesPerWeek, Boolean archived, String shift, String image) {}
+    /** doneTotal: days marked done since the habit began (counts towards the 66 it takes to form it). */
+    public record HabitToday(Habit habit, boolean scheduledToday, String status, int streak, int weekCount, int weekTarget, int doneTotal) {}
+    /** doneAny: every habit marked done that day, times-per-week ones included (for comparing weeks). */
+    public record DayCell(String day, int scheduled, int done, int skipped, boolean excused, boolean today, int doneAny) {}
     public record Task(UUID id, String title, String notes, String priority, String dueOn, String doneOn, boolean overdue) {}
     public record TaskInput(String title, String notes, String priority, String dueOn) {}
     public record Wildcards(int limit, int used) {}
     public record Reward(int tokens, int xp) {}
     /** shift: the part of the day it is now for the user (MORNING, AFTERNOON or NIGHT), so Today can show it first. */
-    public record Overview(String today, String weekStart, List<HabitToday> habits, List<DayCell> week, List<Task> tasks, Wildcards wildcards, boolean excusedToday, String shift) {}
+    /** lastWeek: the same cells for the week before, to compare with. */
+    public record Overview(String today, String weekStart, List<HabitToday> habits, List<DayCell> week, List<DayCell> lastWeek, List<Task> tasks, Wildcards wildcards, boolean excusedToday, String shift) {}
     public record CheckResult(Reward reward, int streak) {}
     public record Pending(UUID habitId, String name) {}
 
@@ -67,7 +72,7 @@ public class RoutineService {
     /* ---------------- habits ---------------- */
     private static Habit habit(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new Habit((UUID) rs.getObject("id"), rs.getString("name"), rs.getString("icon"), rs.getString("color"), rs.getString("frequency"),
-            rs.getString("weekdays"), rs.getInt("times_per_week"), rs.getBoolean("archived"), rs.getString("shift"));
+            rs.getString("weekdays"), rs.getInt("times_per_week"), rs.getBoolean("archived"), rs.getString("shift"), rs.getString("image"));
     }
 
     @Transactional(readOnly = true)
@@ -89,14 +94,20 @@ public class RoutineService {
         return s;
     }
     private static String color(String c) { return c == null || !c.matches("#[0-9a-fA-F]{6}") ? "#8a8380" : c.toLowerCase(); }
+    /** A cover key from the ready-made gallery; blank removes it. */
+    private static String cover(String k) {
+        if (k == null || k.isBlank()) return null;
+        if (!app.zimbro.pictures.PictureRules.READY.contains(k)) throw ApiException.badRequest("validation", "Unknown picture");
+        return k;
+    }
     private static String icon(String i) { return i == null || !i.matches("[a-z-]{2,30}") ? "check-circle" : i; }
 
     @Transactional
     public Habit createHabit(UUID userId, HabitInput in, Instant now) {
         validate(in);
-        UUID id = jdbc.queryForObject("insert into routine_habits (user_id, name, icon, color, frequency, weekdays, times_per_week, created_on, shift, position) values (?,?,?,?,?,?,?,?,?, (select coalesce(max(position),0)+1 from routine_habits where user_id = ?)) returning id",
+        UUID id = jdbc.queryForObject("insert into routine_habits (user_id, name, icon, color, frequency, weekdays, times_per_week, created_on, shift, image, position) values (?,?,?,?,?,?,?,?,?,?, (select coalesce(max(position),0)+1 from routine_habits where user_id = ?)) returning id",
             UUID.class, userId, name(in.name(), 80), icon(in.icon()), color(in.color()), in.frequency(), in.weekdays() == null ? "1111111" : in.weekdays(),
-            in.timesPerWeek() == null ? 3 : in.timesPerWeek(), Date.valueOf(today(userId, now)), shift(in.shift()), userId);
+            in.timesPerWeek() == null ? 3 : in.timesPerWeek(), Date.valueOf(today(userId, now)), shift(in.shift()), cover(in.image()), userId);
         return habits(userId).stream().filter((h) -> h.id().equals(id)).findFirst().orElseThrow();
     }
 
@@ -106,6 +117,7 @@ public class RoutineService {
         validate(in);
         jdbc.update("update routine_habits set name = ?, icon = ?, color = ?, frequency = ?, weekdays = ?, times_per_week = ?, archived = coalesce(?, archived), shift = ? where id = ?",
             name(in.name(), 80), icon(in.icon()), color(in.color()), in.frequency(), in.weekdays() == null ? "1111111" : in.weekdays(), in.timesPerWeek() == null ? 3 : in.timesPerWeek(), in.archived(), shift(in.shift()), id);
+        if (in.image() != null) jdbc.update("update routine_habits set image = ? where id = ?", cover(in.image()), id);
         return habits(userId).stream().filter((h) -> h.id().equals(id)).findFirst().orElseThrow();
     }
 
@@ -179,6 +191,10 @@ public class RoutineService {
                 var m = rewardOnce(userId, "streak:" + habitId + ":" + freq + ":" + streak, today, null, 0, 5, 20, "routine.streak." + streak, today);
                 tokens += m.tokens(); xp += m.xp();
             }
+            if (doneTotal(habitId) >= RoutineRules.FORMED_DAYS) {
+                var f = rewardOnce(userId, "formed:" + habitId, today, null, 0, RoutineRules.FORMED_TOKENS, RoutineRules.FORMED_XP, "routine.formed", today);
+                tokens += f.tokens(); xp += f.xp();
+            }
         }
         return new CheckResult(new Reward(tokens, xp), streak);
     }
@@ -215,6 +231,11 @@ public class RoutineService {
         return new Reward(r.tokens(), r.xp());
     }
 
+    private int doneTotal(UUID habitId) {
+        Integer n = jdbc.queryForObject("select count(*) from routine_habit_logs where habit_id = ? and status = 'DONE'", Integer.class, habitId);
+        return n == null ? 0 : n;
+    }
+
     private static Reward plus(Reward a, Reward b) { return new Reward(a.tokens() + b.tokens(), a.xp() + b.xp()); }
 
     /** A habit day went from done to not done: undo its reward, the streak bonuses it reached and a weekly bonus it completed. */
@@ -226,6 +247,8 @@ public class RoutineService {
             int n = Integer.parseInt(key.substring(key.lastIndexOf(':') + 1));
             if (streakNow < n) out = plus(out, revokeKey(userId, key, 5, 20, "routine.streak." + n, today));
         }
+        if (doneTotal(habitId) < RoutineRules.FORMED_DAYS)
+            out = plus(out, revokeKey(userId, "formed:" + habitId, RoutineRules.FORMED_TOKENS, RoutineRules.FORMED_XP, "routine.formed", today));
         LocalDate monday = RoutineRules.weekStart(day);
         if (monday.isBefore(RoutineRules.weekStart(today)) && !weekCovered(userId, monday)) out = plus(out, revokeKey(userId, "week:" + monday, 8, 30, "routine.week", today));
         return plus(out, undoAchievements(userId, today));
@@ -444,22 +467,30 @@ public class RoutineService {
             for (int k = 0; k < 7; k++) { String st = l.get(monday.plusDays(k)); if ("DONE".equals(st) || "SKIP".equals(st) || excused.contains(monday.plusDays(k))) weekCount++; }
             int target = "TIMES_PER_WEEK".equals(h.frequency()) ? h.timesPerWeek() : (int) java.util.stream.IntStream.range(0, 7).filter((k) -> RoutineRules.scheduled(h.frequency(), h.weekdays(), monday.plusDays(k))).count();
             list.add(new HabitToday(h, RoutineRules.scheduled(h.frequency(), h.weekdays(), today), l.get(today),
-                RoutineRules.streak(h.frequency(), h.weekdays(), h.timesPerWeek(), l, excused, today, created.get(h.id())), weekCount, target));
+                RoutineRules.streak(h.frequency(), h.weekdays(), h.timesPerWeek(), l, excused, today, created.get(h.id())), weekCount, target,
+                (int) l.values().stream().filter("DONE"::equals).count()));
         }
+        List<DayCell> week = weekCells(all, created, logs, excused, monday, today);
+        List<DayCell> lastWeek = weekCells(all, created, logs, excused, monday.minusDays(7), today);
+        return new Overview(today.toString(), monday.toString(), list, week, lastWeek, tasks(userId, true, now),
+            new Wildcards(wildcardLimit(userId), wildcardsUsed(userId, YearMonth.from(today))), excused.contains(today), shiftNow(userId, now));
+    }
+
+    private static List<DayCell> weekCells(List<Habit> all, Map<UUID, LocalDate> created, Map<UUID, Map<LocalDate, String>> logs, Set<LocalDate> excused, LocalDate monday, LocalDate today) {
         List<DayCell> week = new ArrayList<>();
         for (int k = 0; k < 7; k++) {
             LocalDate d = monday.plusDays(k);
-            int sched = 0, done = 0, skipped = 0;
+            int sched = 0, done = 0, skipped = 0, any = 0;
             for (Habit h : all) {
+                if ("DONE".equals(logs.get(h.id()).get(d))) any++;
                 if ("TIMES_PER_WEEK".equals(h.frequency()) || d.isBefore(created.get(h.id())) || !RoutineRules.scheduled(h.frequency(), h.weekdays(), d)) continue;
                 sched++;
                 String st = logs.get(h.id()).get(d);
                 if ("DONE".equals(st)) done++; else if ("SKIP".equals(st)) skipped++;
             }
-            week.add(new DayCell(d.toString(), sched, done, skipped, excused.contains(d), d.equals(today)));
+            week.add(new DayCell(d.toString(), sched, done, skipped, excused.contains(d), d.equals(today), any));
         }
-        return new Overview(today.toString(), monday.toString(), list, week, tasks(userId, true, now),
-            new Wildcards(wildcardLimit(userId), wildcardsUsed(userId, YearMonth.from(today))), excused.contains(today), shiftNow(userId, now));
+        return week;
     }
 
     /** Pays the weekly bonus for last week once, when every habit that applied was covered (done, skipped or excused). */

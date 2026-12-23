@@ -81,6 +81,8 @@ const en: typeof ptBR = {
     save: 'Save', delete: 'Delete', deleteConfirm: 'Delete? This cannot be undone.', invalidAmount: 'Enter an amount above zero.', nameRequired: 'Enter a name.',
   },
   routine: {
+    shift: { label: 'Part of the day', any: 'Any time', MORNING: 'Morning', AFTERNOON: 'Afternoon', NIGHT: 'Night', now: 'now' },
+    reorder: { start: 'Reorder', done: 'Done', help: 'Drag by the handle or use the arrows.', up: 'Move {{name}} up', down: 'Move {{name}} down', handle: 'Drag {{name}}', saveError: 'Could not save the order. Try again.' },
     takenBack: 'Undone: −{{tokens}} tokens, −{{xp}} XP',
     tabs: { today: 'Today', tasks: 'Tasks', appointments: 'Appointments', week: 'Week' },
     appt: {

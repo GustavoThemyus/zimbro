@@ -24,6 +24,19 @@ public final class RoutineRules {
 
     public static LocalDate weekStart(LocalDate d) { return d.with(DayOfWeek.MONDAY); }
 
+    public static final java.util.List<String> SHIFTS = java.util.List.of("MORNING", "AFTERNOON", "NIGHT");
+
+    /**
+     * Part of the day at a local time: morning until noon, afternoon until 18:00, night after that and also in the
+     * small hours before the user's day starts (02:00 with a 04:00 day start still belongs to last night).
+     */
+    public static String shiftAt(java.time.LocalTime t, java.time.LocalTime dayStart) {
+        if (t.isBefore(dayStart) && dayStart.isBefore(java.time.LocalTime.NOON)) return "NIGHT";
+        if (t.isBefore(java.time.LocalTime.NOON)) return "MORNING";
+        if (t.isBefore(java.time.LocalTime.of(18, 0))) return "AFTERNOON";
+        return "NIGHT";
+    }
+
     /**
      * Current streak: days for DAILY/WEEKDAYS, weeks for TIMES_PER_WEEK.
      * A skipped (wildcard) or excused day neither adds nor breaks. Today still open never breaks.

@@ -85,4 +85,14 @@ class RoutineRulesTest {
         assertTrue(RoutineRules.taskTokens("NORMAL", false) > RoutineRules.taskTokens("LOW", false));
         assertTrue(RoutineRules.taskXp("LOW", true) > RoutineRules.taskXp("LOW", false));
     }
+
+    @Test void shiftFollowsTheClockAndTheSmallHoursBelongToTheNight() {
+        var four = java.time.LocalTime.of(4, 0);
+        assertEquals("NIGHT", RoutineRules.shiftAt(java.time.LocalTime.of(2, 0), four), "before the day starts it is still last night");
+        assertEquals("MORNING", RoutineRules.shiftAt(java.time.LocalTime.of(4, 0), four));
+        assertEquals("MORNING", RoutineRules.shiftAt(java.time.LocalTime.of(11, 59), four));
+        assertEquals("AFTERNOON", RoutineRules.shiftAt(java.time.LocalTime.NOON, four));
+        assertEquals("NIGHT", RoutineRules.shiftAt(java.time.LocalTime.of(18, 0), four));
+        assertEquals("MORNING", RoutineRules.shiftAt(java.time.LocalTime.of(2, 0), java.time.LocalTime.MIDNIGHT), "a midnight day start has no small hours");
+    }
 }

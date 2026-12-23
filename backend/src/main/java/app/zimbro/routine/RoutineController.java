@@ -32,6 +32,8 @@ public class RoutineController {
 
     @GetMapping("/habits") public List<Habit> habits(@AuthenticationPrincipal Jwt j) { return svc.habits(CurrentUser.id(j)); }
     @PostMapping("/habits") @ResponseStatus(HttpStatus.CREATED) public Habit createHabit(@AuthenticationPrincipal Jwt j, @RequestBody HabitInput in) { return svc.createHabit(CurrentUser.id(j), in, Instant.now()); }
+    public record OrderBody(List<UUID> ids) {}
+    @PutMapping("/habits/order") public List<Habit> reorder(@AuthenticationPrincipal Jwt j, @RequestBody OrderBody b) { return svc.reorderHabits(CurrentUser.id(j), b.ids()); }
     @PutMapping("/habits/{id}") public Habit updateHabit(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody HabitInput in) { return svc.updateHabit(CurrentUser.id(j), id, in); }
     @DeleteMapping("/habits/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteHabit(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { svc.deleteHabit(CurrentUser.id(j), id); }
     @PostMapping("/habits/{id}/check") public CheckResult check(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody CheckBody b) { return svc.check(CurrentUser.id(j), id, day(b.day()), b.status(), Instant.now()); }

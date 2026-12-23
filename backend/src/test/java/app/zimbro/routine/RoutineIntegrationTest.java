@@ -194,6 +194,27 @@ class RoutineIntegrationTest {
         assertEquals(204, api("DELETE", "/api/routine/habits/" + habit2, null).statusCode());
     }
 
+    @Test @Order(9)
+    void habitsKeepAnOptionalShiftAndTheOrderTheUserChose() throws Exception {
+        String a = id(api("POST", "/api/routine/habits", "{\"name\":\"Orar\",\"frequency\":\"DAILY\",\"shift\":\"MORNING\"}"));
+        String b = id(api("POST", "/api/routine/habits", "{\"name\":\"Treinar\",\"frequency\":\"DAILY\"}"));
+        assertEquals(400, api("POST", "/api/routine/habits", "{\"name\":\"x\",\"frequency\":\"DAILY\",\"shift\":\"DAWN\"}").statusCode());
+        var list = api("GET", "/api/routine/habits", null).body();
+        assertTrue(list.matches("(?s).*\"name\":\"Orar\".*\"shift\":\"MORNING\".*"), list);
+        assertTrue(list.matches("(?s).*\"name\":\"Treinar\"[^}]*\"shift\":null.*"), "no shift = any time: " + list);
+        var order = api("PUT", "/api/routine/habits/order", "{\"ids\":[\"" + b + "\",\"" + a + "\"]}");
+        assertEquals(200, order.statusCode(), order.body());
+        assertTrue(order.body().indexOf("Treinar") < order.body().indexOf("Orar"), order.body());
+        var ov = api("GET", "/api/routine/overview", null).body();
+        assertTrue(ov.indexOf("Treinar") < ov.indexOf("Orar"), "Today follows the order: " + ov);
+        assertTrue(ov.matches("(?s).*\"shift\":\"(MORNING|AFTERNOON|NIGHT)\"\\}$"), "current shift: " + ov);
+        // clearing the shift
+        assertEquals(200, api("PUT", "/api/routine/habits/" + a, "{\"name\":\"Orar\",\"frequency\":\"DAILY\",\"shift\":\"\"}").statusCode());
+        assertFalse(api("GET", "/api/routine/habits", null).body().contains("MORNING"));
+        assertEquals(400, api("PUT", "/api/routine/habits/order", "{\"ids\":[\"" + a + "\",\"" + a + "\"]}").statusCode(), "repeated id");
+        assertEquals(404, as(other, "PUT", "/api/routine/habits/order", "{\"ids\":[\"" + a + "\"]}").statusCode(), "not theirs");
+    }
+
     @Test @Order(99)
     void uncheckingTakesBackAnAchievementItCompleted() throws Exception {
         var h = api("POST", "/api/routine/habits", "{\"name\":\"Conquista\",\"frequency\":\"DAILY\"}");

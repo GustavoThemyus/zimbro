@@ -1,19 +1,23 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Fire, Leaf, Plus, Prohibit, ShieldCheck } from '@phosphor-icons/react'
+import { ArrowsDownUp, Clock, Fire, Leaf, Moon, Plus, Prohibit, ShieldCheck, Sun, SunHorizon, type Icon } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { TwoCol } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ListSkeleton } from '../../components/skeletons'
 import { ApiError, api } from '../../lib/api'
 import { CATEGORY_COLORS } from '../finance/common'
-import type { FinReward, Habit, HabitFrequency, HabitToday, RoutineCheck, RoutineOverview } from '../../lib/types'
-import { Badge, Button, ButtonRow, Card, Chip, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Sheet, CheckBall, EmptyState } from '../../components/ui'
+import type { FinReward, Habit, HabitFrequency, HabitToday, RoutineCheck, RoutineOverview, Shift } from '../../lib/types'
+import { Badge, Button, ButtonRow, Card, Chip, ChoiceGroup, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Sheet, CheckBall, EmptyState } from '../../components/ui'
 import { AiInsightCard } from '../ai/ai'
 import { AiSuggest } from '../ai/Suggest'
 import { HABIT_ICONS, WEEKDAY_KEYS, habitIcon, useOverview, useRefresh } from './common'
 import { TodayAppointments } from './AppointmentsTab'
+import { ReorderHabits } from './ReorderHabits'
+import { SHIFTS, sectionsFor } from './shifts'
+
+const SHIFT_ICON: Record<Shift | 'ANY', Icon> = { MORNING: SunHorizon, AFTERNOON: Sun, NIGHT: Moon, ANY: Clock }
 
 function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void }) {
   const { t } = useTranslation()
@@ -26,12 +30,13 @@ function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void 
   const [frequency, setFrequency] = useState<HabitFrequency>(habit?.frequency ?? 'DAILY')
   const [weekdays, setWeekdays] = useState(habit?.weekdays ?? '1111100')
   const [times, setTimes] = useState(habit?.timesPerWeek ?? 3)
+  const [shift, setShift] = useState<Shift | 'ANY'>(habit?.shift ?? 'ANY')
   const [error, setError] = useState<string | null>(null)
   const save = async () => {
     if (!name.trim()) return setError(t('routine.nameRequired'))
     if (frequency === 'WEEKDAYS' && !weekdays.includes('1')) return setError(t('routine.pickDay'))
     try {
-      const body = { name: name.trim(), icon, color, frequency, weekdays, timesPerWeek: times }
+      const body = { name: name.trim(), icon, color, frequency, weekdays, timesPerWeek: times, shift: shift === 'ANY' ? null : shift }
       await api(habit ? `/api/routine/habits/${habit.id}` : '/api/routine/habits', { method: habit ? 'PUT' : 'POST', json: body })
       onDone(); void refresh()
     } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) }
@@ -70,6 +75,13 @@ function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void 
           </NativeSelect>
         </Field>
       )}
+      <Field label={t('routine.shift.label')} group>
+        <ChoiceGroup<Shift | 'ANY'> label={t('routine.shift.label')} value={shift} onChange={setShift} mark={false}
+          options={(['ANY', ...SHIFTS] as (Shift | 'ANY')[]).map((v) => {
+            const I = SHIFT_ICON[v]
+            return { value: v, label: v === 'ANY' ? t('routine.shift.any') : t(`routine.shift.${v}`), icon: <I size={18} weight="light" aria-hidden /> }
+          })} />
+      </Field>
       <Field label={t('finance.icon')} group>
         <styled.div display="flex" flexWrap="wrap" gap="2">
           {Object.entries(HABIT_ICONS).map(([k, I]) => (
@@ -104,6 +116,7 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
   const qc = useQueryClient()
   const [editing, setEditing] = useState<Habit | 'new' | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [reordering, setReordering] = useState(false)
   if (!data) return <ListSkeleton rows={3} />
 
   const key = ['routine', 'overview']
@@ -185,12 +198,40 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
     <>
     <TwoCol main={
       <Card>
-        <styled.div display="flex" alignItems="center" justifyContent="space-between" mb="3">
+        <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="2" mb="3">
           <Eyebrow>{t('routine.today')}</Eyebrow>
-          <Badge tone={data.excusedToday ? 'muted' : 'positive'}>{data.excusedToday ? t('routine.excusedDay') : `${doneCount}/${due.length}`}</Badge>
+          <styled.div display="flex" alignItems="center" gap="2">
+            {data.habits.length > 1 && (
+              <Button size="sm" variant="outline" icon={reordering ? undefined : <ArrowsDownUp size={18} weight="light" aria-hidden />} aria-pressed={reordering} onClick={() => setReordering((v) => !v)}>
+                {reordering ? t('routine.reorder.done') : t('routine.reorder.start')}
+              </Button>
+            )}
+            {!reordering && <Badge tone={data.excusedToday ? 'muted' : 'positive'}>{data.excusedToday ? t('routine.excusedDay') : `${doneCount}/${due.length}`}</Badge>}
+          </styled.div>
         </styled.div>
-        <ProgressBar label={t('routine.today')} value={due.length ? (doneCount / due.length) * 100 : 0} />
-        {data.habits.length === 0 ? <styled.div mt="3"><EmptyState icon={Leaf}>{t('routine.habitsEmpty')}</EmptyState></styled.div> : <styled.div mt="2">{due.map(row)}</styled.div>}
+        {reordering ? <ReorderHabits habits={data.habits.map((h) => h.habit)} /> : <>
+          <ProgressBar label={t('routine.today')} value={due.length ? (doneCount / due.length) * 100 : 0} />
+          {data.habits.length === 0 ? <styled.div mt="3"><EmptyState icon={Leaf}>{t('routine.habitsEmpty')}</EmptyState></styled.div> : (
+            <styled.div mt="2">
+              {!due.some((h) => h.habit.shift) ? due.map(row) : sectionsFor(due, data.shift).map((sec) => {
+                const I = SHIFT_ICON[sec.shift ?? 'ANY']
+                const now = sec.shift === data.shift
+                const done = sec.habits.filter((h) => h.status === 'DONE').length
+                return (
+                  <styled.section key={sec.shift ?? 'ANY'} aria-label={sec.shift ? t(`routine.shift.${sec.shift}`) : t('routine.shift.any')} mt="3" _first={{ mt: '1' }}>
+                    <styled.h3 display="flex" alignItems="center" gap="2" fontSize="13px" fontWeight="600" color={now ? 'gray.default' : 'muted'} pb="1">
+                      <I size={18} weight={now ? 'regular' : 'light'} aria-hidden style={now ? { color: 'var(--accent)' } : undefined} />
+                      {sec.shift ? t(`routine.shift.${sec.shift}`) : t('routine.shift.any')}
+                      {now && <styled.span fontSize="12px" fontWeight="500" style={{ color: 'var(--accent)' }}>· {t('routine.shift.now')}</styled.span>}
+                      <styled.span ml="auto" fontWeight="400" color="muted" fontVariantNumeric="tabular-nums">{done}/{sec.habits.length}</styled.span>
+                    </styled.h3>
+                    {sec.habits.map(row)}
+                  </styled.section>
+                )
+              })}
+            </styled.div>
+          )}
+        </>}
         {error && <Muted role="alert" color="negative">{error}</Muted>}
       </Card>
     } aside={<>

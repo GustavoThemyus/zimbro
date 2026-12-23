@@ -79,6 +79,8 @@ const ptBR = {
     save: 'Salvar', delete: 'Excluir', deleteConfirm: 'Excluir? Isso não pode ser desfeito.', invalidAmount: 'Informe um valor maior que zero.', nameRequired: 'Informe um nome.',
   },
   routine: {
+    shift: { label: 'Turno', any: 'Qualquer hora', MORNING: 'Manhã', AFTERNOON: 'Tarde', NIGHT: 'Noite', now: 'agora' },
+    reorder: { start: 'Reordenar', done: 'Concluir', help: 'Arraste pela alça ou use as setas.', up: 'Subir {{name}}', down: 'Descer {{name}}', handle: 'Arrastar {{name}}', saveError: 'Não deu para salvar a ordem. Tente de novo.' },
     takenBack: 'Desfeito: −{{tokens}} tokens, −{{xp}} XP',
     tabs: { today: 'Hoje', tasks: 'Tarefas', appointments: 'Compromissos', week: 'Semana' },
     appt: {

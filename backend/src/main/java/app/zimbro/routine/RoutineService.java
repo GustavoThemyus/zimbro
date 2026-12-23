@@ -32,20 +32,25 @@ public class RoutineService {
     }
 
     /* ---------------- DTOs ---------------- */
-    public record Habit(UUID id, String name, String icon, String color, String frequency, String weekdays, int timesPerWeek, boolean archived) {}
-    public record HabitInput(String name, String icon, String color, String frequency, String weekdays, Integer timesPerWeek, Boolean archived) {}
+    public record Habit(UUID id, String name, String icon, String color, String frequency, String weekdays, int timesPerWeek, boolean archived, String shift) {}
+    public record HabitInput(String name, String icon, String color, String frequency, String weekdays, Integer timesPerWeek, Boolean archived, String shift) {}
     public record HabitToday(Habit habit, boolean scheduledToday, String status, int streak, int weekCount, int weekTarget) {}
     public record DayCell(String day, int scheduled, int done, int skipped, boolean excused, boolean today) {}
     public record Task(UUID id, String title, String notes, String priority, String dueOn, String doneOn, boolean overdue) {}
     public record TaskInput(String title, String notes, String priority, String dueOn) {}
     public record Wildcards(int limit, int used) {}
     public record Reward(int tokens, int xp) {}
-    public record Overview(String today, String weekStart, List<HabitToday> habits, List<DayCell> week, List<Task> tasks, Wildcards wildcards, boolean excusedToday) {}
+    /** shift: the part of the day it is now for the user (MORNING, AFTERNOON or NIGHT), so Today can show it first. */
+    public record Overview(String today, String weekStart, List<HabitToday> habits, List<DayCell> week, List<Task> tasks, Wildcards wildcards, boolean excusedToday, String shift) {}
     public record CheckResult(Reward reward, int streak) {}
     public record Pending(UUID habitId, String name) {}
 
     /* ---------------- helpers ---------------- */
     private UserSettings s(UUID userId) { return settings.findById(userId).orElseThrow(() -> ApiException.notFound("no_settings", "No settings")); }
+    private String shiftNow(UUID userId, Instant now) {
+        UserSettings u = s(userId);
+        return RoutineRules.shiftAt(now.atZone(ZoneId.of(u.getTimezone())).toLocalTime(), u.getDayStartTime());
+    }
     private LocalDate today(UUID userId, Instant now) { UserSettings u = s(userId); return DayCalendar.today(now, ZoneId.of(u.getTimezone()), u.getDayStartTime()); }
     private static String name(String n, int max) {
         if (n == null || n.isBlank() || n.trim().length() > max) throw ApiException.badRequest("validation", "Invalid name");
@@ -62,7 +67,7 @@ public class RoutineService {
     /* ---------------- habits ---------------- */
     private static Habit habit(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new Habit((UUID) rs.getObject("id"), rs.getString("name"), rs.getString("icon"), rs.getString("color"), rs.getString("frequency"),
-            rs.getString("weekdays"), rs.getInt("times_per_week"), rs.getBoolean("archived"));
+            rs.getString("weekdays"), rs.getInt("times_per_week"), rs.getBoolean("archived"), rs.getString("shift"));
     }
 
     @Transactional(readOnly = true)
@@ -75,6 +80,13 @@ public class RoutineService {
         if (in.weekdays() != null && !in.weekdays().matches("[01]{7}")) throw ApiException.badRequest("validation", "Invalid weekdays");
         if ("WEEKDAYS".equals(in.frequency()) && (in.weekdays() == null || !in.weekdays().contains("1"))) throw ApiException.badRequest("validation", "Pick at least one weekday");
         if (in.timesPerWeek() != null && (in.timesPerWeek() < 1 || in.timesPerWeek() > 7)) throw ApiException.badRequest("validation", "Invalid times per week");
+        shift(in.shift());
+    }
+    /** Optional part of the day; blank means any time. */
+    private static String shift(String s) {
+        if (s == null || s.isBlank()) return null;
+        if (!RoutineRules.SHIFTS.contains(s)) throw ApiException.badRequest("validation", "Invalid shift");
+        return s;
     }
     private static String color(String c) { return c == null || !c.matches("#[0-9a-fA-F]{6}") ? "#8a8380" : c.toLowerCase(); }
     private static String icon(String i) { return i == null || !i.matches("[a-z-]{2,30}") ? "check-circle" : i; }
@@ -82,9 +94,9 @@ public class RoutineService {
     @Transactional
     public Habit createHabit(UUID userId, HabitInput in, Instant now) {
         validate(in);
-        UUID id = jdbc.queryForObject("insert into routine_habits (user_id, name, icon, color, frequency, weekdays, times_per_week, created_on, position) values (?,?,?,?,?,?,?,?, (select coalesce(max(position),0)+1 from routine_habits where user_id = ?)) returning id",
+        UUID id = jdbc.queryForObject("insert into routine_habits (user_id, name, icon, color, frequency, weekdays, times_per_week, created_on, shift, position) values (?,?,?,?,?,?,?,?,?, (select coalesce(max(position),0)+1 from routine_habits where user_id = ?)) returning id",
             UUID.class, userId, name(in.name(), 80), icon(in.icon()), color(in.color()), in.frequency(), in.weekdays() == null ? "1111111" : in.weekdays(),
-            in.timesPerWeek() == null ? 3 : in.timesPerWeek(), Date.valueOf(today(userId, now)), userId);
+            in.timesPerWeek() == null ? 3 : in.timesPerWeek(), Date.valueOf(today(userId, now)), shift(in.shift()), userId);
         return habits(userId).stream().filter((h) -> h.id().equals(id)).findFirst().orElseThrow();
     }
 
@@ -92,9 +104,21 @@ public class RoutineService {
     public Habit updateHabit(UUID userId, UUID id, HabitInput in) {
         owns("routine_habits", id, userId);
         validate(in);
-        jdbc.update("update routine_habits set name = ?, icon = ?, color = ?, frequency = ?, weekdays = ?, times_per_week = ?, archived = coalesce(?, archived) where id = ?",
-            name(in.name(), 80), icon(in.icon()), color(in.color()), in.frequency(), in.weekdays() == null ? "1111111" : in.weekdays(), in.timesPerWeek() == null ? 3 : in.timesPerWeek(), in.archived(), id);
+        jdbc.update("update routine_habits set name = ?, icon = ?, color = ?, frequency = ?, weekdays = ?, times_per_week = ?, archived = coalesce(?, archived), shift = ? where id = ?",
+            name(in.name(), 80), icon(in.icon()), color(in.color()), in.frequency(), in.weekdays() == null ? "1111111" : in.weekdays(), in.timesPerWeek() == null ? 3 : in.timesPerWeek(), in.archived(), shift(in.shift()), id);
         return habits(userId).stream().filter((h) -> h.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    /** Saves the order the user dragged the habits into: every id must be one of theirs, each once. */
+    @Transactional
+    public List<Habit> reorderHabits(UUID userId, List<UUID> ids) {
+        if (ids == null || ids.isEmpty() || new HashSet<>(ids).size() != ids.size()) throw ApiException.badRequest("validation", "Invalid order");
+        if (ids.size() > 500) throw ApiException.badRequest("validation", "Invalid order");
+        List<Object> args = new ArrayList<>(List.of(userId)); args.addAll(ids);
+        Integer mine = jdbc.queryForObject("select count(*) from routine_habits where user_id = ? and id in (" + String.join(",", Collections.nCopies(ids.size(), "?")) + ")", Integer.class, args.toArray());
+        if (mine == null || mine != ids.size()) throw ApiException.notFound("not_found", "Habit not found");
+        for (int i = 0; i < ids.size(); i++) jdbc.update("update routine_habits set position = ? where id = ?", i + 1, ids.get(i));
+        return habits(userId);
     }
 
     @Transactional
@@ -352,7 +376,7 @@ public class RoutineService {
             week.add(new DayCell(d.toString(), sched, done, skipped, excused.contains(d), d.equals(today)));
         }
         return new Overview(today.toString(), monday.toString(), list, week, tasks(userId, true, now),
-            new Wildcards(wildcardLimit(userId), wildcardsUsed(userId, YearMonth.from(today))), excused.contains(today));
+            new Wildcards(wildcardLimit(userId), wildcardsUsed(userId, YearMonth.from(today))), excused.contains(today), shiftNow(userId, now));
     }
 
     /** Pays the weekly bonus for last week once, when every habit that applied was covered (done, skipped or excused). */

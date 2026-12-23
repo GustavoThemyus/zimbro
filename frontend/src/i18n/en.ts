@@ -149,7 +149,7 @@ const en: typeof ptBR = {
       add_one: 'Add {{count}} habit', add_other: 'Add {{count}} habits', none: 'Untick all', all: 'Tick all', photos: 'With cover photos',
       wake: 'Wake up early', water: 'Drink 2 L of water', train: 'Train', read: 'Read 10 minutes', pray: 'Pray or meditate', study: 'Study', plan: 'Plan the day', sleep: 'Sleep before 11 pm',
     },
-    newHabit: 'New habit', editHabit: 'Edit habit', habitName: 'Habit name', frequency: 'Frequency', days: 'Days of the week', timesPerWeek: 'Times per week',
+    newHabit: 'New habit', editHabit: 'Edit habit', edit: 'Edit', habitName: 'Habit name', frequency: 'Frequency', days: 'Days of the week', timesPerWeek: 'Times per week',
     freq: { DAILY: 'Every day', WEEKDAYS: 'Chosen weekdays', TIMES_PER_WEEK: 'A few times a week' },
     weekday: { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' },
     nameRequired: 'Give it a name.', pickDay: 'Pick at least one day.', deleteHabitConfirm: 'Delete this habit and its history?', deleteTaskConfirm: 'Delete this task?',

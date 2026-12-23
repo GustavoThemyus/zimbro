@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ArrowsDownUp, Clock, Fire, ListBullets, Moon, Plus, Prohibit, ShieldCheck, SquaresFour, Sun, SunHorizon, type Icon } from '@phosphor-icons/react'
+import { ArrowsDownUp, Clock, Fire, ListBullets, Moon, PencilSimpleLine, Plus, Prohibit, ShieldCheck, SquaresFour, Sun, SunHorizon, type Icon } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { TwoCol } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
@@ -210,7 +210,7 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
         {cover ? <img className="habit-card-img" src={readyPictureUrl(cover.key)} alt="" loading="lazy" decoding="async" /> : pictureByKey(h.habit.image) ? <img className="habit-thumb" src={readyPictureUrl(h.habit.image!)} alt="" loading="lazy" decoding="async" /> : <IconRing icon={I} size={40} color={h.habit.color} />}
         <styled.button type="button" onClick={() => setEditing(h.habit)} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" minW="0" p="0" minH="44px"
           display="flex" flexDirection="column" justifyContent="center">
-          <styled.p className="habit-card-name" fontSize={cover ? '17px' : '15px'} fontWeight={cover ? '600' : undefined} textDecoration={done ? 'line-through' : 'none'} color={done || skipped ? 'muted' : 'inherit'} style={onPhoto} truncate>{h.habit.name}</styled.p>
+          <styled.p className="habit-card-name" fontSize={cover ? '17px' : '15px'} fontWeight={cover ? '600' : undefined} textDecoration={done ? 'line-through' : 'none'} color={done || skipped ? 'muted' : 'inherit'} style={onPhoto} lineClamp="2" overflowWrap="anywhere">{h.habit.name}</styled.p>
           {(
             <styled.span className="habit-card-meta" mt="0.5" display="inline-flex" alignItems="center" gap="2" fontSize="12px" color="muted" fontVariantNumeric="tabular-nums" style={onPhoto}>
               {h.streak > 0 && <styled.span display="inline-flex" alignItems="center" gap="1"><Fire size={16} weight="fill" aria-hidden style={{ color: 'var(--warning)' }} />{h.streak}</styled.span>}
@@ -219,6 +219,10 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
               {!skipped && h.habit.challenge && <FormedMark total={h.doneTotal} />}
             </styled.span>
           )}
+        </styled.button>
+        <styled.button type="button" aria-label={`${t('routine.editHabit')}: ${h.habit.name}`} title={t('routine.editHabit')} onClick={() => setEditing(h.habit)}
+          className="icon-ghost" w="44px" h="44px" borderRadius="pill" borderWidth="0" bg="transparent" cursor="pointer" display="grid" placeItems="center" flexShrink="0">
+          <PencilSimpleLine size={20} weight="light" aria-hidden />
         </styled.button>
         {!done && (
           <styled.button type="button" aria-label={skipped ? t('routine.undo') : t('routine.useWildcard')} title={skipped ? t('routine.undo') : t('routine.useWildcard')}

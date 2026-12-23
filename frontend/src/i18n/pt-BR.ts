@@ -147,7 +147,7 @@ const ptBR = {
       add_one: 'Adicionar {{count}} hábito', add_other: 'Adicionar {{count}} hábitos', none: 'Desmarcar todos', all: 'Marcar todos', photos: 'Com fotos de capa',
       wake: 'Acordar cedo', water: 'Beber 2 L de água', train: 'Treinar', read: 'Ler 10 minutos', pray: 'Orar ou meditar', study: 'Estudar', plan: 'Planejar o dia', sleep: 'Dormir antes das 23h',
     },
-    newHabit: 'Novo hábito', editHabit: 'Editar hábito', habitName: 'Nome do hábito', frequency: 'Frequência', days: 'Dias da semana', timesPerWeek: 'Vezes por semana',
+    newHabit: 'Novo hábito', editHabit: 'Editar hábito', edit: 'Editar', habitName: 'Nome do hábito', frequency: 'Frequência', days: 'Dias da semana', timesPerWeek: 'Vezes por semana',
     freq: { DAILY: 'Todo dia', WEEKDAYS: 'Dias da semana escolhidos', TIMES_PER_WEEK: 'Algumas vezes por semana' },
     weekday: { mon: 'Seg', tue: 'Ter', wed: 'Qua', thu: 'Qui', fri: 'Sex', sat: 'Sáb', sun: 'Dom' },
     nameRequired: 'Dê um nome.', pickDay: 'Escolha pelo menos um dia.', deleteHabitConfirm: 'Excluir este hábito e o histórico dele?', deleteTaskConfirm: 'Excluir esta tarefa?',

@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { ApiError, api } from '../../lib/api'
-import type { FinReward, RoutineTask, TaskPriority } from '../../lib/types'
+import type { FinReward, RoutineOverview, RoutineTask, TaskPriority } from '../../lib/types'
 import { Badge, Button, ButtonRow, Card, Eyebrow, Field, Input, Muted, NativeSelect, Sheet, CheckBall } from '../../components/ui'
 import { useOverview, useRefresh } from './common'
 
@@ -49,15 +50,22 @@ export function TasksTab({ onReward }: { onReward: (r: FinReward) => void }) {
   const { t, i18n } = useTranslation()
   const { data } = useOverview()
   const refresh = useRefresh()
+  const qc = useQueryClient()
   const [editing, setEditing] = useState<RoutineTask | 'new' | null>(null)
   if (!data) return <Muted>{t('common.loading')}</Muted>
   const open = data.tasks.filter((x) => !x.doneOn), done = data.tasks.filter((x) => x.doneOn)
   const fmt = (d: string) => new Intl.DateTimeFormat(i18n.language, { day: '2-digit', month: 'short' }).format(new Date(`${d}T12:00:00`))
 
   const toggle = async (x: RoutineTask) => {
-    if (x.doneOn) await api(`/api/routine/tasks/${x.id}/reopen`, { method: 'POST' })
-    else { const r = await api<{ reward: FinReward }>(`/api/routine/tasks/${x.id}/complete`, { method: 'POST' }); onReward(r.reward) }
-    await refresh()
+    const key = ['routine', 'overview']
+    const before = qc.getQueryData<RoutineOverview>(key)
+    const today = data.today
+    if (before) qc.setQueryData(key, { ...before, tasks: before.tasks.map((y) => (y.id === x.id ? { ...y, doneOn: x.doneOn ? null : today } : y)) })
+    try {
+      if (x.doneOn) await api(`/api/routine/tasks/${x.id}/reopen`, { method: 'POST' })
+      else { const r = await api<{ reward: FinReward }>(`/api/routine/tasks/${x.id}/complete`, { method: 'POST' }); onReward(r.reward) }
+      void refresh()
+    } catch { if (before) qc.setQueryData(key, before) }
   }
   const row = (x: RoutineTask) => (
     <styled.div key={x.id} display="flex" alignItems="center" gap="3" py="2">

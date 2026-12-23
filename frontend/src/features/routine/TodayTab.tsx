@@ -1,10 +1,11 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Fire, Plus, Prohibit, ShieldCheck } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { ApiError, api } from '../../lib/api'
 import { CATEGORY_COLORS } from '../finance/common'
-import type { FinReward, Habit, HabitFrequency, HabitToday, RoutineCheck } from '../../lib/types'
+import type { FinReward, Habit, HabitFrequency, HabitToday, RoutineCheck, RoutineOverview } from '../../lib/types'
 import { Badge, Button, ButtonRow, Card, Chip, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Sheet, CheckBall } from '../../components/ui'
 import { AiInsightCard } from '../ai/ai'
 import { AiSuggest } from '../ai/Suggest'
@@ -88,21 +89,46 @@ export function TodayTab({ onReward }: { onReward: (r: FinReward, text?: string)
   const { t } = useTranslation()
   const { data } = useOverview()
   const refresh = useRefresh()
+  const qc = useQueryClient()
   const [editing, setEditing] = useState<Habit | 'new' | null>(null)
   const [error, setError] = useState<string | null>(null)
   if (!data) return <Muted>{t('common.loading')}</Muted>
 
-  const check = async (h: HabitToday, status: 'DONE' | 'SKIP' | 'NONE') => {
+  const key = ['routine', 'overview']
+  /** Optimistic: the screen changes at once, the server confirms (or we roll back) afterwards. */
+  const mutate = async (patch: (o: RoutineOverview) => RoutineOverview, call: () => Promise<unknown>, conflict = false) => {
     setError(null)
+    const before = qc.getQueryData<RoutineOverview>(key)
+    if (before) qc.setQueryData(key, patch(before))
     try {
-      const r = await api<RoutineCheck>(`/api/routine/habits/${h.habit.id}/check`, { method: 'POST', json: { day: data.today, status } })
-      await refresh(); onReward(r.reward)
-    } catch (e) { setError(e instanceof ApiError && e.status === 409 ? t('routine.noWildcards') : e instanceof ApiError ? e.message : t('auth.errors.network')) }
+      const r = await call()
+      void refresh()
+      return r
+    } catch (e) {
+      if (before) qc.setQueryData(key, before)
+      setError(e instanceof ApiError && e.status === 409 && conflict ? t('routine.noWildcards') : e instanceof ApiError ? e.message : t('auth.errors.network'))
+      return null
+    }
+  }
+  const check = async (h: HabitToday, status: 'DONE' | 'SKIP' | 'NONE') => {
+    const wasSkip = h.status === 'SKIP'
+    const r = await mutate(
+      (o) => ({
+        ...o,
+        habits: o.habits.map((x) => (x.habit.id === h.habit.id ? { ...x, status: status === 'NONE' ? null : status } : x)),
+        wildcards: { ...o.wildcards, used: o.wildcards.used + (status === 'SKIP' ? 1 : 0) - (wasSkip && status !== 'SKIP' ? 1 : 0) },
+      }),
+      () => api<RoutineCheck>(`/api/routine/habits/${h.habit.id}/check`, { method: 'POST', json: { day: data.today, status } }),
+      true,
+    )
+    if (r) onReward((r as RoutineCheck).reward)
   }
   const excuse = async () => {
-    setError(null)
-    try { await api('/api/routine/excuse', { method: 'POST', json: { day: data.today, on: !data.excusedToday } }); await refresh() }
-    catch (e) { setError(e instanceof ApiError && e.status === 409 ? t('routine.noWildcards') : t('auth.errors.network')) }
+    await mutate(
+      (o) => ({ ...o, excusedToday: !o.excusedToday }),
+      () => api('/api/routine/excuse', { method: 'POST', json: { day: data.today, on: !data.excusedToday } }),
+      true,
+    )
   }
 
   const due = data.habits.filter((h) => h.scheduledToday || h.habit.frequency === 'TIMES_PER_WEEK')

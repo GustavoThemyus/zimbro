@@ -19,9 +19,10 @@ import org.springframework.web.bind.annotation.*;
 public class SettingsController {
     private final UserSettingsRepository settings;
     private final UserRepository users;
+    private final app.zimbro.shop.ShopService shop;
 
-    public SettingsController(UserSettingsRepository settings, UserRepository users) {
-        this.settings = settings; this.users = users;
+    public SettingsController(UserSettingsRepository settings, UserRepository users, app.zimbro.shop.ShopService shop) {
+        this.settings = settings; this.users = users; this.shop = shop;
     }
 
     public record SettingsDto(String theme, String language, String timezone, String dayStartTime, String closingTime,
@@ -55,7 +56,10 @@ public class SettingsController {
         SettingsValidator.theme(in.theme());
         SettingsValidator.language(in.language());
         SettingsValidator.timezone(in.timezone());
-        SettingsValidator.accent(in.accent());
+        // the four base accents are free; the extra ones must have been bought in the shop
+        var extra = app.zimbro.shop.ShopItem.byAccent(in.accent());
+        if (extra == null) SettingsValidator.accent(in.accent());
+        else if (!shop.owns(CurrentUser.id(jwt), extra)) throw ApiException.badRequest("validation", "Accent not owned");
         SettingsValidator.appIcon(in.appIcon());
         String csv = SettingsValidator.visibleCurrencies(in.visibleCurrencies(), in.primaryCurrency());
         LocalTime dayStart = time(in.dayStartTime());

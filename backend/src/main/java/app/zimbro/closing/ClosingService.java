@@ -26,9 +26,11 @@ public class ClosingService {
     private final RoutineService routine;
     private final TrainingService training;
 
-    public ClosingService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, RoutineService routine, TrainingService training) {
-        this.jdbc = jdbc; this.settings = settings; this.gamification = gamification; this.routine = routine; this.training = training;
+    public ClosingService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, RoutineService routine, TrainingService training,
+                          app.zimbro.achievements.AchievementService achievements) {
+        this.jdbc = jdbc; this.settings = settings; this.gamification = gamification; this.routine = routine; this.training = training; this.achievements = achievements;
     }
+    private final app.zimbro.achievements.AchievementService achievements;
 
     /* ---------------- DTOs ---------------- */
     /** Full definition, for the editor. The rule is the user's own, so showing it there is fine. */
@@ -231,6 +233,7 @@ public class ClosingService {
             tokens = r.tokens(); xp = r.xp();
         }
         jdbc.update("insert into daily_closings (user_id, day, topic, tokens, xp) values (?,?,?,?,?)", userId, java.sql.Date.valueOf(day), topicName, tokens, xp);
+        achievements.invalidate(userId); // the next summary re-checks right away
         return new Result(tokens, xp, positives > 0);
     }
 

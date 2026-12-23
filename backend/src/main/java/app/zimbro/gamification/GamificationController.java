@@ -1,5 +1,6 @@
 package app.zimbro.gamification;
 
+import app.zimbro.achievements.AchievementService;
 import app.zimbro.config.CurrentUser;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
@@ -11,14 +12,19 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/gamification")
 public class GamificationController {
     private final GamificationService service;
+    private final AchievementService achievements;
 
-    public GamificationController(GamificationService service) { this.service = service; }
+    public GamificationController(GamificationService service, AchievementService achievements) { this.service = service; this.achievements = achievements; }
+
+
 
     public record RulesIn(@Min(0) int graceDays, @Min(0) int penaltyBase, @Min(0) int penaltyDailyCap, @Min(0) int tokenFloor) {}
 
     @GetMapping
     public GamificationService.Summary summary(@AuthenticationPrincipal Jwt jwt) {
-        return service.summary(CurrentUser.id(jwt));
+        var id = CurrentUser.id(jwt);
+        achievements.evaluateThrottled(id);
+        return service.summary(id).withNew(achievements.unseen(id));
     }
 
     public record CelebratedIn(@Min(1) int level) {}

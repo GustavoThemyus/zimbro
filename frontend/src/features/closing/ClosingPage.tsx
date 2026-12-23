@@ -17,7 +17,7 @@ function AnswerInput({ q, value, onChange }: { q: QuestionView; value: string; o
       return <ChoiceGroup label={q.prompt} value={value} onChange={onChange}
         options={[{ value: 'yes', label: t('closing.yes') }, { value: 'no', label: t('closing.no') }]} />
     case 'SCALE':
-      return <ChoiceGroup ball={false} label={q.prompt} value={value} onChange={onChange}
+      return <ChoiceGroup mark={false} label={q.prompt} value={value} onChange={onChange}
         options={[1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: String(n) }))} />
     case 'CHOICE':
       return <ChoiceGroup label={q.prompt} value={value} onChange={onChange} options={q.choices.map((c) => ({ value: c, label: c }))} />

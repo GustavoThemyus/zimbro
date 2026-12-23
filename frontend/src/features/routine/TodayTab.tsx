@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Fire, Leaf, Plus, Prohibit, ShieldCheck } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { TwoCol } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ListSkeleton } from '../../components/skeletons'
 import { ApiError, api } from '../../lib/api'
@@ -180,7 +181,8 @@ export function TodayTab({ onReward }: { onReward: (r: FinReward, text?: string)
   }
 
   return (
-    <styled.div display="flex" flexDirection="column" gap="3">
+    <>
+    <TwoCol main={
       <Card>
         <styled.div display="flex" alignItems="center" justifyContent="space-between" mb="3">
           <Eyebrow>{t('routine.today')}</Eyebrow>
@@ -190,6 +192,7 @@ export function TodayTab({ onReward }: { onReward: (r: FinReward, text?: string)
         {data.habits.length === 0 ? <styled.div mt="3"><EmptyState icon={Leaf}>{t('routine.habitsEmpty')}</EmptyState></styled.div> : <styled.div mt="2">{due.map(row)}</styled.div>}
         {error && <Muted role="alert" color="negative">{error}</Muted>}
       </Card>
+    } aside={<>
       {rest.length > 0 && (
         <Card>
           <Eyebrow mb="2">{t('routine.notToday')}</Eyebrow>
@@ -210,9 +213,10 @@ export function TodayTab({ onReward }: { onReward: (r: FinReward, text?: string)
       <Button variant="solid" icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('routine.newHabit')}</Button>
       <AiInsightCard module="ROUTINE" />
       <AiSuggest module="ROUTINE" onSaved={() => void refresh()} />
+    </>} />
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('routine.newHabit') : t('routine.editHabit')}>
         {editing !== null && <HabitForm habit={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />}
       </Sheet>
-    </styled.div>
+    </>
   )
 }

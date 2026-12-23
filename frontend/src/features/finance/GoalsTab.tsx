@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Flag, PiggyBank, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { CardGrid } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
@@ -77,24 +78,26 @@ export function GoalsTab({ primary, onReward }: { primary: string; onReward: (r:
   return (
     <styled.div display="flex" flexDirection="column" gap="3">
       {(data ?? []).length === 0 && <EmptyState icon={Flag}>{t('finance.goalsEmpty')}</EmptyState>}
-      {(data ?? []).map((g) => (
-        <Card key={g.id}>
-          <styled.div display="flex" alignItems="center" gap="3" mb="3">
-            <IconRing icon={PiggyBank} size={40} />
-            <styled.button type="button" onClick={() => setEditing(g)} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" p="0">
-              <styled.p fontSize="15px">{g.name}</styled.p>
-              <Muted fontSize="12px">{g.deadline ?? ''}</Muted>
-            </styled.button>
-            {g.completedOn && <Badge tone="positive">{t('finance.reached')}</Badge>}
-          </styled.div>
-          <ProgressBar label={g.name} value={Math.min(100, (g.saved / g.target) * 100)} />
-          <styled.div mt="2" display="flex" justifyContent="space-between" alignItems="center" gap="3">
-            <Muted fontSize="13px">{mask(hidden, `${formatMoney(g.saved, g.currency, loc)} ${t('finance.of')} ${formatMoney(g.target, g.currency, loc)}`)}</Muted>
-            <Button size="sm" variant="outline" icon={<PiggyBank size={20} weight="light" aria-hidden />} onClick={() => { setSaving(g); setAmount(''); setError(null) }}>{t('finance.contribute')}</Button>
-          </styled.div>
-        </Card>
-      ))}
-      <Button variant="solid" icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newGoal')}</Button>
+      <CardGrid>
+        {(data ?? []).map((g) => (
+          <Card key={g.id}>
+            <styled.div display="flex" alignItems="center" gap="3" mb="3">
+              <IconRing icon={PiggyBank} size={40} />
+              <styled.button type="button" onClick={() => setEditing(g)} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" p="0">
+                <styled.p fontSize="15px">{g.name}</styled.p>
+                <Muted fontSize="12px">{g.deadline ?? ''}</Muted>
+              </styled.button>
+              {g.completedOn && <Badge tone="positive">{t('finance.reached')}</Badge>}
+            </styled.div>
+            <ProgressBar label={g.name} value={Math.min(100, (g.saved / g.target) * 100)} />
+            <styled.div mt="2" display="flex" justifyContent="space-between" alignItems="center" gap="3">
+              <Muted fontSize="13px">{mask(hidden, `${formatMoney(g.saved, g.currency, loc)} ${t('finance.of')} ${formatMoney(g.target, g.currency, loc)}`)}</Muted>
+              <Button size="sm" variant="outline" icon={<PiggyBank size={20} weight="light" aria-hidden />} onClick={() => { setSaving(g); setAmount(''); setError(null) }}>{t('finance.contribute')}</Button>
+            </styled.div>
+          </Card>
+        ))}
+      </CardGrid>
+      <Button variant="solid" alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }} icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newGoal')}</Button>
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('finance.newGoal') : t('finance.editGoal')}>
         {editing !== null && <GoalForm goal={editing === 'new' ? null : editing} primary={primary} onDone={() => setEditing(null)} />}
       </Sheet>

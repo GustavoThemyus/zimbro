@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { CheckSquareOffset, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { TwoCol } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ListSkeleton } from '../../components/skeletons'
 import { ApiError, api } from '../../lib/api'
@@ -89,16 +90,19 @@ export function TasksTab({ onReward }: { onReward: (r: FinReward) => void }) {
     </styled.div>
   )
   return (
-    <styled.div display="flex" flexDirection="column" gap="3">
+    <>
+    <TwoCol main={
       <Card>
         <Eyebrow mb="2">{t('routine.tasksOpen')}</Eyebrow>
         {open.length === 0 ? <EmptyState icon={CheckSquareOffset}>{t('routine.tasksEmpty')}</EmptyState> : open.map(row)}
       </Card>
-      {done.length > 0 && <Card><Eyebrow mb="2">{t('routine.tasksDone')}</Eyebrow>{done.map(row)}</Card>}
+    } aside={<>
       <Button variant="solid" icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('routine.newTask')}</Button>
+      {done.length > 0 && <Card><Eyebrow mb="2">{t('routine.tasksDone')}</Eyebrow>{done.map(row)}</Card>}
+    </>} />
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('routine.newTask') : t('routine.editTask')}>
         {editing !== null && <TaskForm task={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />}
       </Sheet>
-    </styled.div>
+    </>
   )
 }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowDownLeft, ArrowUpRight, CaretLeft, ChartDonut, Eye, EyeSlash, Fire, PencilSimple, Plus, Tag, Target } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { TwoCol } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
 import { BalanceSkeleton } from '../../components/skeletons'
 import { ApiError, api } from '../../lib/api'
@@ -125,7 +126,8 @@ export function SummaryTab() {
   const loc = i18n.language
   const money = (v: number, c = data.primaryCurrency) => mask(hidden, formatMoney(v, c, loc))
   return (
-    <styled.div display="flex" flexDirection="column" gap="4">
+    <>
+    <TwoCol main={<>
       <Card hero>
         <styled.div display="flex" justifyContent="space-between" alignItems="center" gap="3">
           <styled.p fontSize="13px" color="muted">{t('finance.totalBalance')}</styled.p>
@@ -150,8 +152,6 @@ export function SummaryTab() {
         {data.ratesMissing && <Muted mt="4" fontSize="13px">{t('finance.ratesMissing')}</Muted>}
       </Card>
 
-      <AiInsightCard module="FINANCE" />
-
       <Card>
         <Eyebrow dash mb="4">{t('finance.spendingByCategory')}</Eyebrow>
         {data.spending.length === 0 ? <EmptyState icon={ChartDonut}>{t('finance.spendingEmpty')}</EmptyState> : (
@@ -159,7 +159,8 @@ export function SummaryTab() {
             total={hidden ? '••••' : formatMoney(data.monthExpense, data.primaryCurrency, loc)} format={(v) => (hidden ? '••••' : formatMoney(v, data.primaryCurrency, loc))} />
         )}
       </Card>
-
+    </>} aside={<>
+      <AiInsightCard module="FINANCE" />
       <Card>
         <styled.div display="flex" alignItems="center" justifyContent="space-between" mb="4">
           <Eyebrow dash>{t('finance.budgets')}</Eyebrow>
@@ -189,7 +190,8 @@ export function SummaryTab() {
           </styled.div>
         )}
       </Card>
+    </>} />
       <CategoriesSheet open={catOpen} onClose={() => setCatOpen(false)} primary={data.primaryCurrency} />
-    </styled.div>
+    </>
   )
 }

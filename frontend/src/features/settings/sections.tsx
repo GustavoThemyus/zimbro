@@ -25,8 +25,7 @@ export function AppearanceSection() {
       <Field group label={t('settings.accent')}>
         <styled.div role="radiogroup" aria-label={t('settings.accent')} display="flex" flexWrap="wrap" gap="2">
           {ACCENTS.map((a) => (
-            <Chip key={a.value} ball role="radio" aria-checked={s.accent === a.value} active={s.accent === a.value} onClick={() => void saveSettings({ accent: a.value })}>
-              <span style={{ width: 12, height: 12, borderRadius: 2, background: a.dark, display: 'inline-block' }} />
+            <Chip key={a.value} mark="radio" dotColor={a.dark} role="radio" aria-checked={s.accent === a.value} active={s.accent === a.value} onClick={() => void saveSettings({ accent: a.value })}>
               {t(`settings.accentNames.${a.value}`)}
             </Chip>
           ))}

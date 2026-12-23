@@ -23,7 +23,7 @@ export function RoutinePage() {
   const onReward = (r: FinReward) => { if (r.tokens > 0 || r.xp > 0) setNote(t('finance.rewardLine', { tokens: r.tokens, xp: r.xp })) }
 
   return (
-    <styled.div display="flex" flexDirection="column" gap="4" maxW="720px">
+    <styled.div display="flex" flexDirection="column" gap="4" w="full">
       <ModuleHeader icon={ListChecks} name={t('modules.routine.name')} tagline={t('modules.routine.tagline')} color="var(--mod-routine)" level={level} />
       <Segmented<Tab> label={t('modules.routine.name')} value={tab} onChange={setTab}
         options={[{ value: 'today', label: t('routine.tabs.today') }, { value: 'tasks', label: t('routine.tabs.tasks') }, { value: 'week', label: t('routine.tabs.week') }]} />

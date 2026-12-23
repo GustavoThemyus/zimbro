@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ClockCounterClockwise, Fire, Minus, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { TwoCol } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ListSkeleton, WeekSkeleton } from '../../components/skeletons'
 import { api } from '../../lib/api'
@@ -38,8 +39,7 @@ export function ProgressTab() {
   const label = (x: TrSession) => x.kind === 'BJJ' ? `${t('training.kinds.BJJ')}${x.bjjType ? ` · ${t(`training.bjj.${x.bjjType}`)}` : ''}` : x.kind === 'STRENGTH' ? (x.name || t('training.kinds.STRENGTH')) : (x.name || t('training.kinds.OTHER'))
 
   return (
-    <styled.div display="flex" flexDirection="column" gap="3">
-      <AiInsightCard module="TRAINING" />
+    <TwoCol main={<>
       <Card>
         <styled.div display="flex" alignItems="center" justifyContent="space-between" mb="4">
           <Eyebrow>{t('training.thisWeek')}</Eyebrow>
@@ -71,6 +71,20 @@ export function ProgressTab() {
         </styled.div>
       </Card>
       <Card>
+        <Eyebrow mb="2">{t('training.recent')}</Eyebrow>
+        {data.recent.length === 0 ? <EmptyState icon={ClockCounterClockwise}>{t('training.recentEmpty')}</EmptyState> : data.recent.map((x) => (
+          <styled.div key={x.id} display="flex" alignItems="center" gap="3" py="2">
+            <styled.div flex="1" minW="0">
+              <styled.p fontSize="15px" truncate>{label(x)}</styled.p>
+              <Muted fontSize="12px">{fmt(x.day)}{x.durationMin ? ` · ${x.durationMin} min` : ''}{x.sets.length ? ` · ${x.sets.length} ${t('training.setsWord')}` : ''}{x.source === 'CLOSING' ? ` · ${t('training.fromClosing')}` : ''}</Muted>
+            </styled.div>
+            <styled.button type="button" aria-label={t('finance.delete')} onClick={() => remove(x)} bg="transparent" borderWidth="0" cursor="pointer" color="muted"><Trash size={20} weight="light" aria-hidden /></styled.button>
+          </styled.div>
+        ))}
+      </Card>
+    </>} aside={<>
+      <AiInsightCard module="TRAINING" />
+      <Card>
         <Eyebrow mb="3">{t('training.belt')}</Eyebrow>
         <styled.div display="flex" alignItems="center" gap="3" mb="3">
           <styled.div aria-hidden w="72px" h="14px" borderRadius="6px" style={{ background: BELT_COLORS[s.belt], boxShadow: 'inset -22px 0 0 #1a1a1a' }} />
@@ -98,18 +112,6 @@ export function ProgressTab() {
           </>
         )}
       </Card>
-      <Card>
-        <Eyebrow mb="2">{t('training.recent')}</Eyebrow>
-        {data.recent.length === 0 ? <EmptyState icon={ClockCounterClockwise}>{t('training.recentEmpty')}</EmptyState> : data.recent.map((x) => (
-          <styled.div key={x.id} display="flex" alignItems="center" gap="3" py="2">
-            <styled.div flex="1" minW="0">
-              <styled.p fontSize="15px" truncate>{label(x)}</styled.p>
-              <Muted fontSize="12px">{fmt(x.day)}{x.durationMin ? ` · ${x.durationMin} min` : ''}{x.sets.length ? ` · ${x.sets.length} ${t('training.setsWord')}` : ''}{x.source === 'CLOSING' ? ` · ${t('training.fromClosing')}` : ''}</Muted>
-            </styled.div>
-            <styled.button type="button" aria-label={t('finance.delete')} onClick={() => remove(x)} bg="transparent" borderWidth="0" cursor="pointer" color="muted"><Trash size={20} weight="light" aria-hidden /></styled.button>
-          </styled.div>
-        ))}
-      </Card>
-    </styled.div>
+    </>} />
   )
 }

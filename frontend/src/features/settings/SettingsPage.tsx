@@ -118,7 +118,7 @@ export function SettingsPage() {
   const current = sections.find((x) => x.id === section)
   if (!current) return <Navigate to="/mais" replace />
   return (
-    <styled.div display="flex" flexDirection="column" gap="4" maxW="720px">
+    <styled.div display="flex" flexDirection="column" gap="4" w="full" maxW="720px" mx={{ lg: 'auto' }}>
       <Link to="/mais" style={{ textDecoration: 'none', width: 'fit-content' }}>
         <Button variant="outline" borderRadius="pill" icon={<CaretLeft size={20} weight="light" aria-hidden />}>{t('nav.more')}</Button>
       </Link>

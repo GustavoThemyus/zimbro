@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowsClockwise, CaretLeft, CaretRight, Plus, Receipt, Repeat, Trash, UploadSimple } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { TwoCol } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
@@ -244,7 +245,8 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
     )
   }
   return (
-    <styled.div display="flex" flexDirection="column" gap="3">
+    <>
+    <TwoCol asideFirst main={<>
       <styled.div display="flex" alignItems="center" justifyContent="space-between">
         <styled.button type="button" aria-label={t('finance.prevMonth')} onClick={() => setMonth(shiftMonth(m, -1))} bg="transparent" borderWidth="0" cursor="pointer" color="muted" p="3"><CaretLeft size={20} weight="light" aria-hidden /></styled.button>
         <styled.span fontSize="sm">{label}</styled.span>
@@ -254,12 +256,6 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
         <option value="">{t('finance.allAccounts')}</option>
         {accs.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
       </NativeSelect>
-      <ExpenseText onDraft={(d) => { setDraft(d); setEditing('new') }} />
-      <Button variant="solid" icon={<Plus size={20} weight="regular" aria-hidden />} onClick={() => { setDraft(null); setEditing('new') }}>{t('finance.addEntry')}</Button>
-      <ButtonRow>
-        <Button variant="solid" icon={<UploadSimple size={20} weight="bold" aria-hidden />} onClick={() => setImpOpen(true)}>{t('finance.import')}</Button>
-        <Button variant="outline" icon={<ArrowsClockwise size={20} weight="light" aria-hidden />} onClick={() => setRecOpen(true)}>{t('finance.recurrences')}</Button>
-      </ButtonRow>
       <Card p="2">
         {(tx.data ?? []).length === 0 && <EmptyState icon={Receipt}>{t('finance.entriesEmpty')}</EmptyState>}
         {(tx.data ?? []).map((x) => {
@@ -277,11 +273,19 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
           )
         })}
       </Card>
+    </>} aside={<>
+      <ExpenseText onDraft={(d) => { setDraft(d); setEditing('new') }} />
+      <Button variant="solid" icon={<Plus size={20} weight="regular" aria-hidden />} onClick={() => { setDraft(null); setEditing('new') }}>{t('finance.addEntry')}</Button>
+      <ButtonRow>
+        <Button variant="outline" icon={<UploadSimple size={20} weight="light" aria-hidden />} onClick={() => setImpOpen(true)}>{t('finance.import')}</Button>
+        <Button variant="outline" icon={<ArrowsClockwise size={20} weight="light" aria-hidden />} onClick={() => setRecOpen(true)}>{t('finance.recurrences')}</Button>
+      </ButtonRow>
+    </>} />
       <Sheet open={editing !== null} onClose={() => { setEditing(null); setDraft(null) }} title={editing === 'new' ? t('finance.addEntry') : t('finance.editEntry')}>
         {editing !== null && <TxForm tx={editing === 'new' ? null : editing} draft={editing === 'new' ? draft : null} accounts={accs} categories={cats} onDone={() => { setEditing(null); setDraft(null) }} onReward={onReward} />}
       </Sheet>
       <RecurrenceSheet open={recOpen} onClose={() => setRecOpen(false)} accounts={accs} categories={cats} />
       <ImportSheet open={impOpen} onClose={() => setImpOpen(false)} accounts={accs} categories={cats} />
-    </styled.div>
+    </>
   )
 }

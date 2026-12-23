@@ -124,8 +124,9 @@ export function Shell() {
       </styled.aside>
 
       <styled.main className="app-main" transition="margin-left .2s cubic-bezier(0.4,0,0.2,1)" ml={{ base: '0', md: collapsed ? '84px' : '240px' }} px={{ base: '4', md: '8' }} pt={{ base: 'calc(16px + env(safe-area-inset-top))', md: '8' }}
-        pb={{ base: 'calc(120px + env(safe-area-inset-bottom))', md: '10' }} maxW="1200px">
-        <Outlet />
+        pb={{ base: 'calc(120px + env(safe-area-inset-bottom))', md: '10' }}>
+        {/* content is centred in the space right of the sidebar, so wide screens get even margins, not one empty strip */}
+        <styled.div maxW="1200px" mx="auto" w="full"><Outlet /></styled.div>
       </styled.main>
       <ProgressionHost />
 

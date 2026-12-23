@@ -3,7 +3,7 @@ import { Dialog } from '@ark-ui/react/dialog'
 import { Portal } from '@ark-ui/react/portal'
 import { Select as ArkSelect, createListCollection } from '@ark-ui/react/select'
 import { CaretDown, Check, Eye, EyeSlash } from '@phosphor-icons/react'
-import { useEffect, useState, type ComponentProps, type ReactNode } from 'react'
+import { useEffect, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { css, cx } from 'styled-system/css'
 import { styled } from 'styled-system/jsx'
 import { button, dialog, input, select as selectRecipe } from 'styled-system/recipes'
@@ -203,13 +203,16 @@ export function IconRing({ icon: Icon, size = 40, color }: { icon: React.Element
   )
 }
 
-export function Chip({ children, active, ball, ...rest }: { active?: boolean; ball?: boolean } & ComponentProps<typeof styled.button>) {
+export function Chip({ children, active, ball, mark, dotColor, ...rest }: { active?: boolean; ball?: boolean; mark?: 'check' | 'radio' | false; dotColor?: string } & ComponentProps<typeof styled.button>) {
+  // check = turning something on / adding to a set (green ✓); radio = picking one of several (accent dot)
+  const m = mark ?? (ball ? 'check' : false)
   return (
-    <styled.button type="button" className={cx('edge-chip', active && !ball && 'chip-on')} borderRadius="chip" borderWidth="0" px="3" minH="44px" minW="44px" fontSize="13px" cursor="pointer"
+    <styled.button type="button" className={cx('edge-chip', active && !m && 'chip-on')} borderRadius="chip" borderWidth="0" px="3" minH="44px" minW="44px" fontSize="13px" cursor="pointer"
       display="inline-flex" alignItems="center" justifyContent="center" gap="2"
       color={active ? 'gray.default' : 'muted'} bg={active ? 'surface.panel' : 'transparent'}
-      aria-pressed={!!active} {...rest}>
-      {ball && <CheckBall checked={!!active} size={20} />}
+      aria-pressed={rest.role === 'radio' ? undefined : !!active} {...rest}>
+      {m === 'check' && <CheckBall checked={!!active} size={20} />}
+      {m === 'radio' && <RadioDot checked={!!active} size={20} color={dotColor} />}
       {children}
     </styled.button>
   )
@@ -259,6 +262,11 @@ export function CheckBall({ checked, size = 24, ...rest }: { checked: boolean; s
   )
 }
 
+/** One-of-several marker: same ring as CheckBall, filled with the accent (or `color`) and no tick. */
+export function RadioDot({ checked, size = 20, color }: { checked: boolean; size?: 20 | 24; color?: string }) {
+  return <span className="radio-dot" data-checked={checked ? 'true' : 'false'} data-tinted={color ? 'true' : undefined} aria-hidden style={{ width: size, height: size, ...(color ? { '--dot': color } as CSSProperties : {}) }} />
+}
+
 /** On/off row: label on the left, check ball on the right (replaces the sliding switch). */
 export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
@@ -292,13 +300,13 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
   )
 }
 
-export function ChoiceGroup<T extends string>({ value, onChange, options, label, ball = true }: {
-  value: T; onChange: (v: T) => void; options: { value: T; label: string; icon?: ReactNode }[]; label: string; ball?: boolean
+export function ChoiceGroup<T extends string>({ value, onChange, options, label, mark = 'radio' }: {
+  value: T; onChange: (v: T) => void; options: { value: T; label: string; icon?: ReactNode }[]; label: string; mark?: 'radio' | false
 }) {
   return (
     <styled.div role="radiogroup" aria-label={label} display="flex" flexWrap="wrap" gap="2">
       {options.map((o) => (
-        <Chip key={o.value} ball={ball} role="radio" aria-checked={value === o.value} active={value === o.value} onClick={() => onChange(o.value)}>
+        <Chip key={o.value} mark={mark} role="radio" aria-checked={value === o.value} active={value === o.value} onClick={() => onChange(o.value)}>
           {o.icon}{o.label}
         </Chip>
       ))}

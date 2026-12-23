@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plus, Trash } from '@phosphor-icons/react'
+import { ClockCounterClockwise, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { ApiError, api } from '../../lib/api'
-import type { BjjType, SessionKind, TrHistory, TrResult } from '../../lib/types'
-import { Button, Card, ChoiceGroup, Eyebrow, Field, Input, Muted, NativeSelect } from '../../components/ui'
-import { parseNum, shiftDay, todayIso, useExercises, useRefresh, useRoutines } from './common'
+import type { BjjType, SessionKind, TrHistory, TrResult, TrSession } from '../../lib/types'
+import { Button, Card, ChoiceGroup, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, SkeletonRows } from '../../components/ui'
+import { TwoCol } from '../../components/layout/TwoCol'
+import { parseNum, shiftDay, todayIso, useExercises, useOverview, useRefresh, useRoutines } from './common'
 
 interface Row { exercise: string; sets: { reps: string; weight: string }[] }
 
@@ -72,7 +73,7 @@ export function LogTab({ onResult }: { onResult: (r: TrResult) => void }) {
   }
 
   return (
-    <styled.div display="flex" flexDirection="column" gap="3">
+    <TwoCol main={
       <Card>
         <styled.div display="flex" flexDirection="column" gap="4">
           <Field group label={t('training.kind')}>
@@ -126,6 +127,28 @@ export function LogTab({ onResult }: { onResult: (r: TrResult) => void }) {
           <Button variant="solid" onClick={save} disabled={busy}>{t('training.save')}</Button>
         </styled.div>
       </Card>
-    </styled.div>
+    } aside={<RecentSessions />} />
+  )
+}
+
+/** Beside the form on wide screens (below it on phones): what was logged lately, so the space is useful. */
+function RecentSessions() {
+  const { t, i18n } = useTranslation()
+  const { data } = useOverview()
+  const fmt = (d: string) => new Intl.DateTimeFormat(i18n.language, { day: '2-digit', month: 'short' }).format(new Date(`${d}T12:00:00`))
+  const label = (x: TrSession) => x.kind === 'BJJ' ? `${t('training.kinds.BJJ')}${x.bjjType ? ` · ${t(`training.bjj.${x.bjjType}`)}` : ''}` : (x.name || t(`training.kinds.${x.kind}`))
+  const items = (data?.recent ?? []).slice(0, 5)
+  return (
+    <Card>
+      <Eyebrow mb="2">{t('training.recent')}</Eyebrow>
+      {!data ? <SkeletonRows n={3} end="none" /> : items.length === 0 ? <EmptyState icon={ClockCounterClockwise}>{t('training.recentEmpty')}</EmptyState> : items.map((x, i) => (
+        <styled.div key={x.id} display="flex" alignItems="center" gap="3" py="2.5" style={i ? { borderTop: '1px solid var(--colors-hairline)' } : undefined}>
+          <styled.div flex="1" minW="0">
+            <styled.p fontSize="15px" fontWeight="500" truncate>{label(x)}</styled.p>
+            <Muted fontSize="12px">{fmt(x.day)}{x.durationMin ? ` · ${x.durationMin} min` : ''}</Muted>
+          </styled.div>
+        </styled.div>
+      ))}
+    </Card>
   )
 }

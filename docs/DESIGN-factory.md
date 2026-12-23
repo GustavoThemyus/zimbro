@@ -400,3 +400,9 @@ Chosen from the C6 reference: controls (buttons, inputs, selects, action tiles) 
   - conteúdo da aba entra com fade e 4 px;
   - tokens contam do valor anterior ao novo (`useCountUp`).
 - Com `prefers-reduced-motion`, tudo isso para.
+
+## Marcadores de seleção e largura no PC (dez/2026)
+- Bolinha verde com ✓ (`CheckBall`): só para **ativar** algo ou incluir num conjunto (toggles, moedas visíveis, dias do hábito, hábito/tarefa feitos).
+- Ponto na cor de destaque, sem ✓ (`RadioDot`): para **escolher uma entre várias** (`ChoiceGroup`, cor de destaque, perguntas do fechamento). Na cor de destaque, cada opção usa a própria cor.
+- Abas (`Segmented`) não têm marcador.
+- Conteúdo centralizado à direita da barra lateral, até 1200 px. A partir de `lg`, as abas usam `TwoCol` (principal 3/5, apoio 2/5) ou `CardGrid` (2 colunas). No celular, uma coluna; com `asideFirst`, as ações vêm antes da lista.

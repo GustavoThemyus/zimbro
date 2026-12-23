@@ -31,7 +31,7 @@ export function FinancePage() {
   }
 
   return (
-    <styled.div display="flex" flexDirection="column" gap="4" maxW="720px">
+    <styled.div display="flex" flexDirection="column" gap="4" w="full">
       <ModuleHeader icon={Wallet} name={t('modules.finance.name')} tagline={t('modules.finance.tagline')} color="var(--mod-finance)" level={level} />
       <Segmented<Tab> label={t('modules.finance.name')} value={tab} onChange={setTab}
         options={[

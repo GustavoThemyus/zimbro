@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Archive, Bank, Plus } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { CardGrid } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
@@ -71,24 +72,26 @@ export function AccountsTab() {
   return (
     <styled.div display="flex" flexDirection="column" gap="3">
       {(data ?? []).length === 0 && <EmptyState icon={Bank}>{t('finance.accountsEmpty')}</EmptyState>}
-      {(data ?? []).map((a) => (
-        <styled.button key={a.id} type="button" onClick={() => setEditing(a)} textAlign="left" bg="transparent" borderWidth="0" p="0" cursor="pointer" color="inherit" opacity={a.archived ? 0.55 : 1}>
-          <Card>
-            <styled.div display="flex" alignItems="center" gap="3">
-              <CurrencyIcon code={a.currency} size={36} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <styled.p fontSize="15px">{a.name}</styled.p>
-                <Muted fontSize="12px">{t(`finance.kinds.${a.kind}`)} · {a.currency}</Muted>
-              </div>
-              <styled.div textAlign="right">
-                <styled.p fontSize="15px" color={a.balance < 0 ? 'negative' : 'gray.default'}>{mask(hidden, formatMoney(a.balance, a.currency, i18n.language))}</styled.p>
-                {a.archived && <Badge>{t('finance.archived')}</Badge>}
+      <CardGrid>
+        {(data ?? []).map((a) => (
+          <styled.button key={a.id} type="button" onClick={() => setEditing(a)} textAlign="left" bg="transparent" borderWidth="0" p="0" cursor="pointer" color="inherit" opacity={a.archived ? 0.55 : 1}>
+            <Card>
+              <styled.div display="flex" alignItems="center" gap="3">
+                <CurrencyIcon code={a.currency} size={36} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <styled.p fontSize="15px">{a.name}</styled.p>
+                  <Muted fontSize="12px">{t(`finance.kinds.${a.kind}`)} · {a.currency}</Muted>
+                </div>
+                <styled.div textAlign="right">
+                  <styled.p fontSize="15px" color={a.balance < 0 ? 'negative' : 'gray.default'}>{mask(hidden, formatMoney(a.balance, a.currency, i18n.language))}</styled.p>
+                  {a.archived && <Badge>{t('finance.archived')}</Badge>}
+                </styled.div>
               </styled.div>
-            </styled.div>
-          </Card>
-        </styled.button>
-      ))}
-      <Button variant="solid" icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newAccount')}</Button>
+            </Card>
+          </styled.button>
+        ))}
+      </CardGrid>
+      <Button variant="solid" alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }} icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newAccount')}</Button>
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('finance.newAccount') : t('finance.editAccount')}>
         {editing !== null && <AccountForm acc={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />}
       </Sheet>

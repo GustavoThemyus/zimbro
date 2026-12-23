@@ -25,7 +25,7 @@ export function TrainingPage() {
     setNote(parts.length ? parts.join(' · ') : t('training.saved'))
   }
   return (
-    <styled.div display="flex" flexDirection="column" gap="4" maxW="720px">
+    <styled.div display="flex" flexDirection="column" gap="4" w="full">
       <ModuleHeader icon={Barbell} name={t('modules.training.name')} tagline={t('modules.training.tagline')} color="var(--mod-training)" level={level} />
       <Segmented<Tab> label={t('modules.training.name')} value={tab} onChange={setTab}
         options={[{ value: 'log', label: t('training.tabs.log') }, { value: 'progress', label: t('training.tabs.progress') }, { value: 'routines', label: t('training.tabs.routines') }]} />

@@ -3,34 +3,49 @@ package app.zimbro.gamification;
 /** Pure rules for the slow, gentle progression. No I/O so it is trivially testable. */
 public final class GamificationMath {
 
-    private static final double BASE_XP = 100.0;
-    private static final double GROWTH = 1.15;
+    public static final int MAX_LEVEL = 200;
+    /** Highest rank index: one rank every 10 levels, level 200 is the 21st. */
+    public static final int MAX_RANK = 20;
+
+    // Total XP at which level L starts = round(SCALE * (L-1)^EXPONENT).
+    // Calibrated so ~60 XP/day reaches level 10 in about a week, 50 in ~4 months, 100 in ~1 year, 200 in ~3 years.
+    private static final double SCALE = 13.8;
+    private static final double EXPONENT = 1.6;
     private static final double PENALTY_DECAY = 0.85;
+    private static final long[] START = new long[MAX_LEVEL + 1];
+
+    static {
+        for (int l = 1; l <= MAX_LEVEL; l++) START[l] = Math.round(SCALE * Math.pow(l - 1, EXPONENT));
+    }
 
     private GamificationMath() {}
 
-    /** XP required to go from level (n) to (n+1). Level 1 -> 2 costs 100. */
+    /** XP required to go from level (n) to (n+1). Not defined at the level cap. */
     public static long xpForStep(int level) {
-        if (level < 1) throw new IllegalArgumentException("level must be >= 1");
-        return Math.round(BASE_XP * Math.pow(GROWTH, level - 1));
+        if (level < 1 || level >= MAX_LEVEL) throw new IllegalArgumentException("level must be in 1.." + (MAX_LEVEL - 1));
+        return START[level + 1] - START[level];
     }
 
     /** Total XP at which a given level starts. Level 1 starts at 0. */
     public static long xpAtLevelStart(int level) {
-        long total = 0;
-        for (int l = 1; l < level; l++) total += xpForStep(l);
-        return total;
+        if (level < 1 || level > MAX_LEVEL) throw new IllegalArgumentException("level must be in 1.." + MAX_LEVEL);
+        return START[level];
     }
 
     public static LevelInfo levelOf(long totalXp) {
         long xp = Math.max(0, totalXp);
         int level = 1;
-        long remaining = xp;
-        while (remaining >= xpForStep(level)) {
-            remaining -= xpForStep(level);
-            level++;
+        while (level < MAX_LEVEL && xp >= START[level + 1]) level++;
+        if (level == MAX_LEVEL) {
+            long full = START[MAX_LEVEL] - START[MAX_LEVEL - 1];
+            return new LevelInfo(MAX_LEVEL, full, full); // capped: the bar stays full
         }
-        return new LevelInfo(level, remaining, xpForStep(level));
+        return new LevelInfo(level, xp - START[level], START[level + 1] - START[level]);
+    }
+
+    /** One rank every 10 levels: levels 1-9 are rank 0, 10-19 rank 1, ... 200 is rank 20. */
+    public static int rankIndex(int level) {
+        return Math.min(MAX_RANK, Math.max(0, level) / 10);
     }
 
     /** Token multiplier in percent. Finance is intentionally the strongest. */

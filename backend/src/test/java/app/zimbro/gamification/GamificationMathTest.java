@@ -7,10 +7,24 @@ import org.junit.jupiter.api.Test;
 class GamificationMathTest {
 
     @Test
-    void firstStepCosts100AndGrowsSlowly() {
-        assertEquals(100, GamificationMath.xpForStep(1));
-        assertEquals(115, GamificationMath.xpForStep(2));
-        assertTrue(GamificationMath.xpForStep(10) < 400);
+    void levelOneStartsAtZeroAndStepsGrow() {
+        assertEquals(0, GamificationMath.xpAtLevelStart(1));
+        assertTrue(GamificationMath.xpForStep(1) > 0);
+        for (int l = 2; l < GamificationMath.MAX_LEVEL - 1; l++)
+            assertTrue(GamificationMath.xpForStep(l + 1) >= GamificationMath.xpForStep(l), "step must not shrink at " + l);
+    }
+
+    @Test
+    void paceMilestonesMatchThePlan() {
+        long perDay = 60;
+        long daysTo10 = GamificationMath.xpAtLevelStart(10) / perDay;
+        long daysTo50 = GamificationMath.xpAtLevelStart(50) / perDay;
+        long daysTo100 = GamificationMath.xpAtLevelStart(100) / perDay;
+        long daysTo200 = GamificationMath.xpAtLevelStart(200) / perDay;
+        assertTrue(daysTo10 >= 5 && daysTo10 <= 10, "level 10 in " + daysTo10 + " days");
+        assertTrue(daysTo50 >= 90 && daysTo50 <= 140, "level 50 in " + daysTo50 + " days");
+        assertTrue(daysTo100 >= 300 && daysTo100 <= 400, "level 100 in " + daysTo100 + " days");
+        assertTrue(daysTo200 >= 1000 && daysTo200 <= 1200, "level 200 in " + daysTo200 + " days");
     }
 
     @Test
@@ -19,22 +33,44 @@ class GamificationMathTest {
         assertEquals(1, l1.level());
         assertEquals(0, l1.xpIntoLevel());
 
-        var l2 = GamificationMath.levelOf(100);
+        long start2 = GamificationMath.xpAtLevelStart(2);
+        var l2 = GamificationMath.levelOf(start2);
         assertEquals(2, l2.level());
         assertEquals(0, l2.xpIntoLevel());
 
-        var mid = GamificationMath.levelOf(99);
+        var mid = GamificationMath.levelOf(start2 - 1);
         assertEquals(1, mid.level());
-        assertEquals(99, mid.xpIntoLevel());
+        assertEquals(start2 - 1, mid.xpIntoLevel());
     }
 
     @Test
-    void levelStartMatchesLevelOf() {
-        for (int level = 1; level <= 20; level++) {
+    void levelStartMatchesLevelOfForEveryLevel() {
+        for (int level = 1; level <= GamificationMath.MAX_LEVEL; level++) {
             long start = GamificationMath.xpAtLevelStart(level);
             assertEquals(level, GamificationMath.levelOf(start).level());
             if (start > 0) assertEquals(level - 1, GamificationMath.levelOf(start - 1).level());
         }
+    }
+
+    @Test
+    void levelIsCappedAt200WithAFullBar() {
+        long max = GamificationMath.xpAtLevelStart(GamificationMath.MAX_LEVEL);
+        var at = GamificationMath.levelOf(max);
+        assertEquals(200, at.level());
+        assertEquals(at.xpForNext(), at.xpIntoLevel());
+        assertEquals(200, GamificationMath.levelOf(max * 10).level());
+        assertTrue(max > 60_000 && max < 70_000, "total XP to 200 should be ~65k, was " + max);
+    }
+
+    @Test
+    void ranksChangeEveryTenLevels() {
+        assertEquals(0, GamificationMath.rankIndex(1));
+        assertEquals(0, GamificationMath.rankIndex(9));
+        assertEquals(1, GamificationMath.rankIndex(10));
+        assertEquals(1, GamificationMath.rankIndex(19));
+        assertEquals(10, GamificationMath.rankIndex(100));
+        assertEquals(19, GamificationMath.rankIndex(199));
+        assertEquals(20, GamificationMath.rankIndex(200));
     }
 
     @Test

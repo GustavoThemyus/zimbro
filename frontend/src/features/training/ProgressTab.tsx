@@ -63,7 +63,7 @@ export function ProgressTab() {
           <styled.div display="flex" alignItems="center" gap="2">
             <Button size="sm" variant="outline" aria-label={t('routine.less')} icon={<Minus size={18} weight="light" aria-hidden />} disabled={s.weeklyGoal <= 1} onClick={() => save({ weeklyGoal: s.weeklyGoal - 1 })} />
             <styled.span minW="24px" textAlign="center">{s.weeklyGoal}</styled.span>
-            <Button size="sm" variant="outline" aria-label={t('routine.more')} icon={<Plus size={18} weight="light" aria-hidden />} disabled={s.weeklyGoal >= 7} onClick={() => save({ weeklyGoal: s.weeklyGoal + 1 })} />
+            <Button size="sm" variant="solid" aria-label={t('routine.more')} icon={<Plus size={18} weight="bold" aria-hidden />} disabled={s.weeklyGoal >= 7} onClick={() => save({ weeklyGoal: s.weeklyGoal + 1 })} />
           </styled.div>
         </styled.div>
       </Card>

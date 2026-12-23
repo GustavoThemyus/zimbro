@@ -43,13 +43,13 @@ export function AiSuggest({ module, onSaved }: { module: Extract<AiModule, 'TRAI
       {res?.routines.map((r) => (
         <styled.div key={r.name} mt="4" display="flex" alignItems="center" gap="3">
           <styled.div flex="1" minW="0"><styled.p fontSize="15px">{r.name}</styled.p><Muted fontSize="12px">{r.exercises.join(' · ')}</Muted></styled.div>
-          <Button size="sm" variant="outline" icon={<Plus size={18} weight="light" aria-hidden />} disabled={saved.has(r.name)} onClick={() => save(r.name, '/api/training/routines', { name: r.name, exercises: r.exercises })}>{saved.has(r.name) ? t('ai.added') : t('ai.save')}</Button>
+          <Button size="sm" variant="solid" icon={<Plus size={18} weight="bold" aria-hidden />} disabled={saved.has(r.name)} onClick={() => save(r.name, '/api/training/routines', { name: r.name, exercises: r.exercises })}>{saved.has(r.name) ? t('ai.added') : t('ai.save')}</Button>
         </styled.div>
       ))}
       {res?.habits.map((h) => (
         <styled.div key={h.name} mt="4" display="flex" alignItems="center" gap="3">
           <styled.div flex="1" minW="0"><styled.p fontSize="15px">{h.name}</styled.p><Muted fontSize="12px">{t(`routine.freq.${h.frequency}`)}{h.frequency === 'TIMES_PER_WEEK' ? ` · ${h.timesPerWeek}x` : ''}</Muted></styled.div>
-          <Button size="sm" variant="outline" icon={<Plus size={18} weight="light" aria-hidden />} disabled={saved.has(h.name)}
+          <Button size="sm" variant="solid" icon={<Plus size={18} weight="bold" aria-hidden />} disabled={saved.has(h.name)}
             onClick={() => save(h.name, '/api/routine/habits', { name: h.name, frequency: h.frequency, timesPerWeek: h.timesPerWeek, weekdays: '1111100' })}>{saved.has(h.name) ? t('ai.added') : t('ai.save')}</Button>
         </styled.div>
       ))}

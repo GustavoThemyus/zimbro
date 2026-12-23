@@ -105,7 +105,7 @@ function CategoriesSheet({ open, onClose, primary }: { open: boolean; onClose: (
               </styled.button>
             )
           })}
-          <Button mt="2" variant="outline" icon={<Plus size={18} weight="light" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newCategory')}</Button>
+          <Button mt="2" variant="solid" icon={<Plus size={18} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newCategory')}</Button>
         </styled.div>
       )}
     </Sheet>

@@ -255,7 +255,7 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
       <ExpenseText onDraft={(d) => { setDraft(d); setEditing('new') }} />
       <Button variant="solid" icon={<Plus size={18} weight="regular" aria-hidden />} onClick={() => { setDraft(null); setEditing('new') }}>{t('finance.addEntry')}</Button>
       <ButtonRow>
-        <Button variant="outline" icon={<UploadSimple size={18} weight="light" aria-hidden />} onClick={() => setImpOpen(true)}>{t('finance.import')}</Button>
+        <Button variant="solid" icon={<UploadSimple size={18} weight="bold" aria-hidden />} onClick={() => setImpOpen(true)}>{t('finance.import')}</Button>
         <Button variant="outline" icon={<ArrowsClockwise size={18} weight="light" aria-hidden />} onClick={() => setRecOpen(true)}>{t('finance.recurrences')}</Button>
       </ButtonRow>
       <Card p="2">

@@ -167,7 +167,7 @@ export function TodayTab({ onReward }: { onReward: (r: FinReward, text?: string)
           </Button>
         </styled.div>
       </Card>
-      <Button variant="outline" icon={<Plus size={18} weight="light" aria-hidden />} onClick={() => setEditing('new')}>{t('routine.newHabit')}</Button>
+      <Button variant="solid" icon={<Plus size={18} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('routine.newHabit')}</Button>
       <AiInsightCard module="ROUTINE" />
       <AiSuggest module="ROUTINE" onSaved={() => void refresh()} />
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('routine.newHabit') : t('routine.editHabit')}>

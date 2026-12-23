@@ -43,7 +43,7 @@ export function WeekTab() {
           <styled.div display="flex" alignItems="center" gap="2">
             <Button size="sm" variant="outline" aria-label={t('routine.less')} icon={<Minus size={18} weight="light" aria-hidden />} onClick={() => setLimit(Math.max(0, data.wildcards.limit - 1))} disabled={data.wildcards.limit <= 0} />
             <styled.span minW="24px" textAlign="center">{data.wildcards.limit}</styled.span>
-            <Button size="sm" variant="outline" aria-label={t('routine.more')} icon={<Plus size={18} weight="light" aria-hidden />} onClick={() => setLimit(Math.min(15, data.wildcards.limit + 1))} disabled={data.wildcards.limit >= 15} />
+            <Button size="sm" variant="solid" aria-label={t('routine.more')} icon={<Plus size={18} weight="bold" aria-hidden />} onClick={() => setLimit(Math.min(15, data.wildcards.limit + 1))} disabled={data.wildcards.limit >= 15} />
           </styled.div>
         </styled.div>
       </Card>

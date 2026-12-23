@@ -207,7 +207,6 @@ html.light .btn-solid { color: #ffffff !important; }
 .btn-solid:disabled { opacity: .45; box-shadow: none; }
 .btn-solid:active:not(:disabled) { transform: scale(0.98); }
 @media (hover: hover) { .btn-solid:hover:not(:disabled) { filter: brightness(1.08); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 70%, #fff 30%) inset, 0 8px 26px -6px var(--accent); } }
-.btn-outline { color: var(--accent) !important; }
 .btn-ghost { color: var(--accent) !important; }
 .btn-outline:disabled, .btn-ghost:disabled { opacity: .45; }
 

@@ -99,14 +99,14 @@ export function LogTab({ onResult }: { onResult: (r: TrResult) => void }) {
                       <Input inputMode="decimal" aria-label={t('training.weight')} placeholder={t('training.weight')} value={s.weight} onChange={(e) => patchSet(ri, si, 'weight', e.target.value)} />
                     </styled.div>
                   ))}
-                  <styled.div><Button size="sm" variant="outline" icon={<Plus size={18} weight="light" aria-hidden />}
+                  <styled.div><Button size="sm" variant="solid" icon={<Plus size={18} weight="bold" aria-hidden />}
                     onClick={() => setRows(rows.map((x, i) => (i !== ri ? x : { ...x, sets: [...x.sets, { ...(x.sets[x.sets.length - 1] ?? { reps: '', weight: '' }) }] })))}>{t('training.addSet')}</Button></styled.div>
                 </styled.div>
               ))}
               <styled.div display="grid" gridTemplateColumns="1fr auto" gap="2">
                 <Input list="tr-exercises" placeholder={t('training.exerciseName')} aria-label={t('training.exerciseName')} value={newEx} onChange={(e) => setNewEx(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addExercise() } }} />
                 <datalist id="tr-exercises">{known.map((k) => <option key={k.id} value={k.name} />)}</datalist>
-                <Button variant="outline" icon={<Plus size={18} weight="light" aria-hidden />} onClick={addExercise}>{t('training.addExercise')}</Button>
+                <Button variant="solid" icon={<Plus size={18} weight="bold" aria-hidden />} onClick={addExercise}>{t('training.addExercise')}</Button>
               </styled.div>
             </>
           )}

@@ -6,7 +6,7 @@ import { reasonLabel } from './activity'
 
 // every code the server writes today (FinanceService, RoutineService, TrainingService, ClosingService, ShopService, AchievementService)
 const CODES = ['finance.log', 'finance.streak.7', 'finance.budget.2026-11', 'finance.goal.contribution', 'finance.goal.completed', 'finance.no-log',
-  'routine.habit', 'routine.formed', 'routine.task', 'routine.week', 'routine.appointment', 'routine.streak.30', 'routine.task-overdue',
+  'routine.habit', 'routine.formed', 'routine.task', 'routine.week', 'routine.appointment', 'routine.chapter', 'routine.pages', 'routine.book', 'routine.streak.30', 'routine.task-overdue',
   'training.session', 'training.pr', 'training.week', 'training.streak.4', 'closing:FINANCE', 'closing-pending:ROUTINE', 'goals.step', 'goals.progress', 'goals.completed']
 
 describe('reasonLabel', () => {

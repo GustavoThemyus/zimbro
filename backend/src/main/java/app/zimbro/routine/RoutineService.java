@@ -227,7 +227,7 @@ public class RoutineService {
 
     /** Pays once per key; a cap per day (by key pattern) stops farming. */
     /** Pays once per key (package use: appointments too). */
-    Reward rewardOnce(UUID userId, String key, LocalDate day, String capPattern, int cap, int tokens, int xp, String reason, LocalDate today) {
+    public Reward rewardOnce(UUID userId, String key, LocalDate day, String capPattern, int cap, int tokens, int xp, String reason, LocalDate today) {
         if (capPattern != null) {
             Integer n = jdbc.queryForObject("select count(*) from routine_reward where user_id = ? and key like ? and day = ?", Integer.class, userId, capPattern, Date.valueOf(day));
             if (n != null && n >= cap) return new Reward(0, 0);
@@ -242,7 +242,7 @@ public class RoutineService {
      * Takes back what a reward key paid and frees the key, so doing the thing again pays again (and only once).
      * Rows from before amounts were stored fall back to the amounts given. Returns the (negative) amounts taken.
      */
-    Reward revokeKey(UUID userId, String key, int fallbackTokens, int fallbackXp, String reason, LocalDate today) {
+    public Reward revokeKey(UUID userId, String key, int fallbackTokens, int fallbackXp, String reason, LocalDate today) {
         var row = jdbc.query("select tokens, xp from routine_reward where user_id = ? and key = ?",
             (rs, i) -> new int[] { rs.getObject(1) == null ? fallbackTokens : rs.getInt(1), rs.getObject(2) == null ? fallbackXp : rs.getInt(2) }, userId, key);
         if (row.isEmpty()) return new Reward(0, 0);
@@ -252,7 +252,7 @@ public class RoutineService {
     }
 
     /** Achievement tiers reached in the last two days that the numbers no longer support are taken back too. */
-    Reward undoAchievements(UUID userId, LocalDate today) {
+    public Reward undoAchievements(UUID userId, LocalDate today) {
         var r = achievements.revokeLost(userId, today);
         return new Reward(r.tokens(), r.xp());
     }

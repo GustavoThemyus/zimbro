@@ -365,7 +365,7 @@ const ptBR = {
     other: 'Atividade no app', closing: 'Fechamento do dia: {{topic}}', closingPending: 'Fechamento pendente: {{topic}}',
     finance: { log: 'Lançamento registrado', streak_one: 'Sequência de {{count}} dia no Financeiro', streak_other: 'Sequência de {{count}} dias no Financeiro', budget: 'Orçamento do mês cumprido',
       goalContribution: 'Aporte numa meta', goalCompleted: 'Meta concluída', 'no-log': 'Dias sem lançamento', other: 'Atividade no Financeiro' },
-    routine: { habit: 'Hábito concluído', formed: 'Hábito formado (66 dias)', task: 'Tarefa concluída', week: 'Semana de hábitos cumprida', appointment: 'Compromisso concluído',
+    routine: { chapter: 'Capítulo lido', pages: 'Páginas lidas', book: 'Livro terminado', habit: 'Hábito concluído', formed: 'Hábito formado (66 dias)', task: 'Tarefa concluída', week: 'Semana de hábitos cumprida', appointment: 'Compromisso concluído',
       streak_one: 'Sequência de {{count}} no hábito', streak_other: 'Sequência de {{count}} no hábito', 'task-overdue': 'Tarefa atrasada', other: 'Atividade na Rotina' },
     training: { session: 'Treino registrado', pr: 'Recorde pessoal', week: 'Meta semanal de treino cumprida',
       streak_one: '{{count}} semana seguida de treino', streak_other: '{{count}} semanas seguidas de treino', other: 'Atividade no Treino' },

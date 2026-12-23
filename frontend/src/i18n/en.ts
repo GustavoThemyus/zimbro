@@ -367,7 +367,7 @@ const en: typeof ptBR = {
     other: 'App activity', closing: 'Day closing: {{topic}}', closingPending: 'Pending closing: {{topic}}',
     finance: { log: 'Entry logged', streak_one: '{{count}}-day streak in Finance', streak_other: '{{count}}-day streak in Finance', budget: 'Monthly budget kept',
       goalContribution: 'Money added to a goal', goalCompleted: 'Goal reached', 'no-log': 'Days without entries', other: 'Finance activity' },
-    routine: { habit: 'Habit done', formed: 'Habit formed (66 days)', task: 'Task done', week: 'Habit week kept', appointment: 'Appointment done',
+    routine: { chapter: 'Chapter read', pages: 'Pages read', book: 'Book finished', habit: 'Habit done', formed: 'Habit formed (66 days)', task: 'Task done', week: 'Habit week kept', appointment: 'Appointment done',
       streak_one: '{{count}} streak on a habit', streak_other: '{{count}} streak on a habit', 'task-overdue': 'Overdue task', other: 'Routine activity' },
     training: { session: 'Workout logged', pr: 'Personal record', week: 'Weekly training goal kept',
       streak_one: '{{count}} week in a row of training', streak_other: '{{count}} weeks in a row of training', other: 'Training activity' },

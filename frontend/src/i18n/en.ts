@@ -73,6 +73,11 @@ const en: typeof ptBR = {
     ofNumber: '{{current}} of {{target}}', plus: 'Add 1', minus: 'Take 1 off', current: 'Where you are', update: 'Update progress',
     habits: 'Habits that help', habitsHint: 'Up to 5. Their streak shows on the goal.', noHabits: 'You have no habits in Routine yet.',
     streak_one: '{{count}} day', streak_other: '{{count}} days', monthPct: '{{pct}}% this month',
+    pace: {
+      AHEAD: 'Ahead', ON_TRACK: 'On track', BEHIND: 'Behind',
+      daysLeft_one: '{{count}} day left', daysLeft_other: '{{count}} days left',
+      day: '{{value}}/day', week: '{{value}}/week', steps_one: '{{count}} step', steps_other: '{{count}} steps',
+    },
     reached: 'Goal reached', reopened: 'Goal reopened', done: 'Reached',
     empty: 'Create your first goal', emptyHelp: 'Pick a photo, break it into steps and follow it here and on Home.', emptyFilter: 'No goals here yet.',
     strip: 'Your goals', prev: 'Previous goals', next: 'Next goals', seeAll: 'See all', openFinance: 'Open in Finance', open: 'Open goal {{name}}',

@@ -71,6 +71,11 @@ const ptBR = {
     ofNumber: '{{current}} de {{target}}', plus: 'Somar 1', minus: 'Tirar 1', current: 'Onde você está', update: 'Atualizar progresso',
     habits: 'Hábitos que ajudam', habitsHint: 'Até 5. A sequência deles aparece na meta.', noHabits: 'Você ainda não tem hábitos na Rotina.',
     streak_one: '{{count}} dia', streak_other: '{{count}} dias', monthPct: '{{pct}}% no mês',
+    pace: {
+      AHEAD: 'Adiantada', ON_TRACK: 'No ritmo', BEHIND: 'Atrasada',
+      daysLeft_one: 'falta {{count}} dia', daysLeft_other: 'faltam {{count}} dias',
+      day: '{{value}}/dia', week: '{{value}}/semana', steps_one: '{{count}} etapa', steps_other: '{{count}} etapas',
+    },
     reached: 'Meta concluída', reopened: 'Meta reaberta', done: 'Concluída',
     empty: 'Crie sua primeira meta', emptyHelp: 'Escolha uma foto, quebre em etapas e acompanhe aqui e no Início.', emptyFilter: 'Nenhuma meta aqui ainda.',
     strip: 'Suas metas', prev: 'Metas anteriores', next: 'Próximas metas', seeAll: 'Ver todas', openFinance: 'Abrir no Financeiro', open: 'Abrir meta {{name}}',

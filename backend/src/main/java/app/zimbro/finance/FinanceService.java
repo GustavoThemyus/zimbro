@@ -7,6 +7,7 @@ import app.zimbro.fx.FxService;
 import app.zimbro.gamification.GamificationService;
 import app.zimbro.gamification.Module;
 import app.zimbro.pictures.GoalPictureStore;
+import app.zimbro.routine.RoutineService;
 import app.zimbro.settings.UserSettings;
 import app.zimbro.settings.UserSettingsRepository;
 import java.math.BigDecimal;
@@ -19,6 +20,7 @@ import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,8 +35,11 @@ public class FinanceService {
     private final FxService fx;
 
     private final GoalPictureStore pictures;
+    private final RoutineService routine;
 
-    public FinanceService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, FxService fx, GoalPictureStore pictures) {
+    public FinanceService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, FxService fx, GoalPictureStore pictures,
+                          RoutineService routine) {
+        this.routine = routine;
         this.jdbc = jdbc; this.settings = settings; this.gamification = gamification; this.fx = fx; this.pictures = pictures;
     }
 
@@ -47,7 +52,7 @@ public class FinanceService {
     public record TxInput(UUID accountId, UUID categoryId, String kind, BigDecimal amount, String date, String note) {}
     /** image: null (none), a ready-made key or "custom"; imageVersion changes whenever the picture does, for caching. */
     public record Goal(UUID id, String name, String currency, BigDecimal target, BigDecimal saved, String deadline, String completedOn,
-                       String image, int imageFocus, long imageVersion) {}
+                       String image, int imageFocus, long imageVersion, String createdOn, List<RoutineService.HabitSummary> habits) {}
     /** image: null keeps it, "" removes it, a ready-made key picks it, "custom" keeps the uploaded one. imageFocus: null keeps it. */
     public record GoalInput(String name, String currency, BigDecimal target, String deadline, String image, Integer imageFocus) {}
     public record GoalImage(String mime, byte[] bytes) {}
@@ -273,15 +278,40 @@ public class FinanceService {
     }
 
     /* ---------------- goals ---------------- */
-    private static Goal goal(java.sql.ResultSet rs) throws java.sql.SQLException {
-        return new Goal((UUID) rs.getObject("id"), rs.getString("name"), rs.getString("currency"), rs.getBigDecimal("target"), rs.getBigDecimal("saved"),
-            rs.getDate("deadline") == null ? null : rs.getDate("deadline").toString(), rs.getDate("completed_on") == null ? null : rs.getDate("completed_on").toString(),
-            rs.getString("image"), rs.getInt("image_focus"), rs.getLong("image_version"));
-    }
-
     @Transactional(readOnly = true)
     public List<Goal> goals(UUID userId) {
-        return jdbc.query("select id, name, currency, target, saved, deadline, completed_on, image, image_focus, image_version from finance_goals where user_id = ? order by completed_on nulls first, created_at", (rs, i) -> goal(rs), userId);
+        Instant now = Instant.now();
+        ZoneId zone = ZoneId.of(s(userId).getTimezone());
+        Map<UUID, List<UUID>> links = new HashMap<>();
+        jdbc.query("select h.goal_id, h.habit_id from finance_goal_habits h join finance_goals g on g.id = h.goal_id where g.user_id = ?",
+            (RowCallbackHandler) (rs) -> links.computeIfAbsent((UUID) rs.getObject(1), (k) -> new ArrayList<>()).add((UUID) rs.getObject(2)), userId);
+        Set<UUID> all = new LinkedHashSet<>();
+        links.values().forEach(all::addAll);
+        Map<UUID, RoutineService.HabitSummary> summaries = new HashMap<>();
+        for (var h : routine.habitSummaries(userId, all, now)) summaries.put(h.id(), h);
+        return jdbc.query("select id, name, currency, target, saved, deadline, completed_on, image, image_focus, image_version, created_at from finance_goals where user_id = ? order by completed_on nulls first, created_at", (rs, i) -> {
+            UUID id = (UUID) rs.getObject("id");
+            var hs = links.getOrDefault(id, List.of()).stream().map(summaries::get).filter(Objects::nonNull).toList();
+            return new Goal(id, rs.getString("name"), rs.getString("currency"), rs.getBigDecimal("target"), rs.getBigDecimal("saved"),
+                rs.getDate("deadline") == null ? null : rs.getDate("deadline").toString(), rs.getDate("completed_on") == null ? null : rs.getDate("completed_on").toString(),
+                rs.getString("image"), rs.getInt("image_focus"), rs.getLong("image_version"),
+                rs.getTimestamp("created_at").toInstant().atZone(zone).toLocalDate().toString(), hs);
+        }, userId);
+    }
+
+    /** Links Rotina habits to a financial goal (replacing the list); someone else's habit is a 404. */
+    @Transactional
+    public Goal linkGoalHabits(UUID userId, UUID goalId, List<UUID> ids) {
+        owns("finance_goals", goalId, userId);
+        List<UUID> list = ids == null ? List.of() : new ArrayList<>(new LinkedHashSet<>(ids));
+        if (list.size() > app.zimbro.goals.GoalRules.HABITS_MAX) throw ApiException.badRequest("validation", "Too many habits");
+        for (UUID h : list) {
+            Integer n = jdbc.queryForObject("select count(*) from routine_habits where id = ? and user_id = ?", Integer.class, h, userId);
+            if (n == null || n == 0) throw ApiException.notFound("not_found", "Habit not found");
+        }
+        jdbc.update("delete from finance_goal_habits where goal_id = ?", goalId);
+        for (UUID h : list) jdbc.update("insert into finance_goal_habits (goal_id, habit_id) values (?,?)", goalId, h);
+        return goals(userId).stream().filter((g) -> g.id().equals(goalId)).findFirst().orElseThrow();
     }
 
     @Transactional

@@ -56,6 +56,8 @@ public class FinanceController {
         return org.springframework.http.ResponseEntity.ok().contentType(org.springframework.http.MediaType.parseMediaType(img.mime()))
             .cacheControl(org.springframework.http.CacheControl.maxAge(java.time.Duration.ofDays(365)).cachePrivate()).body(img.bytes());
     }
+    public record HabitIds(List<UUID> ids) {}
+    @PutMapping("/goals/{id}/habits") public Goal linkGoalHabits(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody HabitIds b) { return svc.linkGoalHabits(CurrentUser.id(j), id, b.ids()); }
     @PostMapping("/goals/{id}/contribute") public ContributeResult contribute(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody ContributeBody b) { return svc.contribute(CurrentUser.id(j), id, b.amount(), Instant.now()); }
 
     @GetMapping("/recurrences") public List<Recurrence> recurrences(@AuthenticationPrincipal Jwt j) { return svc.recurrences(CurrentUser.id(j)); }

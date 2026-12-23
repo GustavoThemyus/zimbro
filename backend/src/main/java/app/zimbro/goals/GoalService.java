@@ -41,7 +41,7 @@ public class GoalService {
     public record Step(UUID id, String title, int position, String doneOn) {}
     public record Goal(UUID id, String area, String name, String why, String mode, BigDecimal target, BigDecimal current, String unit,
                        String deadline, String completedOn, String image, int imageFocus, long imageVersion, int position,
-                       List<Step> steps, List<HabitSummary> habits) {}
+                       List<Step> steps, List<HabitSummary> habits, String createdOn) {}
     /** steps: titles of the first steps, only when creating a STEPS goal. image/imageFocus as in finance goals. */
     public record GoalInput(String area, String name, String why, String mode, BigDecimal target, String unit, String deadline,
                             String image, Integer imageFocus, List<String> steps) {}
@@ -83,6 +83,7 @@ public class GoalService {
     /* ---------------- reading ---------------- */
     @Transactional(readOnly = true)
     public List<Goal> goals(UUID userId, Instant now) {
+        ZoneId zone = ZoneId.of(settings.findById(userId).orElseThrow().getTimezone());
         Map<UUID, List<Step>> steps = new HashMap<>();
         jdbc.query("select s.* from life_goal_steps s join life_goals g on g.id = s.goal_id where g.user_id = ? order by s.position, s.id", rs -> {
             Date d = rs.getDate("done_on");
@@ -102,7 +103,8 @@ public class GoalService {
             List<HabitSummary> hs = links.getOrDefault(id, List.of()).stream().map(summaries::get).filter(Objects::nonNull).toList();
             return new Goal(id, rs.getString("area"), rs.getString("name"), rs.getString("why"), rs.getString("mode"), rs.getBigDecimal("target"),
                 rs.getBigDecimal("current"), rs.getString("unit"), dl == null ? null : dl.toLocalDate().toString(), co == null ? null : co.toLocalDate().toString(),
-                rs.getString("image"), rs.getInt("image_focus"), rs.getLong("image_version"), rs.getInt("position"), steps.getOrDefault(id, List.of()), hs);
+                rs.getString("image"), rs.getInt("image_focus"), rs.getLong("image_version"), rs.getInt("position"), steps.getOrDefault(id, List.of()), hs,
+                rs.getTimestamp("created_at").toInstant().atZone(zone).toLocalDate().toString());
         }, userId);
     }
 

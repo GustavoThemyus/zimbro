@@ -154,6 +154,14 @@ class GoalsIntegrationTest {
         var link = api("PUT", "/api/goals/" + stepsGoal + "/habits", "{\"ids\":[\"" + habit + "\"]}");
         assertEquals(200, link.statusCode(), link.body());
         assertTrue(link.body().contains("\"name\":\"Treinar\"") && link.body().contains("\"streak\":0"), link.body());
+        assertTrue(link.body().contains("\"createdOn\":\""), link.body());
+        // a financial goal links habits the same way, and refuses someone else's
+        String fin = id(api("POST", "/api/finance/goals", "{\"name\":\"Reserva\",\"currency\":\"BRL\",\"target\":1000}"));
+        assertEquals(404, api("PUT", "/api/finance/goals/" + fin + "/habits", "{\"ids\":[\"" + otherHabit + "\"]}").statusCode());
+        assertEquals(404, as(other, "PUT", "/api/finance/goals/" + fin + "/habits", "{\"ids\":[]}").statusCode());
+        var finLink = api("PUT", "/api/finance/goals/" + fin + "/habits", "{\"ids\":[\"" + habit + "\"]}");
+        assertEquals(200, finLink.statusCode(), finLink.body());
+        assertTrue(finLink.body().contains("\"name\":\"Treinar\"") && finLink.body().contains("\"createdOn\":\""), finLink.body());
         // someone else's goal and steps are not found
         assertEquals(404, as(other, "PUT", "/api/goals/" + stepsGoal + "/progress", "{\"current\":1}").statusCode());
         assertEquals(404, as(other, "DELETE", "/api/goals/" + stepsGoal, null).statusCode());
@@ -175,6 +183,7 @@ class GoalsIntegrationTest {
         // a deleted habit leaves the goal; a deleted goal takes its steps along
         assertEquals(204, api("DELETE", "/api/routine/habits/" + habit, null).statusCode());
         assertTrue(api("GET", "/api/goals", null).body().contains("\"habits\":[]"));
+        assertTrue(api("GET", "/api/finance/goals", null).body().contains("\"habits\":[]"));
         assertEquals(204, api("DELETE", "/api/goals/" + stepsGoal, null).statusCode());
         assertEquals(0, jdbc.queryForObject("select count(*) from life_goal_steps where goal_id = ?::uuid", Integer.class, stepsGoal));
     }

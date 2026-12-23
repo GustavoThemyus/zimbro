@@ -1,17 +1,17 @@
 import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Fire, Flag, Minus, PiggyBank, Plus } from '@phosphor-icons/react'
+import { Flag, Minus, PiggyBank, Plus } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { Badge, Button, Card, CheckBall, IconRing, Muted, ProgressBar } from '../../components/ui'
 import { GoalStrip, useGoalPictureUrl } from '../../components/goal-picture'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import type { FinGoal, LifeGoal } from '../../lib/types'
-import { habitIcon } from '../routine/common'
 import { financePicture } from '../finance/goalPicture'
 import { lifePicture } from './common'
-import { financeProgress, formatDay, formatNumber, lifeProgress, nextStep, stepsDone } from './goalMath'
+import { financePace, financeProgress, formatDay, formatNumber, lifePace, lifeProgress, localToday, nextStep, stepsDone } from './goalMath'
+import { HabitChips, PaceLine } from './GoalBits'
 
 /** The frame both kinds of goal share: the cover with the title over it, or a quiet icon row when there is no picture. */
 function Frame({ src, focus, title, meta, badge, onOpen, openLabel, icon, children }: {
@@ -76,19 +76,10 @@ export function LifeGoalCard({ goal: g, onOpen, onCheck, onNumber, busy }: {
           </styled.div>
         </styled.div>
       )}
-      {g.habits.length > 0 && (
-        <styled.ul display="flex" flexWrap="wrap" gap="2" listStyle="none" p="0" m="0" aria-label={t('goals.habits')}>
-          {g.habits.map((h) => (
-            <styled.li key={h.id} display="inline-flex" alignItems="center" gap="1.5" fontSize="12px" color="muted" pr="2" borderRadius="999px" className="goal-habit"
-              title={h.monthPct != null ? t('goals.monthPct', { pct: h.monthPct }) : undefined}>
-              <IconRing icon={habitIcon(h.icon)} size={24} color={h.color} />
-              <styled.span color="gray.12" maxW="120px" truncate>{h.name}</styled.span>
-              <Fire size={14} weight={h.streak > 0 ? 'fill' : 'light'} aria-hidden style={{ color: h.streak > 0 ? 'var(--accent)' : undefined }} />
-              <span>{t('goals.streak', { count: h.streak })}</span>
-            </styled.li>
-          ))}
-        </styled.ul>
-      )}
+      <PaceLine pace={lifePace(g, localToday())} amount={(v, per) => g.mode === 'NUMBER'
+        ? t(`goals.pace.${per}`, { value: `${formatNumber(Math.round(v * 10) / 10, lng)}${g.unit ? ` ${g.unit}` : ''}` })
+        : t(`goals.pace.${per}`, { value: t('goals.pace.steps', { count: Math.ceil(v) }) })} />
+      <HabitChips habits={g.habits} />
     </Frame>
   )
 }
@@ -109,6 +100,8 @@ export function FinanceGoalCard({ goal: g }: { goal: FinGoal }) {
         <Muted fontSize="13px">{mask(hidden, `${formatMoney(g.saved, g.currency, lng)} ${t('finance.of')} ${formatMoney(g.target, g.currency, lng)}`)}</Muted>
         <Link to="/financeiro?aba=metas" style={{ fontSize: 13, color: 'var(--accent)', flexShrink: 0 }}>{t('goals.openFinance')}</Link>
       </styled.div>
+      {!hidden && <PaceLine pace={financePace(g, localToday())} amount={(v, per) => t(`goals.pace.${per}`, { value: formatMoney(v, g.currency, lng) })} />}
+      <HabitChips habits={g.habits} />
     </Frame>
   )
 }

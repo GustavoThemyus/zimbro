@@ -13,16 +13,22 @@ import { Badge, Button, ButtonRow, Card, Field, IconRing, IconSelect, Input, Mut
 import { parseMoney, useGoals, useRefresh } from './common'
 import { GoalPictureField, GoalStrip, useGoalPictureUrl, type PictureDraft } from '../../components/goal-picture'
 import { financePicture } from './goalPicture'
+import { HabitPicker } from '../goals/HabitPicker'
+import { HabitChips, PaceLine } from '../goals/GoalBits'
+import { financePace, formatDay, localToday } from '../goals/goalMath'
+import { useQueryClient } from '@tanstack/react-query'
 
 function GoalForm({ goal, primary, onDone }: { goal: FinGoal | null; primary: string; onDone: () => void }) {
   const { t } = useTranslation()
   const confirm = useConfirm()
   const refresh = useRefresh()
+  const qc = useQueryClient()
   const [name, setName] = useState(goal?.name ?? '')
   const [currency, setCurrency] = useState(goal?.currency ?? primary)
   const [target, setTarget] = useState(goal ? String(goal.target) : '')
   const [deadline, setDeadline] = useState(goal?.deadline ?? '')
   const [picture, setPicture] = useState<PictureDraft>({ image: goal?.image ?? null, focus: goal?.imageFocus ?? 50, file: null, preview: null })
+  const [linked, setLinked] = useState<string[]>(goal?.habits.map((h) => h.id) ?? [])
   const [error, setError] = useState<string | null>(null)
   const save = async () => {
     const tv = parseMoney(target)
@@ -34,7 +40,8 @@ function GoalForm({ goal, primary, onDone }: { goal: FinGoal | null; primary: st
       const body = { name: name.trim(), currency, target: tv, deadline: deadline || null, image, imageFocus: picture.focus }
       const saved = await api<FinGoal>(goal ? `/api/finance/goals/${goal.id}` : '/api/finance/goals', { method: goal ? 'PUT' : 'POST', json: body })
       if (picture.file) await api(`/api/finance/goals/${saved.id}/image`, { method: 'PUT', body: picture.file, headers: { 'Content-Type': picture.file.type } })
-      onDone(); void refresh()
+      if (linked.join() !== (goal?.habits.map((h) => h.id) ?? []).join()) await api(`/api/finance/goals/${saved.id}/habits`, { method: 'PUT', json: { ids: linked } })
+      onDone(); void refresh(); void qc.invalidateQueries({ queryKey: ['goals'] })
     } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) }
   }
   const remove = async () => {
@@ -53,6 +60,7 @@ function GoalForm({ goal, primary, onDone }: { goal: FinGoal | null; primary: st
       <Field label={t('finance.target')}><Input inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="0,00" /></Field>
       <Field label={t('finance.deadline')}><Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} /></Field>
       <Field group label={t('picture.label')}><GoalPictureField saved={goal && financePicture(goal)} value={picture} onChange={setPicture} /></Field>
+      <HabitPicker value={linked} onChange={setLinked} />
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <ButtonRow>
         <Button variant="solid" onClick={save}>{t('finance.save')}</Button>
@@ -64,12 +72,12 @@ function GoalForm({ goal, primary, onDone }: { goal: FinGoal | null; primary: st
 
 /** A goal's card: with a picture, the title sits over its vignette at the top; without one, the piggy-bank row. */
 function GoalCard({ goal: g, onEdit, children }: { goal: FinGoal; onEdit: () => void; children: ReactNode }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const src = useGoalPictureUrl(financePicture(g))
   const title = (
     <styled.button type="button" onClick={onEdit} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" p="0" minW="0">
       <styled.p fontSize="15px" fontWeight={g.image ? '600' : undefined}>{g.name}</styled.p>
-      <Muted fontSize="12px">{g.deadline ?? ''}</Muted>
+      {g.deadline && <Muted fontSize="12px">{t('goals.until', { date: formatDay(g.deadline, i18n.language) })}</Muted>}
     </styled.button>
   )
   const badge = g.completedOn && <Badge tone="positive">{t('finance.reached')}</Badge>
@@ -124,6 +132,8 @@ export function GoalsTab({ primary, onReward }: { primary: string; onReward: (r:
               <Muted fontSize="13px">{mask(hidden, `${formatMoney(g.saved, g.currency, loc)} ${t('finance.of')} ${formatMoney(g.target, g.currency, loc)}`)}</Muted>
               <Button size="sm" variant="outline" icon={<PiggyBank size={20} weight="light" aria-hidden />} onClick={() => { setSaving(g); setAmount(''); setError(null) }}>{t('finance.contribute')}</Button>
             </styled.div>
+            {!hidden && <styled.div mt="2"><PaceLine pace={financePace(g, localToday())} amount={(v, per) => t(`goals.pace.${per}`, { value: formatMoney(v, g.currency, loc) })} /></styled.div>}
+            {g.habits.length > 0 && <styled.div mt="3"><HabitChips habits={g.habits} /></styled.div>}
           </GoalCard>
         ))}
       </CardGrid>

@@ -2,15 +2,15 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
-import { Button, ButtonRow, Chip, ChoiceGroup, Field, IconRing, Input, Muted } from '../../components/ui'
+import { Button, ButtonRow, ChoiceGroup, Field, Input, Muted } from '../../components/ui'
 import { useConfirm } from '../../components/ui/Confirm'
 import { GoalPictureField, type PictureDraft } from '../../components/goal-picture'
 import { ApiError, api } from '../../lib/api'
 import type { GoalArea, GoalChange, GoalMode, LifeGoal } from '../../lib/types'
-import { habitIcon } from '../routine/common'
-import { lifePicture, useGoalsRefresh, useHabitList } from './common'
+import { lifePicture, useGoalsRefresh } from './common'
 import { formatNumber } from './goalMath'
 import { DraftSteps, LiveSteps } from './StepsEditor'
+import { HabitPicker } from './HabitPicker'
 
 const num = (s: string) => { const v = Number(s.replace(/\s/g, '').replace(',', '.')); return s.trim() && Number.isFinite(v) ? v : null }
 
@@ -22,7 +22,6 @@ export function GoalSheet({ goal, onDone, onChange }: { goal: LifeGoal | null; o
   const { t, i18n } = useTranslation()
   const confirm = useConfirm()
   const refresh = useGoalsRefresh()
-  const habits = useHabitList()
   const [area, setArea] = useState<GoalArea>(goal?.area ?? 'PERSONAL')
   const [mode, setMode] = useState<GoalMode>(goal?.mode ?? 'STEPS')
   const [name, setName] = useState(goal?.name ?? '')
@@ -69,8 +68,6 @@ export function GoalSheet({ goal, onDone, onChange }: { goal: LifeGoal | null; o
     try { await api(`/api/goals/${goal.id}`, { method: 'DELETE' }); await refresh(); onDone() } catch (e) { fail(e) }
   }
 
-  const toggleHabit = (id: string) => setLinked((l) => (l.includes(id) ? l.filter((x) => x !== id) : l.length >= 5 ? l : [...l, id]))
-  const activeHabits = (habits.data ?? []).filter((h) => !h.archived)
 
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
@@ -109,17 +106,7 @@ export function GoalSheet({ goal, onDone, onChange }: { goal: LifeGoal | null; o
       )}
       <Field label={t('goals.why')}><Input value={why} maxLength={280} placeholder={t('goals.whyPh')} onChange={(e) => setWhy(e.target.value)} /></Field>
       <Field label={t('goals.deadline')}><Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} /></Field>
-      <Field group label={t('goals.habits')} hint={activeHabits.length ? t('goals.habitsHint') : undefined}>
-        {activeHabits.length === 0 ? <Muted fontSize="13px">{t('goals.noHabits')}</Muted> : (
-          <styled.div display="flex" flexWrap="wrap" gap="2">
-            {activeHabits.map((h) => (
-              <Chip key={h.id} mark="check" active={linked.includes(h.id)} onClick={() => toggleHabit(h.id)}>
-                <IconRing icon={habitIcon(h.icon)} size={24} color={h.color} />{h.name}
-              </Chip>
-            ))}
-          </styled.div>
-        )}
-      </Field>
+      <HabitPicker value={linked} onChange={setLinked} />
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <ButtonRow>
         <Button variant="solid" onClick={save} disabled={busy}>{goal ? t('goals.save') : t('goals.create')}</Button>

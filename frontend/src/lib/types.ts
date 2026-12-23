@@ -40,6 +40,8 @@ export interface GamificationEvent { module: string; kind: string; tokens: numbe
 export interface Gamification {
   tokens: number
   global: Level
+  rankIndex: number
+  levelCelebrated: number
   finance: Level
   routine: Level
   training: Level

@@ -4,12 +4,14 @@ import { styled } from 'styled-system/jsx'
 import { useAuth } from '../../app/AuthContext'
 import { ACCENTS, CURRENCIES, type AppIcon, type Language, type Theme } from '../../lib/types'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
-import { Chip, Segmented, Field, IconSelect, Input, Muted, NativeSelect } from '../../components/ui'
+import { Chip, Segmented, Field, IconSelect, Input, Muted, NativeSelect, Toggle } from '../../components/ui'
+import { useFeedbackPref } from '../progression/feedback'
 
 export function AppearanceSection() {
   const { t } = useTranslation()
   const { me, saveSettings } = useAuth()
   const s = me!.settings
+  const [feedback, setFeedback] = useFeedbackPref()
   return (
     <styled.div display="flex" flexDirection="column" gap="5">
       <Field label={t('settings.theme')}>
@@ -37,6 +39,10 @@ export function AppearanceSection() {
             { value: 'dark', label: t('settings.iconDark'), icon: <img src="/brand/icon-dark-192.png" alt="" width={28} height={28} style={{ borderRadius: 6 }} /> },
           ]} />
       </Field>
+      <styled.div display="flex" flexDirection="column" gap="2">
+        <Toggle label={t('progression.feedback')} checked={feedback} onChange={setFeedback} />
+        <Muted>{t('progression.feedbackHelp')}</Muted>
+      </styled.div>
     </styled.div>
   )
 }

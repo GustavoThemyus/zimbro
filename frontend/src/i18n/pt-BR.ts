@@ -122,6 +122,17 @@ const ptBR = {
     errors: { unavailable: 'A IA ainda não foi configurada no servidor.', limit: 'Você chegou ao limite de usos de hoje. Volte amanhã.', failed: 'A IA não respondeu. Tente de novo.',
       unparseable: 'Não consegui entender. Tente descrever de outro jeito.', noModules: 'Ligue a IA em pelo menos uma área nas configurações.', disabled: 'A IA está desligada nesta área.' },
   },
+    progression: {
+      leveledUp: 'Leveled up!', levelN: 'Nível {{level}}', rankUp: 'Nova patente', continue: 'Continuar',
+      rankLine: { army: 'A disciplina de hoje vira a patente de amanhã.', shadow: 'Das sombras, só avança quem não para.' },
+      feedback: 'Som e vibração nas subidas de nível', feedbackHelp: 'Desligado por padrão. No iPhone o som só toca depois de um toque na tela e não há vibração.',
+      rank: 'Patente',
+    },
+    ranks: {
+      r0: 'Recruta', r1: 'Soldado', r2: 'Cabo', r3: 'Sargento', r4: 'Subtenente', r5: 'Aspirante', r6: 'Tenente', r7: 'Capitão', r8: 'Major', r9: 'Coronel',
+      r10: 'General de Brigada', r11: 'General de Divisão', r12: 'General de Exército', r13: 'Marechal',
+      r14: 'Sentinela das Sombras', r15: 'Cavaleiro das Sombras', r16: 'Comandante das Sombras', r17: 'General das Sombras', r18: 'Marechal das Sombras', r19: 'Soberano das Sombras', r20: 'Imperador das Sombras',
+    },
   home: {
     greeting: 'Olá, {{name}}', today: 'Hoje', level: 'Nível', tokens: 'Tokens', toNext: '{{xp}} XP para o próximo nível',
     closingTitle: 'Fechamento do dia', closingDue: 'Seu fechamento está disponível.', closingLater: 'Disponível às {{time}}.',

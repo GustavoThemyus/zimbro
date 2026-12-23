@@ -1,4 +1,5 @@
 import { RankBadge } from '../progression/RankBadge'
+import { RankIcon } from '../progression/RankIcon'
 import { Barbell, Coin, Eye, EyeSlash, GearSix, ListChecks, MagnifyingGlass, Moon, Wallet } from '@phosphor-icons/react'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -85,7 +86,7 @@ export function HomePage() {
               <RankBadge rank={g.data?.rankIndex ?? 0} size={64} />
               <div>
                 <Stat tone="light" value={lvl?.level ?? 1} label={t('home.level')} />
-                <styled.p mt="1" fontSize="13px" fontWeight="600" color="fg.highlightMuted">{t(`ranks.r${g.data?.rankIndex ?? 0}`)}</styled.p>
+                <styled.p mt="1" fontSize="13px" fontWeight="600" color="fg.highlightMuted" display="inline-flex" alignItems="center" gap="1.5"><RankIcon level={lvl?.level ?? 1} size={16} />{t(`ranks.r${g.data?.rankIndex ?? 0}`)}</styled.p>
               </div>
             </styled.div>
             <styled.div textAlign="right">

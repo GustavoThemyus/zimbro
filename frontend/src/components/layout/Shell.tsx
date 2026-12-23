@@ -6,6 +6,10 @@ import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { Monogram, Wordmark } from '../Monogram'
 import { UserAvatar } from '../UserAvatar'
+import { RankIcon } from '../../features/progression/RankIcon'
+import { useQuery } from '@tanstack/react-query'
+import { api } from '../../lib/api'
+import type { Gamification } from '../../lib/types'
 import { useAuth } from '../../app/AuthContext'
 
 const items = [
@@ -85,6 +89,7 @@ const COLLAPSE_KEY = 'zimbro.sidebarCollapsed'
 
 export function Shell() {
   const { me, photoUrl } = useAuth()
+  const lvl = useQuery({ queryKey: ['gamification'], queryFn: () => api<Gamification>('/api/gamification') }).data?.global.level ?? 1
   const { t } = useTranslation()
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === '1')
   const toggle = () => setCollapsed((v) => { localStorage.setItem(COLLAPSE_KEY, v ? '0' : '1'); return !v })
@@ -107,7 +112,12 @@ export function Shell() {
             {!collapsed && <span style={{ transform: 'none' }}>{t('nav.collapse')}</span>}
           </styled.button>
           <styled.div display="flex" alignItems="center" gap="3" px={collapsed ? '0' : '2'} justifyContent={collapsed ? 'center' : 'flex-start'}>
-            <UserAvatar name={me?.displayName ?? ''} src={photoUrl} size={36} />
+            <styled.span position="relative" display="inline-flex">
+              <UserAvatar name={me?.displayName ?? ''} src={photoUrl} size={36} />
+              <styled.span position="absolute" right="-4px" bottom="-4px" display="grid" placeItems="center" w="20px" h="20px" borderRadius="pill" aria-hidden style={{ background: "var(--canvas)", color: "var(--accent)" }}>
+                <RankIcon level={lvl} size={14} strokeWidth={1.8} />
+              </styled.span>
+            </styled.span>
             {!collapsed && <styled.span fontSize="sm" color="muted" truncate>{me?.displayName}</styled.span>}
           </styled.div>
         </styled.div>

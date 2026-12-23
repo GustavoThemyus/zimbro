@@ -8,6 +8,7 @@ import { Button } from '../../components/ui'
 import { levelFeedback } from './feedback'
 import { celebrationFor, type Celebration } from './levelUp'
 import { RankBadge } from './RankBadge'
+import { RankIcon } from './RankIcon'
 
 /** Mounted once in the shell. Watches the level and shows the "Leveled up!" toast or the rank screen. */
 export function ProgressionHost() {
@@ -46,6 +47,7 @@ function LevelToast({ level }: { level: number }) {
   return (
     <div className="lv-toast" role="status" aria-live="polite">
       <span className="lv-toast-bar" aria-hidden />
+      <RankIcon level={level} size={30} className="lv-toast-icon" />
       <div>
         <p className="lv-toast-title">{t('progression.leveledUp')}</p>
         <p className="lv-toast-sub">{t('progression.levelN', { level })}</p>
@@ -72,12 +74,13 @@ function RankUp({ level, rank, onClose }: { level: number; rank: number; onClose
   }, [onClose])
   return (
     <div className="rank-overlay" role="dialog" aria-modal="true" aria-labelledby="rank-title">
+      <RankIcon level={level} size={420} strokeWidth={0.6} className="rank-watermark" />
       <div className="rank-card">
         <div className="rank-badge"><RankBadge rank={rank} size={168} glow /></div>
         <p className="rank-eyebrow">{t('progression.rankUp')}</p>
         <h2 id="rank-title" className="rank-name">{t(`ranks.r${rank}`)}</h2>
         <p className="rank-level">{t('progression.levelN', { level: n })}</p>
-        <p className="rank-line">{t(`progression.rankLine.${rank >= 14 ? 'shadow' : 'army'}`)}</p>
+        <p className="rank-line">{t(`progression.rankLine.${rank >= 14 ? 'olympus' : 'army'}`)}</p>
         <styled.div mt="6" w="full"><Button w="full" autoFocus onClick={onClose}>{t('progression.continue')}</Button></styled.div>
       </div>
     </div>

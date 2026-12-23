@@ -124,14 +124,14 @@ const ptBR = {
   },
     progression: {
       leveledUp: 'Leveled up!', levelN: 'Nível {{level}}', rankUp: 'Nova patente', continue: 'Continuar',
-      rankLine: { army: 'A disciplina de hoje vira a patente de amanhã.', shadow: 'Das sombras, só avança quem não para.' },
+      rankLine: { army: 'A disciplina de hoje vira a patente de amanhã.', olympus: 'Quem carrega o céu não pede peso menor.' },
       feedback: 'Som e vibração nas subidas de nível', feedbackHelp: 'Desligado por padrão. No iPhone o som só toca depois de um toque na tela e não há vibração.',
       rank: 'Patente',
     },
     ranks: {
       r0: 'Recruta', r1: 'Soldado', r2: 'Cabo', r3: 'Sargento', r4: 'Subtenente', r5: 'Aspirante', r6: 'Tenente', r7: 'Capitão', r8: 'Major', r9: 'Coronel',
       r10: 'General de Brigada', r11: 'General de Divisão', r12: 'General de Exército', r13: 'Marechal',
-      r14: 'Sentinela das Sombras', r15: 'Cavaleiro das Sombras', r16: 'Comandante das Sombras', r17: 'General das Sombras', r18: 'Marechal das Sombras', r19: 'Soberano das Sombras', r20: 'Imperador das Sombras',
+      r14: 'Hoplita', r15: 'Discóbolo', r16: 'Campeão Olímpico', r17: 'Estratego', r18: 'Titã', r19: 'Portador do Céu', r20: 'Atlas',
     },
   home: {
     greeting: 'Olá, {{name}}', today: 'Hoje', level: 'Nível', tokens: 'Tokens', toNext: '{{xp}} XP para o próximo nível',

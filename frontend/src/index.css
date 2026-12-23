@@ -147,10 +147,12 @@ html.light .glass-edge.glass-edge-inv { --e-top: rgba(255,255,255,0.12); --e-bot
   .glass, .glass-bar, .glass-sheet { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass-bar { background: var(--canvas); }
   .glass-sheet { background: var(--canvas) !important; }
+  .rank-overlay { background: color-mix(in srgb, var(--canvas) 94%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-bar { background: var(--canvas); }
   .glass-sheet { background: var(--canvas) !important; }
+  .rank-overlay { background: color-mix(in srgb, var(--canvas) 94%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
@@ -187,9 +189,13 @@ html.light .btn-accent { color: #ffffff !important; }
 @keyframes rank-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .rank-overlay {
   position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px;
-  background: color-mix(in srgb, var(--canvas) 86%, #000 14%); animation: rank-fade .25s ease both;
+  background: color-mix(in srgb, var(--canvas) 58%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(120%); backdrop-filter: blur(10px) saturate(120%);
+  animation: rank-fade .25s ease both; overflow: hidden;
 }
-.rank-card { width: min(360px, 100%); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.rank-watermark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--accent); opacity: .09; pointer-events: none; max-width: 120vw; }
+.lv-toast-icon { color: var(--accent); flex-shrink: 0; }
+.rank-card { position: relative; width: min(360px, 100%); display: flex; flex-direction: column; align-items: center; text-align: center; }
 .rank-badge { animation: rank-pop .7s cubic-bezier(.2,.9,.3,1.2) .1s both; }
 .rank-eyebrow { margin-top: 20px; font-family: var(--fonts-mono); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; opacity: .7; animation: rank-rise .5s ease .5s both; }
 .rank-name { margin-top: 6px; font-family: var(--fonts-display); font-style: italic; font-weight: 400; font-size: 40px; line-height: 1.05; color: var(--accent); animation: rank-rise .5s ease .65s both; }

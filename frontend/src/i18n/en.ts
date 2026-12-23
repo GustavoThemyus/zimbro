@@ -126,14 +126,14 @@ const en: typeof ptBR = {
   },
     progression: {
       leveledUp: 'Leveled up!', levelN: 'Level {{level}}', rankUp: 'New rank', continue: 'Continue',
-      rankLine: { army: "Today's discipline is tomorrow's rank.", shadow: 'From the shadows, only those who never stop move forward.' },
+      rankLine: { army: "Today's discipline is tomorrow's rank.", olympus: 'Whoever bears the sky never asks for a lighter load.' },
       feedback: 'Sound and vibration on level ups', feedbackHelp: 'Off by default. On iPhone the sound only plays after a tap on the screen and there is no vibration.',
       rank: 'Rank',
     },
     ranks: {
       r0: 'Recruit', r1: 'Private', r2: 'Corporal', r3: 'Sergeant', r4: 'Warrant Officer', r5: 'Officer Cadet', r6: 'Lieutenant', r7: 'Captain', r8: 'Major', r9: 'Colonel',
       r10: 'Brigadier General', r11: 'Major General', r12: 'General', r13: 'Marshal',
-      r14: 'Shadow Sentinel', r15: 'Shadow Knight', r16: 'Shadow Commander', r17: 'Shadow General', r18: 'Shadow Marshal', r19: 'Shadow Sovereign', r20: 'Shadow Emperor',
+      r14: 'Hoplite', r15: 'Discobolus', r16: 'Olympic Champion', r17: 'Strategos', r18: 'Titan', r19: 'Sky-Bearer', r20: 'Atlas',
     },
   home: {
     greeting: 'Hi, {{name}}', today: 'Today', level: 'Level', tokens: 'Tokens', toNext: '{{xp}} XP to next level',

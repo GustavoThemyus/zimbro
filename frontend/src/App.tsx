@@ -11,6 +11,7 @@ import { OnboardingPage } from './features/settings/OnboardingPage'
 import { FinancePage } from './features/finance/FinancePage'
 import { MorePage } from './features/settings/MorePage'
 import { SettingsPage } from './features/settings/SettingsPage'
+import { ProgressPage } from './features/achievements/ProgressPage'
 
 export default function App() {
   const { status, me } = useAuth()
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="rotina" element={<RoutinePage />} />
         <Route path="treino" element={<TrainingPage />} />
         <Route path="fechamento" element={<ClosingPage />} />
+        <Route path="conquistas" element={<ProgressPage />} />
         <Route path="mais" element={<MorePage />} />
         <Route path="mais/:section" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

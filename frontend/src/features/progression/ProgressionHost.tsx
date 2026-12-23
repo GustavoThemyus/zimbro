@@ -3,7 +3,11 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { api } from '../../lib/api'
-import type { Gamification } from '../../lib/types'
+import type { Gamification, Unlocked } from '../../lib/types'
+import { useShop } from '../../lib/progress'
+import { TIER_COLOR } from '../achievements/common'
+import { burst } from './effects'
+import { Medal } from '@phosphor-icons/react'
 import { Button } from '../../components/ui'
 import { levelFeedback } from './feedback'
 import { celebrationFor, type Celebration } from './levelUp'
@@ -18,6 +22,31 @@ export function ProgressionHost() {
   const handled = useRef(0)
   const level = g.data?.global.level
   const celebrated = g.data?.levelCelebrated
+  const shop = useShop()
+  const owns = (code: string) => !!shop.data?.effects && !!shop.data.items.find((i) => i.code === code && i.owned)
+  const [queue, setQueue] = useState<Unlocked[]>([])
+  const seenSent = useRef('')
+  const fresh = g.data?.newAchievements
+
+  // new achievement tiers: queue them for the toast and mark them seen once, so they are celebrated once
+  useEffect(() => {
+    if (!fresh?.length) return
+    const key = fresh.map((a) => `${a.code}:${a.tier}`).join(',')
+    if (seenSent.current === key) return
+    seenSent.current = key
+    setQueue((q) => [...q, ...fresh])
+    void api('/api/achievements/seen', { method: 'POST' }).then(() => {
+      void qc.invalidateQueries({ queryKey: ['gamification'] })
+      void qc.invalidateQueries({ queryKey: ['achievements'] })
+      void qc.invalidateQueries({ queryKey: ['shop'] })
+    }).catch(() => { seenSent.current = '' })
+  }, [fresh, qc])
+
+  useEffect(() => {
+    if (!queue.length || shown.kind !== 'none') return
+    const id = window.setTimeout(() => setQueue((q) => q.slice(1)), 3200)
+    return () => window.clearTimeout(id)
+  }, [queue, shown])
 
   useEffect(() => {
     if (level === undefined || celebrated === undefined || level <= handled.current) return
@@ -26,9 +55,12 @@ export function ProgressionHost() {
     handled.current = level
     setShown(c)
     levelFeedback(c.kind)
+    if (c.kind === 'rank' && owns('EFFECT_LAURELS')) burst('laurels')
+    else if (owns('EFFECT_CONFETTI')) burst('confetti')
     void api('/api/gamification/celebrated', { method: 'POST', json: { level } })
       .then(() => qc.invalidateQueries({ queryKey: ['gamification'] }))
       .catch(() => { handled.current = 0 })
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- owns() reads the latest shop state; re-running on it would re-celebrate
   }, [level, celebrated, qc])
 
   useEffect(() => {
@@ -39,7 +71,24 @@ export function ProgressionHost() {
 
   if (shown.kind === 'toast') return <LevelToast level={shown.level} />
   if (shown.kind === 'rank') return <RankUp level={shown.level} rank={shown.rank} onClose={() => setShown({ kind: 'none' })} />
+  if (queue.length) return <AchievementToast key={`${queue[0].code}:${queue[0].tier}:${queue.length}`} a={queue[0]} />
   return null
+}
+
+function AchievementToast({ a }: { a: Unlocked }) {
+  const { t } = useTranslation()
+  const [name] = t(`progress.ach.${a.code}`, { returnObjects: true }) as unknown as [string]
+  const metal = TIER_COLOR[a.tier]
+  return (
+    <div className="lv-toast" role="status" aria-live="polite" style={{ '--accent': metal } as React.CSSProperties}>
+      <span className="lv-toast-bar" aria-hidden />
+      <Medal size={30} weight="light" className="lv-toast-icon" aria-hidden />
+      <div>
+        <p className="lv-toast-title">{t('progress.unlocked')}</p>
+        <p className="lv-toast-sub">{name} · {t(`progress.tiers.${a.tier}`)}</p>
+      </div>
+    </div>
+  )
 }
 
 function LevelToast({ level }: { level: number }) {

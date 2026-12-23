@@ -2,15 +2,21 @@ import { Desktop, Moon, Sun, Translate } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { useAuth } from '../../app/AuthContext'
-import { ACCENTS, CURRENCIES, type AppIcon, type Language, type Theme } from '../../lib/types'
+import { ACCENTS, CURRENCIES, EXTRA_ACCENTS, type AppIcon, type Language, type Theme } from '../../lib/types'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
 import { Chip, Segmented, Field, IconSelect, Input, Muted, NativeSelect, Toggle } from '../../components/ui'
 import { useFeedbackPref } from '../progression/feedback'
+import { useShop } from '../../lib/progress'
+import { Lock } from '@phosphor-icons/react'
+import { useNavigate } from 'react-router-dom'
 
 export function AppearanceSection() {
   const { t } = useTranslation()
   const { me, saveSettings } = useAuth()
   const s = me!.settings
+  const shop = useShop()
+  const navigate = useNavigate()
+  const owned = (v: string) => !!shop.data?.items.find((i) => i.code === `ACCENT_${v.toUpperCase()}` && i.owned)
   const [feedback, setFeedback] = useFeedbackPref()
   return (
     <styled.div display="flex" flexDirection="column" gap="5">
@@ -27,6 +33,20 @@ export function AppearanceSection() {
           {ACCENTS.map((a) => (
             <Chip key={a.value} mark="radio" dotColor={a.dark} role="radio" aria-checked={s.accent === a.value} active={s.accent === a.value} onClick={() => void saveSettings({ accent: a.value })}>
               {t(`settings.accentNames.${a.value}`)}
+            </Chip>
+          ))}
+          {EXTRA_ACCENTS.map((a) => owned(a.value) ? (
+            <Chip key={a.value} mark="radio" dotColor={a.dark} role="radio" aria-checked={s.accent === a.value} active={s.accent === a.value} onClick={() => void saveSettings({ accent: a.value })}>
+              {t(`settings.accentNames.${a.value}`)}
+            </Chip>
+          ) : (
+            // not bought yet: shows the colour and a lock, and opens the shop
+            <Chip key={a.value} mark={false} onClick={() => navigate('/conquistas?aba=loja')} aria-label={`${t(`settings.accentNames.${a.value}`)}: ${t('progress.tabs.shop')}`}>
+              <styled.span display="inline-flex" alignItems="center" gap="2" opacity=".75">
+                <span aria-hidden style={{ width: 12, height: 12, borderRadius: 999, background: a.dark }} />
+                {t(`settings.accentNames.${a.value}`)}
+                <Lock size={14} weight="light" aria-hidden />
+              </styled.span>
             </Chip>
           ))}
         </styled.div>

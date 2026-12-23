@@ -1,9 +1,10 @@
 import { RankBadge } from '../progression/RankBadge'
-import { Barbell, CaretRight, Coin, Eye, EyeSlash, GearSix, ListChecks, MagnifyingGlass, Moon, Sparkle, Wallet } from '@phosphor-icons/react'
+import { Barbell, CaretRight, Coin, Gift, Medal, Storefront, Eye, EyeSlash, GearSix, ListChecks, MagnifyingGlass, Moon, Sparkle, Wallet } from '@phosphor-icons/react'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { styled } from 'styled-system/jsx'
 import { UserAvatar } from '../../components/UserAvatar'
 import { useAuth } from '../../app/AuthContext'
@@ -14,6 +15,7 @@ import { CurrencyIcon } from '../../components/CurrencyIcon'
 import { Button, Card, Eyebrow, Greeting, IconRing, Input, Muted, ProgressBar } from '../../components/ui'
 import { mask, useHideValues } from '../../lib/hideValues'
 import { useCountUp } from '../../lib/useCountUp'
+import { useShop } from '../../lib/progress'
 import { useSections } from '../settings/SettingsPage'
 import { AiWeeklyCard } from '../ai/ai'
 import { HomeHeroSkeleton } from '../../components/skeletons'
@@ -41,6 +43,9 @@ export function HomePage() {
   const destinations = [
     ...modules.map((m) => ({ to: m.to, label: t(`modules.${m.key}.name`), icon: m.icon })),
     { to: '/fechamento', label: t('home.closingTitle'), icon: Moon },
+    { to: '/conquistas', label: t('progress.tabs.achievements'), icon: Medal },
+    { to: '/conquistas?aba=loja', label: t('progress.tabs.shop'), icon: Storefront },
+    { to: '/conquistas?aba=recompensas', label: t('progress.tabs.rewards'), icon: Gift },
     ...sections.map((x) => ({ to: `/mais/${x.id}`, label: x.label, icon: x.icon })),
   ]
   const norm = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -52,6 +57,9 @@ export function HomePage() {
   const lvl = g.data?.global
   const toNext = lvl ? lvl.xpForNext - lvl.xpIntoLevel : 100
   const tokens = useCountUp(g.data?.tokens ?? 0)
+  const shop = useShop()
+  const frame = shop.data?.frame ?? null
+  const title = shop.data?.title ?? null
 
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
@@ -59,10 +67,13 @@ export function HomePage() {
         <styled.p fontSize="13px" color="muted" mb="2">{dateLabel ? dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1) : t('home.today')}</styled.p>
         <styled.div display="flex" alignItems="center" gap={{ base: '3', md: '4' }}>
           <Link to="/mais/perfil" aria-label={t('settings.profile')} className="avatar-link">
-            <styled.span display={{ base: 'inline-flex', md: 'none' }}><UserAvatar name={me!.displayName} src={photoUrl} size={48} /></styled.span>
-            <styled.span display={{ base: 'none', md: 'inline-flex' }}><UserAvatar name={me!.displayName} src={photoUrl} size={56} /></styled.span>
+            <styled.span display={{ base: 'inline-flex', md: 'none' }}><UserAvatar name={me!.displayName} src={photoUrl} size={48} frame={frame} /></styled.span>
+            <styled.span display={{ base: 'none', md: 'inline-flex' }}><UserAvatar name={me!.displayName} src={photoUrl} size={56} frame={frame} /></styled.span>
           </Link>
-          <Greeting minW="0">{t('home.greeting', { name: me!.displayName.split(' ')[0] })}</Greeting>
+          <styled.div minW="0">
+            <Greeting>{t('home.greeting', { name: me!.displayName.split(' ')[0] })}</Greeting>
+            {title && <styled.p fontSize="14px" mt="0.5" color="muted" truncate><Link to="/conquistas?aba=loja" style={{ color: 'inherit', textDecoration: 'none' }}>{t(`progress.items.${title}`)}</Link></styled.p>}
+          </styled.div>
         </styled.div>
       </div>
 
@@ -99,12 +110,12 @@ export function HomePage() {
               </styled.p>
             </styled.div>
           </styled.div>
-          <styled.div textAlign="right" flexShrink="0">
+          <Link to="/conquistas?aba=loja" aria-label={`${t('home.tokens')}: ${hidden ? '' : tokens}. ${t('progress.tabs.shop')}`} className="avatar-link" style={{ textAlign: 'right', flexShrink: 0, color: 'inherit', textDecoration: 'none' }}>
             <styled.p fontSize="22px" fontWeight="600" lineHeight="1" display="inline-flex" alignItems="center" gap="2" fontVariantNumeric="tabular-nums">
               <Coin size={20} weight="light" aria-hidden style={{ color: 'var(--accent)' }} />{mask(hidden, tokens)}
             </styled.p>
-            <styled.p mt="1.5" fontSize="13px" color="muted">{t('home.tokens')}</styled.p>
-          </styled.div>
+            <styled.p mt="1.5" fontSize="13px" color="muted" display="inline-flex" alignItems="center" gap="1">{t('home.tokens')}<CaretRight size={12} weight="light" aria-hidden /></styled.p>
+          </Link>
         </styled.div>
         <styled.div mt="5" mb="2"><ProgressBar color="var(--accent)" label={t('home.level')} value={lvl ? (lvl.xpIntoLevel / lvl.xpForNext) * 100 : 0} /></styled.div>
         <styled.p fontSize="13px" color="muted" fontVariantNumeric="tabular-nums">{t('home.toNext', { xp: toNext })}</styled.p>
@@ -185,7 +196,7 @@ export function HomePage() {
               {g.data.recent.slice(0, 6).map((e, i) => (
                 <styled.div key={i} display="flex" justifyContent="space-between" alignItems="center" gap="3" minH="44px" fontSize="sm"
                   style={i ? { borderTop: '1px solid var(--colors-hairline)' } : undefined}>
-                  <styled.span color="gray.12" truncate>{e.reason}</styled.span>
+                  <styled.span color="gray.12" truncate>{reasonLabel(e.reason, t)}</styled.span>
                   <styled.span color={e.tokens >= 0 ? 'positive' : 'negative'} flexShrink="0" fontVariantNumeric="tabular-nums">{e.tokens >= 0 ? '+' : ''}{e.tokens}</styled.span>
                 </styled.div>
               ))}
@@ -200,4 +211,13 @@ export function HomePage() {
       </styled.div>
     </styled.div>
   )
+}
+
+/** Achievement, shop and reward events are stored as codes; everything else is already a sentence. */
+function reasonLabel(reason: string, t: TFunction): string {
+  const [kind, code, tier] = reason.split(':')
+  if (kind === 'achievement' && code) return `${(t(`progress.ach.${code}`, { returnObjects: true }) as string[])[0]} · ${t(`progress.tiers.${tier}`) as string}`
+  if (kind === 'shop' && code) return `${t('progress.tabs.shop') as string}: ${t(`progress.items.${code}`) as string}`
+  if (kind === 'reward' && code) return `${t('progress.rewards.redeem') as string}: ${reason.slice('reward:'.length)}`
+  return reason
 }

@@ -1,0 +1,42 @@
+import { Coins } from '@phosphor-icons/react'
+import { useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { styled } from 'styled-system/jsx'
+import { Display, Muted, Segmented } from '../../components/ui'
+import { useShop } from '../../lib/progress'
+import { useCountUp } from '../../lib/useCountUp'
+import { AchievementsTab } from './AchievementsTab'
+import { RewardsTab } from './RewardsTab'
+import { ShopTab } from './ShopTab'
+
+type Tab = 'conquistas' | 'loja' | 'recompensas'
+
+export function ProgressPage() {
+  const { t } = useTranslation()
+  const [params, setParams] = useSearchParams()
+  const tab = (['conquistas', 'loja', 'recompensas'].includes(params.get('aba') ?? '') ? params.get('aba') : 'conquistas') as Tab
+  const shop = useShop()
+  const tokens = useCountUp(shop.data?.tokens ?? 0)
+  return (
+    <styled.div display="flex" flexDirection="column" gap="4" w="full">
+      <styled.div display="flex" alignItems={{ base: 'flex-start', md: 'flex-end' }} justifyContent="space-between" gap="4" flexWrap="wrap">
+        <div>
+          <Display>{t('progress.title')}</Display>
+          <Muted fontSize="13px" mt="1">{t('progress.tagline')}</Muted>
+        </div>
+        <styled.div display="flex" alignItems="center" gap="2" aria-label={`${t('progress.balance')}: ${tokens} ${t('progress.tokens')}`}>
+          <Coins size={24} weight="light" aria-hidden style={{ color: 'var(--accent)' }} />
+          <styled.span fontSize="22px" fontWeight="600" fontVariantNumeric="tabular-nums">{shop.data ? tokens : '–'}</styled.span>
+          <Muted fontSize="13px">{t('progress.tokens')}</Muted>
+        </styled.div>
+      </styled.div>
+      <Segmented<Tab> label={t('progress.title')} value={tab} onChange={(v) => setParams({ aba: v }, { replace: true })}
+        options={[{ value: 'conquistas', label: t('progress.tabs.achievements') }, { value: 'loja', label: t('progress.tabs.shop') }, { value: 'recompensas', label: t('progress.tabs.rewards') }]} />
+      <div key={tab} className="tab-in">
+        {tab === 'conquistas' && <AchievementsTab />}
+        {tab === 'loja' && <ShopTab />}
+        {tab === 'recompensas' && <RewardsTab />}
+      </div>
+    </styled.div>
+  )
+}

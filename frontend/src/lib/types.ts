@@ -1,12 +1,22 @@
 export type Theme = 'light' | 'dark' | 'system'
 export type Language = 'pt-BR' | 'en'
-export type Accent = 'orange' | 'green' | 'amber' | 'clay'
+export type BaseAccent = 'orange' | 'green' | 'amber' | 'clay'
+/** The four free accents plus the five sold in the shop. */
+export type Accent = BaseAccent | 'hoplite' | 'purple' | 'olive' | 'marble' | 'bronze'
 export type AppIcon = 'light' | 'dark'
-export const ACCENTS: { value: Accent; dark: string; light: string }[] = [
+export const ACCENTS: { value: BaseAccent; dark: string; light: string }[] = [
   { value: 'orange', dark: '#ee6018', light: '#c94f0e' },
   { value: 'green', dark: '#a0ca92', light: '#437a36' },
   { value: 'amber', dark: '#d4a24c', light: '#9a6b12' },
   { value: 'clay', dark: '#c98a7c', light: '#9c5b4c' },
+]
+/** Sold in the shop (item ACCENT_<VALUE>). Light values keep ≥4.5:1 with white text on the solid button. */
+export const EXTRA_ACCENTS: { value: Accent; dark: string; light: string }[] = [
+  { value: 'hoplite', dark: '#6f9be0', light: '#2f5fa8' },
+  { value: 'purple', dark: '#b08ae0', light: '#6d3fa8' },
+  { value: 'olive', dark: '#b4b86a', light: '#5f6324' },
+  { value: 'marble', dark: '#d8d2ca', light: '#5c5650' },
+  { value: 'bronze', dark: '#c99a5b', light: '#8a5a1c' },
 ]
 
 export interface Settings {
@@ -47,7 +57,18 @@ export interface Gamification {
   training: Level
   rules: Rules
   recent: GamificationEvent[]
+  newAchievements?: Unlocked[]
 }
+
+export type AchModule = 'ROUTINE' | 'FINANCE' | 'TRAINING' | 'SYSTEM'
+export interface Unlocked { code: string; tier: 1 | 2 | 3 }
+export interface AchievementItem { code: string; module: AchModule; tier: 0 | 1 | 2 | 3; value: number; thresholds: [number, number, number]; unlockedAt: (string | null)[] }
+export type ShopKind = 'TITLE' | 'FRAME' | 'ACCENT' | 'EFFECT'
+export interface ShopItem { code: string; kind: ShopKind; price: number; owned: boolean; unlocked: boolean; minRank: number | null; achievement: string | null; achievementTier: number }
+export interface ShopState { tokens: number; rankIndex: number; title: string | null; frame: string | null; effects: boolean; items: ShopItem[] }
+export interface PersonalReward { id: string; name: string; icon: string; price: number; archived: boolean }
+export interface Redemption { id: string; name: string; price: number; redeemedOn: string }
+export interface RewardsState { tokens: number; rewards: PersonalReward[]; history: Redemption[] }
 
 export interface Day { today: string; weekStart: string; zone: string; closingDue: boolean; closingTime: string }
 export interface FxRate { code: string; kind: 'fiat' | 'crypto'; usdPerUnit: number; fetchedAt: string }

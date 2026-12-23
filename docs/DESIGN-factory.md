@@ -411,3 +411,11 @@ Chosen from the C6 reference: controls (buttons, inputs, selects, action tiles) 
 - Ícones de item (cabeçalho dos módulos, hábitos, categorias, metas, módulos da Home) ficam soltos: o desenho no tamanho do antigo quadrado, na cor do item. O quadrado tingido (`IconRing framed`) fica só na lista de configurações (Mais) e nos botões de olho/engrenagem da Home.
 - A Home mostra a foto de perfil (ou a inicial) ao lado de "Olá, fulano"; tocar leva a Mais > Perfil.
 - A pílula da aba ativa (`.glass-tab`) é vidro mais leve que a barra: fundo 9% e desfoque de 8 px (a barra usa 55% e 16 px).
+
+## Conquistas, loja e recompensas (dez/2026)
+- Tela `/conquistas` com três abas (Conquistas, Loja, Recompensas); entrada pelo saldo de tokens na Home, pelo grupo "Progresso" em Mais e pela busca. Na barra de navegação, conta como "Mais".
+- Conquistas: 35 × bronze/prata/ouro. Marcadores são três bolinhas na cor do metal; a barra mostra valor ÷ próximo limite, igual ao texto embaixo. Bloqueadas ficam com opacidade menor.
+- Desbloqueio: aviso no canto (o mesmo do "subiu de nível"), com a barra na cor do metal. Cada nível é pago e celebrado uma vez só.
+- Loja: card em linha (prévia, nome, preço ou requisito com cadeado, botão à direita). Títulos aparecem sob a saudação e na barra lateral; molduras são SVG originais em volta da foto (bronze, prata, ouro, louros, meandro, faixa preta com contorno para o tema escuro).
+- Cores extras aparecem na Aparência com cadeado até serem compradas; tocar abre a loja.
+- Efeitos (confete, chuva de louros) só rodam sem "reduzir movimento" e podem ser desligados na loja.

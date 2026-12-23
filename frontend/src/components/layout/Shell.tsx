@@ -11,6 +11,7 @@ import { useQuery } from '@tanstack/react-query'
 import { api } from '../../lib/api'
 import type { Gamification } from '../../lib/types'
 import { useAuth } from '../../app/AuthContext'
+import { useShop } from '../../lib/progress'
 
 const items = [
   { to: '/', key: 'home', icon: House },
@@ -21,6 +22,8 @@ const items = [
 ] as const
 
 function activeIndex(pathname: string) {
+  // achievements, shop and rewards are reached from "Mais"
+  if (pathname.startsWith('/conquistas')) pathname = '/mais'
   const i = items.findIndex((it) => (it.to === '/' ? pathname === '/' : pathname.startsWith(it.to)))
   return i < 0 ? 0 : i
 }
@@ -89,6 +92,7 @@ const COLLAPSE_KEY = 'zimbro.sidebarCollapsed'
 
 export function Shell() {
   const { me, photoUrl } = useAuth()
+  const shop = useShop()
   const lvl = useQuery({ queryKey: ['gamification'], queryFn: () => api<Gamification>('/api/gamification') }).data?.global.level ?? 1
   const { t } = useTranslation()
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === '1')
@@ -113,12 +117,17 @@ export function Shell() {
           </styled.button>
           <styled.div display="flex" alignItems="center" gap="3" px={collapsed ? '0' : '2'} justifyContent={collapsed ? 'center' : 'flex-start'}>
             <styled.span position="relative" display="inline-flex">
-              <UserAvatar name={me?.displayName ?? ''} src={photoUrl} size={36} />
+              <UserAvatar name={me?.displayName ?? ''} src={photoUrl} size={36} frame={shop.data?.frame} />
               <styled.span position="absolute" right="-4px" bottom="-4px" display="grid" placeItems="center" w="20px" h="20px" borderRadius="pill" aria-hidden style={{ background: "var(--canvas)", color: "var(--accent)" }}>
                 <RankIcon level={lvl} size={16} strokeWidth={1.8} />
               </styled.span>
             </styled.span>
-            {!collapsed && <styled.span fontSize="sm" color="muted" truncate>{me?.displayName}</styled.span>}
+            {!collapsed && (
+              <styled.span display="flex" flexDirection="column" minW="0">
+                <styled.span fontSize="sm" color="muted" truncate>{me?.displayName}</styled.span>
+                {shop.data?.title && <styled.span fontSize="12px" truncate style={{ color: 'var(--accent)' }}>{t(`progress.items.${shop.data.title}`)}</styled.span>}
+              </styled.span>
+            )}
           </styled.div>
         </styled.div>
       </styled.aside>

@@ -3,6 +3,7 @@ package app.zimbro.stats;
 import app.zimbro.routine.RoutineRules;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -60,4 +61,37 @@ public final class StatsRules {
 
     /** 0–100, where `target` or more reaches 100. */
     public static int score(double value, double target) { return target <= 0 ? 0 : (int) Math.round(Math.min(1, value / target) * 100); }
+
+    /** Chart periods: how many days back and how many days each point groups. */
+    public enum Period {
+        MONTH(30, 1), QUARTER(90, 3), SEMESTER(182, 7), YEAR(360, 15);
+        public final int days, step;
+        Period(int days, int step) { this.days = days; this.step = step; }
+        public int points() { return days / step; }
+        public static Period parse(String s) {
+            if (s == null) return MONTH;
+            try { return valueOf(s.trim().toUpperCase()); } catch (IllegalArgumentException e) { return MONTH; }
+        }
+    }
+
+    /** One chart point: the days it covers, both inclusive. */
+    public record Bucket(LocalDate start, LocalDate end) {}
+
+    /** Points of a period, oldest first; the last one always ends today. */
+    public static List<Bucket> buckets(Period p, LocalDate today) {
+        List<Bucket> out = new ArrayList<>();
+        for (int i = p.points() - 1; i >= 0; i--) {
+            LocalDate end = today.minusDays((long) i * p.step);
+            out.add(new Bucket(end.minusDays(p.step - 1), end));
+        }
+        return out;
+    }
+
+    /** Index (oldest first) of the point a day falls in, or -1 when outside the period. */
+    public static int bucketOf(Period p, LocalDate today, LocalDate day) {
+        long back = today.toEpochDay() - day.toEpochDay();
+        if (back < 0) return -1;
+        long i = back / p.step;
+        return i >= p.points() ? -1 : (int) (p.points() - 1 - i);
+    }
 }

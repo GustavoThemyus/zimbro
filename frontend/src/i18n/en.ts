@@ -265,10 +265,11 @@ const en: typeof ptBR = {
       streak_one: '{{count}} week in a row of training', streak_other: '{{count}} weeks in a row of training', other: 'Training activity' },
   },
   charts: {
+    period: { label: 'Period', month: 'Month', quarter: 'Quarter', semester: 'Half-year', year: 'Year' },
     axis: { finance: 'Money', routine: 'Routine', training: 'Training', closing: 'Closing' },
     financeTitle: 'Trend', balance: 'Balance', flow: 'Money in and out', empty: 'Not enough data for the chart yet.',
-    routineTitle: 'Habits done per week', byWeekday: 'By day of the week',
-    trainingTitle: 'Workouts per week', minutes: 'Minutes', sessions: 'Workouts', musclesTitle: 'Muscle groups this month', sets: '{{n}} sets',
+    routineTitle: 'Habits done', byWeekday: 'By day of the week',
+    trainingTitle: 'Workouts', minutes: 'Minutes', sessions: 'Workouts', musclesTitle: 'Muscle groups in the period', sets: '{{n}} sets',
     balanceTitle: 'Balance', balanceHelp: 'How steady each area has been over the last 30 days.',
   },
 }

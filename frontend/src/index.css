@@ -25,7 +25,7 @@ html.dark {
   --check: #34d683;
   --mod-finance: #a0ca92; --mod-routine: #6cb4ff; --mod-training: #d4a24c;
   --canvas: #101010;
-  --bg-a: 17%; --bg-b: 11%; --positive: #a0ca92; --warning: #d4a24c; --focus: rgba(238, 238, 238, 0.45);
+  --bg-a: 17%; --bg-b: 11%; --positive: var(--check); --warning: #d4a24c; --focus: rgba(238, 238, 238, 0.45);
   --glass-bg: rgba(255, 255, 255, 0.07);
   --rim-top: rgba(255, 255, 255, 0.13);
   --rim-bot: rgba(255, 255, 255, 0.095);
@@ -37,7 +37,7 @@ html.light {
   --check: #17a354;
   --mod-finance: #3b6e32; --mod-routine: #2a6fc4; --mod-training: #9a6b12;
   --canvas: #f6f4f2;
-  --bg-a: 15%; --bg-b: 10%; --positive: #3b6e32; --warning: #9a6b12; --focus: rgba(16, 16, 16, 0.4);
+  --bg-a: 15%; --bg-b: 10%; --positive: var(--check); --warning: #9a6b12; --focus: rgba(16, 16, 16, 0.4);
   --glass-bg: rgba(16, 16, 16, 0.86);
   --rim-top: rgba(255, 255, 255, 0.13);
   --rim-bot: rgba(255, 255, 255, 0.095);
@@ -369,6 +369,9 @@ html.dark .btn-danger { color: #1a0808 !important; }
 .chart-area { opacity: 0; animation: chart-fade 500ms 250ms var(--ease-out) forwards; }
 .chart-dot { opacity: 0; animation: chart-fade 200ms 650ms forwards; }
 .chart-bar { transform: scaleY(0); animation: chart-grow 420ms var(--ease-out) forwards; transition: opacity var(--dur-1); }
+/* a refetch of the same period glides the line to its new shape instead of jumping */
+.chart-line, .chart-area { transition: d .45s var(--ease-out); }
+.chart-wait { opacity: .55; transition: opacity .2s ease; }
 .chart-radar { transform: scale(.6); opacity: 0; animation: chart-pop 420ms var(--ease-out) forwards; }
 .chart-key { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
 .chart-tip { position: absolute; top: -6px; transform: translate(-50%, -100%); pointer-events: none; z-index: 2; display: flex; flex-direction: column; gap: 2px;

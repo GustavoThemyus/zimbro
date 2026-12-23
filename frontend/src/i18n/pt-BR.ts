@@ -263,10 +263,11 @@ const ptBR = {
       streak_one: '{{count}} semana seguida de treino', streak_other: '{{count}} semanas seguidas de treino', other: 'Atividade no Treino' },
   },
   charts: {
+    period: { label: 'Período', month: 'Mês', quarter: 'Trimestre', semester: 'Semestre', year: 'Ano' },
     axis: { finance: 'Finanças', routine: 'Rotina', training: 'Treino', closing: 'Fechamento' },
     financeTitle: 'Evolução', balance: 'Saldo', flow: 'Entradas e saídas', empty: 'Ainda não há dados suficientes para o gráfico.',
-    routineTitle: 'Hábitos cumpridos por semana', byWeekday: 'Por dia da semana',
-    trainingTitle: 'Treinos por semana', minutes: 'Minutos', sessions: 'Treinos', musclesTitle: 'Grupos musculares no mês', sets: '{{n}} séries',
+    routineTitle: 'Hábitos cumpridos', byWeekday: 'Por dia da semana',
+    trainingTitle: 'Treinos', minutes: 'Minutos', sessions: 'Treinos', musclesTitle: 'Grupos musculares no período', sets: '{{n}} séries',
     balanceTitle: 'Equilíbrio', balanceHelp: 'Constância de cada área nos últimos 30 dias.',
   },
 }

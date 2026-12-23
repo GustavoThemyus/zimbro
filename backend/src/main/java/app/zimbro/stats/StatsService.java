@@ -3,6 +3,8 @@ package app.zimbro.stats;
 import app.zimbro.calendar.DayCalendar;
 import app.zimbro.finance.FinanceService;
 import app.zimbro.routine.RoutineRules;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.Date;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -23,6 +25,13 @@ public class StatsService {
     public record TrainingWeek(String weekStart, int sessions, int minutes, int sets) {}
     public record Training(List<TrainingWeek> weeks, Map<String, Integer> muscles) {}
     public record Balance(int finance, int routine, int training, int closing) {}
+    /** Period series: every point carries the days it covers (start..end, inclusive). */
+    public record MoneyPoint(String start, String end, BigDecimal income, BigDecimal expense, BigDecimal balance) {}
+    public record RoutinePoint(String start, String end, int value) {}
+    public record RoutineSeries(String period, int step, List<RoutinePoint> points, int[] byWeekday) {}
+    public record TrainingPoint(String start, String end, int sessions, int minutes, int sets) {}
+    public record TrainingSeries(String period, int step, List<TrainingPoint> points, Map<String, Integer> muscles) {}
+    public record MoneySeries(String period, int step, List<MoneyPoint> points) {}
 
     private LocalDate today(UUID u, Instant now) {
         var s = jdbc.queryForMap("select timezone, day_start_time from user_settings where user_id = ?", u);
@@ -71,6 +80,57 @@ public class StatsService {
         List<TrainingWeek> out = new ArrayList<>();
         by.forEach((m, v) -> out.add(new TrainingWeek(m.toString(), v[0], v[1], v[2])));
         return new Training(out, muscles(u, today.minusDays(29)));
+    }
+
+    public MoneySeries financeSeries(UUID u, StatsRules.Period p, Instant now) {
+        LocalDate today = today(u, now);
+        var buckets = StatsRules.buckets(p, today);
+        var flow = finance.flowSince(u, buckets.get(0).start(), now);
+        BigDecimal[][] sums = new BigDecimal[buckets.size()][];
+        for (int i = 0; i < sums.length; i++) sums[i] = new BigDecimal[] { BigDecimal.ZERO, BigDecimal.ZERO };
+        BigDecimal after = BigDecimal.ZERO; // net change after today (future-dated entries), so the last point is today's balance
+        for (var e : flow.byDay().entrySet()) {
+            if (e.getKey().isAfter(today)) { after = after.add(e.getValue()[0]).subtract(e.getValue()[1]); continue; }
+            int i = StatsRules.bucketOf(p, today, e.getKey());
+            if (i < 0) continue;
+            sums[i][0] = sums[i][0].add(e.getValue()[0]); sums[i][1] = sums[i][1].add(e.getValue()[1]);
+        }
+        // walk back from today's total: a point's balance is the balance at the end of its last day
+        List<MoneyPoint> out = new ArrayList<>();
+        BigDecimal end = flow.total().subtract(after);
+        for (int i = buckets.size() - 1; i >= 0; i--) {
+            var b = buckets.get(i);
+            out.add(0, new MoneyPoint(b.start().toString(), b.end().toString(), money(sums[i][0]), money(sums[i][1]), money(end)));
+            end = end.subtract(sums[i][0]).add(sums[i][1]);
+        }
+        return new MoneySeries(p.name(), p.step, out);
+    }
+    private static BigDecimal money(BigDecimal v) { return v.setScale(2, RoundingMode.HALF_EVEN); }
+
+    public RoutineSeries routineSeries(UUID u, StatsRules.Period p, Instant now) {
+        LocalDate today = today(u, now);
+        var buckets = StatsRules.buckets(p, today);
+        LocalDate from = buckets.get(0).start();
+        var habits = habits(u, from);
+        var exc = excused(u, from);
+        List<RoutinePoint> out = new ArrayList<>();
+        for (var b : buckets) out.add(new RoutinePoint(b.start().toString(), b.end().toString(), StatsRules.pct(StatsRules.dueAndMet(habits, exc, b.start(), b.end()))));
+        return new RoutineSeries(p.name(), p.step, out, StatsRules.byWeekday(habits, exc, from, today));
+    }
+
+    public TrainingSeries trainingSeries(UUID u, StatsRules.Period p, Instant now) {
+        LocalDate today = today(u, now);
+        var buckets = StatsRules.buckets(p, today);
+        LocalDate from = buckets.get(0).start();
+        int[][] v = new int[buckets.size()][3];
+        jdbc.query("select s.day, coalesce(s.duration_min, 0), (select count(*) from training_sets x where x.session_id = s.id) from training_sessions s where s.user_id = ? and s.day between ? and ?", rs -> {
+            int i = StatsRules.bucketOf(p, today, rs.getDate(1).toLocalDate());
+            if (i < 0) return;
+            v[i][0]++; v[i][1] += rs.getInt(2); v[i][2] += rs.getInt(3);
+        }, u, Date.valueOf(from), Date.valueOf(today));
+        List<TrainingPoint> out = new ArrayList<>();
+        for (int i = 0; i < buckets.size(); i++) out.add(new TrainingPoint(buckets.get(i).start().toString(), buckets.get(i).end().toString(), v[i][0], v[i][1], v[i][2]));
+        return new TrainingSeries(p.name(), p.step, out, muscles(u, from));
     }
 
     /** Sets per muscle group in the period; exercises without muscles yet are left out. */

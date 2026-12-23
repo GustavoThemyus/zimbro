@@ -3,7 +3,8 @@ import { styled } from 'styled-system/jsx'
 import { niceScale, smoothPath } from './scale'
 import { useWidth } from './useWidth'
 
-export interface Point { label: string; value: number }
+/** label goes under the axis; tip (optional) is the longer text in the tooltip, e.g. a date range. */
+export interface Point { label: string; value: number; tip?: string }
 export interface Series { key: string; label: string; color: string }
 type Fmt = (v: number) => string
 
@@ -94,15 +95,15 @@ export function LineChart({ points, color = 'var(--accent)', format = String, ti
           </g>
         )}
       </svg>
-      {hover !== null && points[hover] && <Tip x={pts[hover][0]} w={w}><span>{points[hover].label}</span><b>{tip(points[hover].value)}</b></Tip>}
-      <SrTable caption={label} head={['', label]} rows={points.map((p) => [p.label, tip(p.value)])} />
+      {hover !== null && points[hover] && <Tip x={pts[hover][0]} w={w}><span>{points[hover].tip ?? points[hover].label}</span><b>{tip(points[hover].value)}</b></Tip>}
+      <SrTable caption={label} head={['', label]} rows={points.map((p) => [p.tip ?? p.label, tip(p.value)])} />
     </styled.div>
   )
 }
 
 /* ---------------- columns ---------------- */
-export function BarChart({ labels, series, values, format = String, tipFormat, height = 180, label }: {
-  labels: string[]; series: Series[]; values: number[][]; format?: Fmt; tipFormat?: Fmt; height?: number; label: string
+export function BarChart({ labels, tipLabels, series, values, format = String, tipFormat, height = 180, label }: {
+  labels: string[]; tipLabels?: string[]; series: Series[]; values: number[][]; format?: Fmt; tipFormat?: Fmt; height?: number; label: string
 }) {
   const tip = tipFormat ?? format
   const [ref, w] = useWidth<HTMLDivElement>()
@@ -110,8 +111,9 @@ export function BarChart({ labels, series, values, format = String, tipFormat, h
   const scale = niceScale(values.flat())
   const innerW = w - AXIS.left - AXIS.right
   const slot = innerW / Math.max(1, labels.length)
-  const gap = Math.min(3, slot * 0.06)
-  const barW = Math.max(3, Math.min(22, (slot * 0.64 - gap * (series.length - 1)) / series.length))
+  // bars take most of their slot: little air between values, a hairline between the series of one group
+  const gap = Math.min(2, slot * 0.05)
+  const barW = Math.max(3, Math.min(28, (slot * 0.8 - gap * (series.length - 1)) / series.length))
   const y = (v: number) => AXIS.top + (1 - (v - scale.min) / (scale.max - scale.min)) * (height - AXIS.top - AXIS.bottom)
   const zero = y(Math.max(scale.min, 0))
   const cx = (i: number) => AXIS.left + slot * i + slot / 2
@@ -131,7 +133,7 @@ export function BarChart({ labels, series, values, format = String, tipFormat, h
                 const v = values[k]?.[i] ?? 0
                 const top = Math.min(y(v), zero), hgt = Math.max(v === 0 ? 0 : 1.5, Math.abs(zero - y(v)))
                 return <rect key={s.key} x={cx(i) - groupW / 2 + k * (barW + gap)} y={top} width={barW} height={hgt} rx={Math.min(4, barW / 2)} fill={s.color}
-                  className="chart-bar" style={{ transformOrigin: `0 ${zero}px`, animationDelay: `${i * 18}ms`, opacity: hover === null || hover === i ? 1 : 0.55 }} />
+                  className="chart-bar" style={{ transformOrigin: `0 ${zero}px`, animationDelay: `${Math.min(i * 12, 300)}ms`, opacity: hover === null || hover === i ? 1 : 0.55 }} />
               })}
               {shows(i, labels.length, step) && <text x={cx(i)} y={height - 6} textAnchor="middle" className="chart-axis" aria-hidden>{l}</text>}
             </g>
@@ -140,7 +142,7 @@ export function BarChart({ labels, series, values, format = String, tipFormat, h
       </svg>
       {hover !== null && (
         <Tip x={cx(hover)} w={w}>
-          <span>{labels[hover]}</span>
+          <span>{tipLabels?.[hover] ?? labels[hover]}</span>
           {series.map((s, k) => <b key={s.key}><i style={{ background: s.color }} />{series.length > 1 ? `${s.label} ` : ''}{tip(values[k]?.[hover] ?? 0)}</b>)}
         </Tip>
       )}
@@ -149,7 +151,7 @@ export function BarChart({ labels, series, values, format = String, tipFormat, h
           {series.map((s) => <styled.span key={s.key} display="inline-flex" alignItems="center" gap="1.5"><i className="chart-key" style={{ background: s.color }} />{s.label}</styled.span>)}
         </styled.div>
       )}
-      <SrTable caption={label} head={['', ...series.map((s) => s.label)]} rows={labels.map((l, i) => [l, ...series.map((_, k) => tip(values[k]?.[i] ?? 0))])} />
+      <SrTable caption={label} head={['', ...series.map((s) => s.label)]} rows={labels.map((l, i) => [tipLabels?.[i] ?? l, ...series.map((_, k) => tip(values[k]?.[i] ?? 0))])} />
     </styled.div>
   )
 }

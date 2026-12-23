@@ -202,7 +202,7 @@ export function EmptyState({ icon: Icon, children, action }: { icon?: React.Elem
  * compact = small repeated tiles (shop items).
  */
 const CARD_PAD = { regular: { base: '4', md: '6' }, compact: { base: '3', md: '4' }, dense: '2' } as const
-const HERO_COLOR = { finance: 'var(--mod-finance)', routine: 'var(--mod-routine)', training: 'var(--mod-training)' } as const
+const HERO_COLOR = { finance: 'var(--check)', routine: 'var(--mod-routine)', training: 'var(--mod-training)' } as const
 /** hero: true = the user's accent (Home); a module name = that module's colour. */
 export function Card({ children, hero, hot, dashed, density = 'regular', className, style, ...rest }: { hero?: boolean | keyof typeof HERO_COLOR; hot?: boolean; dashed?: boolean; density?: keyof typeof CARD_PAD } & ComponentProps<typeof styled.div>) {
   const heroStyle = typeof hero === 'string' ? { '--hero-color': HERO_COLOR[hero], ...style } as CSSProperties : style

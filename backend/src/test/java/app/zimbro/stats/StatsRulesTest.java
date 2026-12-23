@@ -44,4 +44,34 @@ class StatsRulesTest {
         assertEquals(100, StatsRules.score(40, 20));
         assertEquals(0, StatsRules.score(5, 0));
     }
+
+    @Test void periodsGroupDaysAndTheLastPointEndsToday() {
+        LocalDate today = LocalDate.of(2026, 12, 23);
+        for (var p : StatsRules.Period.values()) {
+            var b = StatsRules.buckets(p, today);
+            assertEquals(p.points(), b.size(), p.name());
+            assertEquals(today, b.get(b.size() - 1).end(), p.name());
+            for (int i = 1; i < b.size(); i++) assertEquals(b.get(i - 1).end().plusDays(1), b.get(i).start(), "contiguous " + p.name());
+            for (var x : b) assertEquals(p.step - 1, x.end().toEpochDay() - x.start().toEpochDay(), p.name());
+        }
+        assertEquals(30, StatsRules.Period.MONTH.points());
+        assertEquals(30, StatsRules.Period.QUARTER.points());
+        assertEquals(26, StatsRules.Period.SEMESTER.points());
+        assertEquals(24, StatsRules.Period.YEAR.points());
+    }
+
+    @Test void aDayFallsInTheBucketThatCoversIt() {
+        LocalDate today = LocalDate.of(2026, 12, 23);
+        var p = StatsRules.Period.QUARTER;
+        var b = StatsRules.buckets(p, today);
+        for (int back = 0; back < p.days; back++) {
+            LocalDate day = today.minusDays(back);
+            var x = b.get(StatsRules.bucketOf(p, today, day));
+            assertFalse(day.isBefore(x.start()) || day.isAfter(x.end()), day.toString());
+        }
+        assertEquals(-1, StatsRules.bucketOf(p, today, today.minusDays(p.days)));
+        assertEquals(-1, StatsRules.bucketOf(p, today, today.plusDays(1)));
+        assertEquals(StatsRules.Period.MONTH, StatsRules.Period.parse("nope"));
+        assertEquals(StatsRules.Period.YEAR, StatsRules.Period.parse("year"));
+    }
 }

@@ -91,4 +91,21 @@ class StatsIntegrationTest {
         assertEquals(200, bal.statusCode(), bal.body());
         assertTrue(bal.body().matches("(?s).*\"routine\":[1-9][0-9]?.*"), "10 of ~30 days done: " + bal.body());
     }
+
+    @Test @Order(4)
+    void periodSeriesGroupDaysAndEndOnTodaysBalance() throws Exception {
+        var month = api("GET", "/api/stats/finance/series?period=month", null);
+        assertEquals(200, month.statusCode(), month.body());
+        assertEquals(30, month.body().split("\"start\"").length - 1, month.body());
+        assertTrue(month.body().contains("\"step\":1"), month.body());
+        assertTrue(month.body().matches("(?s).*\"balance\":1300(\\.0+)?\\}\\]\\}$"), "the last point is today's balance: " + month.body());
+        var year = api("GET", "/api/stats/finance/series?period=year", null);
+        assertEquals(24, year.body().split("\"start\"").length - 1, year.body());
+        var routine = api("GET", "/api/stats/routine/series?period=quarter", null);
+        assertEquals(200, routine.statusCode(), routine.body());
+        assertTrue(routine.body().contains("\"step\":3") && routine.body().contains("\"byWeekday\":["), routine.body());
+        var training = api("GET", "/api/stats/training/series?period=semester", null);
+        assertEquals(200, training.statusCode(), training.body());
+        assertTrue(training.body().contains("\"step\":7") && training.body().contains("\"minutes\":60"), training.body());
+    }
 }

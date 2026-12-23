@@ -111,6 +111,9 @@ export interface QuestionView { id: string; prompt: string; type: QType; choices
 export interface TopicPending { topic: Topic; questions: QuestionView[] }
 export interface DayPending { day: string; isToday: boolean; overdueDays: number; topics: TopicPending[] }
 export interface ClosingResult { tokens: number; xp: number; rewarded: boolean }
+export interface ClosingMonthAnswer { day: string; value: string; positive: boolean }
+export interface ClosingMonthQuestion { id: string; topic: 'ROUTINE' | 'FINANCE' | 'TRAINING' | 'BJJ'; prompt: string; type: 'YESNO' | 'SCALE' | 'NUMBER' | 'TEXT' | 'CHOICE'; answers: ClosingMonthAnswer[] }
+export interface ClosingMonth { month: string; today: string; questions: ClosingMonthQuestion[] }
 
 /* ---------- finance ---------- */
 export type AccountKind = 'CHECKING' | 'WALLET' | 'SAVINGS' | 'INVESTMENT' | 'CRYPTO'

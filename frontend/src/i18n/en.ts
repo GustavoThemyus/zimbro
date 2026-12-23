@@ -40,6 +40,11 @@ const en: typeof ptBR = {
     dayHelp: 'Sets when your day rolls over and when the daily close appears.',
   },
   closing: {
+    month: {
+      title: 'Your month', prev: 'Previous month', next: 'Next month',
+      help: 'Each day takes the colour of your answer: green when it counts in your favour, stronger the higher the score or number.',
+      answered_zero: 'No days answered', answered_one: '{{count}} day answered', answered_other: '{{count}} days answered',
+    },
     title: 'Daily closing', step: '{{n}} of {{total}}', day: 'Day {{date}}', overdue: 'Pending for {{n}} day(s)',
     yes: 'Yes', no: 'No', optional: 'Answer what makes sense. You can leave blanks.',
     submit: 'Finish topic', skip: 'Skip for now', skipHelp: 'Skipping keeps the topic pending for tomorrow.',

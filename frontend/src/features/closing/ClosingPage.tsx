@@ -9,6 +9,7 @@ import { useAuth } from '../../app/AuthContext'
 import { api } from '../../lib/api'
 import type { ClosingResult, DayPending, QuestionView } from '../../lib/types'
 import { Button, Card, ChoiceGroup, Display, Eyebrow, Input, Muted, ProgressBar } from '../../components/ui'
+import { ClosingMonth } from './ClosingMonth'
 
 function AnswerInput({ q, value, onChange }: { q: QuestionView; value: string; onChange: (v: string) => void }) {
   const { t } = useTranslation()
@@ -57,6 +58,7 @@ export function ClosingPage() {
     setResult(null); setAnswers({})
     await qc.invalidateQueries({ queryKey: ['closing-pending'] })
     await qc.invalidateQueries({ queryKey: ['gamification'] })
+    await qc.invalidateQueries({ queryKey: ['closing', 'month'] })
   }
 
   if (pending.isPending) return <ClosingSkeleton />
@@ -114,6 +116,7 @@ export function ClosingPage() {
           <Link to="/"><Button mt="5" variant="outline" icon={<House size={20} weight="light" aria-hidden />}>{t('nav.home')}</Button></Link>
         </Card>
       )}
+      {!(result && current) && <ClosingMonth />}
     </styled.div>
   )
 }

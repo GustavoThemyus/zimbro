@@ -120,6 +120,19 @@ class ClosingIntegrationTest {
         assertEquals(409, api("POST", "/api/closing/submit", "{\"day\":\"" + day + "\",\"topic\":\"ROUTINE\",\"answers\":[{\"questionId\":\"" + badId + "\",\"value\":\"yes\"}]}").statusCode());
     }
 
+    @Test @Order(100)
+    void monthShowsAnswersByQuestionAndDay() throws Exception {
+        String month = day.substring(0, 7);
+        var m = api("GET", "/api/closing/month?month=" + month, null);
+        assertEquals(200, m.statusCode(), m.body());
+        assertTrue(m.body().contains("\"month\":\"" + month + "\""), m.body());
+        assertTrue(m.body().contains("{\"day\":\"" + day + "\",\"value\":\"yes\",\"positive\":true}"), "the routine yes: " + m.body());
+        assertTrue(m.body().contains("{\"day\":\"" + day + "\",\"value\":\"no\",\"positive\":false}"), "a training no: " + m.body());
+        assertEquals(200, api("GET", "/api/closing/month", null).statusCode(), "defaults to this month");
+        assertEquals(400, api("GET", "/api/closing/month?month=" + java.time.YearMonth.parse(month).plusMonths(1), null).statusCode());
+        assertEquals(400, api("GET", "/api/closing/month?month=banana", null).statusCode());
+    }
+
     @Test @Order(5)
     void pushIsDisabledWithoutKeys() throws Exception {
         var c = api("GET", "/api/push/config", null);

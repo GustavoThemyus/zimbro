@@ -45,6 +45,11 @@ public class ClosingService {
     public record QuestionInput(String topic, String prompt, String type, List<String> choices, String positiveRule,
                                 BigDecimal threshold, List<String> positiveValues, Boolean active) {}
 
+    /** The month view: one row per question (active, or answered that month), with its answers by day. */
+    public record MonthAnswer(String day, String value, boolean positive) {}
+    public record MonthQuestion(UUID id, String topic, String prompt, String type, List<MonthAnswer> answers) {}
+    public record Month(String month, String today, List<MonthQuestion> questions) {}
+
     /* ---------------- helpers ---------------- */
     private UserSettings cfg(UUID u) {
         return settings.findById(u).orElseThrow(() -> ApiException.notFound("settings", "Settings not found"));
@@ -57,6 +62,29 @@ public class ClosingService {
         return new QuestionDef(r.getObject("id", UUID.class), r.getString("topic"), r.getString("prompt"), r.getString("qtype"),
                 ClosingRules.lines(r.getString("choices")), r.getString("positive_rule"), r.getBigDecimal("threshold"),
                 ClosingRules.lines(r.getString("positive_values")), r.getInt("position"), r.getBoolean("active"));
+    }
+
+    /* ---------------- month ---------------- */
+    @Transactional(readOnly = true)
+    public Month month(UUID userId, String ym, Instant now) {
+        LocalDate today = today(cfg(userId), now);
+        java.time.YearMonth m;
+        try { m = ym == null || ym.isBlank() ? java.time.YearMonth.from(today) : java.time.YearMonth.parse(ym); }
+        catch (java.time.format.DateTimeParseException e) { throw ApiException.badRequest("validation", "Invalid month"); }
+        if (m.isAfter(java.time.YearMonth.from(today))) throw ApiException.badRequest("validation", "Month is in the future");
+        java.sql.Date from = java.sql.Date.valueOf(m.atDay(1)), to = java.sql.Date.valueOf(m.atEndOfMonth());
+        Map<UUID, List<MonthAnswer>> byQ = new HashMap<>();
+        jdbc.query("select question_id, day, value, positive from closing_answers where user_id = ? and day between ? and ? order by day", rs -> {
+            byQ.computeIfAbsent(rs.getObject(1, UUID.class), k -> new ArrayList<>())
+                .add(new MonthAnswer(rs.getDate(2).toLocalDate().toString(), rs.getString(3), rs.getBoolean(4)));
+        }, userId, from, to);
+        List<MonthQuestion> out = new ArrayList<>();
+        jdbc.query("select id, topic, prompt, qtype, active from closing_questions where user_id = ? order by topic, position, created_at", rs -> {
+            UUID id = rs.getObject(1, UUID.class);
+            List<MonthAnswer> a2 = byQ.getOrDefault(id, List.of());
+            if (rs.getBoolean(5) || !a2.isEmpty()) out.add(new MonthQuestion(id, rs.getString(2), rs.getString(3), rs.getString(4), a2));
+        }, userId);
+        return new Month(m.toString(), today.toString(), out);
     }
 
     /* ---------------- questions CRUD ---------------- */

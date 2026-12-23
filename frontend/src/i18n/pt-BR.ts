@@ -38,6 +38,11 @@ const ptBR = {
     dayHelp: 'Define quando o dia vira e a que horas o fechamento do dia aparece.',
   },
   closing: {
+    month: {
+      title: 'Seu mês', prev: 'Mês anterior', next: 'Próximo mês',
+      help: 'Cada dia ganha a cor da sua resposta: verde quando conta a favor, mais forte quanto maior a nota ou o número.',
+      answered_zero: 'Nenhum dia respondido', answered_one: '{{count}} dia respondido', answered_other: '{{count}} dias respondidos',
+    },
     title: 'Fechamento do dia', step: '{{n}} de {{total}}', day: 'Dia {{date}}', overdue: 'Pendente há {{n}} dia(s)',
     yes: 'Sim', no: 'Não', optional: 'Responda o que fizer sentido. Pode deixar em branco.',
     submit: 'Concluir tópico', skip: 'Pular por agora', skipHelp: 'Pular deixa o tópico pendente para amanhã.',

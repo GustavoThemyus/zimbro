@@ -33,6 +33,9 @@ public class ClosingController {
     public void delete(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) { service.delete(CurrentUser.id(jwt), id); }
 
     /** Pending days, oldest first. Questions carry no scoring rule: answers are given without knowing what counts. */
+    @GetMapping("/month")
+    public ClosingService.Month month(@AuthenticationPrincipal Jwt jwt, @RequestParam(required = false) String month) { return service.month(CurrentUser.id(jwt), month, Instant.now()); }
+
     @GetMapping("/pending")
     public List<DayPending> pending(@AuthenticationPrincipal Jwt jwt) { return service.pending(CurrentUser.id(jwt), Instant.now()); }
 

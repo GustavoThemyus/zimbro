@@ -73,13 +73,26 @@ public class GamificationService {
         ensure(userId).setRules(grace, base, cap, floor);
     }
 
-    @Transactional(readOnly = true)
+    /** Marks every level up to {@code level} as celebrated. Only moves forward and never past the real level. */
+    @Transactional
+    public Summary celebrated(UUID userId, int level) {
+        GamificationProfile p = ensure(userId);
+        int current = GamificationMath.levelOf(p.totalXp()).level();
+        if (level < 1 || level > current) throw ApiException.badRequest("validation", "Invalid level");
+        if (level > p.getLevelCelebrated()) p.setLevelCelebrated(level);
+        return summary(userId);
+    }
+
+    @Transactional
     public Summary summary(UUID userId) {
-        GamificationProfile p = profiles.findById(userId).orElse(new GamificationProfile(userId));
+        GamificationProfile p = ensure(userId);
+        int current = GamificationMath.levelOf(p.totalXp()).level();
+        // First time (or accounts from before levels were celebrated): start from where they are, no retroactive party.
+        if (p.getLevelCelebrated() <= 0) p.setLevelCelebrated(current);
         var recent = events.findByUserIdOrderByCreatedAtDesc(userId, PageRequest.of(0, 20)).stream()
                 .map(e -> new EventDto(e.getModule().name(), e.getKind(), e.getTokens(), e.getXp(), e.getReason(), e.getOccurredOn().toString()))
                 .toList();
-        return new Summary(p.getTokens(), level(p.totalXp(), p.totalXp()),
+        return new Summary(p.getTokens(), level(p.totalXp(), p.totalXp()), GamificationMath.rankIndex(current), p.getLevelCelebrated(),
                 level(p.getXpFinance(), p.getXpFinance()), level(p.getXpRoutine(), p.getXpRoutine()), level(p.getXpTraining(), p.getXpTraining()),
                 new Rules(p.getGraceDays(), p.getPenaltyBase(), p.getPenaltyDailyCap(), p.getTokenFloor()), recent);
     }
@@ -93,6 +106,6 @@ public class GamificationService {
     public record LevelDto(int level, long xpIntoLevel, long xpForNext, long totalXp) {}
     public record Rules(int graceDays, int penaltyBase, int penaltyDailyCap, int tokenFloor) {}
     public record EventDto(String module, String kind, int tokens, int xp, String reason, String date) {}
-    public record Summary(long tokens, LevelDto global, LevelDto finance, LevelDto routine, LevelDto training,
+    public record Summary(long tokens, LevelDto global, int rankIndex, int levelCelebrated, LevelDto finance, LevelDto routine, LevelDto training,
                           Rules rules, java.util.List<EventDto> recent) {}
 }

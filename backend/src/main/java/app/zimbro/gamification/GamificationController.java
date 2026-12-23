@@ -21,6 +21,13 @@ public class GamificationController {
         return service.summary(CurrentUser.id(jwt));
     }
 
+    public record CelebratedIn(@Min(1) int level) {}
+
+    @PostMapping("/celebrated")
+    public GamificationService.Summary celebrated(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CelebratedIn in) {
+        return service.celebrated(CurrentUser.id(jwt), in.level());
+    }
+
     @PutMapping("/rules")
     public GamificationService.Summary rules(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody RulesIn in) {
         var id = CurrentUser.id(jwt);

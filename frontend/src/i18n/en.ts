@@ -253,6 +253,15 @@ const en: typeof ptBR = {
     source: { AUTO: 'Detected from the name', MANUAL: 'Adjusted by you', AI: 'Identified by AI' },
     auto: 'Back to automatic', ai: 'Identify with AI', saved: 'Muscles saved',
   },
+  activity: {
+    other: 'App activity', closing: 'Day closing: {{topic}}', closingPending: 'Pending closing: {{topic}}',
+    finance: { log: 'Entry logged', streak_one: '{{count}}-day streak in Finance', streak_other: '{{count}}-day streak in Finance', budget: 'Monthly budget kept',
+      goalContribution: 'Money added to a goal', goalCompleted: 'Goal reached', 'no-log': 'Days without entries', other: 'Finance activity' },
+    routine: { habit: 'Habit done', task: 'Task done', week: 'Habit week kept', appointment: 'Appointment done',
+      streak_one: '{{count}} streak on a habit', streak_other: '{{count}} streak on a habit', 'task-overdue': 'Overdue task', other: 'Routine activity' },
+    training: { session: 'Workout logged', pr: 'Personal record', week: 'Weekly training goal kept',
+      streak_one: '{{count}} week in a row of training', streak_other: '{{count}} weeks in a row of training', other: 'Training activity' },
+  },
   charts: {
     axis: { finance: 'Money', routine: 'Routine', training: 'Training', closing: 'Closing' },
     financeTitle: 'Trend', balance: 'Balance', flow: 'Money in and out', empty: 'Not enough data for the chart yet.',

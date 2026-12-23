@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import type { TFunction } from 'i18next'
 import { styled } from 'styled-system/jsx'
 import { UserAvatar } from '../../components/UserAvatar'
 import { useAuth } from '../../app/AuthContext'
@@ -19,6 +18,7 @@ import { useShop } from '../../lib/progress'
 import { BalanceRadarCard } from '../stats/StatCards'
 import { useSections } from '../settings/SettingsPage'
 import { AiWeeklyCard } from '../ai/ai'
+import { reasonLabel } from './activity'
 import { HomeHeroSkeleton } from '../../components/skeletons'
 
 const modules = [
@@ -90,7 +90,7 @@ export function HomePage() {
         <Link to="/mais" aria-label={t('home.settingsShortcut')}><IconRing icon={GearSix} size={44} framed /></Link>
       </styled.div>
       {q.trim() && (
-        <Card p="2">
+        <Card density="dense">
           {results.length === 0 ? <Muted p="3">{t('home.noResults')}</Muted> : results.map((d) => (
             <Link key={d.to} to={d.to} style={{ textDecoration: 'none' }}>
               <styled.span className="edge-row" display="flex" alignItems="center" gap="3" minH="48px" px="3" borderRadius="control" fontSize="sm" color="gray.12"><d.icon size={20} weight="light" aria-hidden />{d.label}</styled.span>
@@ -147,12 +147,11 @@ export function HomePage() {
         <Eyebrow dash mb="4">{t('home.modules')}</Eyebrow>
         {/* rows spread over the card's height when it sits beside the radar on wide screens */}
         <styled.div display="flex" flexDirection="column" flex="1" justifyContent="space-around">
-          {modules.map(({ key, to, icon, color, ...m }, i) => {
+          {modules.map(({ key, to, icon, color, ...m }) => {
             const l = g.data?.[key]
             return (
-              <Link key={key} to={to} style={{ textDecoration: 'none' }}>
-                <styled.div className="edge-row" display="flex" alignItems="center" gap="4" px="3" mx="-3" py="3" minH="64px" borderRadius="control" color="gray.12"
-                  style={i ? { borderTop: '1px solid var(--colors-hairline)' } : undefined}>
+              <Link key={key} to={to} className="list-row edge-row" style={{ textDecoration: 'none', gap: 16, minHeight: 64, paddingBlock: 12 }}>
+                <styled.div display="contents">
                   <IconRing icon={icon} color={'iconColor' in m ? m.iconColor : color} />
                   <styled.div flex="1" minW="0">
                     <styled.div display="flex" justifyContent="space-between" alignItems="baseline" gap="3">
@@ -218,11 +217,3 @@ export function HomePage() {
   )
 }
 
-/** Achievement, shop and reward events are stored as codes; everything else is already a sentence. */
-function reasonLabel(reason: string, t: TFunction): string {
-  const [kind, code, tier] = reason.split(':')
-  if (kind === 'achievement' && code) return `${(t(`progress.ach.${code}`, { returnObjects: true }) as string[])[0]} · ${t(`progress.tiers.${tier}`) as string}`
-  if (kind === 'shop' && code) return `${t('progress.tabs.shop') as string}: ${t(`progress.items.${code}`) as string}`
-  if (kind === 'reward' && code) return `${t('progress.rewards.redeem') as string}: ${reason.slice('reward:'.length)}`
-  return reason
-}

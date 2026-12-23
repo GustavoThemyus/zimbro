@@ -16,6 +16,7 @@ export function TwoCol({ main, aside, asideFirst }: { main: ReactNode; aside: Re
 }
 
 /** Cards of equal weight (accounts, goals, routines): one column on phones, two from lg. */
+/** Two columns on wide screens; cards side by side share the same height so the grid reads as one surface. */
 export function CardGrid({ children }: { children: ReactNode }) {
-  return <styled.div display="grid" gridTemplateColumns={{ base: 'minmax(0, 1fr)', lg: 'repeat(2, minmax(0, 1fr))' }} gap={{ base: '3', lg: '4' }} alignItems="start">{children}</styled.div>
+  return <styled.div display="grid" gridTemplateColumns={{ base: 'minmax(0, 1fr)', lg: 'repeat(2, minmax(0, 1fr))' }} gap={{ base: '3', lg: '4' }} alignItems="stretch">{children}</styled.div>
 }

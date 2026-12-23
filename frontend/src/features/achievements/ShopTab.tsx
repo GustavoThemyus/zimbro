@@ -90,7 +90,7 @@ function ItemCard({ item, state, onBought, wear }: {
   ) : null
 
   return (
-    <Card display="flex" alignItems="center" gap="3" flexWrap="wrap" py="4" style={!item.unlocked && !item.owned ? { opacity: 0.72 } : undefined}>
+    <Card density="compact" display="flex" alignItems="center" gap="3" flexWrap="wrap" style={!item.unlocked && !item.owned ? { opacity: 0.72 } : undefined}>
       <Preview item={item} name={name} accent={accent?.dark} />
       <styled.div flex="1" minW="140px">
         <styled.p fontSize="15px" fontWeight="600" display="flex" alignItems="center" gap="2">{name}{inUse && <Badge tone="positive">{t('progress.inUse')}</Badge>}</styled.p>

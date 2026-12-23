@@ -2,7 +2,8 @@ import { ark } from '@ark-ui/react/factory'
 import { Dialog } from '@ark-ui/react/dialog'
 import { Portal } from '@ark-ui/react/portal'
 import { Select as ArkSelect, createListCollection } from '@ark-ui/react/select'
-import { CaretDown, Check, Eye, EyeSlash } from '@phosphor-icons/react'
+import { CaretDown, CaretRight, Check, Eye, EyeSlash } from '@phosphor-icons/react'
+import { Link } from 'react-router-dom'
 import { Children, isValidElement, useEffect, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { css, cx } from 'styled-system/css'
 import { styled } from 'styled-system/jsx'
@@ -195,12 +196,35 @@ export function EmptyState({ icon: Icon, children, action }: { icon?: React.Elem
 }
 
 /* ---------- Layout atoms ---------- */
-export function Card({ children, hero, hot, dashed, className, ...rest }: { hero?: boolean; hot?: boolean; dashed?: boolean } & ComponentProps<typeof styled.div>) {
+/**
+ * One padding rhythm for every card. `density` names the only exceptions:
+ * dense = the whole card is a tappable list (search results, entries), so rows bring their own padding;
+ * compact = small repeated tiles (shop items).
+ */
+const CARD_PAD = { regular: { base: '4', md: '6' }, compact: { base: '3', md: '4' }, dense: '2' } as const
+export function Card({ children, hero, hot, dashed, density = 'regular', className, ...rest }: { hero?: boolean; hot?: boolean; dashed?: boolean; density?: keyof typeof CARD_PAD } & ComponentProps<typeof styled.div>) {
   return (
     <styled.div className={cx(dashed ? 'edge-dashed' : 'edge', hot && 'edge-hot', hero && 'edge-hero', className)} bg="surface.card"
-      borderWidth="0" borderRadius="card" p={{ base: '4', md: '6' }} {...rest}>
+      borderWidth="0" borderRadius="card" p={CARD_PAD[density]} {...rest}>
       {children}
     </styled.div>
+  )
+}
+
+/**
+ * A row in a list inside a card: icon, title, one line of detail, caret. Its text lines up with the card's heading;
+ * the hover highlight reaches a little into the card's padding and the separator between rows stays aligned with the text.
+ */
+export function RowLink({ to, icon, title, desc, end }: { to: string; icon?: ReactNode; title: ReactNode; desc?: ReactNode; end?: ReactNode }) {
+  return (
+    <Link to={to} className="list-row edge-row" style={{ textDecoration: 'none' }}>
+      {icon}
+      <styled.span flex="1" minW="0" display="flex" flexDirection="column">
+        <styled.span fontSize="15px" fontWeight="500" truncate>{title}</styled.span>
+        {desc && <styled.span fontSize="13px" color="muted" truncate>{desc}</styled.span>}
+      </styled.span>
+      {end ?? <CaretRight size={16} weight="light" aria-hidden style={{ color: 'var(--colors-muted)', flexShrink: 0 }} />}
+    </Link>
   )
 }
 

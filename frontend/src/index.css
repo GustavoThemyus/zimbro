@@ -392,3 +392,13 @@ html.light {
 }
 .body-hit { cursor: pointer; transition: fill var(--dur-1, 120ms) ease; }
 .body-hit:hover { filter: brightness(1.08); }
+
+/* ---- list rows inside cards: text aligned with the heading, hover inside the card padding, separators aligned with the text ---- */
+.list-row {
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px;
+  padding-inline: 12px; margin-inline: -12px; border-radius: var(--radii-control); color: var(--colors-gray-12);
+}
+.list-row + .list-row::before {
+  content: ''; position: absolute; top: 0; left: 12px; right: 12px; border-top: 1px solid var(--colors-hairline);
+}
+.list-row:hover::before, .list-row:hover + .list-row::before, .list-row:focus-visible::before, .list-row:focus-visible + .list-row::before { opacity: 0; }

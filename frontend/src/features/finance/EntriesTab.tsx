@@ -256,7 +256,7 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
         <option value="">{t('finance.allAccounts')}</option>
         {accs.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
       </NativeSelect>
-      <Card p="2">
+      <Card density="dense">
         {(tx.data ?? []).length === 0 && <EmptyState icon={Receipt}>{t('finance.entriesEmpty')}</EmptyState>}
         {(tx.data ?? []).map((x) => {
           const c = cats.find((k) => k.id === x.categoryId)

@@ -40,6 +40,34 @@ public final class RoutineRules {
         return "MISSED";
     }
 
+    /**
+     * One habit over [from, to], counted up to today: {done, met, due}. Met counts done, wildcard and excused days.
+     * Fixed-day habits: due is every scheduled day already over, plus today once it is met.
+     * Weekly-count habits: due is the weekly target spread over the days that went by (rounded), met is capped by it.
+     */
+    public static int[] monthScore(String frequency, String weekdays, int timesPerWeek, LocalDate created,
+                                   java.util.Map<LocalDate, String> logs, java.util.Set<LocalDate> excused,
+                                   LocalDate from, LocalDate to, LocalDate today) {
+        LocalDate start = from.isBefore(created) ? created : from;
+        LocalDate end = to.isAfter(today) ? today : to;
+        int done = 0, met = 0, due = 0;
+        if (end.isBefore(start)) return new int[] { 0, 0, 0 };
+        boolean weekly = "TIMES_PER_WEEK".equals(frequency);
+        int days = 0;
+        for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
+            String st = logs.get(d);
+            boolean isDone = "DONE".equals(st), ok = isDone || "SKIP".equals(st) || excused.contains(d);
+            if (isDone) done++;
+            if (weekly) { if (isDone || "SKIP".equals(st)) met++; days++; continue; }
+            if (!scheduled(frequency, weekdays, d)) continue;
+            if (d.equals(today) && !ok) continue;
+            due++;
+            if (ok) met++;
+        }
+        if (weekly) { due = Math.max(met > 0 ? 1 : 0, Math.round(timesPerWeek * days / 7f)); met = Math.min(met, due); }
+        return new int[] { done, met, due };
+    }
+
     public static final java.util.List<String> SHIFTS = java.util.List.of("MORNING", "AFTERNOON", "NIGHT");
 
     /**

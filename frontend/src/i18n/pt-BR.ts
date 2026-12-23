@@ -80,7 +80,10 @@ const ptBR = {
   },
   routine: {
     view: { label: 'Visualização', list: 'Lista', grid: 'Grade do mês' },
-    grid: { prev: 'Mês anterior', next: 'Próximo mês', avg: 'Média do mês: {{avg}}%', chartEmpty: 'Sem hábitos programados ainda', chartLabel: 'Hábitos cumpridos por dia, média de {{avg}}%',
+    grid: {
+      week: 'Semana {{n}}', trend: '{{delta}}% vs. mês passado', streak_one: 'Sequência de {{count}} dia', streak_other: 'Sequência de {{count}} dias',
+      metOf: '{{met}} de {{due}} cumpridos', calendar: 'Mês de {{name}}', markToday: 'Concluir hoje', doneToday: 'Feito hoje',
+      prev: 'Mês anterior', next: 'Próximo mês', avg: 'Média do mês: {{avg}}%', chartEmpty: 'Sem hábitos programados ainda', chartLabel: 'Hábitos cumpridos por dia, média de {{avg}}%',
       caption: 'Hábitos de {{month}}', habit: 'Hábito', day: 'Dia', line: '% do dia', lineShort: '%', total: 'Feitos', totalShort: 'Feitos',
       state: { DONE: 'feito', SKIP: 'coringa', EXCUSED: 'dia com imprevisto', MISSED: 'não feito', OPEN: 'em aberto', OFF: 'não programado' },
       legend: { DONE: 'Feito', SKIP: 'Coringa ou imprevisto', MISSED: 'Não feito', OFF: 'Não programado' } },

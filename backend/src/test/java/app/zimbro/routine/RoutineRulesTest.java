@@ -108,4 +108,20 @@ class RoutineRulesTest {
         assertEquals("OFF", RoutineRules.cell("WEEKDAYS", "1111100", created, null, false, LocalDate.of(2026, 12, 20), today), "Sunday is not due");
         assertEquals("OPEN", RoutineRules.cell("TIMES_PER_WEEK", "1111111", created, null, false, LocalDate.of(2026, 12, 20), today), "weekly count has no missed days");
     }
+
+    @Test void monthScoreCountsOnlyDaysThatAreOver() {
+        LocalDate today = LocalDate.of(2026, 12, 23), first = LocalDate.of(2026, 12, 1), last = LocalDate.of(2026, 12, 31);
+        var logs = new java.util.HashMap<LocalDate, String>();
+        for (int d = 1; d <= 20; d++) logs.put(LocalDate.of(2026, 12, d), "DONE");
+        logs.put(LocalDate.of(2026, 12, 21), "SKIP");
+        var excused = java.util.Set.of(LocalDate.of(2026, 12, 22));
+        int[] s = RoutineRules.monthScore("DAILY", "1111111", 0, LocalDate.of(2026, 1, 1), logs, excused, first, last, today);
+        assertArrayEquals(new int[] { 20, 22, 22 }, s, "today (open) does not count yet");
+        logs.put(today, "DONE");
+        assertArrayEquals(new int[] { 21, 23, 23 }, RoutineRules.monthScore("DAILY", "1111111", 0, LocalDate.of(2026, 1, 1), logs, excused, first, last, today));
+        assertArrayEquals(new int[] { 0, 0, 0 }, RoutineRules.monthScore("DAILY", "1111111", 0, LocalDate.of(2027, 1, 1), logs, excused, first, last, today), "not born yet");
+        int[] w = RoutineRules.monthScore("TIMES_PER_WEEK", "1111111", 3, LocalDate.of(2026, 1, 1), java.util.Map.of(LocalDate.of(2026, 12, 2), "DONE"), java.util.Set.of(), first, last, today);
+        assertEquals(10, w[2], "3 a week over 23 days");
+        assertEquals(1, w[1]);
+    }
 }

@@ -143,7 +143,7 @@ export interface RoutineOverview { today: string; weekStart: string; habits: Hab
 export interface RoutineCheck { reward: FinReward; streak: number }
 /** Month grid: one cell per habit per day. */
 export type MonthCell = 'DONE' | 'SKIP' | 'EXCUSED' | 'MISSED' | 'OPEN' | 'OFF'
-export interface MonthHabit { id: string; name: string; icon: string; color: string; shift: Shift | null; frequency: HabitFrequency; cells: MonthCell[] }
+export interface MonthHabit { id: string; name: string; icon: string; color: string; shift: Shift | null; frequency: HabitFrequency; cells: MonthCell[]; done: number; met: number; due: number; pct: number | null; prevPct: number | null; streak: number }
 export interface MonthDay { day: string; due: number; met: number; pct: number | null; excused: boolean; editable: boolean }
 export interface RoutineMonth { month: string; today: string; habits: MonthHabit[]; days: MonthDay[] }
 

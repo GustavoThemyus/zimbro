@@ -82,7 +82,10 @@ const en: typeof ptBR = {
   },
   routine: {
     view: { label: 'View', list: 'List', grid: 'Month grid' },
-    grid: { prev: 'Previous month', next: 'Next month', avg: 'Month average: {{avg}}%', chartEmpty: 'No habits scheduled yet', chartLabel: 'Habits done per day, {{avg}}% on average',
+    grid: {
+      week: 'Week {{n}}', trend: '{{delta}}% vs. last month', streak_one: '{{count}}-day streak', streak_other: '{{count}}-day streak',
+      metOf: '{{met}} of {{due}} met', calendar: '{{name}} this month', markToday: 'Mark today', doneToday: 'Done today',
+      prev: 'Previous month', next: 'Next month', avg: 'Month average: {{avg}}%', chartEmpty: 'No habits scheduled yet', chartLabel: 'Habits done per day, {{avg}}% on average',
       caption: 'Habits in {{month}}', habit: 'Habit', day: 'Day', line: '% of the day', lineShort: '%', total: 'Done', totalShort: 'Done',
       state: { DONE: 'done', SKIP: 'wildcard', EXCUSED: 'excused day', MISSED: 'not done', OPEN: 'open', OFF: 'not scheduled' },
       legend: { DONE: 'Done', SKIP: 'Wildcard or excused', MISSED: 'Not done', OFF: 'Not scheduled' } },

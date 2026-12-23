@@ -342,7 +342,12 @@ public class RoutineService {
     }
 
     /* ---------------- month grid ---------------- */
-    public record MonthHabit(UUID id, String name, String icon, String color, String shift, String frequency, List<String> cells) {}
+    /**
+     * met = done, wildcard or excused days; due = days that counted so far (today only once it is met).
+     * pct and prevPct (previous month) are null when nothing was due; streak is the current one, as of today.
+     */
+    public record MonthHabit(UUID id, String name, String icon, String color, String shift, String frequency, List<String> cells,
+                             int done, int met, int due, Integer pct, Integer prevPct, int streak) {}
     /** due/met count habits with fixed days (done, wildcard or excused = met); pct is null when nothing was due or the day has not come. */
     public record MonthDay(String day, int due, int met, Integer pct, boolean excused, boolean editable) {}
     public record Month(String month, String today, List<MonthHabit> habits, List<MonthDay> days) {}
@@ -360,18 +365,26 @@ public class RoutineService {
         List<MonthHabit> hs = new ArrayList<>();
         int n = m.lengthOfMonth();
         int[] due = new int[n], met = new int[n];
+        LocalDate prevFirst = first.minusMonths(1);
+        Set<LocalDate> excusedAll = excusedOf(userId, today.minusDays(800).isBefore(prevFirst) ? today.minusDays(800) : prevFirst, today.isAfter(last) ? today : last);
         for (Habit h : habits(userId)) {
             if (h.archived()) continue;
-            Map<LocalDate, String> logs = logsOf(h.id(), first, last);
+            LocalDate born = created.get(h.id());
+            LocalDate from = today.minusDays(800).isBefore(prevFirst) ? today.minusDays(800) : prevFirst;
+            Map<LocalDate, String> logs = logsOf(h.id(), from, today.isAfter(last) ? today : last);
             List<String> cells = new ArrayList<>(n);
             for (int i = 0; i < n; i++) {
                 LocalDate d = first.plusDays(i);
-                String c = RoutineRules.cell(h.frequency(), h.weekdays(), created.get(h.id()), logs.get(d), excused.contains(d), d, today);
+                String c = RoutineRules.cell(h.frequency(), h.weekdays(), born, logs.get(d), excused.contains(d), d, today);
                 cells.add(c);
                 boolean fixed = !"TIMES_PER_WEEK".equals(h.frequency());
                 if (fixed && !"OFF".equals(c)) { due[i]++; if (!"MISSED".equals(c) && !"OPEN".equals(c)) met[i]++; }
             }
-            hs.add(new MonthHabit(h.id(), h.name(), h.icon(), h.color(), h.shift(), h.frequency(), cells));
+            int[] cur = RoutineRules.monthScore(h.frequency(), h.weekdays(), h.timesPerWeek(), born, logs, excusedAll, first, last, today);
+            int[] prev = RoutineRules.monthScore(h.frequency(), h.weekdays(), h.timesPerWeek(), born, logs, excusedAll, prevFirst, first.minusDays(1), today);
+            int streak = RoutineRules.streak(h.frequency(), h.weekdays(), h.timesPerWeek(), logs, excusedAll, today, born);
+            hs.add(new MonthHabit(h.id(), h.name(), h.icon(), h.color(), h.shift(), h.frequency(), cells,
+                cur[0], cur[1], cur[2], pctOf(cur), pctOf(prev), streak));
         }
         List<MonthDay> days = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
@@ -383,6 +396,8 @@ public class RoutineService {
         }
         return new Month(m.toString(), today.toString(), hs, days);
     }
+
+    private static Integer pctOf(int[] score) { return score[2] == 0 ? null : Math.min(100, Math.round(score[1] * 100f / score[2])); }
 
     /* ---------------- overview ---------------- */
     @Transactional

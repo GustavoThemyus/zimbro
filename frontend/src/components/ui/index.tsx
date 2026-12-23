@@ -3,7 +3,7 @@ import { Dialog } from '@ark-ui/react/dialog'
 import { Portal } from '@ark-ui/react/portal'
 import { Select as ArkSelect, createListCollection } from '@ark-ui/react/select'
 import { CaretDown, Check, Eye, EyeSlash } from '@phosphor-icons/react'
-import { useState, type ComponentProps, type ReactNode } from 'react'
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react'
 import { css, cx } from 'styled-system/css'
 import { styled } from 'styled-system/jsx'
 import { button, dialog, input, select as selectRecipe } from 'styled-system/recipes'
@@ -98,6 +98,38 @@ export function IconSelect({ value, onChange, options, label }: { value: string;
   )
 }
 
+/* ---------- Skeleton: the shape of the real content, with a soft sheen passing over it ---------- */
+export function Skeleton({ w = 'full', h = '14px', radius = '6px', ...rest }: { w?: string; h?: string; radius?: string } & Omit<ComponentProps<typeof styled.span>, 'children'>) {
+  return <styled.span className="skeleton" aria-hidden display="block" flexShrink="0" style={{ width: w === 'full' ? '100%' : w, height: h, borderRadius: radius }} {...rest} />
+}
+
+/** Wraps a skeleton layout: announces "loading" once to screen readers, hides the blocks from them. */
+export function Loading({ label, children, ...rest }: { label: string; children: ReactNode } & ComponentProps<typeof styled.div>) {
+  return (
+    <styled.div role="status" aria-busy="true" {...rest}>
+      <styled.span srOnly>{label}</styled.span>
+      {children}
+    </styled.div>
+  )
+}
+
+/** A list of rows: thin icon square, two lines of text, something round at the end. */
+export function SkeletonRows({ n = 4, end = 'ball' }: { n?: number; end?: 'ball' | 'value' | 'none' }) {
+  const widths = ['62%', '48%', '70%', '40%', '56%', '66%']
+  return (
+    <styled.div display="flex" flexDirection="column">
+      {Array.from({ length: n }, (_, i) => (
+        <styled.div key={i} display="flex" alignItems="center" gap="3" minH="60px" style={i ? { borderTop: '1px solid var(--colors-hairline)' } : undefined}>
+          <Skeleton w="40px" h="40px" radius="10px" />
+          <styled.div flex="1" display="flex" flexDirection="column" gap="2"><Skeleton w={widths[i % widths.length]} h="13px" /><Skeleton w="28%" h="10px" /></styled.div>
+          {end === 'ball' && <Skeleton w="32px" h="32px" radius="999px" />}
+          {end === 'value' && <Skeleton w="64px" h="13px" />}
+        </styled.div>
+      ))}
+    </styled.div>
+  )
+}
+
 /* ---------- Empty state: dashed frame, thin icon, one sentence on what to do, optional action ---------- */
 export function EmptyState({ icon: Icon, children, action }: { icon?: React.ElementType; children: ReactNode; action?: ReactNode }) {
   return (
@@ -110,28 +142,28 @@ export function EmptyState({ icon: Icon, children, action }: { icon?: React.Elem
 }
 
 /* ---------- Layout atoms ---------- */
-export function Card({ children, hero, hot, dashed, ...rest }: { hero?: boolean; hot?: boolean; dashed?: boolean } & ComponentProps<typeof styled.div>) {
+export function Card({ children, hero, hot, dashed, className, ...rest }: { hero?: boolean; hot?: boolean; dashed?: boolean } & ComponentProps<typeof styled.div>) {
   return (
-    <styled.div className={cx(dashed ? 'edge-dashed' : 'edge', hot && 'edge-hot', hero && 'edge-hero')} bg="surface.card"
+    <styled.div className={cx(dashed ? 'edge-dashed' : 'edge', hot && 'edge-hot', hero && 'edge-hero', className)} bg="surface.card"
       borderWidth="0" borderRadius="card" p={{ base: '4', md: '6' }} {...rest}>
       {children}
     </styled.div>
   )
 }
 
-/** Mono 12px uppercase: the "instrument" voice of Factory. */
-export function Eyebrow({ children, dash, ...rest }: { dash?: boolean } & ComponentProps<typeof styled.p>) {
+/** Section heading: Inter 600, 15px, sentence case; `dash` draws the short line above it. */
+export function Eyebrow({ children, dash, ...rest }: { dash?: boolean } & ComponentProps<typeof styled.h2>) {
   return (
-    <styled.p className={dash ? 'eyebrow-dash' : undefined} fontFamily="mono" fontSize="12px" lineHeight="1" letterSpacing="0.06em" textTransform="uppercase" color="gray.11" fontWeight="500" {...rest}>
+    <styled.h2 className={dash ? 'eyebrow-dash' : undefined} fontSize="15px" lineHeight="1.3" letterSpacing="-0.015em" color="gray.12" fontWeight="600" {...rest}>
       {children}
-    </styled.p>
+    </styled.h2>
   )
 }
 
-/** Page title: Geist 400, tight tracking. */
+/** Page title: Inter 600, tight tracking. */
 export function Display({ children, size = 'md', ...rest }: { children: ReactNode; size?: 'md' | 'lg' } & ComponentProps<typeof styled.h1>) {
   return (
-    <styled.h1 fontWeight="400" lineHeight="1.1" color="gray.default" letterSpacing={size === 'lg' ? '-0.025em' : '-0.03em'}
+    <styled.h1 fontWeight="600" lineHeight="1.1" color="gray.default" letterSpacing="-0.025em"
       fontSize={size === 'lg' ? { base: '36px', md: '44px' } : { base: '28px', md: '36px' }} {...rest}>
       {children}
     </styled.h1>
@@ -186,10 +218,13 @@ export function Chip({ children, active, ball, ...rest }: { active?: boolean; ba
 /** Progress bar with ruler ticks every 10%. Colour is meaning: green = fine, amber = close to the limit, orange = over. `color` overrides with a module colour. */
 export function ProgressBar({ value, label, tone = 'positive', color }: { value: number; label: string; tone?: 'positive' | 'warning' | 'negative'; color?: string }) {
   const pct = Math.max(0, Math.min(100, value))
+  // mount at 0 and grow to the value on the next frame (200ms); later changes use the same transition
+  const [grown, setGrown] = useState(false)
+  useEffect(() => { const id = requestAnimationFrame(() => setGrown(true)); return () => cancelAnimationFrame(id) }, [])
   return (
     <styled.div role="progressbar" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}
       className="ruler" position="relative" h="6px" borderRadius="pill" bg="gray.4" overflow="hidden">
-      <styled.div h="full" bg={color ? undefined : tone} borderRadius="pill" style={{ width: `${pct}%`, transition: 'width .5s cubic-bezier(0.4,0,0.2,1)', ...(color ? { background: color } : {}) }} />
+      <styled.div className="bar-fill" h="full" bg={color ? undefined : tone} borderRadius="pill" style={{ width: `${grown ? pct : 0}%`, ...(color ? { background: color } : {}) }} />
     </styled.div>
   )
 }

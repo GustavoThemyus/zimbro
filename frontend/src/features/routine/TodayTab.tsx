@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Fire, Leaf, Plus, Prohibit, ShieldCheck } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { ListSkeleton } from '../../components/skeletons'
 import { ApiError, api } from '../../lib/api'
 import { CATEGORY_COLORS } from '../finance/common'
 import type { FinReward, Habit, HabitFrequency, HabitToday, RoutineCheck, RoutineOverview } from '../../lib/types'
@@ -92,7 +93,7 @@ export function TodayTab({ onReward }: { onReward: (r: FinReward, text?: string)
   const qc = useQueryClient()
   const [editing, setEditing] = useState<Habit | 'new' | null>(null)
   const [error, setError] = useState<string | null>(null)
-  if (!data) return <Muted>{t('common.loading')}</Muted>
+  if (!data) return <ListSkeleton rows={3} />
 
   const key = ['routine', 'overview']
   /** Optimistic: the screen changes at once, the server confirms (or we roll back) afterwards. */

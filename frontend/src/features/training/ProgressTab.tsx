@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ClockCounterClockwise, Fire, Minus, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { ListSkeleton, WeekSkeleton } from '../../components/skeletons'
 import { api } from '../../lib/api'
 import type { Belt, TrHistory, TrSession } from '../../lib/types'
 import { Badge, Button, Card, Eyebrow, Muted, NativeSelect, EmptyState } from '../../components/ui'
@@ -26,7 +27,7 @@ export function ProgressTab() {
   const refresh = useRefresh()
   const [exId, setExId] = useState('')
   const hist = useQuery({ queryKey: ['training', 'history', exId], enabled: !!exId, queryFn: () => api<TrHistory>(`/api/training/exercises/${exId}/history`) })
-  if (!data) return <Muted>{t('common.loading')}</Muted>
+  if (!data) return <styled.div display="flex" flexDirection="column" gap="4"><WeekSkeleton /><ListSkeleton rows={3} end="value" /></styled.div>
   const s = data.settings
   const save = async (patch: Partial<typeof s>) => { await api('/api/training/settings', { method: 'PUT', json: { ...s, ...patch } }); await refresh() }
   const weekday = (d: string) => new Intl.DateTimeFormat(i18n.language, { weekday: 'short' }).format(new Date(`${d}T12:00:00`))

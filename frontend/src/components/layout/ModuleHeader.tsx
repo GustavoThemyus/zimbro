@@ -16,13 +16,13 @@ export function ModuleHeader({ icon, name, tagline, color, level }: { icon: Elem
       <styled.div display="flex" alignItems="center" gap="4" minW="0">
         <IconRing icon={icon} size={48} color={color} />
         <styled.div minW="0">
-          <styled.h1 fontSize={{ base: '28px', md: '36px' }} fontWeight="400" lineHeight="1.1" letterSpacing="-0.03em">{name}</styled.h1>
+          <styled.h1 fontSize={{ base: '28px', md: '36px' }} fontWeight="600" lineHeight="1.1" letterSpacing="-0.025em">{name}</styled.h1>
           <styled.p mt="1" fontSize="13px" color="muted">{tagline}</styled.p>
         </styled.div>
       </styled.div>
       <styled.div w={{ base: 'full', md: '220px' }} flexShrink="0">
         <styled.div display="flex" justifyContent="space-between" alignItems="baseline" mb="2" fontVariantNumeric="tabular-nums">
-          <styled.span fontSize="13px" color="gray.12" fontWeight="500">{t('home.level')} {level?.level ?? 1}</styled.span>
+          <styled.span fontSize="13px" color="gray.12" fontWeight="600">{t('home.level')} {level?.level ?? 1}</styled.span>
           <styled.span fontSize="12px" color="muted">{t('home.toNext', { xp: level ? level.xpForNext - level.xpIntoLevel : 100 })}</styled.span>
         </styled.div>
         <ProgressBar color={color} label={`${name}: ${t('home.level')}`} value={pct} />

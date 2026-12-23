@@ -30,9 +30,11 @@ export function TrainingPage() {
       <Segmented<Tab> label={t('modules.training.name')} value={tab} onChange={setTab}
         options={[{ value: 'log', label: t('training.tabs.log') }, { value: 'progress', label: t('training.tabs.progress') }, { value: 'routines', label: t('training.tabs.routines') }]} />
       <styled.div role="status" aria-live="polite" className="reward-note">{note && <Badge tone="positive" pulse>{note}</Badge>}</styled.div>
-      {tab === 'log' && <LogTab onResult={onResult} />}
-      {tab === 'progress' && <ProgressTab />}
-      {tab === 'routines' && <RoutinesTab />}
+      <div key={tab} className="tab-in">
+        {tab === 'log' && <LogTab onResult={onResult} />}
+        {tab === 'progress' && <ProgressTab />}
+        {tab === 'routines' && <RoutinesTab />}
+      </div>
     </styled.div>
   )
 }

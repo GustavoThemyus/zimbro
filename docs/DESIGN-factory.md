@@ -387,3 +387,16 @@ Chosen from the C6 reference: controls (buttons, inputs, selects, action tiles) 
 - Estado vazio: `EmptyState` (moldura tracejada, ícone fino, uma frase do que fazer).
 - Linhas de lista que abrem algo (`edge-row`) não têm caixa em repouso: o divisor separa, e a borda acende no hover, no toque e no foco.
 - Aviso de recompensa flutua acima da barra (`reward-note`) e não empurra o conteúdo.
+
+
+## Tipografia, carregamento e movimento (dez/2026)
+- Fonte do texto: Inter (variável, com tamanho óptico), aplicada no `html`. Antes o app caía na fonte do sistema porque o token nunca era usado. Playfair só na saudação e no número principal. Não há mais fonte mono (Geist e Geist Mono saíram do bundle).
+- Pesos: títulos de tela 600, cabeçalho de seção 600 em 15 px (caixa normal, com traço de 16×2 px na cor de destaque acima), nome de item 500, números de destaque 600, corpo 400, legenda 13 px.
+- Carregamento: `Skeleton`, `SkeletonRows` e os layouts de `components/skeletons.tsx` no formato de cada tela, com brilho que passa em 1,2 s. Nada de "Carregando…" em texto.
+- Movimento (`--dur-1` 120 ms, `--dur-2` 200 ms, `--ease-out`):
+  - barras crescem do zero em 200 ms ao montar;
+  - botões e chips encolhem para 0,97 ao tocar;
+  - o ✓ da bolinha entra logo depois do verde;
+  - conteúdo da aba entra com fade e 4 px;
+  - tokens contam do valor anterior ao novo (`useCountUp`).
+- Com `prefers-reduced-motion`, tudo isso para.

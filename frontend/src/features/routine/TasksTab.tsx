@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { CheckSquareOffset, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { ListSkeleton } from '../../components/skeletons'
 import { ApiError, api } from '../../lib/api'
 import type { FinReward, RoutineOverview, RoutineTask, TaskPriority } from '../../lib/types'
 import { Badge, Button, ButtonRow, Card, Eyebrow, Field, Input, Muted, NativeSelect, Sheet, CheckBall, EmptyState } from '../../components/ui'
@@ -52,7 +53,7 @@ export function TasksTab({ onReward }: { onReward: (r: FinReward) => void }) {
   const refresh = useRefresh()
   const qc = useQueryClient()
   const [editing, setEditing] = useState<RoutineTask | 'new' | null>(null)
-  if (!data) return <Muted>{t('common.loading')}</Muted>
+  if (!data) return <ListSkeleton rows={4} />
   const open = data.tasks.filter((x) => !x.doneOn), done = data.tasks.filter((x) => x.doneOn)
   const fmt = (d: string) => new Intl.DateTimeFormat(i18n.language, { day: '2-digit', month: 'short' }).format(new Date(`${d}T12:00:00`))
 

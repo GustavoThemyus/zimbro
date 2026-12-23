@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
+import { ClosingSkeleton } from '../../components/skeletons'
 import { useAuth } from '../../app/AuthContext'
 import { api } from '../../lib/api'
 import type { ClosingResult, DayPending, QuestionView } from '../../lib/types'
@@ -58,7 +59,7 @@ export function ClosingPage() {
     await qc.invalidateQueries({ queryKey: ['gamification'] })
   }
 
-  if (pending.isPending) return <Muted role="status">{t('common.loading')}</Muted>
+  if (pending.isPending) return <ClosingSkeleton />
 
   return (
     <styled.div display="flex" flexDirection="column" gap="5" maxW="560px" mx="auto">

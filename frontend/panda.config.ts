@@ -17,9 +17,10 @@ export default defineConfig({
     extend: {
       tokens: {
         fonts: {
-          // Geist for everything; Playfair only for key numbers and the home greeting (see docs/DESIGN-factory.md + decisions)
-          body: { value: "'Geist Variable', Geist, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" },
-          mono: { value: "'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" },
+          // Inter for everything; Playfair only for key numbers and the home greeting (see docs/DESIGN-factory.md + decisions)
+          body: { value: "'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" },
+          // no separate mono face any more: Inter with tabular figures does the "instrument" job
+          mono: { value: "'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif" },
           display: { value: "'Playfair Display', Georgia, 'Times New Roman', serif" },
         },
         // one type scale for the whole app: 12 · 13 · 15 · 17 · 22 · 28 · 36 · 44

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Minus, Plus } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { WeekSkeleton } from '../../components/skeletons'
 import { api } from '../../lib/api'
 import { Button, Card, Eyebrow, Muted } from '../../components/ui'
 import { useOverview, useRefresh } from './common'
@@ -9,7 +10,7 @@ export function WeekTab() {
   const { t, i18n } = useTranslation()
   const { data } = useOverview()
   const refresh = useRefresh()
-  if (!data) return <Muted>{t('common.loading')}</Muted>
+  if (!data) return <WeekSkeleton />
   const setLimit = async (n: number) => { await api('/api/routine/settings', { method: 'PUT', json: { wildcardsPerMonth: n } }); await refresh() }
   const weekday = (d: string) => new Intl.DateTimeFormat(i18n.language, { weekday: 'short' }).format(new Date(`${d}T12:00:00`))
   return (

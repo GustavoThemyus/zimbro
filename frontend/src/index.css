@@ -36,10 +36,14 @@ html.light {
   --tab-bg: rgba(16, 16, 16, 0.07);
 }
 
+/* motion: short, only in answer to an action or while loading */
+:root { --dur-1: 120ms; --dur-2: 200ms; --ease-out: cubic-bezier(.2, .8, .2, 1); }
+
 html, body, #root { min-height: 100%; }
 a, button, [role='radio'], [role='button'] { -webkit-tap-highlight-color: transparent; }
 .glass-bar a:focus:not(:focus-visible), .glass-bar a:active { outline: none; background: transparent; }
-html { color-scheme: light dark; -webkit-text-size-adjust: 100%; background: var(--canvas, #101010); }
+html { color-scheme: light dark; -webkit-text-size-adjust: 100%; background: var(--canvas, #101010); font-family: var(--fonts-body); }
+button, input, select, textarea { font-family: inherit; }
 html.light { color-scheme: light; }
 html.dark { color-scheme: dark; }
 body {
@@ -48,7 +52,10 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overscroll-behavior-y: none;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.011em;
+  /* Inter: single-storey a; figures line up in columns everywhere */
+  font-feature-settings: 'cv11', 'tnum';
+  font-optical-sizing: auto;
 }
 
 /* Background colour (the user's choice): a lively glow fixed behind everything. It is the one place the choice is applied. */
@@ -178,7 +185,7 @@ html.light { --edge: color-mix(in srgb, var(--accent) 55%, transparent); --edge-
   animation: lv-in .35s cubic-bezier(.2,.8,.2,1) both, lv-out .3s ease 2.9s forwards;
 }
 .lv-toast-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--accent); transform-origin: left; animation: lv-bar 3.2s linear forwards; }
-.lv-toast-title { font-family: var(--fonts-mono); font-size: 15px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.lv-toast-title { font-family: var(--fonts-body); font-size: 15px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
 .lv-toast-sub { margin-top: 2px; font-size: 13px; opacity: .8; }
 
 @keyframes rank-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -193,9 +200,9 @@ html.light { --edge: color-mix(in srgb, var(--accent) 55%, transparent); --edge-
 .lv-toast-icon { color: var(--accent); flex-shrink: 0; }
 .rank-card { position: relative; width: min(360px, 100%); display: flex; flex-direction: column; align-items: center; text-align: center; }
 .rank-badge { animation: rank-pop .7s cubic-bezier(.2,.9,.3,1.2) .1s both; }
-.rank-eyebrow { margin-top: 20px; font-family: var(--fonts-mono); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; opacity: .7; animation: rank-rise .5s ease .5s both; }
+.rank-eyebrow { margin-top: 20px; font-family: var(--fonts-body); font-weight: 600; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; opacity: .7; animation: rank-rise .5s ease .5s both; }
 .rank-name { margin-top: 6px; font-family: var(--fonts-display); font-style: italic; font-weight: 400; font-size: 40px; line-height: 1.05; color: var(--accent); animation: rank-rise .5s ease .65s both; }
-.rank-level { margin-top: 10px; font-family: var(--fonts-mono); font-size: 14px; font-weight: 600; animation: rank-rise .5s ease .8s both; }
+.rank-level { margin-top: 10px; font-family: var(--fonts-body); font-size: 14px; font-weight: 600; animation: rank-rise .5s ease .8s both; }
 .rank-line { margin-top: 8px; font-size: 14px; opacity: .72; animation: rank-rise .5s ease .95s both; }
 .rank-card > div:last-child { animation: rank-rise .5s ease 1.1s both; }
 @media (prefers-reduced-motion: reduce) {
@@ -218,7 +225,7 @@ html.light .btn-solid { color: #ffffff !important; }
 .btn-outline:disabled, .btn-ghost:disabled { opacity: .45; }
 
 /* ---------- Line details ---------- */
-.eyebrow-dash::before { content: ''; display: block; width: 14px; height: 1px; background: currentColor; opacity: .55; margin-bottom: 10px; }
+.eyebrow-dash::before { content: ''; display: block; width: 16px; height: 2px; border-radius: 2px; background: var(--accent); opacity: .85; margin-bottom: 10px; }
 .ruler::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: repeating-linear-gradient(to right, transparent 0, transparent calc(10% - 1px), color-mix(in srgb, var(--canvas) 70%, transparent) calc(10% - 1px), color-mix(in srgb, var(--canvas) 70%, transparent) 10%);
@@ -228,7 +235,7 @@ html.light .btn-solid { color: #ffffff !important; }
 .check-ball {
   display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 9999px;
   box-shadow: inset 0 0 0 1.5px var(--hair-strong); color: transparent; background: transparent;
-  transition: background-color .15s ease, box-shadow .2s ease, color .15s ease, transform .2s cubic-bezier(.3,1.6,.5,1);
+  transition: background-color .15s ease, box-shadow .2s ease, color .15s ease, transform var(--dur-2) cubic-bezier(.3,1.6,.5,1);
 }
 .check-ball[data-checked='true'] {
   background: var(--check); color: #06210f; transform: scale(1.04);
@@ -257,3 +264,32 @@ html.light .check-ball[data-checked='true'] { color: #fff; }
 @media (min-width: 768px) { .reward-note { bottom: 32px; } }
 /* selected chip without a check ball (e.g. a 1–5 scale): the lit edge stays on */
 .chip-on { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow) !important; background: color-mix(in srgb, var(--accent) 7%, var(--canvas)) !important; }
+
+/* ---------- Loading and motion ---------- */
+.skeleton {
+  background-color: color-mix(in srgb, var(--colors-gray-12) 7%, transparent);
+  background-image: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--colors-gray-12) 9%, transparent) 50%, transparent 100%);
+  background-size: 200% 100%; background-repeat: no-repeat;
+  animation: sheen 1.2s ease-in-out infinite;
+}
+html.light .skeleton { background-color: rgba(16,16,16,.07); background-image: linear-gradient(90deg, transparent 0%, rgba(255,255,255,.6) 50%, transparent 100%); }
+@keyframes sheen { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+/* content replacing a skeleton fades in instead of popping */
+.fade-in { animation: fade-in var(--dur-2) var(--ease-out) both; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+/* a tab's content arrives with a short rise */
+.tab-in { animation: tab-in 150ms var(--ease-out) both; }
+@keyframes tab-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+/* progress fill: grows from zero on load, follows changes after */
+.bar-fill { transition: width var(--dur-2) var(--ease-out); }
+/* press feedback on anything button-like */
+button:not(:disabled):active, [role='button']:active { transition: transform var(--dur-1) var(--ease-out); }
+.btn-solid:active:not(:disabled), .edge-chip:active:not(:disabled), .icon-ghost:active:not(:disabled) { transform: scale(.97); }
+.edge, .edge-field, .edge-chip, .edge-row, .seg-ind { transition-duration: var(--dur-1), 150ms, 150ms; }
+/* the check mark grows in just after the ball fills */
+.check-ball svg { transform: scale(.4); opacity: 0; transition: transform 160ms var(--ease-out) 40ms, opacity 120ms ease 40ms; }
+.check-ball[data-checked='true'] svg { transform: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; background-image: none; }
+  .bar-fill, .tab-in, .fade-in, .check-ball svg { transition: none; animation: none; }
+}

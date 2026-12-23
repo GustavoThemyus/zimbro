@@ -12,8 +12,10 @@ import type { Day, DayPending, Gamification, Rates } from '../../lib/types'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
 import { Button, Card, Eyebrow, Greeting, IconRing, Input, Muted, ProgressBar } from '../../components/ui'
 import { mask, useHideValues } from '../../lib/hideValues'
+import { useCountUp } from '../../lib/useCountUp'
 import { useSections } from '../settings/SettingsPage'
 import { AiWeeklyCard } from '../ai/ai'
+import { HomeHeroSkeleton } from '../../components/skeletons'
 
 const modules = [
   { key: 'finance', to: '/financeiro', icon: Wallet, color: 'var(--mod-finance)' },
@@ -48,6 +50,7 @@ export function HomePage() {
     : ''
   const lvl = g.data?.global
   const toNext = lvl ? lvl.xpForNext - lvl.xpIntoLevel : 100
+  const tokens = useCountUp(g.data?.tokens ?? 0)
 
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
@@ -78,7 +81,7 @@ export function HomePage() {
       )}
 
       {/* The one focal card: where you stand and what to do next. */}
-      <Card hero>
+      {g.isPending ? <HomeHeroSkeleton /> : <Card hero className="fade-in">
         <styled.div display="flex" justifyContent="space-between" alignItems="flex-start" gap="4">
           <styled.div display="flex" alignItems="center" gap="4" minW="0">
             <RankBadge rank={g.data?.rankIndex ?? 0} size={64} />
@@ -90,8 +93,8 @@ export function HomePage() {
             </styled.div>
           </styled.div>
           <styled.div textAlign="right" flexShrink="0">
-            <styled.p fontSize="22px" lineHeight="1" display="inline-flex" alignItems="center" gap="2" fontVariantNumeric="tabular-nums">
-              <Coin size={20} weight="light" aria-hidden style={{ color: 'var(--accent)' }} />{mask(hidden, g.data?.tokens ?? 0)}
+            <styled.p fontSize="22px" fontWeight="600" lineHeight="1" display="inline-flex" alignItems="center" gap="2" fontVariantNumeric="tabular-nums">
+              <Coin size={20} weight="light" aria-hidden style={{ color: 'var(--accent)' }} />{mask(hidden, tokens)}
             </styled.p>
             <styled.p mt="1.5" fontSize="13px" color="muted">{t('home.tokens')}</styled.p>
           </styled.div>
@@ -116,7 +119,7 @@ export function HomePage() {
             </styled.div>
           )}
         </styled.div>
-      </Card>
+      </Card>}
 
       <AiWeeklyCard />
 

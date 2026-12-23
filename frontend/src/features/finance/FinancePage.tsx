@@ -39,10 +39,12 @@ export function FinancePage() {
           { value: 'accounts', label: t('finance.tabs.accounts') }, { value: 'goals', label: t('finance.tabs.goals') },
         ]} />
       <styled.div role="status" aria-live="polite" className="reward-note">{note && <Badge tone="positive" pulse>{note}</Badge>}</styled.div>
-      {tab === 'summary' && <SummaryTab />}
-      {tab === 'entries' && <EntriesTab onReward={(r) => onReward(r)} />}
-      {tab === 'accounts' && <AccountsTab />}
-      {tab === 'goals' && <GoalsTab primary={summary.data?.primaryCurrency ?? 'BRL'} onReward={onReward} />}
+      <div key={tab} className="tab-in">
+        {tab === 'summary' && <SummaryTab />}
+        {tab === 'entries' && <EntriesTab onReward={(r) => onReward(r)} />}
+        {tab === 'accounts' && <AccountsTab />}
+        {tab === 'goals' && <GoalsTab primary={summary.data?.primaryCurrency ?? 'BRL'} onReward={onReward} />}
+      </div>
     </styled.div>
   )
 }

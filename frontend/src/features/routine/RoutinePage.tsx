@@ -28,9 +28,11 @@ export function RoutinePage() {
       <Segmented<Tab> label={t('modules.routine.name')} value={tab} onChange={setTab}
         options={[{ value: 'today', label: t('routine.tabs.today') }, { value: 'tasks', label: t('routine.tabs.tasks') }, { value: 'week', label: t('routine.tabs.week') }]} />
       <styled.div role="status" aria-live="polite" className="reward-note">{note && <Badge tone="positive" pulse>{note}</Badge>}</styled.div>
-      {tab === 'today' && <TodayTab onReward={onReward} />}
-      {tab === 'tasks' && <TasksTab onReward={onReward} />}
-      {tab === 'week' && <WeekTab />}
+      <div key={tab} className="tab-in">
+        {tab === 'today' && <TodayTab onReward={onReward} />}
+        {tab === 'tasks' && <TasksTab onReward={onReward} />}
+        {tab === 'week' && <WeekTab />}
+      </div>
     </styled.div>
   )
 }

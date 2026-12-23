@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowDownLeft, ArrowUpRight, CaretLeft, ChartDonut, Eye, EyeSlash, Fire, PencilSimple, Plus, Tag, Target } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { BalanceSkeleton } from '../../components/skeletons'
 import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
@@ -118,7 +119,7 @@ export function SummaryTab() {
   const [hidden, toggle] = useHideValues()
   const [catOpen, setCatOpen] = useState(false)
   const cats = useCategories()
-  if (!data) return <Muted>…</Muted>
+  if (!data) return <BalanceSkeleton />
   const loc = i18n.language
   const money = (v: number, c = data.primaryCurrency) => mask(hidden, formatMoney(v, c, loc))
   return (
@@ -137,11 +138,11 @@ export function SummaryTab() {
         <styled.div mt="5" pt="4" borderTopWidth="1px" borderStyle="dashed" borderColor="hairlineStrong" display="grid" gridTemplateColumns="1fr 1fr" gap="4">
           <div>
             <styled.p fontSize="13px" color="muted" display="inline-flex" alignItems="center" gap="1.5"><ArrowDownLeft size={16} weight="light" aria-hidden style={{ color: 'var(--colors-positive)' }} />{t('finance.income')}</styled.p>
-            <styled.p mt="1" fontSize="lg" color="positive" fontVariantNumeric="tabular-nums">{money(data.monthIncome)}</styled.p>
+            <styled.p mt="1" fontSize="lg" fontWeight="600" color="positive" fontVariantNumeric="tabular-nums">{money(data.monthIncome)}</styled.p>
           </div>
           <div>
             <styled.p fontSize="13px" color="muted" display="inline-flex" alignItems="center" gap="1.5"><ArrowUpRight size={16} weight="light" aria-hidden style={{ color: 'var(--colors-negative)' }} />{t('finance.expense')}</styled.p>
-            <styled.p mt="1" fontSize="lg" color="gray.default" fontVariantNumeric="tabular-nums">{money(data.monthExpense)}</styled.p>
+            <styled.p mt="1" fontSize="lg" fontWeight="600" color="gray.default" fontVariantNumeric="tabular-nums">{money(data.monthExpense)}</styled.p>
           </div>
         </styled.div>
         {data.ratesMissing && <Muted mt="4" fontSize="13px">{t('finance.ratesMissing')}</Muted>}

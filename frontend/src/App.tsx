@@ -1,6 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
-import { styled } from 'styled-system/jsx'
+import { AppSkeleton } from './components/skeletons'
 import { useAuth } from './app/AuthContext'
 import { Shell } from './components/layout/Shell'
 import { AuthPage } from './features/auth/AuthPage'
@@ -15,14 +14,9 @@ import { SettingsPage } from './features/settings/SettingsPage'
 
 export default function App() {
   const { status, me } = useAuth()
-  const { t } = useTranslation()
 
   if (status === 'loading') {
-    return (
-      <styled.div minH="100dvh" bg="surface.void" display="flex" alignItems="center" justifyContent="center" color="muted" role="status">
-        {t('common.loading')}
-      </styled.div>
-    )
+    return <AppSkeleton />
   }
   if (status === 'anon' || !me) return <AuthPage />
   if (!me.settings.onboarded) return <OnboardingPage />

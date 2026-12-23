@@ -138,7 +138,7 @@ function RecurrenceSheet({ open, onClose, accounts, categories }: { open: boolea
 }
 
 function Eyebrow2({ text }: { text: string }) {
-  return <styled.p fontFamily="mono" fontSize="12px" fontWeight="600" textTransform="uppercase" letterSpacing="-0.02em" color="gray.11" mb="3">{text}</styled.p>
+  return <styled.p fontSize="13px" fontWeight="600" color="gray.11" mb="3">{text}</styled.p>
 }
 
 function ImportSheet({ open, onClose, accounts, categories }: { open: boolean; onClose: () => void; accounts: FinAccount[]; categories: FinCategory[] }) {

@@ -61,7 +61,7 @@ function TxForm({ tx, draft, accounts, categories, onDone, onReward }: { tx: Fin
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <ButtonRow>
         <Button variant="solid" onClick={save} disabled={busy}>{t('finance.save')}</Button>
-        {tx && <Button variant="outline" icon={<Trash size={18} weight="light" aria-hidden />} onClick={remove}>{t('finance.delete')}</Button>}
+        {tx && <Button variant="outline" icon={<Trash size={20} weight="light" aria-hidden />} onClick={remove}>{t('finance.delete')}</Button>}
       </ButtonRow>
     </styled.div>
   )
@@ -105,7 +105,7 @@ function RecurrenceSheet({ open, onClose, accounts, categories }: { open: boolea
                 <Muted fontSize="12px">{t(r.frequency === 'WEEKLY' ? 'finance.weekly' : 'finance.monthly')} · {t('finance.next')} {r.nextOn}</Muted>
               </styled.div>
               <styled.span fontSize="sm" color={r.kind === 'INCOME' ? 'positive' : 'gray.default'}>{mask(hidden, formatMoney(r.amount, a?.currency ?? 'BRL', i18n.language))}</styled.span>
-              <styled.button type="button" aria-label={t('finance.delete')} onClick={() => void remove(r.id)} bg="transparent" borderWidth="0" cursor="pointer" color="muted" p="2"><Trash size={18} weight="light" aria-hidden /></styled.button>
+              <styled.button type="button" aria-label={t('finance.delete')} onClick={() => void remove(r.id)} bg="transparent" borderWidth="0" cursor="pointer" color="muted" p="2"><Trash size={20} weight="light" aria-hidden /></styled.button>
             </styled.div>
           )
         })}
@@ -180,7 +180,7 @@ function ImportSheet({ open, onClose, accounts, categories }: { open: boolean; o
         <label>
           <input type="file" accept=".csv,.ofx,.qfx,text/csv" hidden onChange={(e) => void onFile(e.target.files?.[0])} />
           <styled.span className="edge-chip" display="flex" alignItems="center" justifyContent="center" gap="2" minH="44px" borderRadius="control" bg="surface.panel" cursor="pointer" fontSize="sm">
-            <UploadSimple size={18} weight="light" aria-hidden />{t('finance.chooseFile')}
+            <UploadSimple size={20} weight="light" aria-hidden />{t('finance.chooseFile')}
           </styled.span>
         </label>
         {error && <Muted role="alert" color="negative">{error}</Muted>}
@@ -253,10 +253,10 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
         {accs.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
       </NativeSelect>
       <ExpenseText onDraft={(d) => { setDraft(d); setEditing('new') }} />
-      <Button variant="solid" icon={<Plus size={18} weight="regular" aria-hidden />} onClick={() => { setDraft(null); setEditing('new') }}>{t('finance.addEntry')}</Button>
+      <Button variant="solid" icon={<Plus size={20} weight="regular" aria-hidden />} onClick={() => { setDraft(null); setEditing('new') }}>{t('finance.addEntry')}</Button>
       <ButtonRow>
-        <Button variant="solid" icon={<UploadSimple size={18} weight="bold" aria-hidden />} onClick={() => setImpOpen(true)}>{t('finance.import')}</Button>
-        <Button variant="outline" icon={<ArrowsClockwise size={18} weight="light" aria-hidden />} onClick={() => setRecOpen(true)}>{t('finance.recurrences')}</Button>
+        <Button variant="solid" icon={<UploadSimple size={20} weight="bold" aria-hidden />} onClick={() => setImpOpen(true)}>{t('finance.import')}</Button>
+        <Button variant="outline" icon={<ArrowsClockwise size={20} weight="light" aria-hidden />} onClick={() => setRecOpen(true)}>{t('finance.recurrences')}</Button>
       </ButtonRow>
       <Card p="2">
         {(tx.data ?? []).length === 0 && <Muted p="3">{t('finance.entriesEmpty')}</Muted>}

@@ -70,7 +70,7 @@ export function PhotoCropper({ open, onClose, onSave }: { open: boolean; onClose
       <input ref={input} type="file" accept={ALLOWED.join(',')} hidden onChange={(e) => pick(e.target.files?.[0])} />
       {!src ? (
         <styled.div display="flex" flexDirection="column" gap="3" alignItems="stretch">
-          <Button variant="outline" icon={<Camera size={18} weight="light" aria-hidden />} onClick={() => input.current?.click()}>{t('settings.changePhoto')}</Button>
+          <Button variant="outline" icon={<Camera size={20} weight="light" aria-hidden />} onClick={() => input.current?.click()}>{t('settings.changePhoto')}</Button>
         </styled.div>
       ) : (
         <styled.div display="flex" flexDirection="column" gap="4">
@@ -83,7 +83,7 @@ export function PhotoCropper({ open, onClose, onSave }: { open: boolean; onClose
             <input type="range" min={1} max={3} step={0.01} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} style={{ flex: 1, minHeight: 44 }} />
           </styled.label>
           <Button variant="solid" onClick={save} disabled={busy}>{busy ? t('common.saving') : t('common.save')}</Button>
-          <Button variant="outline" icon={<Camera size={18} weight="light" aria-hidden />} onClick={() => input.current?.click()}>{t('settings.changePhoto')}</Button>
+          <Button variant="outline" icon={<Camera size={20} weight="light" aria-hidden />} onClick={() => input.current?.click()}>{t('settings.changePhoto')}</Button>
         </styled.div>
       )}
       {error && <Muted role="alert" color="rose" mt="3">{error}</Muted>}

@@ -35,7 +35,7 @@ function RoutineForm({ routine, onDone }: { routine: TrRoutine | null; onDone: (
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <ButtonRow>
         <Button variant="solid" onClick={save}>{t('training.save')}</Button>
-        {routine && <Button variant="outline" icon={<Trash size={18} weight="light" aria-hidden />} onClick={remove}>{t('finance.delete')}</Button>}
+        {routine && <Button variant="outline" icon={<Trash size={20} weight="light" aria-hidden />} onClick={remove}>{t('finance.delete')}</Button>}
       </ButtonRow>
     </styled.div>
   )
@@ -57,7 +57,7 @@ export function RoutinesTab() {
           </styled.button>
         </Card>
       ))}
-      <Button variant="solid" icon={<Plus size={18} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('training.newRoutine')}</Button>
+      <Button variant="solid" icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('training.newRoutine')}</Button>
       <AiSuggest module="TRAINING" onSaved={() => void refresh()} />
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('training.newRoutine') : t('training.editRoutine')}>
         {editing !== null && <RoutineForm routine={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />}

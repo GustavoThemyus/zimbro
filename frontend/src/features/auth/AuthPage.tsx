@@ -66,7 +66,7 @@ export function AuthPage() {
         </styled.div>
         <styled.div display="flex" flexDirection="column" gap="5" mt="-3">
           <Muted textAlign="center">{reg ? t('auth.registerSubtitle') : t('auth.loginSubtitle')}</Muted>
-          <Button variant="outline" w="full" icon={reg ? <SignIn size={18} weight="light" aria-hidden /> : <UserPlus size={18} weight="light" aria-hidden />}
+          <Button variant="outline" w="full" icon={reg ? <SignIn size={20} weight="light" aria-hidden /> : <UserPlus size={20} weight="light" aria-hidden />}
             onClick={() => { setMode(reg ? 'login' : 'register'); setError(null) }}>
             {reg ? t('auth.signInNow') : t('auth.createAccount')}
           </Button>

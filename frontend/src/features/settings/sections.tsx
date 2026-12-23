@@ -16,11 +16,11 @@ export function AppearanceSection() {
     <styled.div display="flex" flexDirection="column" gap="5">
       <Field group label={t('settings.theme')}>
         <Segmented<Theme> label={t('settings.theme')} value={s.theme} onChange={(theme) => void saveSettings({ theme })}
-          options={[{ value: 'light', label: t('settings.themeLight'), icon: <Sun size={18} weight="light" aria-hidden /> }, { value: 'dark', label: t('settings.themeDark'), icon: <Moon size={18} weight="light" aria-hidden /> }, { value: 'system', label: t('settings.themeSystem'), icon: <Desktop size={18} weight="light" aria-hidden /> }]} />
+          options={[{ value: 'light', label: t('settings.themeLight'), icon: <Sun size={20} weight="light" aria-hidden /> }, { value: 'dark', label: t('settings.themeDark'), icon: <Moon size={20} weight="light" aria-hidden /> }, { value: 'system', label: t('settings.themeSystem'), icon: <Desktop size={20} weight="light" aria-hidden /> }]} />
       </Field>
       <Field group label={t('settings.language')}>
         <Segmented<Language> label={t('settings.language')} value={s.language} onChange={(language) => void saveSettings({ language })}
-          options={[{ value: 'pt-BR', label: 'Português', icon: <Translate size={18} weight="light" aria-hidden /> }, { value: 'en', label: 'English', icon: <Translate size={18} weight="light" aria-hidden /> }]} />
+          options={[{ value: 'pt-BR', label: 'Português', icon: <Translate size={20} weight="light" aria-hidden /> }, { value: 'en', label: 'English', icon: <Translate size={20} weight="light" aria-hidden /> }]} />
       </Field>
       <Field group label={t('settings.accent')}>
         <styled.div role="radiogroup" aria-label={t('settings.accent')} display="flex" flexWrap="wrap" gap="2">

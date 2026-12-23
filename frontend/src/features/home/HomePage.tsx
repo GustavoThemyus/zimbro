@@ -1,6 +1,5 @@
 import { RankBadge } from '../progression/RankBadge'
-import { RankIcon } from '../progression/RankIcon'
-import { Barbell, Coin, Eye, EyeSlash, GearSix, ListChecks, MagnifyingGlass, Moon, Wallet } from '@phosphor-icons/react'
+import { Barbell, CaretRight, Coin, Eye, EyeSlash, GearSix, ListChecks, MagnifyingGlass, Moon, Sparkle, Wallet } from '@phosphor-icons/react'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -11,7 +10,7 @@ import { api } from '../../lib/api'
 import { convert, formatMoney } from '../../lib/money'
 import type { Day, DayPending, Gamification, Rates } from '../../lib/types'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
-import { Button, Badge, Card, Eyebrow, Greeting, IconRing, Input, Muted, ProgressBar, Stat } from '../../components/ui'
+import { Button, Card, Eyebrow, Greeting, IconRing, Input, Muted, ProgressBar } from '../../components/ui'
 import { mask, useHideValues } from '../../lib/hideValues'
 import { useSections } from '../settings/SettingsPage'
 import { AiWeeklyCard } from '../ai/ai'
@@ -53,7 +52,7 @@ export function HomePage() {
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
       <div>
-        <Eyebrow mb="3">{dateLabel || t('home.today')}</Eyebrow>
+        <styled.p fontSize="13px" color="muted" mb="2">{dateLabel ? dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1) : t('home.today')}</styled.p>
         <Greeting>{t('home.greeting', { name: me!.displayName.split(' ')[0] })}</Greeting>
       </div>
 
@@ -63,58 +62,59 @@ export function HomePage() {
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('home.searchPlaceholder')} aria-label={t('home.searchPlaceholder')} pl="12"
             onKeyDown={(e) => { if (e.key === 'Enter' && results[0]) navigate(results[0].to) }} />
         </styled.div>
-        <Link to="/fechamento" aria-label={t('home.closingStart')}><IconRing icon={Moon} size={44} /></Link>
-        <Link to="/mais" aria-label={t('home.settingsShortcut')}><IconRing icon={GearSix} size={44} /></Link>
         <styled.button type="button" onClick={toggleHidden} aria-label={hidden ? t('home.showValues') : t('home.hideValues')} aria-pressed={hidden} bg="transparent" borderWidth="0" p="0" cursor="pointer">
           <IconRing icon={hidden ? EyeSlash : Eye} size={44} />
         </styled.button>
+        <Link to="/mais" aria-label={t('home.settingsShortcut')}><IconRing icon={GearSix} size={44} /></Link>
       </styled.div>
       {q.trim() && (
         <Card p="2">
           {results.length === 0 ? <Muted p="3">{t('home.noResults')}</Muted> : results.map((d) => (
             <Link key={d.to} to={d.to} style={{ textDecoration: 'none' }}>
-              <styled.span display="flex" alignItems="center" gap="3" minH="48px" px="3" borderRadius="control" fontSize="sm" color="gray.12"><d.icon size={20} weight="light" aria-hidden />{d.label}</styled.span>
+              <styled.span className="edge-row" display="flex" alignItems="center" gap="3" minH="48px" px="3" borderRadius="control" fontSize="sm" color="gray.12"><d.icon size={20} weight="light" aria-hidden />{d.label}</styled.span>
             </Link>
           ))}
         </Card>
       )}
 
-      <styled.div display="grid" gridTemplateColumns={{ base: '1fr', lg: '1.4fr 1fr' }} gap="4">
-        <Card hero>
-          <styled.div display="flex" justifyContent="space-between" alignItems="flex-start" gap="4">
-            <styled.div display="flex" alignItems="center" gap="4">
-              <RankBadge rank={g.data?.rankIndex ?? 0} size={64} />
-              <div>
-                <Stat value={lvl?.level ?? 1} label={t('home.level')} />
-                <styled.p mt="1" fontSize="13px" fontWeight="600" color="muted" display="inline-flex" alignItems="center" gap="1.5"><RankIcon level={lvl?.level ?? 1} size={16} />{t(`ranks.r${g.data?.rankIndex ?? 0}`)}</styled.p>
-              </div>
-            </styled.div>
-            <styled.div textAlign="right">
-              <styled.p fontFamily="display" fontSize="36px" lineHeight="1.05" display="inline-flex" alignItems="center" gap="2">
-                <Coin size={26} weight="light" aria-hidden />{mask(hidden, g.data?.tokens ?? 0)}
+      {/* The one focal card: where you stand and what to do next. */}
+      <Card hero>
+        <styled.div display="flex" justifyContent="space-between" alignItems="flex-start" gap="4">
+          <styled.div display="flex" alignItems="center" gap="4" minW="0">
+            <RankBadge rank={g.data?.rankIndex ?? 0} size={64} />
+            <styled.div minW="0">
+              <styled.p fontSize="13px" color="muted">{t(`ranks.r${g.data?.rankIndex ?? 0}`)}</styled.p>
+              <styled.p fontFamily="display" fontSize={{ base: '36px', md: '44px' }} lineHeight="1" mt="1" fontVariantNumeric="tabular-nums">
+                <styled.span fontFamily="body" fontSize="15px" color="muted" mr="2" verticalAlign="middle">{t('home.level')}</styled.span>{lvl?.level ?? 1}
               </styled.p>
-              <styled.p mt="2" fontFamily="mono" fontSize="12px" fontWeight="600" textTransform="uppercase" letterSpacing="-0.02em" color="muted">{t('home.tokens')}</styled.p>
             </styled.div>
           </styled.div>
-          <styled.div mt="5" mb="2"><ProgressBar label={t('home.level')} value={lvl ? (lvl.xpIntoLevel / lvl.xpForNext) * 100 : 0} /></styled.div>
-          <styled.p fontSize="13px" color="muted">{t('home.toNext', { xp: toNext })}</styled.p>
-        </Card>
-
-        <Card>
-          <styled.div display="flex" alignItems="center" gap="3" mb="3">
-            <IconRing icon={Moon} />
-            <Eyebrow>{t('home.closingTitle')}</Eyebrow>
+          <styled.div textAlign="right" flexShrink="0">
+            <styled.p fontSize="22px" lineHeight="1" display="inline-flex" alignItems="center" gap="2" fontVariantNumeric="tabular-nums">
+              <Coin size={20} weight="light" aria-hidden style={{ color: 'var(--accent)' }} />{mask(hidden, g.data?.tokens ?? 0)}
+            </styled.p>
+            <styled.p mt="1.5" fontSize="13px" color="muted">{t('home.tokens')}</styled.p>
           </styled.div>
-          {pendingTopics > 0
-            ? (
-              <>
-                <Badge tone="muted" pulse>{t('closing.pending', { n: pendingTopics })}</Badge>
-                <Link to="/fechamento" style={{ display: 'block', marginTop: 16 }}><Button variant="solid" icon={<Moon size={18} weight="fill" aria-hidden />}>{t('home.closingStart')}</Button></Link>
-              </>
-            )
-            : <Muted>{day.data?.closingDue ? t('closing.doneHelp') : t('home.closingLater', { time: (day.data?.closingTime ?? s.closingTime).slice(0, 5) })}</Muted>}
-        </Card>
-      </styled.div>
+        </styled.div>
+        <styled.div mt="5" mb="2"><ProgressBar color="var(--accent)" label={t('home.level')} value={lvl ? (lvl.xpIntoLevel / lvl.xpForNext) * 100 : 0} /></styled.div>
+        <styled.p fontSize="13px" color="muted" fontVariantNumeric="tabular-nums">{t('home.toNext', { xp: toNext })}</styled.p>
+
+        <styled.div mt="5" pt="4" borderTopWidth="1px" borderStyle="dashed" borderColor="hairlineStrong"
+          display="flex" alignItems="center" justifyContent="space-between" gap="3" flexWrap="wrap">
+          <styled.div display="flex" alignItems="center" gap="3" minW="0">
+            <Moon size={20} weight="light" aria-hidden />
+            <div>
+              <styled.p fontSize="15px" fontWeight="500">{t('home.closingTitle')}</styled.p>
+              {pendingTopics > 0
+                ? <styled.p fontSize="13px" color="muted">{t('closing.pending', { n: pendingTopics })}</styled.p>
+                : <styled.p fontSize="13px" color="muted">{day.data?.closingDue ? t('closing.doneHelp') : t('home.closingLater', { time: (day.data?.closingTime ?? s.closingTime).slice(0, 5) })}</styled.p>}
+            </div>
+          </styled.div>
+          {pendingTopics > 0 && (
+            <Link to="/fechamento"><Button variant="solid" icon={<Moon size={20} weight="fill" aria-hidden />}>{t('home.closingStart')}</Button></Link>
+          )}
+        </styled.div>
+      </Card>
 
       <AiWeeklyCard />
 
@@ -125,13 +125,17 @@ export function HomePage() {
             const l = g.data?.[key]
             return (
               <Link key={key} to={to} style={{ textDecoration: 'none' }}>
-                <styled.div display="flex" alignItems="center" gap="4" py="3" minH="64px" borderTopWidth={i ? '1px' : '0'} borderColor="hairline" color="gray.12">
+                <styled.div className="edge-row" display="flex" alignItems="center" gap="4" px="3" mx="-3" py="3" minH="64px" borderRadius="control" color="gray.12"
+                  style={i ? { borderTop: '1px solid var(--colors-hairline)' } : undefined}>
                   <IconRing icon={icon} color={color} />
                   <styled.div flex="1" minW="0">
-                    <styled.p fontSize="15px" fontWeight="500">{t(`modules.${key}.name`)}</styled.p>
+                    <styled.div display="flex" justifyContent="space-between" alignItems="baseline" gap="3">
+                      <styled.p fontSize="15px" fontWeight="500" truncate>{t(`modules.${key}.name`)}</styled.p>
+                      <styled.p fontSize="13px" color="muted" flexShrink="0" fontVariantNumeric="tabular-nums">{t('home.level')} {l?.level ?? 1}</styled.p>
+                    </styled.div>
                     <styled.div mt="2"><ProgressBar color={color} label={t(`modules.${key}.name`)} value={l ? (l.xpIntoLevel / l.xpForNext) * 100 : 0} /></styled.div>
                   </styled.div>
-                  <Muted fontSize="13px">{t('home.level')} {l?.level ?? 1}</Muted>
+                  <CaretRight size={16} weight="light" aria-hidden style={{ color: 'var(--colors-muted)' }} />
                 </styled.div>
               </Link>
             )
@@ -139,17 +143,21 @@ export function HomePage() {
         </styled.div>
       </Card>
 
-      <styled.div display="grid" gridTemplateColumns={{ base: '1fr', lg: '1fr 1fr' }} gap="4">
+      <styled.div display="grid" gridTemplateColumns={{ base: '1fr', lg: '1fr 1fr' }} gap="4" alignItems="start">
         <Card>
-          <Eyebrow mb="4">{t('home.rates')}</Eyebrow>
+          <styled.div display="flex" justifyContent="space-between" alignItems="baseline" gap="3" mb="3">
+            <Eyebrow dash>{t('home.rates')}</Eyebrow>
+            <styled.p fontSize="13px" color="muted">{t('home.ratesBase', { code: s.primaryCurrency })}</styled.p>
+          </styled.div>
           {fx.data && fx.data.rates.length > 0 ? (
-            <styled.div display="flex" flexDirection="column" gap="2">
-              {s.visibleCurrencies.filter((c) => c !== s.primaryCurrency).map((code) => {
+            <styled.div display="flex" flexDirection="column">
+              {s.visibleCurrencies.filter((c) => c !== s.primaryCurrency).map((code, i) => {
                 const v = convert(1, s.primaryCurrency, code, fx.data.rates)
                 return (
-                  <styled.div key={code} display="flex" justifyContent="space-between" alignItems="center" fontSize="sm" py="2" borderBottomWidth="1px" borderColor="hairline">
-                    <styled.span color="muted" display="inline-flex" alignItems="center" gap="3"><CurrencyIcon code={code} size={24} />1 {s.primaryCurrency}</styled.span>
-                    <styled.span color="gray.12">{v === null ? '—' : formatMoney(v, code, lang)}</styled.span>
+                  <styled.div key={code} display="flex" justifyContent="space-between" alignItems="center" gap="3" minH="48px" fontSize="sm"
+                    style={i ? { borderTop: '1px solid var(--colors-hairline)' } : undefined}>
+                    <styled.span display="inline-flex" alignItems="center" gap="3" color="gray.12" fontWeight="500"><CurrencyIcon code={code} size={28} />{code}</styled.span>
+                    <styled.span color="gray.12" fontVariantNumeric="tabular-nums">{v === null ? '—' : formatMoney(v, code, lang)}</styled.span>
                   </styled.div>
                 )
               })}
@@ -159,17 +167,23 @@ export function HomePage() {
         </Card>
 
         <Card>
-          <Eyebrow mb="4">{t('home.recent')}</Eyebrow>
+          <Eyebrow dash mb="3">{t('home.recent')}</Eyebrow>
           {g.data && g.data.recent.length > 0 ? (
             <styled.div display="flex" flexDirection="column">
               {g.data.recent.slice(0, 6).map((e, i) => (
-                <styled.div key={i} display="flex" justifyContent="space-between" gap="3" py="2.5" fontSize="sm" borderTopWidth={i ? '1px' : '0'} borderColor="hairline">
+                <styled.div key={i} display="flex" justifyContent="space-between" alignItems="center" gap="3" minH="44px" fontSize="sm"
+                  style={i ? { borderTop: '1px solid var(--colors-hairline)' } : undefined}>
                   <styled.span color="gray.12" truncate>{e.reason}</styled.span>
-                  <styled.span color={e.tokens >= 0 ? 'positive' : 'negative'} flexShrink="0">{e.tokens >= 0 ? '+' : ''}{e.tokens}</styled.span>
+                  <styled.span color={e.tokens >= 0 ? 'positive' : 'negative'} flexShrink="0" fontVariantNumeric="tabular-nums">{e.tokens >= 0 ? '+' : ''}{e.tokens}</styled.span>
                 </styled.div>
               ))}
             </styled.div>
-          ) : <Muted>{t('home.recentEmpty')}</Muted>}
+          ) : (
+            <styled.div className="edge-dashed" borderRadius="control" p="4" display="flex" alignItems="center" gap="3">
+              <Sparkle size={20} weight="light" aria-hidden style={{ color: 'var(--colors-muted)' }} />
+              <Muted fontSize="13px">{t('home.recentEmpty')}</Muted>
+            </styled.div>
+          )}
         </Card>
       </styled.div>
     </styled.div>

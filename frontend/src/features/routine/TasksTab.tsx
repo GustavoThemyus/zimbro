@@ -40,7 +40,7 @@ function TaskForm({ task, onDone }: { task: RoutineTask | null; onDone: () => vo
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <ButtonRow>
         <Button variant="solid" onClick={save}>{t('finance.save')}</Button>
-        {task && <Button variant="outline" icon={<Trash size={18} weight="light" aria-hidden />} onClick={remove}>{t('finance.delete')}</Button>}
+        {task && <Button variant="outline" icon={<Trash size={20} weight="light" aria-hidden />} onClick={remove}>{t('finance.delete')}</Button>}
       </ButtonRow>
     </styled.div>
   )
@@ -86,7 +86,7 @@ export function TasksTab({ onReward }: { onReward: (r: FinReward) => void }) {
         {open.length === 0 ? <Muted>{t('routine.tasksEmpty')}</Muted> : open.map(row)}
       </Card>
       {done.length > 0 && <Card><Eyebrow mb="2">{t('routine.tasksDone')}</Eyebrow>{done.map(row)}</Card>}
-      <Button variant="solid" icon={<Plus size={18} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('routine.newTask')}</Button>
+      <Button variant="solid" icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('routine.newTask')}</Button>
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('routine.newTask') : t('routine.editTask')}>
         {editing !== null && <TaskForm task={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />}
       </Sheet>

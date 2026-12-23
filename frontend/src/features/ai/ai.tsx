@@ -28,9 +28,9 @@ export function AiInsightCard({ module }: { module: AiModule }) {
     <Card>
       <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3">
         <Eyebrow>{t('ai.title')}</Eyebrow>
-        <Button size="sm" variant="outline" icon={<Sparkle size={18} weight="light" aria-hidden />} onClick={run} disabled={busy}>{busy ? t('ai.thinking') : t('ai.analyse')}</Button>
+        <Button size="sm" variant="outline" icon={<Sparkle size={20} weight="light" aria-hidden />} onClick={run} disabled={busy}>{busy ? t('ai.thinking') : t('ai.analyse')}</Button>
       </styled.div>
-      {text && <styled.p mt="3" fontSize="14px" lineHeight="1.55" whiteSpace="pre-wrap">{text}</styled.p>}
+      {text && <styled.p mt="3" fontSize="15px" lineHeight="1.6" maxW="70ch" whiteSpace="pre-wrap">{text}</styled.p>}
       {error && <Muted role="alert" color="negative" mt="3">{error}</Muted>}
       <Muted fontSize="12px" mt="3">{t(hintKey[module])}</Muted>
     </Card>
@@ -56,9 +56,9 @@ export function AiWeeklyCard() {
     <Card>
       <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3">
         <Eyebrow>{t('ai.weeklyTitle')}</Eyebrow>
-        <Button size="sm" variant="outline" icon={<Sparkle size={18} weight="light" aria-hidden />} onClick={run} disabled={busy}>{busy ? t('ai.thinking') : text ? t('ai.refresh') : t('ai.generate')}</Button>
+        <Button size="sm" variant="outline" icon={<Sparkle size={20} weight="light" aria-hidden />} onClick={run} disabled={busy}>{busy ? t('ai.thinking') : text ? t('ai.refresh') : t('ai.generate')}</Button>
       </styled.div>
-      {text && <styled.p mt="3" fontSize="14px" lineHeight="1.55" whiteSpace="pre-wrap">{text}</styled.p>}
+      {text && <styled.p mt="3" fontSize="15px" lineHeight="1.6" maxW="70ch" whiteSpace="pre-wrap">{text}</styled.p>}
       {error && <Muted role="alert" color="negative" mt="3">{error}</Muted>}
       {!text && !error && <Muted fontSize="13px" mt="3">{t('ai.weeklyEmpty')}</Muted>}
     </Card>

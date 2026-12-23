@@ -45,7 +45,7 @@ export function ProgressTab() {
         <styled.div display="grid" gridTemplateColumns="repeat(7, 1fr)" gap="2">
           {data.week.map((c) => (
             <styled.div key={c.day} display="flex" flexDirection="column" alignItems="center" gap="2">
-              <Muted fontSize="11px" style={{ textTransform: 'capitalize' }}>{weekday(c.day)}</Muted>
+              <Muted fontSize="12px" style={{ textTransform: 'capitalize' }}>{weekday(c.day)}</Muted>
               <styled.div role="img" aria-label={String(c.sessions)} w="full" maxW="44px" aspectRatio="1" borderRadius="chip" display="grid" placeItems="center" fontSize="12px" className="edge-chip"
                 style={{ background: c.sessions > 0 ? 'var(--positive)' : undefined, color: c.sessions > 0 ? '#101010' : undefined, outline: c.today ? '1px solid var(--focus)' : 'none' }}>
                 {c.sessions > 0 ? c.sessions : '–'}
@@ -61,9 +61,9 @@ export function ProgressTab() {
         <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3">
           <div><Eyebrow>{t('training.weeklyGoal')}</Eyebrow><Muted fontSize="13px" mt="1">{t('training.daysPerWeek', { count: s.weeklyGoal })}</Muted></div>
           <styled.div display="flex" alignItems="center" gap="2">
-            <Button size="sm" variant="outline" aria-label={t('routine.less')} icon={<Minus size={18} weight="light" aria-hidden />} disabled={s.weeklyGoal <= 1} onClick={() => save({ weeklyGoal: s.weeklyGoal - 1 })} />
+            <Button size="sm" variant="outline" aria-label={t('routine.less')} icon={<Minus size={20} weight="light" aria-hidden />} disabled={s.weeklyGoal <= 1} onClick={() => save({ weeklyGoal: s.weeklyGoal - 1 })} />
             <styled.span minW="24px" textAlign="center">{s.weeklyGoal}</styled.span>
-            <Button size="sm" variant="solid" aria-label={t('routine.more')} icon={<Plus size={18} weight="bold" aria-hidden />} disabled={s.weeklyGoal >= 7} onClick={() => save({ weeklyGoal: s.weeklyGoal + 1 })} />
+            <Button size="sm" variant="solid" aria-label={t('routine.more')} icon={<Plus size={20} weight="bold" aria-hidden />} disabled={s.weeklyGoal >= 7} onClick={() => save({ weeklyGoal: s.weeklyGoal + 1 })} />
           </styled.div>
         </styled.div>
       </Card>
@@ -103,7 +103,7 @@ export function ProgressTab() {
               <styled.p fontSize="15px" truncate>{label(x)}</styled.p>
               <Muted fontSize="12px">{fmt(x.day)}{x.durationMin ? ` · ${x.durationMin} min` : ''}{x.sets.length ? ` · ${x.sets.length} ${t('training.setsWord')}` : ''}{x.source === 'CLOSING' ? ` · ${t('training.fromClosing')}` : ''}</Muted>
             </styled.div>
-            <styled.button type="button" aria-label={t('finance.delete')} onClick={() => remove(x)} bg="transparent" borderWidth="0" cursor="pointer" color="muted"><Trash size={18} weight="light" aria-hidden /></styled.button>
+            <styled.button type="button" aria-label={t('finance.delete')} onClick={() => remove(x)} bg="transparent" borderWidth="0" cursor="pointer" color="muted"><Trash size={20} weight="light" aria-hidden /></styled.button>
           </styled.div>
         ))}
       </Card>

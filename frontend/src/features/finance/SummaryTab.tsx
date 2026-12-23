@@ -40,7 +40,7 @@ function CategoryForm({ cat, primary, onDone, onBack }: { cat: FinCategory | nul
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
-      <styled.div><Button variant="outline" borderRadius="pill" icon={<CaretLeft size={18} weight="light" aria-hidden />} onClick={onBack}>{t('finance.categories')}</Button></styled.div>
+      <styled.div><Button variant="outline" borderRadius="pill" icon={<CaretLeft size={20} weight="light" aria-hidden />} onClick={onBack}>{t('finance.categories')}</Button></styled.div>
       <Field label={t('finance.categoryName')}><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} /></Field>
       <Segmented<EntryKind> label={t('finance.kindExpense')} value={kind} onChange={setKind}
         options={[{ value: 'EXPENSE', label: t('finance.kindExpense') }, { value: 'INCOME', label: t('finance.kindIncome') }]} />
@@ -51,7 +51,7 @@ function CategoryForm({ cat, primary, onDone, onBack }: { cat: FinCategory | nul
             return (
               <styled.button key={k} type="button" aria-label={k} aria-pressed={icon === k} onClick={() => setIcon(k)} className="edge-chip" w="44px" h="44px" borderRadius="control" borderWidth="0"
                 display="inline-flex" alignItems="center" justifyContent="center" cursor="pointer" bg={icon === k ? 'surface.panel' : 'transparent'} color={icon === k ? 'gray.default' : 'muted'}>
-                <I size={22} weight="light" aria-hidden style={{ color: icon === k ? color : undefined }} />
+                <I size={24} weight="light" aria-hidden style={{ color: icon === k ? color : undefined }} />
               </styled.button>
             )
           })}
@@ -101,11 +101,11 @@ function CategoriesSheet({ open, onClose, primary }: { open: boolean; onClose: (
                 <IconRing icon={I} size={36} color={c.color} />
                 <styled.span flex="1" fontSize="sm">{c.name}</styled.span>
                 <styled.span fontSize="12px" color="muted">{c.kind === 'EXPENSE' ? t('finance.kindExpense') : t('finance.kindIncome')}</styled.span>
-                <PencilSimple size={18} weight="light" aria-hidden />
+                <PencilSimple size={20} weight="light" aria-hidden />
               </styled.button>
             )
           })}
-          <Button mt="2" variant="solid" icon={<Plus size={18} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newCategory')}</Button>
+          <Button mt="2" variant="solid" icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newCategory')}</Button>
         </styled.div>
       )}
     </Sheet>
@@ -158,7 +158,7 @@ export function SummaryTab() {
       <Card>
         <styled.div display="flex" alignItems="center" justifyContent="space-between" mb="4">
           <Eyebrow>{t('finance.budgets')}</Eyebrow>
-          <Button size="sm" variant="outline" icon={<Tag size={18} weight="light" aria-hidden />} onClick={() => setCatOpen(true)}>{t('finance.categories')}</Button>
+          <Button size="sm" variant="outline" icon={<Tag size={20} weight="light" aria-hidden />} onClick={() => setCatOpen(true)}>{t('finance.categories')}</Button>
         </styled.div>
         {data.budgets.length === 0 ? <Muted>{t('finance.budgetsEmpty')}</Muted> : (
           <styled.div display="flex" flexDirection="column" gap="5">

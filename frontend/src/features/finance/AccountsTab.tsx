@@ -54,7 +54,7 @@ export function AccountForm({ acc, onDone }: { acc: FinAccount | null; onDone: (
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <ButtonRow>
         <Button variant="solid" onClick={() => void save(acc?.archived)} disabled={busy}>{t('finance.save')}</Button>
-        {acc && <Button variant="outline" icon={<Archive size={18} weight="light" aria-hidden />} onClick={() => void save(!acc.archived)} disabled={busy}>{acc.archived ? t('finance.unarchive') : t('finance.archive')}</Button>}
+        {acc && <Button variant="outline" icon={<Archive size={20} weight="light" aria-hidden />} onClick={() => void save(!acc.archived)} disabled={busy}>{acc.archived ? t('finance.unarchive') : t('finance.archive')}</Button>}
       </ButtonRow>
       {acc && <Button variant="outline" onClick={remove}>{t('finance.delete')}</Button>}
     </styled.div>
@@ -86,7 +86,7 @@ export function AccountsTab() {
           </Card>
         </styled.button>
       ))}
-      <Button variant="solid" icon={<Plus size={18} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newAccount')}</Button>
+      <Button variant="solid" icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newAccount')}</Button>
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('finance.newAccount') : t('finance.editAccount')}>
         {editing !== null && <AccountForm acc={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />}
       </Sheet>

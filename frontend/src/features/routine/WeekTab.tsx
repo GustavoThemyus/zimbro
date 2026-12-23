@@ -22,7 +22,7 @@ export function WeekTab() {
             const full = c.scheduled > 0 && c.done === c.scheduled
             return (
               <styled.div key={c.day} display="flex" flexDirection="column" alignItems="center" gap="2">
-                <Muted fontSize="11px" style={{ textTransform: 'capitalize' }}>{weekday(c.day)}</Muted>
+                <Muted fontSize="12px" style={{ textTransform: 'capitalize' }}>{weekday(c.day)}</Muted>
                 <styled.div aria-label={`${c.done}/${c.scheduled}`} role="img" w="full" maxW="44px" aspectRatio="1" borderRadius="chip" display="grid" placeItems="center" fontSize="12px" className="edge-chip"
                   style={{ background: full ? 'var(--positive)' : c.excused ? 'color-mix(in srgb, var(--warning) 22%, transparent)' : pct > 0 ? `color-mix(in srgb, var(--positive) ${Math.round(pct * 55)}%, transparent)` : undefined,
                     color: full ? '#101010' : undefined, outline: c.today ? '1px solid var(--focus)' : 'none' }}>
@@ -41,9 +41,9 @@ export function WeekTab() {
             <Muted fontSize="13px" mt="1">{t('routine.wildcardsLeft', { left: data.wildcards.limit - data.wildcards.used, limit: data.wildcards.limit })}</Muted>
           </div>
           <styled.div display="flex" alignItems="center" gap="2">
-            <Button size="sm" variant="outline" aria-label={t('routine.less')} icon={<Minus size={18} weight="light" aria-hidden />} onClick={() => setLimit(Math.max(0, data.wildcards.limit - 1))} disabled={data.wildcards.limit <= 0} />
+            <Button size="sm" variant="outline" aria-label={t('routine.less')} icon={<Minus size={20} weight="light" aria-hidden />} onClick={() => setLimit(Math.max(0, data.wildcards.limit - 1))} disabled={data.wildcards.limit <= 0} />
             <styled.span minW="24px" textAlign="center">{data.wildcards.limit}</styled.span>
-            <Button size="sm" variant="solid" aria-label={t('routine.more')} icon={<Plus size={18} weight="bold" aria-hidden />} onClick={() => setLimit(Math.min(15, data.wildcards.limit + 1))} disabled={data.wildcards.limit >= 15} />
+            <Button size="sm" variant="solid" aria-label={t('routine.more')} icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setLimit(Math.min(15, data.wildcards.limit + 1))} disabled={data.wildcards.limit >= 15} />
           </styled.div>
         </styled.div>
       </Card>

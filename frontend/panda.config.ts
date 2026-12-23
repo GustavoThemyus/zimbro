@@ -22,6 +22,11 @@ export default defineConfig({
           mono: { value: "'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" },
           display: { value: "'Playfair Display', Georgia, 'Times New Roman', serif" },
         },
+        // one type scale for the whole app: 12 · 13 · 15 · 17 · 22 · 28 · 36 · 44
+        fontSizes: {
+          '2xs': { value: '12px' }, xs: { value: '13px' }, sm: { value: '15px' }, md: { value: '15px' }, lg: { value: '17px' },
+          xl: { value: '22px' }, '2xl': { value: '28px' }, '3xl': { value: '36px' }, '4xl': { value: '44px' },
+        },
         radii: {
           control: { value: '10px' },
           chip: { value: '6px' },
@@ -46,11 +51,11 @@ export default defineConfig({
           hairlineStrong: { value: { _light: '{colors.gray.6}', _dark: '{colors.gray.6}' } },
           muted: { value: { _light: '{colors.gray.10}', _dark: '#8a8380' } },
           faint: { value: { _light: '{colors.gray.9}', _dark: '{colors.gray.8}' } },
-          // user-chosen accent (set on <html data-accent>); data/status voice only, never a button fill
+          // user-chosen accent (set on <html data-accent>): primary buttons, lit edges, focus
           accent: { value: 'var(--accent)' },
           // state colours are independent of the chosen accent
           positive: { value: { _light: '#3b6e32', _dark: '#a0ca92' } },
-          negative: { value: { _light: '#c2410c', _dark: '#ee6018' } },
+          negative: { value: { _light: '#c0392b', _dark: '#f06a6a' } },
           warning: { value: { _light: '#9a6b12', _dark: '#d4a24c' } },
         },
       },

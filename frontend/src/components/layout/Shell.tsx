@@ -59,7 +59,7 @@ function NavTabs({ side, collapsed }: { side?: boolean; collapsed?: boolean }) {
           <styled.span display="flex" flexDirection={side ? 'row' : 'column'} alignItems="center" justifyContent={side && !collapsed ? 'flex-start' : 'center'}
             gap={side ? '3' : '4px'} minH={side ? '44px' : '56px'} w="full" px={side && !collapsed ? '4' : '2'} borderRadius="pill"
             fontSize={side ? 'sm' : '11px'} color={i === active ? 'gray.default' : 'muted'} transition="color .15s" _hover={{ color: 'gray.default' }}>
-            <Icon size={22} weight={i === active ? 'regular' : 'light'} aria-hidden />{!collapsed && t(`nav.${key}`)}
+            <Icon size={24} weight={i === active ? 'regular' : 'light'} aria-hidden />{!collapsed && t(`nav.${key}`)}
           </styled.span>
         </Link>
       ))}
@@ -108,14 +108,14 @@ export function Shell() {
             display="flex" alignItems="center" justifyContent={collapsed ? 'center' : 'flex-start'} gap="3" minH="44px" px={collapsed ? '0' : '4'} w={collapsed ? '44px' : 'full'}
             borderRadius="pill" bg="transparent" borderWidth="0" cursor="pointer" color="muted" fontSize="sm" _hover={{ color: 'gray.default' }}
             style={{ transform: collapsed ? 'scaleX(-1)' : undefined }}>
-            <SidebarSimple size={22} weight="light" aria-hidden />
+            <SidebarSimple size={24} weight="light" aria-hidden />
             {!collapsed && <span style={{ transform: 'none' }}>{t('nav.collapse')}</span>}
           </styled.button>
           <styled.div display="flex" alignItems="center" gap="3" px={collapsed ? '0' : '2'} justifyContent={collapsed ? 'center' : 'flex-start'}>
             <styled.span position="relative" display="inline-flex">
               <UserAvatar name={me?.displayName ?? ''} src={photoUrl} size={36} />
               <styled.span position="absolute" right="-4px" bottom="-4px" display="grid" placeItems="center" w="20px" h="20px" borderRadius="pill" aria-hidden style={{ background: "var(--canvas)", color: "var(--accent)" }}>
-                <RankIcon level={lvl} size={14} strokeWidth={1.8} />
+                <RankIcon level={lvl} size={16} strokeWidth={1.8} />
               </styled.span>
             </styled.span>
             {!collapsed && <styled.span fontSize="sm" color="muted" truncate>{me?.displayName}</styled.span>}

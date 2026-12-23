@@ -129,6 +129,10 @@ html.light { --edge: color-mix(in srgb, var(--accent) 55%, transparent); --edge-
 }
 .edge-quiet { box-shadow: inset 0 0 0 1px var(--hair); }
 .edge-dashed { border: 1px dashed var(--hair-strong) !important; transition: border-color .18s ease, box-shadow .18s ease; }
+/* list rows that open something: no box at rest (the divider separates them), lit edge on hover/press/focus */
+.edge-row { transition: box-shadow .18s ease, background-color .15s ease; }
+.edge-row:active, .edge-row:focus-visible, a:focus-visible > .edge-row { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); }
+@media (hover: hover) { .edge-row:hover { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); background: color-mix(in srgb, var(--accent) 4%, transparent); } }
 /* only things you can interact with light up */
 .edge-chip:active, .edge-chip:focus-visible, .edge-field:focus-within, .edge-field:focus-visible, .edge-hot:active, .edge-hot:focus-visible {
   box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow);
@@ -233,3 +237,10 @@ html.light .btn-solid { color: #ffffff !important; }
 html.light .check-ball[data-checked='true'] { color: #fff; }
 @media (hover: hover) { button:hover > .check-ball[data-checked='false'], .check-ball-host:hover .check-ball[data-checked='false'] { box-shadow: inset 0 0 0 1.5px var(--edge); } }
 @media (prefers-reduced-motion: reduce) { .check-ball, .check-ball[data-checked='true'] { transition: none; transform: none; } }
+
+/* ---------- Currency mark: hairline circle, glyph in the text colour ---------- */
+.currency-icon {
+  display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 9999px;
+  color: var(--colors-gray-12); box-shadow: inset 0 0 0 1px var(--hair-strong);
+  background: color-mix(in srgb, var(--colors-gray-12) 4%, transparent);
+}

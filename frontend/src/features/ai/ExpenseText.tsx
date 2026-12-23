@@ -25,7 +25,7 @@ export function ExpenseText({ onDraft }: { onDraft: (d: AiExpenseDraft) => void 
     <styled.div display="flex" flexDirection="column" gap="2">
       <styled.div display="grid" gridTemplateColumns="1fr auto" gap="2">
         <Input aria-label={t('ai.expenseLabel')} placeholder={t('ai.expensePlaceholder')} value={text} maxLength={300} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void run() } }} />
-        <Button variant="outline" icon={<Sparkle size={18} weight="light" aria-hidden />} onClick={run} disabled={busy || !text.trim()}>{busy ? t('ai.thinking') : t('ai.fill')}</Button>
+        <Button variant="outline" icon={<Sparkle size={20} weight="light" aria-hidden />} onClick={run} disabled={busy || !text.trim()}>{busy ? t('ai.thinking') : t('ai.fill')}</Button>
       </styled.div>
       {error && <Muted role="alert" color="negative">{error}</Muted>}
     </styled.div>

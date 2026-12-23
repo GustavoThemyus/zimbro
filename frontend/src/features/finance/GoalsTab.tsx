@@ -46,7 +46,7 @@ function GoalForm({ goal, primary, onDone }: { goal: FinGoal | null; primary: st
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <ButtonRow>
         <Button variant="solid" onClick={save}>{t('finance.save')}</Button>
-        {goal && <Button variant="outline" icon={<Trash size={18} weight="light" aria-hidden />} onClick={remove}>{t('finance.delete')}</Button>}
+        {goal && <Button variant="outline" icon={<Trash size={20} weight="light" aria-hidden />} onClick={remove}>{t('finance.delete')}</Button>}
       </ButtonRow>
     </styled.div>
   )
@@ -88,11 +88,11 @@ export function GoalsTab({ primary, onReward }: { primary: string; onReward: (r:
           <ProgressBar label={g.name} value={Math.min(100, (g.saved / g.target) * 100)} />
           <styled.div mt="2" display="flex" justifyContent="space-between" alignItems="center" gap="3">
             <Muted fontSize="13px">{mask(hidden, `${formatMoney(g.saved, g.currency, loc)} ${t('finance.of')} ${formatMoney(g.target, g.currency, loc)}`)}</Muted>
-            <Button size="sm" variant="outline" icon={<PiggyBank size={18} weight="light" aria-hidden />} onClick={() => { setSaving(g); setAmount(''); setError(null) }}>{t('finance.contribute')}</Button>
+            <Button size="sm" variant="outline" icon={<PiggyBank size={20} weight="light" aria-hidden />} onClick={() => { setSaving(g); setAmount(''); setError(null) }}>{t('finance.contribute')}</Button>
           </styled.div>
         </Card>
       ))}
-      <Button variant="solid" icon={<Plus size={18} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newGoal')}</Button>
+      <Button variant="solid" icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newGoal')}</Button>
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('finance.newGoal') : t('finance.editGoal')}>
         {editing !== null && <GoalForm goal={editing === 'new' ? null : editing} primary={primary} onDone={() => setEditing(null)} />}
       </Sheet>

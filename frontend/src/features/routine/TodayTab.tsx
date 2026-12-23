@@ -63,7 +63,7 @@ function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void 
           {Object.entries(HABIT_ICONS).map(([k, I]) => (
             <styled.button key={k} type="button" aria-label={k} aria-pressed={icon === k} onClick={() => setIcon(k)} className="edge-chip" w="44px" h="44px" borderRadius="chip" borderWidth="0" cursor="pointer" display="grid" placeItems="center"
               bg={icon === k ? 'surface.panel' : 'transparent'} color={icon === k ? 'gray.default' : 'muted'}>
-              <I size={22} weight="light" aria-hidden style={{ color: icon === k ? color : undefined }} />
+              <I size={24} weight="light" aria-hidden style={{ color: icon === k ? color : undefined }} />
             </styled.button>
           ))}
         </styled.div>
@@ -145,7 +145,7 @@ export function TodayTab({ onReward }: { onReward: (r: FinReward, text?: string)
         <styled.button type="button" onClick={() => setEditing(h.habit)} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" minW="0" p="0">
           <styled.p fontSize="15px" textDecoration={done ? 'line-through' : 'none'} color={done || skipped ? 'muted' : 'inherit'} truncate>{h.habit.name}</styled.p>
           <styled.span display="inline-flex" alignItems="center" gap="2" fontSize="12px" color="muted">
-            {h.streak > 0 && <><Fire size={14} weight="fill" aria-hidden style={{ color: 'var(--warning)' }} />{h.streak}</>}
+            {h.streak > 0 && <><Fire size={16} weight="fill" aria-hidden style={{ color: 'var(--warning)' }} />{h.streak}</>}
             {h.habit.frequency === 'TIMES_PER_WEEK' && <span>{h.weekCount}/{h.weekTarget} {t('routine.thisWeek')}</span>}
             {skipped && <span>{t('routine.wildcardUsed')}</span>}
           </styled.span>
@@ -158,7 +158,7 @@ export function TodayTab({ onReward }: { onReward: (r: FinReward, text?: string)
           <styled.button type="button" aria-label={skipped ? t('routine.undo') : t('routine.useWildcard')} onClick={() => check(h, skipped ? 'NONE' : 'SKIP')} disabled={!skipped && left <= 0}
             className="edge-chip" w="44px" h="44px" borderRadius="pill" borderWidth="0" cursor="pointer" display="grid" placeItems="center" opacity={!skipped && left <= 0 ? 0.4 : 1}
             style={{ color: skipped ? 'var(--warning)' : undefined }}>
-            <ShieldCheck size={22} weight={skipped ? 'fill' : 'light'} aria-hidden />
+            <ShieldCheck size={24} weight={skipped ? 'fill' : 'light'} aria-hidden />
           </styled.button>
         )}
       </styled.div>
@@ -188,12 +188,12 @@ export function TodayTab({ onReward }: { onReward: (r: FinReward, text?: string)
             <Eyebrow>{t('routine.wildcards')}</Eyebrow>
             <Muted fontSize="13px" mt="1">{t('routine.wildcardsLeft', { left, limit: data.wildcards.limit })}</Muted>
           </div>
-          <Button size="sm" variant="outline" icon={<Prohibit size={18} weight="light" aria-hidden />} onClick={excuse} disabled={!data.excusedToday && left <= 0}>
+          <Button size="sm" variant="outline" icon={<Prohibit size={20} weight="light" aria-hidden />} onClick={excuse} disabled={!data.excusedToday && left <= 0}>
             {data.excusedToday ? t('routine.undoExcuse') : t('routine.excuseDay')}
           </Button>
         </styled.div>
       </Card>
-      <Button variant="solid" icon={<Plus size={18} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('routine.newHabit')}</Button>
+      <Button variant="solid" icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('routine.newHabit')}</Button>
       <AiInsightCard module="ROUTINE" />
       <AiSuggest module="ROUTINE" onSaved={() => void refresh()} />
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('routine.newHabit') : t('routine.editHabit')}>

@@ -35,14 +35,14 @@ function ProfileSection() {
       <styled.div display="flex" alignItems="center" gap="4" mb="5">
         <UserAvatar name={me!.displayName} src={photoUrl} size={72} />
         <ButtonRow flex="1">
-          <Button variant="outline" icon={<Camera size={18} weight="light" aria-hidden />} onClick={() => setOpen(true)}>{t('settings.changePhoto')}</Button>
-          {photoUrl && <Button variant="outline" icon={<Trash size={18} weight="light" aria-hidden />} onClick={() => void removePhoto()}>{t('settings.removePhoto')}</Button>}
+          <Button variant="outline" icon={<Camera size={20} weight="light" aria-hidden />} onClick={() => setOpen(true)}>{t('settings.changePhoto')}</Button>
+          {photoUrl && <Button variant="outline" icon={<Trash size={20} weight="light" aria-hidden />} onClick={() => void removePhoto()}>{t('settings.removePhoto')}</Button>}
         </ButtonRow>
       </styled.div>
       <Field label={t('settings.displayName')}>
         <styled.div display="flex" gap="2">
           <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
-          <Button variant="outline" icon={<FloppyDisk size={18} weight="light" aria-hidden />} disabled={!dirty} onClick={() => void saveName(name.trim())}>{t('common.save')}</Button>
+          <Button variant="outline" icon={<FloppyDisk size={20} weight="light" aria-hidden />} disabled={!dirty} onClick={() => void saveName(name.trim())}>{t('common.save')}</Button>
         </styled.div>
       </Field>
       <styled.p mt="3" fontSize="13px" color="faint">{me!.email}</styled.p>
@@ -89,7 +89,7 @@ function RulesSection() {
         <Field label={t('settings.penaltyCap')}>{num('penaltyDailyCap')}</Field>
         <Field label={t('settings.tokenFloor')}>{num('tokenFloor')}</Field>
       </styled.div>
-      <Button mt="5" variant="outline" icon={<FloppyDisk size={18} weight="light" aria-hidden />} onClick={() => void save()}>{t('common.save')}</Button>
+      <Button mt="5" variant="outline" icon={<FloppyDisk size={20} weight="light" aria-hidden />} onClick={() => void save()}>{t('common.save')}</Button>
     </Section>
   )
 }
@@ -120,7 +120,7 @@ export function SettingsPage() {
   return (
     <styled.div display="flex" flexDirection="column" gap="4" maxW="720px">
       <Link to="/mais" style={{ textDecoration: 'none', width: 'fit-content' }}>
-        <Button variant="outline" borderRadius="pill" icon={<CaretLeft size={18} weight="light" aria-hidden />}>{t('nav.more')}</Button>
+        <Button variant="outline" borderRadius="pill" icon={<CaretLeft size={20} weight="light" aria-hidden />}>{t('nav.more')}</Button>
       </Link>
       <Display>{current.label}</Display>
       {current.node}

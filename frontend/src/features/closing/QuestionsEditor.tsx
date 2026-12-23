@@ -71,8 +71,8 @@ function QuestionForm({ initial, id, onDone }: { initial: QuestionInput; id?: st
       <Toggle label={t('closing.editor.active')} checked={q.active} onChange={(active) => setQ({ ...q, active })} />
       {error && <styled.p role="alert" color="negative" fontSize="sm">{t('closing.error')}</styled.p>}
       <styled.div display="flex" gap="3" justifyContent="space-between">
-        <Button variant="solid" icon={<FloppyDisk size={18} weight="light" aria-hidden />} disabled={save.isPending || !q.prompt.trim()} onClick={() => save.mutate()}>{t('common.save')}</Button>
-        {id && <Button variant="outline" icon={<Trash size={18} weight="light" aria-hidden />} onClick={() => { if (window.confirm(t('closing.editor.removeConfirm'))) remove.mutate() }}>{t('closing.editor.remove')}</Button>}
+        <Button variant="solid" icon={<FloppyDisk size={20} weight="light" aria-hidden />} disabled={save.isPending || !q.prompt.trim()} onClick={() => save.mutate()}>{t('common.save')}</Button>
+        {id && <Button variant="outline" icon={<Trash size={20} weight="light" aria-hidden />} onClick={() => { if (window.confirm(t('closing.editor.removeConfirm'))) remove.mutate() }}>{t('closing.editor.remove')}</Button>}
       </styled.div>
     </styled.div>
   )
@@ -99,11 +99,11 @@ export function QuestionsEditor() {
               <styled.p fontSize="sm">{q.prompt}</styled.p>
               <Eyebrow mt="2">{t(`closing.editor.types.${q.type}`)}</Eyebrow>
             </div>
-            <Button size="sm" variant="ghost" aria-label={t('closing.editor.edit')} onClick={() => setEditing(q)}><PencilSimple size={18} weight="light" aria-hidden /></Button>
+            <Button size="sm" variant="ghost" aria-label={t('closing.editor.edit')} onClick={() => setEditing(q)}><PencilSimple size={20} weight="light" aria-hidden /></Button>
           </styled.div>
         ))}
       </styled.div>
-      <Button mt="4" variant="solid" icon={<Plus size={18} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('closing.editor.add')}</Button>
+      <Button mt="4" variant="solid" icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('closing.editor.add')}</Button>
       <Muted mt="4" fontSize="13px">{t('closing.editor.reward')}</Muted>
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('closing.editor.add') : t('closing.editor.edit')}>
         {editing && (

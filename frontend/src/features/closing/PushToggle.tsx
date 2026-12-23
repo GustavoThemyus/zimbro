@@ -56,10 +56,10 @@ export function PushToggle() {
       {on ? (
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           <Badge tone="positive">{t('closing.push.on')}</Badge>
-          <Button variant="outline" icon={<BellSlash size={18} weight="light" aria-hidden />} disabled={busy} onClick={() => void disable()}>{t('closing.push.disable')}</Button>
+          <Button variant="outline" icon={<BellSlash size={20} weight="light" aria-hidden />} disabled={busy} onClick={() => void disable()}>{t('closing.push.disable')}</Button>
         </div>
       ) : (
-        <Button variant="solid" icon={<BellRinging size={18} weight="bold" aria-hidden />} disabled={busy || !cfg.data} onClick={() => void enable()}>{t('closing.push.enable')}</Button>
+        <Button variant="solid" icon={<BellRinging size={20} weight="bold" aria-hidden />} disabled={busy || !cfg.data} onClick={() => void enable()}>{t('closing.push.enable')}</Button>
       )}
       {denied && <Muted mt="3" fontSize="13px">{t('closing.push.denied')}</Muted>}
     </div>

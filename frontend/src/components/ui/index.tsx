@@ -60,7 +60,7 @@ export function PasswordInput({ showLabel, hideLabel, ...props }: ComponentProps
 export function NativeSelect(props: ComponentProps<typeof ark.select>) {
   return (
     <styled.select className="edge-field" minH="44px" px="3" borderRadius="control" borderWidth="0" bg="surface.panel"
-      color="gray.12" fontSize="sm" width="full" outline="none" _focusVisible={{ borderColor: 'gray.9' }} {...(props as object)} />
+      color="gray.12" fontSize="sm" width="full" {...(props as object)} />
   )
 }
 
@@ -111,7 +111,7 @@ export function Card({ children, hero, hot, dashed, ...rest }: { hero?: boolean;
 /** Mono 12px uppercase: the "instrument" voice of Factory. */
 export function Eyebrow({ children, dash, ...rest }: { dash?: boolean } & ComponentProps<typeof styled.p>) {
   return (
-    <styled.p className={dash ? 'eyebrow-dash' : undefined} fontFamily="mono" fontSize="12px" lineHeight="1" letterSpacing="-0.02em" textTransform="uppercase" color="gray.11" fontWeight="600" {...rest}>
+    <styled.p className={dash ? 'eyebrow-dash' : undefined} fontFamily="mono" fontSize="12px" lineHeight="1" letterSpacing="0.06em" textTransform="uppercase" color="gray.11" fontWeight="500" {...rest}>
       {children}
     </styled.p>
   )
@@ -144,13 +144,13 @@ export function Muted({ children, ...rest }: ComponentProps<typeof styled.p>) {
 export function Stat({ value, label }: { value: ReactNode; label: string }) {
   return (
     <div>
-      <styled.p fontFamily="display" fontSize="36px" lineHeight="1.05" letterSpacing="0.005em" color="gray.default">{value}</styled.p>
-      <styled.p mt="2" fontFamily="mono" fontSize="12px" fontWeight="600" textTransform="uppercase" letterSpacing="-0.02em" color="gray.11">{label}</styled.p>
+      <styled.p fontFamily="display" fontSize="36px" lineHeight="1.05" letterSpacing="0.005em" color="gray.default" fontVariantNumeric="tabular-nums">{value}</styled.p>
+      <styled.p mt="1.5" fontSize="13px" color="muted">{label}</styled.p>
     </div>
   )
 }
 
-/** Monochrome thin-stroke icon in a 1px ring. Never coloured. */
+/** Thin-stroke icon in a hairline square; `color` tints it with a module colour. */
 export function IconRing({ icon: Icon, size = 40, color }: { icon: React.ElementType; size?: number; color?: string }) {
   return (
     <styled.span className="edge-quiet" display="inline-flex" alignItems="center" justifyContent="center" flexShrink="0" borderRadius="control" color="gray.11"
@@ -185,9 +185,9 @@ export function ProgressBar({ value, label, tone = 'positive', color }: { value:
 
 export function Badge({ tone = 'muted', children, pulse }: { tone?: 'muted' | 'positive' | 'negative'; children: ReactNode; pulse?: boolean }) {
   return (
-    <styled.span className="edge-quiet" display="inline-flex" alignItems="center" gap="2" borderRadius="chip" borderWidth={tone === 'muted' ? '0' : '1px'} px="2.5" py="1"
-      fontFamily="mono" fontSize="12px" textTransform="uppercase" letterSpacing="-0.02em"
-      color={tone === 'muted' ? 'muted' : tone} borderColor={tone === 'muted' ? 'hairlineStrong' : tone}>
+    <styled.span className="edge-quiet" display="inline-flex" alignItems="center" gap="2" borderRadius="chip" borderWidth="0" px="2.5" minH="26px"
+      fontSize="13px" fontWeight="500" fontVariantNumeric="tabular-nums" color={tone === 'muted' ? 'gray.11' : tone}
+      style={tone === 'muted' ? undefined : { background: `color-mix(in srgb, var(--colors-${tone}) 12%, transparent)` }}>
       {pulse && <span className="pulse" />}{children}
     </styled.span>
   )
@@ -197,7 +197,7 @@ export function Badge({ tone = 'muted', children, pulse }: { tone?: 'muted' | 'p
 export function Field({ label, hint, children, group }: { label: string; hint?: string; children: ReactNode; group?: boolean }) {
   return (
     <styled.label as={group ? 'div' : 'label'} role={group ? 'group' : undefined} aria-label={group ? label : undefined} display="flex" flexDirection="column" gap="2">
-      <styled.span fontSize="sm" color="gray.12">{label}</styled.span>
+      <styled.span fontSize="13px" fontWeight="500" color="gray.11">{label}</styled.span>
       {children}
       {hint && <Muted fontSize="13px">{hint}</Muted>}
     </styled.label>

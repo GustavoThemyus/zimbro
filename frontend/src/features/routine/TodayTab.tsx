@@ -147,7 +147,7 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
   const [editing, setEditing] = useState<Habit | 'new' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [reordering, setReordering] = useState(false)
-  const [tab, setTab] = useState<'todo' | 'done' | 'skipped'>('todo')
+  const [tab, setTab] = useState<'all' | 'todo' | 'done' | 'skipped'>('todo')
   const [view, setViewState] = useState<View>(() => (localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'list'))
   const setView = (v: View) => { localStorage.setItem(VIEW_KEY, v); setViewState(v) }
   if (!data) return <ListSkeleton rows={3} />
@@ -256,13 +256,13 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
           {data.habits.length === 0 ? <StarterPack onAdded={() => void refresh()} /> : <>
             {due.length > 0 && (
               <styled.div mt="3">
-                <Segmented<'todo' | 'done' | 'skipped'> label={t('routine.todayTabs.label')} value={tab} onChange={setTab}
-                  options={(['todo', 'done', 'skipped'] as const).map((k) => ({ value: k, label: t(`routine.todayTabs.${k}`, { count: split[k].length }) }))} />
+                <Segmented<'all' | 'todo' | 'done' | 'skipped'> label={t('routine.todayTabs.label')} value={tab} onChange={setTab}
+                  options={(['all', 'todo', 'done', 'skipped'] as const).map((k) => ({ value: k, label: t(`routine.todayTabs.${k}`, { count: split[k].length }) }))} />
               </styled.div>
             )}
             {focus && <styled.div mt="3"><FocusHabit h={focus} wildcardsLeft={left} onDone={() => check(focus, 'DONE')} onSkip={() => check(focus, 'SKIP')} onOpen={() => setEditing(focus.habit)} /></styled.div>}
             {tab === 'todo' && !focus && due.length > 0 && <Muted fontSize="13px" mt="3">{data.excusedToday ? t('routine.excusedDay') : t('routine.todayTabs.allDone')}</Muted>}
-            {tab !== 'todo' && shown.length === 0 && <Muted fontSize="13px" mt="3">{t(`routine.todayTabs.empty.${tab}`)}</Muted>}
+            {(tab === 'done' || tab === 'skipped') && shown.length === 0 && <Muted fontSize="13px" mt="3">{t(`routine.todayTabs.empty.${tab}`)}</Muted>}
             <styled.div mt="2">
               {!shown.some((h) => h.habit.shift) ? shown.map(row) : sectionsFor(shown, data.shift).map((sec) => {
                 const I = SHIFT_ICON[sec.shift ?? 'ANY']
@@ -274,7 +274,7 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
                       <I size={18} weight={now ? 'regular' : 'light'} aria-hidden style={now ? { color: 'var(--accent)' } : undefined} />
                       {sec.shift ? t(`routine.shift.${sec.shift}`) : t('routine.shift.any')}
                       {now && <styled.span fontSize="12px" fontWeight="500" style={{ color: 'var(--accent)' }}>· {t('routine.shift.now')}</styled.span>}
-                      {tab === 'todo' && <styled.span ml="auto" fontWeight="400" color="muted" fontVariantNumeric="tabular-nums">{done}/{sec.habits.length}</styled.span>}
+                      {(tab === 'todo' || tab === 'all') && <styled.span ml="auto" fontWeight="400" color="muted" fontVariantNumeric="tabular-nums">{done}/{sec.habits.length}</styled.span>}
                     </styled.h3>
                     {sec.habits.map(row)}
                   </styled.section>

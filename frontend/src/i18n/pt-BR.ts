@@ -138,7 +138,7 @@ const ptBR = {
     formed: 'Formado', formedHint: 'Dias feitos desde o início; com 66 o hábito está formado.', ofFormed: '{{n}}/{{of}}',
     focus: { label: 'Próximo hábito', next: 'Agora', done: 'Feito', skip_one: 'Pular · {{left}} curinga', skip_other: 'Pular · {{left}} curingas' },
     todayTabs: {
-      label: 'Hábitos de hoje', todo: 'A fazer {{count}}', done: 'Feitos {{count}}', skipped: 'Pulados {{count}}',
+      label: 'Hábitos de hoje', all: 'Todos {{count}}', todo: 'A fazer {{count}}', done: 'Feitos {{count}}', skipped: 'Pulados {{count}}',
       allDone: 'Tudo feito por hoje.', empty: { done: 'Nada feito ainda hoje.', skipped: 'Nenhum hábito pulado hoje.' },
     },
     compare: { title: 'Sua semana', pct: '{{pct}}% vs. semana passada', last: 'Semana passada', now: 'Esta semana', line_one: '{{count}} feito até hoje, contra {{before}} nos mesmos dias da semana passada.', line_other: '{{count}} feitos até hoje, contra {{before}} nos mesmos dias da semana passada.' },

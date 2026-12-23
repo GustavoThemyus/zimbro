@@ -46,5 +46,5 @@ export function weekCompare(week: { doneAny: number; today: boolean }[], lastWee
 
 /** Today's habits split the way the Today list filters them. */
 export function splitToday<T extends { status: 'DONE' | 'SKIP' | null }>(habits: T[]) {
-  return { todo: habits.filter((h) => !h.status), done: habits.filter((h) => h.status === 'DONE'), skipped: habits.filter((h) => h.status === 'SKIP') }
+  return { all: habits, todo: habits.filter((h) => !h.status), done: habits.filter((h) => h.status === 'DONE'), skipped: habits.filter((h) => h.status === 'SKIP') }
 }

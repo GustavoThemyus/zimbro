@@ -140,7 +140,7 @@ const en: typeof ptBR = {
     formed: 'Formed', formedHint: 'Days done since it began; at 66 the habit is formed.', ofFormed: '{{n}}/{{of}}',
     focus: { label: 'Next habit', next: 'Now', done: 'Done', skip_one: 'Skip · {{left}} wildcard', skip_other: 'Skip · {{left}} wildcards' },
     todayTabs: {
-      label: "Today's habits", todo: 'To do {{count}}', done: 'Done {{count}}', skipped: 'Skipped {{count}}',
+      label: "Today's habits", all: 'All {{count}}', todo: 'To do {{count}}', done: 'Done {{count}}', skipped: 'Skipped {{count}}',
       allDone: 'All done for today.', empty: { done: 'Nothing done yet today.', skipped: 'No habit skipped today.' },
     },
     compare: { title: 'Your week', pct: '{{pct}}% vs. last week', last: 'Last week', now: 'This week', line_one: '{{count}} done so far, against {{before}} on the same days last week.', line_other: '{{count}} done so far, against {{before}} on the same days last week.' },

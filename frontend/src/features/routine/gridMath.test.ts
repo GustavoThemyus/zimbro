@@ -50,4 +50,8 @@ describe('today split', () => {
     const r = splitToday([{ status: null }, { status: 'DONE' as const }, { status: 'SKIP' as const }, { status: null }])
     expect([r.todo.length, r.done.length, r.skipped.length]).toEqual([2, 1, 1])
   })
+  it('keeps every habit in the user order under All', () => {
+    const list = [{ status: 'DONE' as const, id: 'a' }, { status: null, id: 'b' }, { status: 'SKIP' as const, id: 'c' }]
+    expect(splitToday(list).all.map((h) => h.id)).toEqual(['a', 'b', 'c'])
+  })
 })

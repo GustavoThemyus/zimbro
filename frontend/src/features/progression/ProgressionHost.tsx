@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { api } from '../../lib/api'
 import type { Gamification, Unlocked } from '../../lib/types'
-import { useShop } from '../../lib/progress'
-import { TIER_COLOR } from '../achievements/common'
+import { useAchievements, useShop } from '../../lib/progress'
+import { NAMED, TIER_COLOR } from '../achievements/common'
 import { burst } from './effects'
 import { Medal } from '@phosphor-icons/react'
 import { Button } from '../../components/ui'
@@ -43,12 +43,6 @@ export function ProgressionHost() {
   }, [fresh, qc])
 
   useEffect(() => {
-    if (!queue.length || shown.kind !== 'none') return
-    const id = window.setTimeout(() => setQueue((q) => q.slice(1)), 3200)
-    return () => window.clearTimeout(id)
-  }, [queue, shown])
-
-  useEffect(() => {
     if (level === undefined || celebrated === undefined || level <= handled.current) return
     const c = celebrationFor(level, celebrated)
     if (c.kind === 'none') return
@@ -71,22 +65,37 @@ export function ProgressionHost() {
 
   if (shown.kind === 'toast') return <LevelToast level={shown.level} />
   if (shown.kind === 'rank') return <RankUp level={shown.level} rank={shown.rank} onClose={() => setShown({ kind: 'none' })} />
-  if (queue.length) return <AchievementToast key={`${queue[0].code}:${queue[0].tier}:${queue.length}`} a={queue[0]} />
+  if (queue.length) return <AchievementSpotlight key={`${queue[0].code}:${queue[0].tier}:${queue.length}`} a={queue[0]} left={queue.length - 1} onClose={() => setQueue((q) => q.slice(1))} />
   return null
 }
 
-function AchievementToast({ a }: { a: Unlocked }) {
-  const { t } = useTranslation()
-  const [name] = t(`progress.ach.${a.code}`, { returnObjects: true }) as unknown as [string]
+/** A new achievement tier, centred: the medal, its name, what it took and when. Several wait in line, one at a time. */
+function AchievementSpotlight({ a, left, onClose }: { a: Unlocked; left: number; onClose: () => void }) {
+  const { t, i18n } = useTranslation()
+  const item = useAchievements().data?.find((x) => x.code === a.code)
+  const [name, desc] = t(`progress.ach.${a.code}`, { returnObjects: true }) as unknown as [string, string]
   const medal = a.medal ?? a.tier
   const metal = TIER_COLOR[medal]
+  const target = item?.thresholds[a.tier - 1]
+  const named = NAMED[a.code]
+  const what = target === undefined ? null : desc.replace('{{n}}', named ? named(target, t) : new Intl.NumberFormat(i18n.language).format(target))
+  const at = item?.unlockedAt[a.tier - 1]
+  const [opened] = useState(() => new Date())
+  const when = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' }).format(at ? new Date(at) : opened)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
   return (
-    <div className="lv-toast" role="status" aria-live="polite" style={{ '--accent': metal } as React.CSSProperties}>
-      <span className="lv-toast-bar" aria-hidden />
-      <Medal size={30} weight="light" className="lv-toast-icon" aria-hidden />
-      <div>
-        <p className="lv-toast-title">{t('progress.unlocked')}</p>
-        <p className="lv-toast-sub">{name} · {t(`progress.tiers.${medal}`)}</p>
+    <div className="rank-overlay" role="dialog" aria-modal="true" aria-labelledby="ach-title" aria-describedby="ach-what" onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      <div className="ach-spot" style={{ '--metal': metal } as React.CSSProperties}>
+        <span className="ach-spot-medal" aria-hidden><Medal size={64} weight="light" /></span>
+        <p className="ach-spot-eyebrow">{t('progress.spotlight.title')} · {t(`progress.tiers.${medal}`)}</p>
+        <h2 id="ach-title" className="ach-spot-name">{name}</h2>
+        {what && <p id="ach-what" className="ach-spot-what">{what}</p>}
+        <p className="ach-spot-when">{when}</p>
+        <styled.div mt="6" w="full"><Button w="full" variant="solid" autoFocus onClick={onClose}>{left ? t('progress.spotlight.next', { count: left }) : t('progress.spotlight.ok')}</Button></styled.div>
       </div>
     </div>
   )

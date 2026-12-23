@@ -253,6 +253,7 @@ const en: typeof ptBR = {
     session: 'Session', logout: 'Sign out', saved: 'Saved',
   },
   progress: {
+    spotlight: { title: 'New achievement', ok: 'Got it', next_one: 'Next ({{count}})', next_other: 'Next ({{count}})' },
     title: 'Achievements and shop', tagline: 'What you have proven and what your tokens can earn.',
     inventory: { count_one: '{{count}} item of yours', count_other: '{{count}} items of yours', empty: 'Titles, frames, colors and effects you buy end up here.', toShop: 'See the shop' },
     earned: 'Earned', earnedEmpty: 'Achievements you earn show up here, in the colors of each area.', 

@@ -251,6 +251,7 @@ const ptBR = {
     session: 'Sessão', logout: 'Sair', saved: 'Salvo',
   },
   progress: {
+    spotlight: { title: 'Nova conquista', ok: 'Entendi', next_one: 'Próxima ({{count}})', next_other: 'Próxima ({{count}})' },
     title: 'Conquistas e loja', tagline: 'O que você já provou e o que dá para conquistar com os tokens.',
     inventory: { count_one: '{{count}} item seu', count_other: '{{count}} itens seus', empty: 'Os títulos, molduras, cores e efeitos que você comprar ficam aqui.', toShop: 'Ver a loja' },
     earned: 'Conquistadas', earnedEmpty: 'As conquistas que você ganhar aparecem aqui, com as cores de cada área.', 

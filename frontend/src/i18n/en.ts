@@ -128,6 +128,8 @@ const en: typeof ptBR = {
       today: 'Today', overdue: 'Overdue', doneOn: 'Done on {{date}}', markDone: 'Mark "{{title}}" as done', reopen: 'Reopen', deleteConfirm: 'Delete this appointment?',
     },
     today: "Today's habits", notToday: 'Not for today', habitsEmpty: 'Create your first habit to follow it here.',
+    board: { view: 'Show tasks as', list: 'List', board: 'Board', todo: 'To do', doing: 'Doing', done: 'Done', empty: 'Nothing here.', moveTo: 'Move "{{title}}" to {{column}}' },
+    strip: { label: 'Week from {{from}} to {{to}}', prev: 'Previous week', next: 'Next week', due_one: '{{count}} task', due_other: '{{count}} tasks', on: 'Tasks for {{day}}', none: 'No open task for that day.' },
     cover: { label: 'Cover (optional)', hint: 'One of the ready-made pictures shows on the habit.', pick: 'Pick a cover', change: 'Change cover' },
     formed: 'Formed', formedHint: 'Days done since it began; at 66 the habit is formed.', ofFormed: '{{n}}/{{of}}',
     focus: { label: 'Next habit', next: 'Now', done: 'Done', skip_one: 'Skip · {{left}} wildcard', skip_other: 'Skip · {{left}} wildcards' },

@@ -149,7 +149,7 @@ export interface Habit { id: string; name: string; icon: string; color: string; 
 export interface HabitToday { habit: Habit; scheduledToday: boolean; status: 'DONE' | 'SKIP' | null; streak: number; weekCount: number; weekTarget: number; doneTotal: number }
 export interface DayCell { day: string; scheduled: number; done: number; skipped: number; excused: boolean; today: boolean; doneAny: number }
 export type TaskPriority = 'LOW' | 'NORMAL' | 'HIGH'
-export interface RoutineTask { id: string; title: string; notes: string; priority: TaskPriority; dueOn: string | null; doneOn: string | null; overdue: boolean }
+export interface RoutineTask { id: string; title: string; notes: string; priority: TaskPriority; dueOn: string | null; doneOn: string | null; overdue: boolean; startedOn: string | null }
 export interface Wildcards { limit: number; used: number }
 export interface RoutineOverview { today: string; weekStart: string; habits: HabitToday[]; week: DayCell[]; lastWeek: DayCell[]; tasks: RoutineTask[]; wildcards: Wildcards; excusedToday: boolean; shift: Shift }
 export interface RoutineCheck { reward: FinReward; streak: number }

@@ -577,3 +577,23 @@ html.light .mcell { color: #fff; }
 .starter-tile[aria-pressed='true'] .starter-tile-mark { background: var(--check); border-color: var(--check); }
 .starter-tile:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .starter-tile img { transition: none; } }
+
+/* ---- Rotina: tasks week strip and board ---- */
+.day-pill { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 56px; padding: 6px 0; border: 0; border-radius: 12px;
+  background: transparent; color: inherit; cursor: pointer; font: inherit; }
+.day-pill-wd { font-size: 11px; color: var(--colors-muted, inherit); opacity: 0.8; }
+.day-pill-n { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.day-pill-dot { width: 5px; height: 5px; border-radius: 999px; background: transparent; }
+.day-pill-dot[data-on] { background: var(--accent); }
+.day-pill[data-today] .day-pill-n { color: var(--accent); }
+.day-pill[aria-pressed='true'] { background: var(--colors-surface\.panel); box-shadow: inset 0 0 0 1px var(--accent); }
+.day-pill:focus-visible { outline: 1px solid var(--focus); }
+@media (hover: hover) { .day-pill:hover { background: var(--colors-surface\.panel); } }
+
+.task-board { display: grid; grid-auto-flow: column; grid-auto-columns: 85%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+  padding-bottom: 4px; scroll-padding-inline: 2px; }
+@media (min-width: 900px) { .task-board { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; } }
+.board-col { scroll-snap-align: start; background: var(--colors-surface\.card); border-radius: 16px; padding: var(--spacing-3); align-self: start; min-height: 120px; }
+.board-col[data-stage='doing'] h3 { color: var(--accent); }
+.board-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.board-card { background: var(--colors-surface\.panel); border-radius: 12px; padding: 10px 10px 4px; }

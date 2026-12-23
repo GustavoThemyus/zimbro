@@ -281,4 +281,20 @@ class RoutineIntegrationTest {
         // the overview carries last week to compare with
         assertTrue(api("GET", "/api/routine/overview", null).body().contains("\"lastWeek\":[{"), "last week");
     }
+
+    @Test @Order(101)
+    void tasksMoveThroughTheBoard() throws Exception {
+        String tid = id(api("POST", "/api/routine/tasks", "{\"title\":\"Quadro\",\"priority\":\"NORMAL\"}"));
+        var started = api("POST", "/api/routine/tasks/" + tid + "/start", "{\"on\":true}");
+        assertEquals(200, started.statusCode(), started.body());
+        assertTrue(started.body().contains("\"startedOn\":\"" + today() + "\""), started.body());
+        // done pays as before; reopening keeps it in progress; back to "to do" clears it
+        long before = tokens();
+        var done = api("POST", "/api/routine/tasks/" + tid + "/complete", null);
+        assertTrue(done.body().contains("\"doneOn\":\""), done.body());
+        assertTrue(tokens() > before, "done pays");
+        assertTrue(api("POST", "/api/routine/tasks/" + tid + "/reopen", null).body().contains("\"startedOn\":\""));
+        assertTrue(api("POST", "/api/routine/tasks/" + tid + "/start", "{\"on\":false}").body().contains("\"startedOn\":null"));
+        assertEquals(404, as(other, "POST", "/api/routine/tasks/" + tid + "/start", "{\"on\":true}").statusCode());
+    }
 }

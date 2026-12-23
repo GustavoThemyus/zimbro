@@ -126,6 +126,8 @@ const ptBR = {
       today: 'Hoje', overdue: 'Atrasado', doneOn: 'Feito em {{date}}', markDone: 'Marcar "{{title}}" como feito', reopen: 'Reabrir', deleteConfirm: 'Excluir este compromisso?',
     },
     today: 'Hábitos de hoje', notToday: 'Não é para hoje', habitsEmpty: 'Crie seu primeiro hábito para acompanhar aqui.',
+    board: { view: 'Ver tarefas como', list: 'Lista', board: 'Quadro', todo: 'A fazer', doing: 'Fazendo', done: 'Feito', empty: 'Nada aqui.', moveTo: 'Mover "{{title}}" para {{column}}' },
+    strip: { label: 'Semana de {{from}} a {{to}}', prev: 'Semana anterior', next: 'Próxima semana', due_one: '{{count}} tarefa', due_other: '{{count}} tarefas', on: 'Tarefas de {{day}}', none: 'Nenhuma tarefa aberta para esse dia.' },
     cover: { label: 'Capa (opcional)', hint: 'Uma das imagens prontas aparece no hábito.', pick: 'Escolher capa', change: 'Trocar capa' },
     formed: 'Formado', formedHint: 'Dias feitos desde o início; com 66 o hábito está formado.', ofFormed: '{{n}}/{{of}}',
     focus: { label: 'Próximo hábito', next: 'Agora', done: 'Feito', skip_one: 'Pular · {{left}} curinga', skip_other: 'Pular · {{left}} curingas' },

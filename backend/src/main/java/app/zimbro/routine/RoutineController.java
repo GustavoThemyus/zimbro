@@ -52,6 +52,8 @@ public class RoutineController {
     @PutMapping("/tasks/{id}") public Task updateTask(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody TaskInput in) { return svc.updateTask(CurrentUser.id(j), id, in, Instant.now()); }
     @DeleteMapping("/tasks/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteTask(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { svc.deleteTask(CurrentUser.id(j), id); }
     @PostMapping("/tasks/{id}/complete") public TaskResult complete(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { return svc.completeTask(CurrentUser.id(j), id, Instant.now()); }
+    public record StartBody(boolean on) {}
+    @PostMapping("/tasks/{id}/start") public Task start(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody StartBody b) { return svc.startTask(CurrentUser.id(j), id, b.on(), Instant.now()); }
     @PostMapping("/tasks/{id}/reopen") public Task reopen(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { return svc.reopenTask(CurrentUser.id(j), id, Instant.now()); }
 
     /* appointments */

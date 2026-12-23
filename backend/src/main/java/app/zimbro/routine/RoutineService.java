@@ -40,7 +40,8 @@ public class RoutineService {
     public record HabitToday(Habit habit, boolean scheduledToday, String status, int streak, int weekCount, int weekTarget, int doneTotal) {}
     /** doneAny: every habit marked done that day, times-per-week ones included (for comparing weeks). */
     public record DayCell(String day, int scheduled, int done, int skipped, boolean excused, boolean today, int doneAny) {}
-    public record Task(UUID id, String title, String notes, String priority, String dueOn, String doneOn, boolean overdue) {}
+    /** startedOn: set while the task is in progress (board column "Fazendo"); kept when it is done, so reopening brings it back there. */
+    public record Task(UUID id, String title, String notes, String priority, String dueOn, String doneOn, boolean overdue, String startedOn) {}
     public record TaskInput(String title, String notes, String priority, String dueOn) {}
     public record Wildcards(int limit, int used) {}
     public record Reward(int tokens, int xp) {}
@@ -291,7 +292,8 @@ public class RoutineService {
         LocalDate due = rs.getDate("due_on") == null ? null : rs.getDate("due_on").toLocalDate();
         boolean done = rs.getDate("done_on") != null;
         return new Task((UUID) rs.getObject("id"), rs.getString("title"), rs.getString("notes"), rs.getString("priority"), due == null ? null : due.toString(),
-            done ? rs.getDate("done_on").toString() : null, !done && due != null && due.isBefore(today));
+            done ? rs.getDate("done_on").toString() : null, !done && due != null && due.isBefore(today),
+            rs.getDate("started_on") == null ? null : rs.getDate("started_on").toString());
     }
 
     @Transactional(readOnly = true)
@@ -332,6 +334,14 @@ public class RoutineService {
 
     @Transactional
     public void deleteTask(UUID userId, UUID id) { owns("routine_tasks", id, userId); jdbc.update("delete from routine_tasks where id = ?", id); }
+
+    /** Moves an open task into "in progress" (on) or back to "to do" (off). No reward: that is paid when it is done. */
+    @Transactional
+    public Task startTask(UUID userId, UUID id, boolean on, Instant now) {
+        owns("routine_tasks", id, userId);
+        jdbc.update("update routine_tasks set started_on = ? where id = ? and done_on is null", on ? Date.valueOf(today(userId, now)) : null, id);
+        return one(userId, id, now);
+    }
 
     public record TaskResult(Task task, Reward reward) {}
 

@@ -34,6 +34,27 @@ public class GamificationService {
         return new AwardResult(tokens, xp);
     }
 
+    /** Undoes a reward when the action that earned it is undone (habit unchecked, task reopened). Logged as REVOKE. */
+    @Transactional
+    public AwardResult revoke(UUID userId, Module module, int tokens, int xp, String reason, LocalDate on) {
+        if (tokens <= 0 && xp <= 0) return new AwardResult(0, 0);
+        GamificationProfile p = ensure(userId);
+        int xpBack = (int) Math.min(Math.max(0, xp), p.xp(module));
+        p.takeBack(Math.max(0, tokens));
+        p.addXp(module, -xpBack);
+        events.save(new GamificationEvent(userId, module, "REVOKE", -Math.max(0, tokens), -xpBack, "revoke:" + reason, on));
+        return new AwardResult(-Math.max(0, tokens), -xpBack);
+    }
+
+    /** Undoes the latest award logged with exactly this reason (used for achievements, whose reason is unique per tier). */
+    @Transactional
+    public AwardResult revokeByReason(UUID userId, String reason, LocalDate on) {
+        var last = events.findFirstByUserIdAndKindAndReasonOrderByCreatedAtDesc(userId, "AWARD", reason);
+        if (last.isEmpty()) return new AwardResult(0, 0);
+        var e = last.get();
+        return revoke(userId, e.getModule(), e.getTokens(), e.getXp(), reason, on);
+    }
+
     /** Slow, bounded penalty for something pending for {@code overdueDays}. Never below the user's floor. */
     @Transactional
     public AwardResult penalize(UUID userId, Module module, int overdueDays, String reason, LocalDate on) {

@@ -32,3 +32,12 @@ describe('reasonLabel', () => {
     expect(reasonLabel('something.new', i18n.t)).toBe('Atividade no app')
   })
 })
+
+describe('undone rewards', () => {
+  beforeAll(async () => { await i18n.init({ lng: 'pt-BR', resources: { 'pt-BR': { translation: ptBR }, en: { translation: en } } }) })
+  it('reads as the original reward, marked as undone', async () => {
+    await i18n.changeLanguage('pt-BR')
+    expect(reasonLabel('revoke:routine.habit', i18n.t)).toBe('Desfeito: Hábito concluído')
+    expect(reasonLabel('revoke:achievement:HABITS_DONE:1', i18n.t)).not.toContain('revoke')
+  })
+})

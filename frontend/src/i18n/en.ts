@@ -81,6 +81,7 @@ const en: typeof ptBR = {
     save: 'Save', delete: 'Delete', deleteConfirm: 'Delete? This cannot be undone.', invalidAmount: 'Enter an amount above zero.', nameRequired: 'Enter a name.',
   },
   routine: {
+    takenBack: 'Undone: −{{tokens}} tokens, −{{xp}} XP',
     tabs: { today: 'Today', tasks: 'Tasks', appointments: 'Appointments', week: 'Week' },
     appt: {
       noneFinished: 'Finished ones show up here.', 
@@ -256,6 +257,7 @@ const en: typeof ptBR = {
     auto: 'Back to automatic', ai: 'Identify with AI', saved: 'Muscles saved',
   },
   activity: {
+    undone: 'Undone: {{what}}',
     other: 'App activity', closing: 'Day closing: {{topic}}', closingPending: 'Pending closing: {{topic}}',
     finance: { log: 'Entry logged', streak_one: '{{count}}-day streak in Finance', streak_other: '{{count}}-day streak in Finance', budget: 'Monthly budget kept',
       goalContribution: 'Money added to a goal', goalCompleted: 'Goal reached', 'no-log': 'Days without entries', other: 'Finance activity' },

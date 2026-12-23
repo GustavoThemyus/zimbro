@@ -4,7 +4,7 @@ import { Portal } from '@ark-ui/react/portal'
 import { Select as ArkSelect, createListCollection } from '@ark-ui/react/select'
 import { CaretDown, CaretRight, Check, Eye, EyeSlash } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
-import { Children, isValidElement, useEffect, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
+import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { css, cx } from 'styled-system/css'
 import { styled } from 'styled-system/jsx'
 import { button, dialog, input, select as selectRecipe } from 'styled-system/recipes'
@@ -368,20 +368,40 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
   )
 }
 
-/** Segmented control: rounded track, equal-width options, glass indicator that slides to the active one. */
+/**
+ * Segmented control: rounded track, options as wide as they need (equal when they fit), and a glass indicator that
+ * slides to the active one. The indicator is measured from the active button, so long labels on a narrow screen
+ * ("Recompensas", "Compromissos") never leave it off-centre.
+ */
 export function Segmented<T extends string>({ value, onChange, options, label }: {
   value: T; onChange: (v: T) => void; options: { value: T; label: string; icon?: ReactNode }[]; label: string
 }) {
   const n = options.length
   const idx = Math.max(0, options.findIndex((o) => o.value === value))
+  const track = useRef<HTMLDivElement>(null)
+  const [box, setBox] = useState<{ x: number; w: number } | null>(null)
+  useLayoutEffect(() => {
+    const el = track.current
+    if (!el) return
+    const measure = () => {
+      const b = el.querySelectorAll<HTMLElement>('[role="radio"]')[idx]
+      if (b) setBox({ x: b.offsetLeft, w: b.offsetWidth })
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [idx, n])
   return (
-    <styled.div role="radiogroup" aria-label={label} position="relative" display="grid" p="1" borderRadius="14px" bg="surface.panel"
-      style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}>
-      <styled.span aria-hidden className="seg-ind" position="absolute" top="1" bottom="1" left="1" borderRadius="10px" pointerEvents="none"
-        style={{ width: `calc((100% - 8px) / ${n})`, transform: `translateX(${idx * 100}%)`, transition: 'transform .2s cubic-bezier(0.4,0,0.2,1)' }} />
+    <styled.div ref={track} role="radiogroup" aria-label={label} position="relative" display="grid" p="1" borderRadius="14px" bg="surface.panel"
+      style={{ gridTemplateColumns: `repeat(${n}, minmax(max-content, 1fr))` }}>
+      <styled.span aria-hidden className="seg-ind" position="absolute" top="1" bottom="1" left="0" borderRadius="10px" pointerEvents="none"
+        style={box
+          ? { width: box.w, transform: `translateX(${box.x}px)`, transition: 'transform .2s cubic-bezier(0.4,0,0.2,1), width .2s cubic-bezier(0.4,0,0.2,1)' }
+          : { width: `calc((100% - 8px) / ${n})`, transform: `translateX(calc(4px + ${idx * 100}%))` }} />
       {options.map((o) => (
         <styled.button key={o.value} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}
-          position="relative" display="inline-flex" alignItems="center" justifyContent="center" gap="2" minH="40px" px="3" fontSize="13px" cursor="pointer"
+          position="relative" display="inline-flex" alignItems="center" justifyContent="center" gap="2" minH="40px" px={{ base: '2', sm: '3' }} fontSize="13px" whiteSpace="nowrap" cursor="pointer"
           bg="transparent" borderWidth="0" borderRadius="10px" outline="none" _focusVisible={{ outline: '1px solid var(--focus)' }} color={value === o.value ? 'gray.default' : 'muted'} transition="color .15s">
           {o.icon}{o.label}
         </styled.button>

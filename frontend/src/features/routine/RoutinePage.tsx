@@ -26,14 +26,19 @@ export function RoutinePage() {
   const [note, setNote] = useState<string | null>(null)
   const level = data?.routine
   useEffect(() => { if (!note) return; const id = setTimeout(() => setNote(null), 4500); return () => clearTimeout(id) }, [note])
-  const onReward = (r: FinReward) => { if (r.tokens > 0 || r.xp > 0) setNote(t('finance.rewardLine', { tokens: r.tokens, xp: r.xp })) }
+  const [taken, setTaken] = useState(false)
+  // a positive reward is celebrated; undoing something shows, quietly, what went back
+  const onReward = (r: FinReward) => {
+    if (r.tokens > 0 || r.xp > 0) { setTaken(false); setNote(t('finance.rewardLine', { tokens: r.tokens, xp: r.xp })) }
+    else if (r.tokens < 0 || r.xp < 0) { setTaken(true); setNote(t('routine.takenBack', { tokens: -r.tokens, xp: -r.xp })) }
+  }
 
   return (
     <styled.div display="flex" flexDirection="column" gap="4" w="full">
       <ModuleHeader icon={ListChecks} name={t('modules.routine.name')} tagline={t('modules.routine.tagline')} color="var(--mod-routine)" iconColor="var(--colors-gray-12)" level={level} />
       <Segmented<Tab> label={t('modules.routine.name')} value={tab} onChange={setTab}
         options={[{ value: 'today', label: t('routine.tabs.today') }, { value: 'tasks', label: t('routine.tabs.tasks') }, { value: 'appointments', label: t('routine.tabs.appointments') }, { value: 'week', label: t('routine.tabs.week') }]} />
-      <styled.div role="status" aria-live="polite" className="reward-note">{note && <Badge tone="positive" pulse>{note}</Badge>}</styled.div>
+      <styled.div role="status" aria-live="polite" className="reward-note">{note && (taken ? <Badge>{note}</Badge> : <Badge tone="positive" pulse>{note}</Badge>)}</styled.div>
       <div key={tab} className="tab-in">
         {tab === 'today' && <TodayTab onReward={onReward} onOpenAppointments={() => setTab('appointments')} />}
         {tab === 'tasks' && <TasksTab onReward={onReward} />}

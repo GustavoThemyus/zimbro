@@ -58,6 +58,7 @@ class RoutineIntegrationTest {
     }
     String id(HttpResponse<String> r) { return first(r.body(), "\"id\"\\s*:\\s*\"([^\"]*)\""); }
     long tokens() { return jdbc.queryForObject("select tokens from gamification_profile where user_id = (select id from users where email = 'rot@example.com')", Long.class); }
+    long xp() { return jdbc.queryForObject("select xp_routine from gamification_profile where user_id = (select id from users where email = 'rot@example.com')", Long.class); }
     String today() throws Exception { return first(api("GET", "/api/day", null).body(), "\"today\"\\s*:\\s*\"([^\"]*)\""); }
     String register(String email) throws Exception {
         var r = send("POST", "/api/auth/register", "{\"email\":\"" + email + "\",\"password\":\"senha-forte-1\",\"displayName\":\"R\",\"language\":\"pt-BR\"}", "Content-Type", "application/json");
@@ -89,10 +90,15 @@ class RoutineIntegrationTest {
         assertTrue(first(r1.body(), "\"tokens\":(\\d+)").compareTo("0") > 0, r1.body());
         long t1 = tokens();
         assertTrue(t1 > t0);
-        api("POST", "/api/routine/habits/" + habit + "/check", "{\"day\":\"" + d + "\",\"status\":\"NONE\"}");
+        long x1 = xp();
+        var undo = api("POST", "/api/routine/habits/" + habit + "/check", "{\"day\":\"" + d + "\",\"status\":\"NONE\"}");
+        assertTrue(undo.body().matches("(?s).*\"tokens\":-\\d+.*"), "unchecking reports what was taken back: " + undo.body());
+        assertEquals(t0, tokens(), "unchecking takes the tokens back");
+        assertTrue(xp() < x1, "and the XP");
         var again = api("POST", "/api/routine/habits/" + habit + "/check", "{\"day\":\"" + d + "\",\"status\":\"DONE\"}");
-        assertTrue(again.body().contains("\"tokens\":0"), "uncheck and check again pays nothing: " + again.body());
-        assertEquals(t1, tokens());
+        assertFalse(again.body().contains("\"tokens\":0,"), "checking again pays again: " + again.body());
+        assertEquals(t1, tokens(), "and only once: same balance as the first time");
+        assertEquals(x1, xp());
         assertEquals(400, api("POST", "/api/routine/habits/" + habit + "/check", "{\"day\":\"2999-01-01\",\"status\":\"DONE\"}").statusCode(), "future");
         assertEquals(400, api("POST", "/api/routine/habits/" + habit + "/check", "{\"day\":\"2000-01-01\",\"status\":\"DONE\"}").statusCode(), "too old");
         assertEquals(400, api("POST", "/api/routine/habits/" + habit + "/check", "{\"day\":\"" + d + "\",\"status\":\"MAYBE\"}").statusCode());
@@ -141,8 +147,11 @@ class RoutineIntegrationTest {
         long t1 = tokens();
         assertTrue(t1 > t0, "task reward");
         api("POST", "/api/routine/tasks/" + task + "/reopen", null);
+        assertEquals(t0, tokens(), "reopening takes the reward back");
+        api("POST", "/api/routine/tasks/" + task + "/reopen", null);
+        assertEquals(t0, tokens(), "reopening an open task takes nothing more");
         api("POST", "/api/routine/tasks/" + task + "/complete", null);
-        assertEquals(t1, tokens(), "reopen + complete again pays nothing");
+        assertEquals(t1, tokens(), "completing again pays the same, once");
     }
 
     @Test @Order(6)
@@ -183,5 +192,26 @@ class RoutineIntegrationTest {
         assertEquals(404, as(other, "DELETE", "/api/routine/tasks/" + task, null).statusCode());
         assertFalse(as(other, "GET", "/api/routine/overview", null).body().contains("Ler"));
         assertEquals(204, api("DELETE", "/api/routine/habits/" + habit2, null).statusCode());
+    }
+
+    @Test @Order(99)
+    void uncheckingTakesBackAnAchievementItCompleted() throws Exception {
+        var h = api("POST", "/api/routine/habits", "{\"name\":\"Conquista\",\"frequency\":\"DAILY\"}");
+        assertEquals(201, h.statusCode(), h.body());
+        String hid = id(h);
+        java.util.UUID u = jdbc.queryForObject("select id from users where email = 'rot@example.com'", java.util.UUID.class);
+        jdbc.update("delete from routine_habit_logs where user_id = ?", u);
+        jdbc.update("delete from user_achievements where user_id = ?", u);
+        // nine done days in the past; today's check makes ten = bronze of HABITS_DONE
+        for (int i = 2; i <= 10; i++) jdbc.update("insert into routine_habit_logs (habit_id, user_id, day, status) values (?::uuid, ?, current_date - ?, 'DONE')", hid, u, i);
+        String d = today();
+        api("POST", "/api/routine/habits/" + hid + "/check", "{\"day\":\"" + d + "\",\"status\":\"DONE\"}");
+        long withDay = tokens();
+        assertEquals(200, api("GET", "/api/achievements", null).statusCode());
+        assertEquals(1, jdbc.queryForObject("select count(*) from user_achievements where user_id = ? and code = 'HABITS_DONE'", Integer.class, u));
+        assertTrue(tokens() > withDay, "the bronze paid");
+        api("POST", "/api/routine/habits/" + hid + "/check", "{\"day\":\"" + d + "\",\"status\":\"NONE\"}");
+        assertEquals(0, jdbc.queryForObject("select count(*) from user_achievements where user_id = ? and code = 'HABITS_DONE'", Integer.class, u), "tier taken back");
+        assertTrue(tokens() < withDay, "both the habit reward and the bronze went back: " + tokens() + " vs " + withDay);
     }
 }

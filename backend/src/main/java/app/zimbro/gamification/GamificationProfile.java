@@ -39,6 +39,8 @@ public class GamificationProfile {
     }
 
     public void addTokens(long delta) { this.tokens = Math.max(0, this.tokens + delta); }
+    /** Takes back tokens that were paid for something undone; may go below zero if they were already spent. */
+    public void takeBack(long tokens) { this.tokens -= tokens; }
 
     public void addXp(Module m, long delta) {
         switch (m) {

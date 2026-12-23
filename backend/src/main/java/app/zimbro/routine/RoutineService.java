@@ -1,6 +1,7 @@
 package app.zimbro.routine;
 
 import app.zimbro.calendar.DayCalendar;
+import app.zimbro.achievements.AchievementService;
 import app.zimbro.config.ApiException;
 import app.zimbro.gamification.GamificationService;
 import app.zimbro.gamification.Module;
@@ -23,8 +24,10 @@ public class RoutineService {
     private final JdbcTemplate jdbc;
     private final UserSettingsRepository settings;
     private final GamificationService gamification;
+    private final AchievementService achievements;
 
-    public RoutineService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification) {
+    public RoutineService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, AchievementService achievements) {
+        this.achievements = achievements;
         this.jdbc = jdbc; this.settings = settings; this.gamification = gamification;
     }
 
@@ -133,7 +136,8 @@ public class RoutineService {
         String current = jdbc.query("select status from routine_habit_logs where habit_id = ? and day = ?", (rs, i) -> rs.getString(1), habitId, Date.valueOf(day)).stream().findFirst().orElse(null);
         if ("NONE".equals(status)) {
             jdbc.update("delete from routine_habit_logs where habit_id = ? and day = ?", habitId, Date.valueOf(day));
-            return new CheckResult(new Reward(0, 0), streakOf(userId, habitId, today));
+            int streak = streakOf(userId, habitId, today);
+            return new CheckResult("DONE".equals(current) ? undoHabit(userId, habitId, day, streak, today) : new Reward(0, 0), streak);
         }
         if ("SKIP".equals(status) && !"SKIP".equals(current)) {
             if (wildcardsUsed(userId, YearMonth.from(day)) >= wildcardLimit(userId)) throw ApiException.conflict("no_wildcards", "No wildcards left this month");
@@ -142,6 +146,7 @@ public class RoutineService {
             habitId, userId, Date.valueOf(day), status);
         int tokens = 0, xp = 0;
         int streak = streakOf(userId, habitId, today);
+        if ("DONE".equals(current) && !"DONE".equals(status)) return new CheckResult(undoHabit(userId, habitId, day, streak, today), streak);
         if ("DONE".equals(status) && !day.isBefore(today.minusDays(1))) {
             var a = rewardOnce(userId, "habit:" + habitId + ":" + day, day, "habit:%:" + day, MAX_HABIT_REWARDS_PER_DAY, 1, 4, "routine.habit", today);
             tokens += a.tokens(); xp += a.xp();
@@ -163,7 +168,43 @@ public class RoutineService {
         }
         if (jdbc.update("insert into routine_reward (user_id, key, day) values (?,?,?) on conflict do nothing", userId, key, Date.valueOf(day)) == 0) return new Reward(0, 0);
         var a = gamification.award(userId, Module.ROUTINE, tokens, xp, reason, today);
+        jdbc.update("update routine_reward set tokens = ?, xp = ? where user_id = ? and key = ?", a.tokens(), a.xp(), userId, key);
         return new Reward(a.tokens(), a.xp());
+    }
+
+    /**
+     * Takes back what a reward key paid and frees the key, so doing the thing again pays again (and only once).
+     * Rows from before amounts were stored fall back to the amounts given. Returns the (negative) amounts taken.
+     */
+    Reward revokeKey(UUID userId, String key, int fallbackTokens, int fallbackXp, String reason, LocalDate today) {
+        var row = jdbc.query("select tokens, xp from routine_reward where user_id = ? and key = ?",
+            (rs, i) -> new int[] { rs.getObject(1) == null ? fallbackTokens : rs.getInt(1), rs.getObject(2) == null ? fallbackXp : rs.getInt(2) }, userId, key);
+        if (row.isEmpty()) return new Reward(0, 0);
+        jdbc.update("delete from routine_reward where user_id = ? and key = ?", userId, key);
+        var r = gamification.revoke(userId, Module.ROUTINE, row.get(0)[0], row.get(0)[1], reason, today);
+        return new Reward(r.tokens(), r.xp());
+    }
+
+    /** Achievement tiers reached in the last two days that the numbers no longer support are taken back too. */
+    Reward undoAchievements(UUID userId, LocalDate today) {
+        var r = achievements.revokeLost(userId, today);
+        return new Reward(r.tokens(), r.xp());
+    }
+
+    private static Reward plus(Reward a, Reward b) { return new Reward(a.tokens() + b.tokens(), a.xp() + b.xp()); }
+
+    /** A habit day went from done to not done: undo its reward, the streak bonuses it reached and a weekly bonus it completed. */
+    private Reward undoHabit(UUID userId, UUID habitId, LocalDate day, int streakNow, LocalDate today) {
+        Reward out = revokeKey(userId, "habit:" + habitId + ":" + day, 1, 4, "routine.habit", today);
+        // streak bonuses paid in the last two days for a streak the habit no longer has
+        for (String key : jdbc.queryForList("select key from routine_reward where user_id = ? and key like ? and day >= ?", String.class,
+                userId, "streak:" + habitId + ":%", Date.valueOf(today.minusDays(1)))) {
+            int n = Integer.parseInt(key.substring(key.lastIndexOf(':') + 1));
+            if (streakNow < n) out = plus(out, revokeKey(userId, key, 5, 20, "routine.streak." + n, today));
+        }
+        LocalDate monday = RoutineRules.weekStart(day);
+        if (monday.isBefore(RoutineRules.weekStart(today)) && !weekCovered(userId, monday)) out = plus(out, revokeKey(userId, "week:" + monday, 8, 30, "routine.week", today));
+        return plus(out, undoAchievements(userId, today));
     }
 
     private record HabitRow(UUID id, String frequency, String weekdays, int times, LocalDate created) {}
@@ -263,7 +304,16 @@ public class RoutineService {
     @Transactional
     public Task reopenTask(UUID userId, UUID id, Instant now) {
         owns("routine_tasks", id, userId);
-        jdbc.update("update routine_tasks set done_on = null where id = ?", id); // the reward key stays: reopening and completing again pays nothing
+        var cur = jdbc.queryForMap("select done_on, due_on, priority from routine_tasks where id = ?", id);
+        jdbc.update("update routine_tasks set done_on = null where id = ?", id);
+        if (cur.get("done_on") != null) {
+            // reopening takes back what completing paid; completing again pays again, once
+            LocalDate today = today(userId, now), done = ((Date) cur.get("done_on")).toLocalDate();
+            boolean onTime = cur.get("due_on") != null && !done.isAfter(((Date) cur.get("due_on")).toLocalDate());
+            String p = (String) cur.get("priority");
+            revokeKey(userId, "task:" + id, RoutineRules.taskTokens(p, onTime), RoutineRules.taskXp(p, onTime), "routine.task", today);
+            undoAchievements(userId, today);
+        }
         return one(userId, id, now);
     }
 
@@ -309,14 +359,20 @@ public class RoutineService {
     @Transactional
     public int settleWeek(UUID userId, LocalDate today) {
         LocalDate lastMonday = RoutineRules.weekStart(today).minusWeeks(1);
-        List<HabitRow> hs = rows(userId, true).stream().filter((h) -> RoutineRules.appliesToWeek(lastMonday, h.created())).toList();
-        if (hs.isEmpty()) return 0;
-        Set<LocalDate> excused = excusedOf(userId, lastMonday, lastMonday.plusDays(6));
-        for (HabitRow h : hs) {
-            if (!RoutineRules.weekMet(h.frequency(), h.weekdays(), h.times(), logsOf(h.id(), lastMonday, lastMonday.plusDays(6)), excused, lastMonday, h.created())) return 0;
-        }
+        if (!weekCovered(userId, lastMonday)) return 0;
         var r = rewardOnce(userId, "week:" + lastMonday, today, null, 0, 8, 30, "routine.week", today);
         return r.tokens() > 0 ? 1 : 0;
+    }
+
+    /** Every habit that applied to the week was covered (done, skipped or excused); false when none applied. */
+    private boolean weekCovered(UUID userId, LocalDate monday) {
+        List<HabitRow> hs = rows(userId, true).stream().filter((h) -> RoutineRules.appliesToWeek(monday, h.created())).toList();
+        if (hs.isEmpty()) return false;
+        Set<LocalDate> excused = excusedOf(userId, monday, monday.plusDays(6));
+        for (HabitRow h : hs) {
+            if (!RoutineRules.weekMet(h.frequency(), h.weekdays(), h.times(), logsOf(h.id(), monday, monday.plusDays(6)), excused, monday, h.created())) return false;
+        }
+        return true;
     }
 
     /* ---------------- tick: slow penalty for overdue tasks ---------------- */

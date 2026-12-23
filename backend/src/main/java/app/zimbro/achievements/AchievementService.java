@@ -84,6 +84,30 @@ public class AchievementService {
 
     private static String str(Instant i) { return i == null ? null : i.toString(); }
 
+    /**
+     * After something was undone (habit unchecked, task reopened): tiers unlocked in the last two days whose metric
+     * fell back below their threshold are removed and their reward taken back. Older tiers stay: they were earned.
+     */
+    @Transactional
+    public GamificationService.AwardResult revokeLost(UUID userId, LocalDate today) {
+        invalidate(userId);
+        var profile = gamification.ensure(userId);
+        Map<String, Long> values = metrics.read(userId, profile);
+        int tokens = 0, xp = 0;
+        var recent = jdbc.query("select code, tier from user_achievements where user_id = ? and unlocked_at > now() - interval '2 days' order by tier desc",
+            (rs, i) -> new Object[] { rs.getString(1), rs.getInt(2) }, userId);
+        for (Object[] r : recent) {
+            Achievement a;
+            try { a = Achievement.valueOf((String) r[0]); } catch (IllegalArgumentException e) { continue; }
+            int tier = (Integer) r[1];
+            if (a.tierFor(values.getOrDefault(a.metric, 0L)) >= tier) continue;
+            if (jdbc.update("delete from user_achievements where user_id = ? and code = ? and tier = ?", userId, a.name(), tier) == 0) continue;
+            var back = gamification.revokeByReason(userId, "achievement:" + a.name() + ":" + a.medal(tier), today);
+            tokens += back.tokens(); xp += back.xp();
+        }
+        return new GamificationService.AwardResult(tokens, xp);
+    }
+
     /** Unseen tiers, oldest first, for the celebration toast. */
     public List<Unlocked> unseen(UUID userId) {
         return jdbc.query("select code, tier from user_achievements where user_id = ? and not seen order by unlocked_at, tier",

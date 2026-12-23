@@ -99,8 +99,9 @@ class AppointmentIntegrationTest {
         assertTrue(done.body().contains("\"nextOn\":null"), "done ends it: " + done.body());
         assertEquals(before + AppointmentRules.TOKENS, tokens());
         api("POST", "/api/routine/appointments/" + id + "/reopen", null);
+        assertEquals(before, tokens(), "reopening takes the reward back");
         api("POST", "/api/routine/appointments/" + id + "/done", null);
-        assertEquals(before + AppointmentRules.TOKENS, tokens(), "doing it again pays nothing");
+        assertEquals(before + AppointmentRules.TOKENS, tokens(), "done again pays the same, once");
     }
 
     @Test @Order(4)

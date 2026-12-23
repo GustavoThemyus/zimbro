@@ -130,9 +130,15 @@ public class AppointmentService {
 
     @Transactional
     public Appointment reopen(UUID u, UUID id, Instant now) {
-        row(u, id);
-        jdbc.update("update routine_appointments set done_on = null where id = ?", id); // the reward key stays: done again pays nothing
-        return dto(row(u, id), today(u, now));
+        Row before = row(u, id);
+        jdbc.update("update routine_appointments set done_on = null where id = ?", id);
+        LocalDate today = today(u, now);
+        if (before.done() != null) {
+            // reopening takes back what "done" paid; done again pays again, once
+            routine.revokeKey(u, "appointment:" + id, AppointmentRules.TOKENS, AppointmentRules.XP, "routine.appointment", today);
+            routine.undoAchievements(u, today);
+        }
+        return dto(row(u, id), today);
     }
 
     /** Today's open appointments, for the "Today" tab. */

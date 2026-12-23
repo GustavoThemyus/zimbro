@@ -181,6 +181,8 @@ function AppointmentForm({ a, onDone }: { a: Appointment | null; onDone: () => v
     if (!a) return
     await api(`/api/routine/appointments/${a.id}/reopen`, { method: 'POST' })
     void qc.invalidateQueries({ queryKey: KEY })
+    // reopening takes the reward back: tokens, levels and achievements change too
+    void qc.invalidateQueries({ queryKey: ['gamification'] }); void qc.invalidateQueries({ queryKey: ['achievements'] })
     onDone()
   }
   const reminderLabel = (m: number | null) => m === null ? t('routine.appt.remind.none') : m === 0 ? t('routine.appt.remind.atTime') : m < 60 ? t('routine.appt.remind.min', { n: m }) : m < 1440 ? t('routine.appt.remind.hours', { n: m / 60 }) : t('routine.appt.remind.day')

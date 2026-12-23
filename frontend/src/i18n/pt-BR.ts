@@ -79,6 +79,7 @@ const ptBR = {
     save: 'Salvar', delete: 'Excluir', deleteConfirm: 'Excluir? Isso não pode ser desfeito.', invalidAmount: 'Informe um valor maior que zero.', nameRequired: 'Informe um nome.',
   },
   routine: {
+    takenBack: 'Desfeito: −{{tokens}} tokens, −{{xp}} XP',
     tabs: { today: 'Hoje', tasks: 'Tarefas', appointments: 'Compromissos', week: 'Semana' },
     appt: {
       noneFinished: 'Os concluídos aparecem aqui.', 
@@ -254,6 +255,7 @@ const ptBR = {
     auto: 'Voltar ao automático', ai: 'Identificar com IA', saved: 'Músculos salvos',
   },
   activity: {
+    undone: 'Desfeito: {{what}}',
     other: 'Atividade no app', closing: 'Fechamento do dia: {{topic}}', closingPending: 'Fechamento pendente: {{topic}}',
     finance: { log: 'Lançamento registrado', streak_one: 'Sequência de {{count}} dia no Financeiro', streak_other: 'Sequência de {{count}} dias no Financeiro', budget: 'Orçamento do mês cumprido',
       goalContribution: 'Aporte numa meta', goalCompleted: 'Meta concluída', 'no-log': 'Dias sem lançamento', other: 'Atividade no Financeiro' },

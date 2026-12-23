@@ -22,7 +22,7 @@ export const useOverview = () => useQuery({ queryKey: ['routine', 'overview'], q
 /** Everything routine changes, plus levels and tokens. */
 export function useRefresh() {
   const qc = useQueryClient()
-  return () => Promise.all([qc.invalidateQueries({ queryKey: ['routine'] }), qc.invalidateQueries({ queryKey: ['gamification'] }), qc.invalidateQueries({ queryKey: ['closing'] })])
+  return () => Promise.all([qc.invalidateQueries({ queryKey: ['routine'] }), qc.invalidateQueries({ queryKey: ['gamification'] }), qc.invalidateQueries({ queryKey: ['closing'] }), qc.invalidateQueries({ queryKey: ['achievements'] })])
 }
 
 /** Weekday mask, Monday first. */

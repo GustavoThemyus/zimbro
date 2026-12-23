@@ -5,6 +5,8 @@ import type { TFunction } from 'i18next'
  * "achievement:FIRST_STEP:BRONZE". This turns each one into a sentence; an unknown code falls back to its module, never to the raw code.
  */
 export function reasonLabel(reason: string, t: TFunction): string {
+  // an undone reward (habit unchecked, task reopened) reads as the original with an "undone" mark
+  if (reason.startsWith('revoke:')) return t('activity.undone', { what: reasonLabel(reason.slice('revoke:'.length), t) })
   const [kind, code, tier] = reason.split(':')
   if (kind === 'achievement' && code) return `${(t(`progress.ach.${code}`, { returnObjects: true }) as string[])[0]} · ${t(`progress.tiers.${tier}`) as string}`
   if (kind === 'shop' && code) return `${t('progress.tabs.shop') as string}: ${t(`progress.items.${code}`) as string}`

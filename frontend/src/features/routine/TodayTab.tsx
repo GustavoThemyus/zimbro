@@ -201,14 +201,18 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
   const row = (h: HabitToday) => {
     const I = habitIcon(h.habit.icon)
     const done = h.status === 'DONE', skipped = h.status === 'SKIP'
+    // under "Todos" a habit with a cover becomes a full photo card, the name and details over the picture
+    const cover = tab === 'all' ? pictureByKey(h.habit.image) : null
+    const onPhoto = cover ? { color: '#fff' } : undefined
     return (
-      <styled.div key={h.habit.id} className="habit-row" display="flex" alignItems="center" gap="3" minH="60px" py="2">
-        {pictureByKey(h.habit.image) ? <img className="habit-thumb" src={readyPictureUrl(h.habit.image!)} alt="" loading="lazy" decoding="async" /> : <IconRing icon={I} size={40} color={h.habit.color} />}
+      <styled.div key={h.habit.id} className={cover ? 'habit-row habit-card-cover' : 'habit-row'} data-done={done || undefined}
+        display="flex" alignItems="center" gap="3" minH="60px" py="2">
+        {cover ? <img className="habit-card-img" src={readyPictureUrl(cover.key)} alt="" loading="lazy" decoding="async" /> : pictureByKey(h.habit.image) ? <img className="habit-thumb" src={readyPictureUrl(h.habit.image!)} alt="" loading="lazy" decoding="async" /> : <IconRing icon={I} size={40} color={h.habit.color} />}
         <styled.button type="button" onClick={() => setEditing(h.habit)} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" minW="0" p="0" minH="44px"
           display="flex" flexDirection="column" justifyContent="center">
-          <styled.p fontSize="15px" textDecoration={done ? 'line-through' : 'none'} color={done || skipped ? 'muted' : 'inherit'} truncate>{h.habit.name}</styled.p>
+          <styled.p className="habit-card-name" fontSize={cover ? '17px' : '15px'} fontWeight={cover ? '600' : undefined} textDecoration={done ? 'line-through' : 'none'} color={done || skipped ? 'muted' : 'inherit'} style={onPhoto} truncate>{h.habit.name}</styled.p>
           {(
-            <styled.span mt="0.5" display="inline-flex" alignItems="center" gap="2" fontSize="12px" color="muted" fontVariantNumeric="tabular-nums">
+            <styled.span className="habit-card-meta" mt="0.5" display="inline-flex" alignItems="center" gap="2" fontSize="12px" color="muted" fontVariantNumeric="tabular-nums" style={onPhoto}>
               {h.streak > 0 && <styled.span display="inline-flex" alignItems="center" gap="1"><Fire size={16} weight="fill" aria-hidden style={{ color: 'var(--warning)' }} />{h.streak}</styled.span>}
               {h.habit.frequency === 'TIMES_PER_WEEK' && <span>{h.weekCount}/{h.weekTarget} {t('routine.thisWeek')}</span>}
               {skipped && <span>{t('routine.wildcardUsed')}</span>}

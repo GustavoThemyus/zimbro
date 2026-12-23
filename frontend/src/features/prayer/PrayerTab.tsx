@@ -32,13 +32,13 @@ export function PrayerTab({ onReward }: { onReward: (r: FinReward) => void }) {
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
       {all.length === 0 ? (
-        <Card>
-          <styled.div display="flex" alignItems="center" gap="3" mb="2">
+        <Card display="flex" flexDirection="column" gap="5">
+          <styled.div display="flex" alignItems="center" gap="3">
             <HandsPraying size={28} weight="light" aria-hidden style={{ color: 'var(--accent)' }} />
             <styled.h2 fontSize="18px" fontWeight="600">{t('prayer.empty.title')}</styled.h2>
           </styled.div>
-          <Muted>{t('prayer.empty.body')}</Muted>
-          <ButtonRow>
+          <Muted maxW="62ch" lineHeight="1.6">{t('prayer.empty.body')}</Muted>
+          <ButtonRow gap="3" gridTemplateColumns={{ base: '1fr', sm: 'repeat(2, max-content)' }}>
             <Button variant="solid" onClick={() => setPack(true)}><BookOpenText size={18} weight="light" aria-hidden />{t('prayer.pack.open')}</Button>
             <Button variant="outline" onClick={() => setEditing('new')}><Plus size={18} weight="light" aria-hidden />{t('prayer.new')}</Button>
           </ButtonRow>
@@ -164,8 +164,8 @@ function PraySheet({ p, onReward, onEdit }: { p: Prayer; onReward: (r: FinReward
       {gap && (
         <Card density="compact">
           <styled.p fontWeight="600">{t('prayer.novena.missedTitle')}</styled.p>
-          <Muted fontSize="13px" mt="1">{t('prayer.novena.missedBody', { prayed: n.prayed, days: n.days })}</Muted>
-          <ButtonRow>
+          <Muted fontSize="13px" mt="1" lineHeight="1.5">{t('prayer.novena.missedBody', { prayed: n.prayed, days: n.days })}</Muted>
+          <ButtonRow mt="4">
             <Button variant="solid" disabled={busy} onClick={() => novena('continue')}>{t('prayer.novena.continue', { day: n.prayed + 1 })}</Button>
             <Button variant="outline" disabled={busy} onClick={() => novena('restart')}>{t('prayer.novena.restart')}</Button>
           </ButtonRow>

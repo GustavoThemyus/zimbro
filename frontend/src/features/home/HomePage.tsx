@@ -1,5 +1,5 @@
 import { RankBadge } from '../progression/RankBadge'
-import { Barbell, CaretRight, Coin, Gift, Medal, Storefront, Eye, EyeSlash, GearSix, ListChecks, MagnifyingGlass, Moon, Sparkle, Wallet } from '@phosphor-icons/react'
+import { Backpack, Barbell, CaretRight, Coin, Gift, Medal, Storefront, Eye, EyeSlash, GearSix, ListChecks, MagnifyingGlass, Moon, Sparkle, Wallet } from '@phosphor-icons/react'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -46,6 +46,7 @@ export function HomePage() {
     { to: '/fechamento', label: t('home.closingTitle'), icon: Moon },
     { to: '/conquistas', label: t('progress.tabs.achievements'), icon: Medal },
     { to: '/conquistas?aba=loja', label: t('progress.tabs.shop'), icon: Storefront },
+    { to: '/conquistas?aba=inventario', label: t('progress.tabs.inventory'), icon: Backpack },
     { to: '/conquistas?aba=recompensas', label: t('progress.tabs.rewards'), icon: Gift },
     ...sections.map((x) => ({ to: `/mais/${x.id}`, label: x.label, icon: x.icon })),
   ]

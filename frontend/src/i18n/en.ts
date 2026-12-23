@@ -160,7 +160,7 @@ const en: typeof ptBR = {
     },
   more: {
     groups: { progress: 'Progress', account: 'Account and look', closing: 'Daily close', system: 'System' },
-    desc: { achievements: 'Bronze, silver and gold tiers', shop: 'Titles, frames, colours and effects', rewards: 'Your own prizes, paid in tokens',       perfil: 'Name and photo', aparencia: 'Theme, language, colour and app icon', moedas: 'Main currency and the ones shown',
+    desc: { inventory: 'Items you already own', achievements: 'Bronze, silver and gold tiers', shop: 'Titles, frames, colours and effects', rewards: 'Your own prizes, paid in tokens',       perfil: 'Name and photo', aparencia: 'Theme, language, colour and app icon', moedas: 'Main currency and the ones shown',
       horarios: 'Day start, time zone and closing time', perguntas: 'What the daily close asks', notificacoes: 'A reminder when it is time to close',
       ia: 'What the AI may analyse', regras: 'How tokens and XP are counted',
     },
@@ -190,7 +190,8 @@ const en: typeof ptBR = {
   },
   progress: {
     title: 'Achievements and shop', tagline: 'What you have proven and what your tokens can earn.',
-    tabs: { achievements: 'Achievements', shop: 'Shop', rewards: 'Rewards' },
+    inventory: { count_one: '{{count}} item of yours', count_other: '{{count}} items of yours', empty: 'Titles, frames, colors and effects you buy end up here.', toShop: 'See the shop' },
+    tabs: { achievements: 'Achievements', shop: 'Shop', inventory: 'Inventory', rewards: 'Rewards' },
     tiers: { 1: 'Bronze', 2: 'Silver', 3: 'Gold' },
     filter: { ALL: 'All', ROUTINE: 'Routine', FINANCE: 'Finance', TRAINING: 'Training', SYSTEM: 'General' },
     summary: '{{done}} of {{total}} tiers earned',

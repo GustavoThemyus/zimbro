@@ -1,4 +1,4 @@
-import { Gift, Medal, SignOut, Storefront } from '@phosphor-icons/react'
+import { Backpack, Gift, Medal, SignOut, Storefront } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { CardGrid } from '../../components/layout/TwoCol'
@@ -15,6 +15,7 @@ const GROUPS = [
 const PROGRESS = [
   { key: 'achievements', to: '/conquistas', icon: Medal },
   { key: 'shop', to: '/conquistas?aba=loja', icon: Storefront },
+  { key: 'inventory', to: '/conquistas?aba=inventario', icon: Backpack },
   { key: 'rewards', to: '/conquistas?aba=recompensas', icon: Gift },
 ] as const
 

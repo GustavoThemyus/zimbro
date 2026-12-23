@@ -8,13 +8,14 @@ import { useCountUp } from '../../lib/useCountUp'
 import { AchievementsTab } from './AchievementsTab'
 import { RewardsTab } from './RewardsTab'
 import { ShopTab } from './ShopTab'
+import { InventoryTab } from './InventoryTab'
 
-type Tab = 'conquistas' | 'loja' | 'recompensas'
+type Tab = 'conquistas' | 'loja' | 'inventario' | 'recompensas'
 
 export function ProgressPage() {
   const { t } = useTranslation()
   const [params, setParams] = useSearchParams()
-  const tab = (['conquistas', 'loja', 'recompensas'].includes(params.get('aba') ?? '') ? params.get('aba') : 'conquistas') as Tab
+  const tab = (['conquistas', 'loja', 'inventario', 'recompensas'].includes(params.get('aba') ?? '') ? params.get('aba') : 'conquistas') as Tab
   const shop = useShop()
   const tokens = useCountUp(shop.data?.tokens ?? 0)
   return (
@@ -31,10 +32,11 @@ export function ProgressPage() {
         </styled.div>
       </styled.div>
       <Segmented<Tab> label={t('progress.title')} value={tab} onChange={(v) => setParams({ aba: v }, { replace: true })}
-        options={[{ value: 'conquistas', label: t('progress.tabs.achievements') }, { value: 'loja', label: t('progress.tabs.shop') }, { value: 'recompensas', label: t('progress.tabs.rewards') }]} />
+        options={[{ value: 'conquistas', label: t('progress.tabs.achievements') }, { value: 'loja', label: t('progress.tabs.shop') }, { value: 'inventario', label: t('progress.tabs.inventory') }, { value: 'recompensas', label: t('progress.tabs.rewards') }]} />
       <div key={tab} className="tab-in">
         {tab === 'conquistas' && <AchievementsTab />}
         {tab === 'loja' && <ShopTab />}
+        {tab === 'inventario' && <InventoryTab />}
         {tab === 'recompensas' && <RewardsTab />}
       </div>
     </styled.div>

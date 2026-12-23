@@ -1,4 +1,4 @@
-import { Check, Lock, Sparkle } from '@phosphor-icons/react'
+import { Baby, Barbell, BookOpen, Brain, Check, Code, Cross, Disc, Globe, Hammer, Heart, House, Infinity as InfinityIcon, Lightning, Lock, Medal, Shield, Sparkle, Sun, SunHorizon, Translate, TreeStructure, type Icon } from '@phosphor-icons/react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
@@ -13,6 +13,14 @@ import { useShop } from '../../lib/progress'
 import { EXTRA_ACCENTS, type ShopItem, type ShopKind, type ShopState } from '../../lib/types'
 
 const KINDS: ShopKind[] = ['TITLE', 'FRAME', 'ACCENT', 'EFFECT']
+
+/** Each title gets a symbol of what it stands for (not a letter): the early riser a sunrise, the learner a book, the Atlas a globe. */
+const TITLE_ICONS: Record<string, Icon> = {
+  TITLE_FIRST_UP: SunHorizon, TITLE_DAWN_SENTINEL: Sun, TITLE_CONSTANT: InfinityIcon, TITLE_TIRELESS_LEARNER: BookOpen, TITLE_BILINGUAL: Translate,
+  TITLE_SHARP_MIND: Brain, TITLE_CLOSED_GUARD: Shield, TITLE_IRON_DISCIPLINE: Barbell, TITLE_BLACK_BELT_IN_PROGRESS: Medal, TITLE_BUILDER: Hammer,
+  TITLE_SYSTEMS_ARCHITECT: TreeStructure, TITLE_CODE_FORGER: Code, TITLE_FUTURE_HUSBAND: Heart, TITLE_FUTURE_FATHER: Baby, TITLE_PILLAR_OF_HOME: House,
+  TITLE_STRONG_IN_EVERY_WAY: Lightning, TITLE_TOWARD_SAINTHOOD: Cross, TITLE_DISCOBOLUS: Disc, TITLE_EVERYDAY_ATLAS: Globe,
+}
 
 export function ShopTab() {
   const { t } = useTranslation()
@@ -48,7 +56,7 @@ export function ShopTab() {
   )
 }
 
-function ItemCard({ item, state, onBought, wear }: {
+export function ItemCard({ item, state, onBought, wear }: {
   item: ShopItem; state: ShopState; onBought: (s: ShopState) => void
   wear: (p: Partial<{ title: string | null; frame: string | null }>) => void
 }) {
@@ -108,11 +116,11 @@ function Preview({ item, name, accent }: { item: ShopItem; name: string; accent?
   if (item.kind === 'FRAME') return <UserAvatar name={me?.displayName ?? ''} src={photoUrl} size={44} frame={item.code} />
   if (item.kind === 'ACCENT') return <styled.span w="44px" h="44px" borderRadius="pill" flexShrink="0" style={{ background: accent, boxShadow: '0 0 0 1px var(--colors-hairline-strong)' }} aria-hidden />
   if (item.kind === 'EFFECT') return <styled.span w="44px" h="44px" display="flex" alignItems="center" justifyContent="center" flexShrink="0" aria-hidden><Sparkle size={32} weight="light" style={{ color: 'var(--accent)' }} /></styled.span>
-  // a title is shown the way it appears under the greeting
+  const TitleIcon = TITLE_ICONS[item.code] ?? Medal
   return (
-    <styled.span w="44px" h="44px" display="flex" alignItems="center" justifyContent="center" flexShrink="0" borderRadius="pill" aria-hidden
-      style={{ boxShadow: 'inset 0 0 0 1px var(--colors-hairline-strong)', color: 'var(--accent)', fontSize: 18, fontWeight: 600 }}>
-      {name.trim()[0]}
+    <styled.span w="44px" h="44px" display="flex" alignItems="center" justifyContent="center" flexShrink="0" borderRadius="pill" aria-hidden title={name}
+      style={{ boxShadow: 'inset 0 0 0 1px var(--colors-hairline-strong)', color: 'var(--accent)' }}>
+      <TitleIcon size={22} weight="light" />
     </styled.span>
   )
 }

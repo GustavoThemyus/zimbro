@@ -158,7 +158,7 @@ const ptBR = {
     },
   more: {
     groups: { progress: 'Progresso', account: 'Conta e aparência', closing: 'Fechamento do dia', system: 'Sistema' },
-    desc: { achievements: 'Níveis bronze, prata e ouro', shop: 'Títulos, molduras, cores e efeitos', rewards: 'Prêmios seus, pagos com tokens',       perfil: 'Nome e foto', aparencia: 'Tema, idioma, cor e ícone do app', moedas: 'Moeda principal e as que aparecem',
+    desc: { inventory: 'Os itens que você já tem', achievements: 'Níveis bronze, prata e ouro', shop: 'Títulos, molduras, cores e efeitos', rewards: 'Prêmios seus, pagos com tokens',       perfil: 'Nome e foto', aparencia: 'Tema, idioma, cor e ícone do app', moedas: 'Moeda principal e as que aparecem',
       horarios: 'Início do dia, fuso e hora do fechamento', perguntas: 'O que o fechamento pergunta', notificacoes: 'Aviso na hora de fechar o dia',
       ia: 'O que a IA pode analisar', regras: 'Como tokens e XP são calculados',
     },
@@ -188,7 +188,8 @@ const ptBR = {
   },
   progress: {
     title: 'Conquistas e loja', tagline: 'O que você já provou e o que dá para conquistar com os tokens.',
-    tabs: { achievements: 'Conquistas', shop: 'Loja', rewards: 'Recompensas' },
+    inventory: { count_one: '{{count}} item seu', count_other: '{{count}} itens seus', empty: 'Os títulos, molduras, cores e efeitos que você comprar ficam aqui.', toShop: 'Ver a loja' },
+    tabs: { achievements: 'Conquistas', shop: 'Loja', inventory: 'Inventário', rewards: 'Recompensas' },
     tiers: { 1: 'Bronze', 2: 'Prata', 3: 'Ouro' },
     filter: { ALL: 'Todas', ROUTINE: 'Rotina', FINANCE: 'Financeiro', TRAINING: 'Treino', SYSTEM: 'Geral' },
     summary: '{{done}} de {{total}} níveis conquistados',

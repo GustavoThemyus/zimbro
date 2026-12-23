@@ -17,7 +17,8 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/routine")
 public class RoutineController {
     private final RoutineService svc;
-    public RoutineController(RoutineService svc) { this.svc = svc; }
+    private final AppointmentService appts;
+    public RoutineController(RoutineService svc, AppointmentService appts) { this.svc = svc; this.appts = appts; }
 
     public record CheckBody(String day, String status) {}
     public record ExcuseBody(String day, Boolean on) {}
@@ -49,4 +50,12 @@ public class RoutineController {
     @DeleteMapping("/tasks/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteTask(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { svc.deleteTask(CurrentUser.id(j), id); }
     @PostMapping("/tasks/{id}/complete") public TaskResult complete(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { return svc.completeTask(CurrentUser.id(j), id, Instant.now()); }
     @PostMapping("/tasks/{id}/reopen") public Task reopen(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { return svc.reopenTask(CurrentUser.id(j), id, Instant.now()); }
+
+    /* appointments */
+    @GetMapping("/appointments") public List<AppointmentService.Appointment> appointments(@AuthenticationPrincipal Jwt j) { return appts.list(CurrentUser.id(j), Instant.now()); }
+    @PostMapping("/appointments") @ResponseStatus(HttpStatus.CREATED) public AppointmentService.Appointment createAppt(@AuthenticationPrincipal Jwt j, @RequestBody AppointmentService.Input in) { return appts.create(CurrentUser.id(j), in, Instant.now()); }
+    @PutMapping("/appointments/{id}") public AppointmentService.Appointment updateAppt(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody AppointmentService.Input in) { return appts.update(CurrentUser.id(j), id, in, Instant.now()); }
+    @DeleteMapping("/appointments/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteAppt(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { appts.delete(CurrentUser.id(j), id); }
+    @PostMapping("/appointments/{id}/done") public AppointmentService.Result doneAppt(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { return appts.done(CurrentUser.id(j), id, Instant.now()); }
+    @PostMapping("/appointments/{id}/reopen") public AppointmentService.Appointment reopenAppt(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { return appts.reopen(CurrentUser.id(j), id, Instant.now()); }
 }

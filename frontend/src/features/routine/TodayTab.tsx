@@ -13,6 +13,7 @@ import { Badge, Button, ButtonRow, Card, Chip, Eyebrow, Field, IconRing, Input, 
 import { AiInsightCard } from '../ai/ai'
 import { AiSuggest } from '../ai/Suggest'
 import { HABIT_ICONS, WEEKDAY_KEYS, habitIcon, useOverview, useRefresh } from './common'
+import { TodayAppointments } from './AppointmentsTab'
 
 function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void }) {
   const { t } = useTranslation()
@@ -96,7 +97,7 @@ function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void 
   )
 }
 
-export function TodayTab({ onReward }: { onReward: (r: FinReward, text?: string) => void }) {
+export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinReward, text?: string) => void; onOpenAppointments?: () => void }) {
   const { t } = useTranslation()
   const { data } = useOverview()
   const refresh = useRefresh()
@@ -193,6 +194,7 @@ export function TodayTab({ onReward }: { onReward: (r: FinReward, text?: string)
         {error && <Muted role="alert" color="negative">{error}</Muted>}
       </Card>
     } aside={<>
+      <TodayAppointments onReward={onReward} onOpenAll={() => onOpenAppointments?.()} />
       {rest.length > 0 && (
         <Card>
           <Eyebrow mb="2">{t('routine.notToday')}</Eyebrow>

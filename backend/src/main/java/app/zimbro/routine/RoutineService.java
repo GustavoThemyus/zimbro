@@ -155,7 +155,8 @@ public class RoutineService {
     }
 
     /** Pays once per key; a cap per day (by key pattern) stops farming. */
-    private Reward rewardOnce(UUID userId, String key, LocalDate day, String capPattern, int cap, int tokens, int xp, String reason, LocalDate today) {
+    /** Pays once per key (package use: appointments too). */
+    Reward rewardOnce(UUID userId, String key, LocalDate day, String capPattern, int cap, int tokens, int xp, String reason, LocalDate today) {
         if (capPattern != null) {
             Integer n = jdbc.queryForObject("select count(*) from routine_reward where user_id = ? and key like ? and day = ?", Integer.class, userId, capPattern, Date.valueOf(day));
             if (n != null && n >= cap) return new Reward(0, 0);

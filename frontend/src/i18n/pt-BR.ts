@@ -79,7 +79,17 @@ const ptBR = {
     save: 'Salvar', delete: 'Excluir', deleteConfirm: 'Excluir? Isso não pode ser desfeito.', invalidAmount: 'Informe um valor maior que zero.', nameRequired: 'Informe um nome.',
   },
   routine: {
-    tabs: { today: 'Hoje', tasks: 'Tarefas', week: 'Semana' },
+    tabs: { today: 'Hoje', tasks: 'Tarefas', appointments: 'Compromissos', week: 'Semana' },
+    appt: {
+      noneFinished: 'Os concluídos aparecem aqui.', 
+      now: 'Hoje e atrasados', upcoming: 'Próximos', finished: 'Concluídos', todayCard: 'Compromissos de hoje', seeAll: 'Ver todos',
+      nothingToday: 'Nada marcado para hoje.', empty: 'Marque consultas, reuniões, pagamentos: o que tem dia certo para acontecer.',
+      new: 'Novo compromisso', edit: 'Compromisso', title: 'O que é', description: 'Descrição', date: 'Data', startsOn: 'A partir de', time: 'Horário (opcional)',
+      repeat: 'Repetir até concluir', repeatOn: 'Dias da semana', repeatHint: 'Aparece nesses dias até você marcar como feito.', pickDays: 'Escolha ao menos um dia.',
+      everyDay: 'Todo dia', reminder: 'Lembrete', remindNoTime: 'Sem horário, o lembrete chega às 8h do dia.', location: 'Local',
+      remind: { none: 'Sem lembrete', atTime: 'Na hora', min: '{{n}} min antes', hours: '{{n}} h antes', day: '1 dia antes' },
+      today: 'Hoje', overdue: 'Atrasado', doneOn: 'Feito em {{date}}', markDone: 'Marcar "{{title}}" como feito', reopen: 'Reabrir', deleteConfirm: 'Excluir este compromisso?',
+    },
     today: 'Hábitos de hoje', notToday: 'Não é para hoje', habitsEmpty: 'Crie seu primeiro hábito para acompanhar aqui.',
     newHabit: 'Novo hábito', editHabit: 'Editar hábito', habitName: 'Nome do hábito', frequency: 'Frequência', days: 'Dias da semana', timesPerWeek: 'Vezes por semana',
     freq: { DAILY: 'Todo dia', WEEKDAYS: 'Dias da semana escolhidos', TIMES_PER_WEEK: 'Algumas vezes por semana' },

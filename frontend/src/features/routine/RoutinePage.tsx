@@ -10,13 +10,19 @@ import { Badge, Segmented } from '../../components/ui'
 import { TasksTab } from './TasksTab'
 import { TodayTab } from './TodayTab'
 import { WeekTab } from './WeekTab'
+import { AppointmentsTab } from './AppointmentsTab'
+import { useSearchParams } from 'react-router-dom'
 
-type Tab = 'today' | 'tasks' | 'week'
+type Tab = 'today' | 'tasks' | 'appointments' | 'week'
+// the tab also lives in the address (?aba=compromissos), so reminders can open it
+const SLUG: Record<Tab, string> = { today: 'hoje', tasks: 'tarefas', appointments: 'compromissos', week: 'semana' }
 
 export function RoutinePage() {
   const { t } = useTranslation()
   const { data } = useQuery({ queryKey: ['gamification'], queryFn: () => api<Gamification>('/api/gamification') })
-  const [tab, setTab] = useState<Tab>('today')
+  const [params, setParams] = useSearchParams()
+  const tab = ((Object.keys(SLUG) as Tab[]).find((k) => SLUG[k] === params.get('aba')) ?? 'today')
+  const setTab = (v: Tab) => setParams(v === 'today' ? {} : { aba: SLUG[v] }, { replace: true })
   const [note, setNote] = useState<string | null>(null)
   const level = data?.routine
   useEffect(() => { if (!note) return; const id = setTimeout(() => setNote(null), 4500); return () => clearTimeout(id) }, [note])
@@ -26,11 +32,12 @@ export function RoutinePage() {
     <styled.div display="flex" flexDirection="column" gap="4" w="full">
       <ModuleHeader icon={ListChecks} name={t('modules.routine.name')} tagline={t('modules.routine.tagline')} color="var(--mod-routine)" iconColor="var(--colors-gray-12)" level={level} />
       <Segmented<Tab> label={t('modules.routine.name')} value={tab} onChange={setTab}
-        options={[{ value: 'today', label: t('routine.tabs.today') }, { value: 'tasks', label: t('routine.tabs.tasks') }, { value: 'week', label: t('routine.tabs.week') }]} />
+        options={[{ value: 'today', label: t('routine.tabs.today') }, { value: 'tasks', label: t('routine.tabs.tasks') }, { value: 'appointments', label: t('routine.tabs.appointments') }, { value: 'week', label: t('routine.tabs.week') }]} />
       <styled.div role="status" aria-live="polite" className="reward-note">{note && <Badge tone="positive" pulse>{note}</Badge>}</styled.div>
       <div key={tab} className="tab-in">
-        {tab === 'today' && <TodayTab onReward={onReward} />}
+        {tab === 'today' && <TodayTab onReward={onReward} onOpenAppointments={() => setTab('appointments')} />}
         {tab === 'tasks' && <TasksTab onReward={onReward} />}
+        {tab === 'appointments' && <AppointmentsTab onReward={onReward} />}
         {tab === 'week' && <WeekTab />}
       </div>
     </styled.div>

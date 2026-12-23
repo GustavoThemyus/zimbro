@@ -3,6 +3,7 @@ package app.zimbro.config;
 import app.zimbro.closing.ClosingService;
 import app.zimbro.closing.PushSender;
 import app.zimbro.finance.FinanceService;
+import app.zimbro.routine.AppointmentService;
 import app.zimbro.routine.RoutineService;
 import app.zimbro.fx.FxService;
 import java.nio.charset.StandardCharsets;
@@ -28,10 +29,11 @@ public class TickController {
     private final PushSender push;
     private final FinanceService finance;
     private final RoutineService routine;
+    private final AppointmentService appointments;
 
     public TickController(@Value("${zimbro.tick.secret}") String secret, FxService fx, JdbcTemplate jdbc,
-                          ClosingService closing, PushSender push, FinanceService finance, RoutineService routine) {
-        this.secret = secret; this.fx = fx; this.jdbc = jdbc; this.closing = closing; this.push = push; this.finance = finance; this.routine = routine;
+                          ClosingService closing, PushSender push, FinanceService finance, RoutineService routine, AppointmentService appointments) {
+        this.secret = secret; this.fx = fx; this.jdbc = jdbc; this.closing = closing; this.push = push; this.finance = finance; this.routine = routine; this.appointments = appointments;
     }
 
     @PostMapping("/tick")
@@ -50,6 +52,7 @@ public class TickController {
                 if (push.send(userId, closing.reminderPayload(userId)) > 0) reminded++;
                 closing.markReminded(userId, now);
             }
+            for (var d : appointments.dueReminders(now)) if (push.send(d.userId(), AppointmentService.payload(d)) > 0) reminded++;
         }
         return Map.of("ok", true, "at", now.toString(), "purgedTokens", purged, "penalties", penalties, "financePenalties", financePenalties, "routinePenalties", routinePenalties, "reminders", reminded);
     }

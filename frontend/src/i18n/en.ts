@@ -81,7 +81,17 @@ const en: typeof ptBR = {
     save: 'Save', delete: 'Delete', deleteConfirm: 'Delete? This cannot be undone.', invalidAmount: 'Enter an amount above zero.', nameRequired: 'Enter a name.',
   },
   routine: {
-    tabs: { today: 'Today', tasks: 'Tasks', week: 'Week' },
+    tabs: { today: 'Today', tasks: 'Tasks', appointments: 'Appointments', week: 'Week' },
+    appt: {
+      noneFinished: 'Finished ones show up here.', 
+      now: 'Today and overdue', upcoming: 'Coming up', finished: 'Done', todayCard: "Today's appointments", seeAll: 'See all',
+      nothingToday: 'Nothing scheduled for today.', empty: 'Add appointments, meetings, payments: things that happen on a set day.',
+      new: 'New appointment', edit: 'Appointment', title: 'What it is', description: 'Description', date: 'Date', startsOn: 'Starting on', time: 'Time (optional)',
+      repeat: 'Repeat until done', repeatOn: 'Days of the week', repeatHint: 'Shows on these days until you mark it done.', pickDays: 'Pick at least one day.',
+      everyDay: 'Every day', reminder: 'Reminder', remindNoTime: 'Without a time, the reminder comes at 8 am that day.', location: 'Place',
+      remind: { none: 'No reminder', atTime: 'At the time', min: '{{n}} min before', hours: '{{n}} h before', day: '1 day before' },
+      today: 'Today', overdue: 'Overdue', doneOn: 'Done on {{date}}', markDone: 'Mark "{{title}}" as done', reopen: 'Reopen', deleteConfirm: 'Delete this appointment?',
+    },
     today: "Today's habits", notToday: 'Not for today', habitsEmpty: 'Create your first habit to follow it here.',
     newHabit: 'New habit', editHabit: 'Edit habit', habitName: 'Habit name', frequency: 'Frequency', days: 'Days of the week', timesPerWeek: 'Times per week',
     freq: { DAILY: 'Every day', WEEKDAYS: 'Chosen weekdays', TIMES_PER_WEEK: 'A few times a week' },

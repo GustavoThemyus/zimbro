@@ -214,7 +214,7 @@ html.light .edge-hero {
   display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-radius: 16px; overflow: hidden;
   background: color-mix(in srgb, var(--canvas) 88%, var(--accent) 12%); color: inherit;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 10px 30px rgba(0,0,0,0.35);
-  animation: lv-in .35s cubic-bezier(.2,.8,.2,1) both, lv-out .3s ease 2.9s forwards;
+  animation: lv-in .6s cubic-bezier(.2,.8,.2,1) both, lv-out .6s ease 2.6s forwards;
 }
 .lv-toast-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--accent); transform-origin: left; animation: lv-bar 3.2s linear forwards; }
 .lv-toast-title { font-family: var(--fonts-body); font-size: 15px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
@@ -480,7 +480,7 @@ html.light .mcell { color: #fff; }
 
 /* ---------- goal picture: 16:9 strip at the top of the card, a vignette fading into it, the title over the vignette ---------- */
 .goal-card-pic { overflow: hidden; position: relative; }
-.goal-strip { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--colors-surface\.panel); }
+.goal-strip { position: relative; aspect-ratio: 64 / 27; overflow: hidden; background: var(--colors-surface\.panel); }
 .goal-card-pic > .goal-strip { margin: calc(-1 * var(--spacing-4)) calc(-1 * var(--spacing-4)) 0; }
 @media (min-width: 768px) { .goal-card-pic > .goal-strip { margin: calc(-1 * var(--spacing-6)) calc(-1 * var(--spacing-6)) 0; } }
 .goal-strip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
@@ -550,7 +550,7 @@ html.light .mcell { color: #fff; }
 .goal-cover:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (hover: hover) { .goal-cover:hover { box-shadow: inset 0 0 0 1px var(--edge), 0 0 18px -8px var(--edge-glow); } }
 .goal-cover-all, .goal-cover-new { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--colors-muted); font-size: 13px; box-shadow: none; }
-.goal-cover-all { aspect-ratio: 16 / 9; width: 140px; flex-direction: column; }
+.goal-cover-all { aspect-ratio: 64 / 27; width: 140px; flex-direction: column; }
 .goal-cover-new { width: 100%; padding: 20px; justify-content: flex-start; gap: 14px; line-height: 1.5; }
 .goal-cover-new strong { color: var(--colors-gray-12); font-weight: 500; }
 
@@ -559,7 +559,7 @@ html.light .mcell { color: #fff; }
 .habit-focus-img { display: block; width: 100%; aspect-ratio: 21 / 9; max-height: 190px; object-fit: cover; }
 /* the picture fades into the panel so the name below reads as part of it */
 .habit-focus:has(.habit-focus-img) .habit-focus-body { margin-top: -36px; position: relative;
-  background: linear-gradient(to bottom, transparent, var(--colors-surface\.panel) 36px); padding-top: 28px; }
+  background: linear-gradient(to bottom, transparent 0, color-mix(in srgb, var(--colors-surface\.panel) 30%, transparent) 14px, var(--colors-surface\.panel) 30px); padding-top: 28px; }
 .habit-focus-body { display: flex; flex-direction: column; gap: var(--spacing-3); padding: var(--spacing-4); }
 .habit-thumb { width: 56px; height: 40px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
 .habit-cover-preview { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; border-radius: 12px; }
@@ -569,9 +569,9 @@ html.light .mcell { color: #fff; }
 .starter-tile { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; border: 0; padding: 0; cursor: pointer;
   background: var(--colors-surface\.panel); color: #fff; text-align: left; }
 .starter-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: filter 0.15s ease, opacity 0.15s ease; }
-.starter-tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 35%, rgba(0, 0, 0, 0.72)); pointer-events: none; }
+.starter-tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.2) 72%, rgba(0, 0, 0, 0.48)); pointer-events: none; }
 .starter-tile[aria-pressed='false'] img { filter: grayscale(1); opacity: 0.45; }
-.starter-tile-name { position: absolute; left: 10px; right: 30px; bottom: 8px; z-index: 1; font-size: 13px; font-weight: 600; line-height: 1.25; }
+.starter-tile-name { position: absolute; left: 10px; right: 30px; bottom: 8px; z-index: 1; font-size: 13px; font-weight: 600; line-height: 1.25; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
 .starter-tile-mark { position: absolute; top: 8px; right: 8px; z-index: 1; width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center;
   border: 1.5px solid rgba(255, 255, 255, 0.85); color: #fff; }
 .starter-tile[aria-pressed='true'] .starter-tile-mark { background: var(--check); border-color: var(--check); }
@@ -626,7 +626,7 @@ html.light .mcell { color: #fff; }
 .ach-spot { position: relative; width: min(340px, 100%); display: flex; flex-direction: column; align-items: center; text-align: center;
   padding: 28px 24px 22px; border-radius: 20px; border: 1px solid var(--colors-hairline);
   background: linear-gradient(var(--colors-surface\.card), var(--colors-surface\.card)), var(--canvas); box-shadow: 0 24px 60px rgba(0,0,0,.35);
-  animation: ach-in .32s cubic-bezier(.2,.9,.3,1.15) both; }
+  animation: ach-in .6s cubic-bezier(.2,.9,.3,1.15) both; }
 .ach-spot-medal { width: 104px; height: 104px; border-radius: 999px; display: grid; place-items: center; color: var(--metal);
   background: color-mix(in srgb, var(--metal) 14%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--metal) 40%, transparent); }
 .ach-spot-eyebrow { margin-top: 18px; font-size: 13px; font-weight: 600; color: var(--metal); }

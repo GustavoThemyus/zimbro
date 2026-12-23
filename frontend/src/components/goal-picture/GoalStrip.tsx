@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 /**
- * The 16:9 strip on top of a goal card: the picture cropped at `focus` (0 top … 100 bottom), a vignette that fades
+ * The 64:27 strip (16:9 at three quarters of the height) on top of a goal card: the picture cropped at `focus` (0 top … 100 bottom), a vignette that fades
  * its lower third into the card, and the goal's title written over it. `progress` (0–1) draws a thin line on its
  * bottom edge, for covers that stand alone.
  */

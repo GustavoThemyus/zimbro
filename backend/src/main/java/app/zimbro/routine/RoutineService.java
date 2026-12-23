@@ -33,9 +33,13 @@ public class RoutineService {
 
     /* ---------------- DTOs ---------------- */
     /** image: a ready-made picture key used as the habit's cover, or null. challenge: the optional 66-day challenge is on. */
-    public record Habit(UUID id, String name, String icon, String color, String frequency, String weekdays, int timesPerWeek, boolean archived, String shift, String image, boolean challenge) {}
+    public record Habit(UUID id, String name, String icon, String color, String frequency, String weekdays, int timesPerWeek, boolean archived, String shift, String image, boolean challenge,
+                        String prayerRule, List<UUID> prayerIds) {
+        Habit withPrayers(List<UUID> ids) { return new Habit(id, name, icon, color, frequency, weekdays, timesPerWeek, archived, shift, image, challenge, prayerRule, ids); }
+    }
     /** image: null keeps the cover, "" removes it, a ready-made key picks it. challenge: null keeps it (off on a new habit). */
-    public record HabitInput(String name, String icon, String color, String frequency, String weekdays, Integer timesPerWeek, Boolean archived, String shift, String image, Boolean challenge) {}
+    public record HabitInput(String name, String icon, String color, String frequency, String weekdays, Integer timesPerWeek, Boolean archived, String shift, String image, Boolean challenge,
+                             String prayerRule, List<UUID> prayerIds) {}
     /** doneTotal: days marked done since the habit began (counts towards the 66 it takes to form it). */
     public record HabitToday(Habit habit, boolean scheduledToday, String status, int streak, int weekCount, int weekTarget, int doneTotal) {}
     /** doneAny: every habit marked done that day, times-per-week ones included (for comparing weeks). */
@@ -57,7 +61,7 @@ public class RoutineService {
         UserSettings u = s(userId);
         return RoutineRules.shiftAt(now.atZone(ZoneId.of(u.getTimezone())).toLocalTime(), u.getDayStartTime());
     }
-    private LocalDate today(UUID userId, Instant now) { UserSettings u = s(userId); return DayCalendar.today(now, ZoneId.of(u.getTimezone()), u.getDayStartTime()); }
+    public LocalDate today(UUID userId, Instant now) { UserSettings u = s(userId); return DayCalendar.today(now, ZoneId.of(u.getTimezone()), u.getDayStartTime()); }
     private static String name(String n, int max) {
         if (n == null || n.isBlank() || n.trim().length() > max) throw ApiException.badRequest("validation", "Invalid name");
         return n.trim();
@@ -73,12 +77,16 @@ public class RoutineService {
     /* ---------------- habits ---------------- */
     private static Habit habit(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new Habit((UUID) rs.getObject("id"), rs.getString("name"), rs.getString("icon"), rs.getString("color"), rs.getString("frequency"),
-            rs.getString("weekdays"), rs.getInt("times_per_week"), rs.getBoolean("archived"), rs.getString("shift"), rs.getString("image"), rs.getBoolean("challenge"));
+            rs.getString("weekdays"), rs.getInt("times_per_week"), rs.getBoolean("archived"), rs.getString("shift"), rs.getString("image"), rs.getBoolean("challenge"), rs.getString("prayer_rule"), List.of());
     }
 
     @Transactional(readOnly = true)
     public List<Habit> habits(UUID userId) {
-        return jdbc.query("select * from routine_habits where user_id = ? order by archived, position, created_at", (rs, i) -> habit(rs), userId);
+        Map<UUID, List<UUID>> links = new HashMap<>();
+        jdbc.query("select hp.habit_id, hp.prayer_id from habit_prayers hp join prayers p on p.id = hp.prayer_id where p.user_id = ? order by p.position, p.created_at",
+            rs -> { links.computeIfAbsent(rs.getObject(1, UUID.class), k -> new ArrayList<>()).add(rs.getObject(2, UUID.class)); }, userId);
+        return jdbc.query("select * from routine_habits where user_id = ? order by archived, position, created_at", (rs, i) -> habit(rs), userId)
+            .stream().map(h -> h.withPrayers(links.getOrDefault(h.id(), List.of()))).toList();
     }
 
     private void validate(HabitInput in) {
@@ -101,6 +109,18 @@ public class RoutineService {
         if (!app.zimbro.pictures.PictureRules.READY.contains(k)) throw ApiException.badRequest("validation", "Unknown picture");
         return k;
     }
+    private static String prayerRule(String r) {
+        if (!"ANY".equals(r) && !"ALL".equals(r)) throw ApiException.badRequest("validation", "Invalid prayer rule");
+        return r;
+    }
+    /** Replaces the prayers that complete this habit; each must be the user's own (else 404), at most 10. */
+    private void linkPrayers(UUID userId, UUID habitId, List<UUID> ids) {
+        List<UUID> list = ids.stream().filter(Objects::nonNull).distinct().toList();
+        if (list.size() > 10) throw ApiException.badRequest("validation", "At most 10 prayers per habit");
+        for (UUID p : list) owns("prayers", p, userId);
+        jdbc.update("delete from habit_prayers where habit_id = ?", habitId);
+        for (UUID p : list) jdbc.update("insert into habit_prayers (habit_id, prayer_id) values (?, ?)", habitId, p);
+    }
     private static String icon(String i) { return i == null || !i.matches("[a-z-]{2,30}") ? "check-circle" : i; }
 
     @Transactional
@@ -109,6 +129,8 @@ public class RoutineService {
         UUID id = jdbc.queryForObject("insert into routine_habits (user_id, name, icon, color, frequency, weekdays, times_per_week, created_on, shift, image, challenge, position) values (?,?,?,?,?,?,?,?,?,?,?, (select coalesce(max(position),0)+1 from routine_habits where user_id = ?)) returning id",
             UUID.class, userId, name(in.name(), 80), icon(in.icon()), color(in.color()), in.frequency(), in.weekdays() == null ? "1111111" : in.weekdays(),
             in.timesPerWeek() == null ? 3 : in.timesPerWeek(), Date.valueOf(today(userId, now)), shift(in.shift()), cover(in.image()), Boolean.TRUE.equals(in.challenge()), userId);
+        if (in.prayerRule() != null) jdbc.update("update routine_habits set prayer_rule = ? where id = ?", prayerRule(in.prayerRule()), id);
+        if (in.prayerIds() != null) linkPrayers(userId, id, in.prayerIds());
         return habits(userId).stream().filter((h) -> h.id().equals(id)).findFirst().orElseThrow();
     }
 
@@ -120,6 +142,8 @@ public class RoutineService {
             name(in.name(), 80), icon(in.icon()), color(in.color()), in.frequency(), in.weekdays() == null ? "1111111" : in.weekdays(), in.timesPerWeek() == null ? 3 : in.timesPerWeek(), in.archived(), shift(in.shift()), id);
         if (in.image() != null) jdbc.update("update routine_habits set image = ? where id = ?", cover(in.image()), id);
         if (in.challenge() != null) jdbc.update("update routine_habits set challenge = ? where id = ?", in.challenge(), id);
+        if (in.prayerRule() != null) jdbc.update("update routine_habits set prayer_rule = ? where id = ?", prayerRule(in.prayerRule()), id);
+        if (in.prayerIds() != null) linkPrayers(userId, id, in.prayerIds());
         return habits(userId).stream().filter((h) -> h.id().equals(id)).findFirst().orElseThrow();
     }
 

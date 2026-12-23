@@ -9,6 +9,8 @@ import { TwoCol } from '../../components/layout/TwoCol'
 import { parseNum, shiftDay, todayIso, useExercises, useOverview, useRefresh, useRoutines } from './common'
 import { MuscleEditorSheet, MuscleThumb } from './MuscleEditor'
 import { useTechniques } from './TechniquesTab'
+import { RestCard, WeekCard } from './WeekBits'
+import { restToday } from './trainingMath'
 
 interface Row { exercise: string; sets: { reps: string; weight: string }[] }
 
@@ -31,6 +33,9 @@ export function LogTab({ onResult }: { onResult: (r: TrResult) => void }) {
   const techniques = useTechniques().data ?? []
   const [drilled, setDrilled] = useState<string[]>([])
   const [muscleEx, setMuscleEx] = useState<TrExercise | null>(null)
+  const overview = useOverview().data
+  const [trainAnyway, setTrainAnyway] = useState(false)
+  const resting = !!overview && !trainAnyway && restToday(overview.week, overview.settings.weeklyGoal, overview.weekDays, overview.recent[0]?.day ?? null, overview.today)
   const knownEx = (n: string) => known.find((k) => k.name.toLowerCase() === n.toLowerCase())
 
   const pickRoutine = async (id: string) => {
@@ -79,7 +84,9 @@ export function LogTab({ onResult }: { onResult: (r: TrResult) => void }) {
   }
 
   return (
-    <TwoCol main={
+    <TwoCol main={<>
+      {overview && <WeekCard data={overview} />}
+      {resting ? <RestCard goalMet={overview!.weekDays >= overview!.settings.weeklyGoal} onTrain={() => setTrainAnyway(true)} /> : (
       <Card>
         <styled.div display="flex" flexDirection="column" gap="4">
           <Field group label={t('training.kind')}>
@@ -145,7 +152,8 @@ export function LogTab({ onResult }: { onResult: (r: TrResult) => void }) {
           <Button variant="solid" onClick={save} disabled={busy}>{t('training.save')}</Button>
         </styled.div>
       </Card>
-    } aside={<><RecentSessions /><MuscleEditorSheet exercise={muscleEx} onClose={() => setMuscleEx(null)} /></>} />
+      )}
+    </>} aside={<><RecentSessions /><MuscleEditorSheet exercise={muscleEx} onClose={() => setMuscleEx(null)} /></>} />
   )
 }
 

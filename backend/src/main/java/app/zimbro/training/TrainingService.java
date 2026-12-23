@@ -41,7 +41,9 @@ public class TrainingService {
     public record SessionResult(Session session, Reward reward, List<String> records) {}
     public record Settings(int weeklyGoal, String belt, int stripes) {}
     public record DayCell(String day, int sessions, boolean today) {}
-    public record Overview(String today, String weekStart, Settings settings, List<DayCell> week, int weekDays, int weekStreak, List<Session> recent) {}
+    /** This week so far: minutes logged, strength sets and jiu-jitsu sessions. */
+    public record WeekSummary(int minutes, int sets, int bjj) {}
+    public record Overview(String today, String weekStart, Settings settings, List<DayCell> week, int weekDays, int weekStreak, List<Session> recent, WeekSummary summary) {}
     public record Point(String day, double best, double weight) {}
     public record History(Exercise exercise, List<Point> points, List<SetView> lastSets) {}
 
@@ -289,7 +291,17 @@ public class TrainingService {
         List<DayCell> week = new ArrayList<>();
         for (int k = 0; k < 7; k++) { LocalDate d = monday.plusDays(k); week.add(new DayCell(d.toString(), perDay.getOrDefault(d, 0), d.equals(today))); }
         return new Overview(today.toString(), monday.toString(), st, week, m.getOrDefault(monday, 0),
-            TrainingRules.weekStreak(m, st.weeklyGoal(), monday, firstMonday(userId, today)), sessions(userId, 15));
+            TrainingRules.weekStreak(m, st.weeklyGoal(), monday, firstMonday(userId, today)), sessions(userId, 15), summary(userId, monday));
+    }
+
+    private WeekSummary summary(UUID userId, LocalDate monday) {
+        Date from = Date.valueOf(monday), to = Date.valueOf(monday.plusDays(6));
+        return jdbc.queryForObject("""
+            select coalesce(sum(s.duration_min), 0),
+                   (select count(*) from training_sets t join training_sessions x on x.id = t.session_id where x.user_id = ? and x.day between ? and ?),
+                   count(*) filter (where s.kind = 'BJJ')
+            from training_sessions s where s.user_id = ? and s.day between ? and ?""",
+            (rs, i) -> new WeekSummary(rs.getInt(1), rs.getInt(2), rs.getInt(3)), userId, from, to, userId, from, to);
     }
 
     /* ---------------- closing integration ---------------- */

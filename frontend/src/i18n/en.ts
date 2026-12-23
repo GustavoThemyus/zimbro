@@ -155,6 +155,15 @@ const en: typeof ptBR = {
     thisWeekTitle: 'This week', weekHint: 'Each day shows how many habits you completed. Solid green is a full day; amber is an unexpected day.',
   },
   training: {
+    week: {
+      title: 'This week', sessions: 'Days', minutes: 'Minutes', sets: 'Sets', bjj: 'Jiu-jitsu', met: 'Goal met',
+      left_one: '{{count}} day to go', left_other: '{{count}} days to go', trained: 'trained', none: 'no training',
+    },
+    rest: {
+      title: 'Rest today', goalMet: "This week's goal is already met. Recovery counts too.",
+      afterSession: 'You trained yesterday and the week still has days for the goal. A recovery day helps the next session.',
+      trainAnyway: 'Train anyway',
+    },
     tabs: { log: 'Log', progress: 'Progress', routines: 'Routines', techniques: 'Techniques' },
     tech: {
       title: 'Your techniques', new: 'New technique', edit: 'Technique', name: 'Name', position: 'Position', all: 'All', mastery: 'Mastery', affinity: 'Affinity',

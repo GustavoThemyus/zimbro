@@ -171,7 +171,7 @@ export interface TrSetView { exercise: string; setNo: number; reps: number; weig
 export interface TrSession { id: string; day: string; kind: SessionKind; routineId: string | null; name: string; durationMin: number | null; bjjType: BjjType | null; notes: string; source: 'MANUAL' | 'CLOSING'; sets: TrSetView[] }
 export interface TrSettings { weeklyGoal: number; belt: Belt; stripes: number }
 export interface TrDayCell { day: string; sessions: number; today: boolean }
-export interface TrOverview { today: string; weekStart: string; settings: TrSettings; week: TrDayCell[]; weekDays: number; weekStreak: number; recent: TrSession[] }
+export interface TrOverview { today: string; weekStart: string; settings: TrSettings; week: TrDayCell[]; weekDays: number; weekStreak: number; recent: TrSession[]; summary: { minutes: number; sets: number; bjj: number } }
 export interface TrHistory { exercise: TrExercise; points: { day: string; best: number; weight: number }[]; lastSets: TrSetView[] }
 export interface TrResult { session: TrSession; reward: FinReward; records: string[] }
 

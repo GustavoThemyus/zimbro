@@ -153,6 +153,15 @@ const ptBR = {
     thisWeekTitle: 'Esta semana', weekHint: 'Cada dia mostra quantos hábitos você cumpriu. Verde cheio é dia completo; âmbar é dia de imprevisto.',
   },
   training: {
+    week: {
+      title: 'Esta semana', sessions: 'Dias', minutes: 'Minutos', sets: 'Séries', bjj: 'Jiu-jitsu', met: 'Meta cumprida',
+      left_one: 'Falta {{count}} dia', left_other: 'Faltam {{count}} dias', trained: 'treinou', none: 'sem treino',
+    },
+    rest: {
+      title: 'Descanso hoje', goalMet: 'A meta da semana já foi cumprida. Recuperar também conta.',
+      afterSession: 'Você treinou ontem e a semana ainda tem dias para a meta. Um dia de recuperação ajuda o próximo treino.',
+      trainAnyway: 'Treinar mesmo assim',
+    },
     tabs: { log: 'Registrar', progress: 'Progresso', routines: 'Rotinas', techniques: 'Técnicas' },
     tech: {
       title: 'Suas técnicas', new: 'Nova técnica', edit: 'Técnica', name: 'Nome', position: 'Posição', all: 'Todas', mastery: 'Domínio', affinity: 'Afinidade',

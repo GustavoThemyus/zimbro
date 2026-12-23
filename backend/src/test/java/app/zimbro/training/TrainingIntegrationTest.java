@@ -135,6 +135,9 @@ class TrainingIntegrationTest {
         var o = api("GET", "/api/training/overview", null);
         assertEquals(200, o.statusCode(), o.body());
         assertTrue(o.body().contains("\"weekDays\":1"), "several sessions on one day count as one day: " + o.body());
+        // the week so far: five strength sets, one jiu-jitsu session of 90 minutes
+        assertTrue(o.body().contains("\"sets\":5,\"bjj\":1}"), o.body());
+        assertTrue(Integer.parseInt(first(o.body(), "\"minutes\":(\\d+)")) >= 90, o.body());
         LocalDate monday = LocalDate.parse(d).with(java.time.DayOfWeek.MONDAY);
         LocalDate lastMonday = monday.minusWeeks(1);
         for (int k = 0; k < 3; k++)

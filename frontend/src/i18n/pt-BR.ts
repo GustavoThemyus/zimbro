@@ -182,7 +182,7 @@ const ptBR = {
       deleteConfirm: 'Excluir esta técnica?', starOf: '{{n}} de 5',
     },
     kind: 'Tipo de treino', kinds: { STRENGTH: 'Musculação', BJJ: 'Jiu-jitsu', OTHER: 'Outro' },
-    day: 'Dia', routine: 'Rotina de treino', freeWorkout: 'Treino livre', exerciseName: 'Adicionar exercício', addExercise: 'Adicionar', removeExercise: 'Remover exercício',
+    day: 'Dia', routine: 'Rotina de treino', freeWorkout: 'Treino livre', exerciseName: 'Adicionar exercício', addExercise: 'Adicionar', removeExercise: 'Remover exercício', exerciseN: 'Exercício {{n}}:',
     reps: 'Repetições', weight: 'Carga (kg)', addSet: 'Série', bjjType: 'Tipo de aula', bjj: { TECHNIQUE: 'Técnica', SPARRING: 'Sparring', COMPETITION: 'Competição', OPEN_MAT: 'Treino livre' },
     activity: 'Atividade', minutes: 'Duração em minutos (opcional)', notes: 'Anotações (técnicas, detalhes)', save: 'Salvar treino',
     invalidSet: 'Confira as séries de {{exercise}}: repetições e carga.', noSets: 'Adicione pelo menos uma série.', invalidMinutes: 'Duração inválida.',

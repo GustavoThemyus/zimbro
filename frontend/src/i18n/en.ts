@@ -184,7 +184,7 @@ const en: typeof ptBR = {
       deleteConfirm: 'Delete this technique?', starOf: '{{n}} of 5',
     },
     kind: 'Workout type', kinds: { STRENGTH: 'Strength', BJJ: 'Jiu-jitsu', OTHER: 'Other' },
-    day: 'Day', routine: 'Workout routine', freeWorkout: 'Free workout', exerciseName: 'Add exercise', addExercise: 'Add', removeExercise: 'Remove exercise',
+    day: 'Day', routine: 'Workout routine', freeWorkout: 'Free workout', exerciseName: 'Add exercise', addExercise: 'Add', removeExercise: 'Remove exercise', exerciseN: 'Exercise {{n}}:',
     reps: 'Reps', weight: 'Weight (kg)', addSet: 'Set', bjjType: 'Class type', bjj: { TECHNIQUE: 'Technique', SPARRING: 'Sparring', COMPETITION: 'Competition', OPEN_MAT: 'Open mat' },
     activity: 'Activity', minutes: 'Duration in minutes (optional)', notes: 'Notes (techniques, details)', save: 'Save workout',
     invalidSet: 'Check the sets of {{exercise}}: reps and weight.', noSets: 'Add at least one set.', invalidMinutes: 'Invalid duration.',

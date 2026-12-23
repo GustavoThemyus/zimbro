@@ -16,6 +16,7 @@ import { Button, Card, Eyebrow, Greeting, IconRing, Input, Muted, ProgressBar } 
 import { mask, useHideValues } from '../../lib/hideValues'
 import { useCountUp } from '../../lib/useCountUp'
 import { useShop } from '../../lib/progress'
+import { BalanceRadarCard } from '../stats/StatCards'
 import { useSections } from '../settings/SettingsPage'
 import { AiWeeklyCard } from '../ai/ai'
 import { HomeHeroSkeleton } from '../../components/skeletons'
@@ -141,9 +142,11 @@ export function HomePage() {
 
       <AiWeeklyCard />
 
-      <Card>
+      <styled.div display="grid" gridTemplateColumns={{ base: '1fr', lg: '3fr 2fr' }} gap="4" alignItems="stretch">
+      <Card display="flex" flexDirection="column">
         <Eyebrow dash mb="4">{t('home.modules')}</Eyebrow>
-        <styled.div display="flex" flexDirection="column">
+        {/* rows spread over the card's height when it sits beside the radar on wide screens */}
+        <styled.div display="flex" flexDirection="column" flex="1" justifyContent="space-around">
           {modules.map(({ key, to, icon, color, ...m }, i) => {
             const l = g.data?.[key]
             return (
@@ -165,6 +168,8 @@ export function HomePage() {
           })}
         </styled.div>
       </Card>
+      <BalanceRadarCard />
+      </styled.div>
 
       <styled.div display="grid" gridTemplateColumns={{ base: '1fr', lg: '1fr 1fr' }} gap="4" alignItems="start">
         <Card>

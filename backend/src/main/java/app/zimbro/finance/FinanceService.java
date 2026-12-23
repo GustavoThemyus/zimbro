@@ -381,6 +381,40 @@ public class FinanceService {
     }
 
     @Transactional
+    /** One point per month (oldest first): income, expense and the balance at the end of the month, all in the primary currency. */
+    public record MonthPoint(String month, BigDecimal income, BigDecimal expense, BigDecimal balance) {}
+    public List<MonthPoint> monthly(UUID userId, int months, Instant now) {
+        UserSettings us = s(userId);
+        LocalDate today = today(us, now);
+        String primary = us.getPrimaryCurrency();
+        Map<String, BigDecimal> rates = rates();
+        YearMonth last = YearMonth.from(today), first = last.minusMonths(Math.max(1, Math.min(36, months)) - 1);
+        BigDecimal total = BigDecimal.ZERO;
+        for (Account a : accounts(userId)) {
+            if (a.archived()) continue;
+            BigDecimal c = conv(a.balance(), a.currency(), primary, rates);
+            if (c != null) total = total.add(c);
+        }
+        Map<YearMonth, BigDecimal[]> by = new HashMap<>();
+        var rows = jdbc.query("select t.kind, t.amount, a.currency, t.occurred_on from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? and t.occurred_on >= ? and not a.archived",
+            (rs, i) -> new Object[]{rs.getString(1), rs.getBigDecimal(2), rs.getString(3), rs.getDate(4).toLocalDate()}, userId, Date.valueOf(first.atDay(1)));
+        for (Object[] r : rows) {
+            BigDecimal c = conv((BigDecimal) r[1], (String) r[2], primary, rates);
+            if (c == null) continue;
+            BigDecimal[] v = by.computeIfAbsent(YearMonth.from((LocalDate) r[3]), k -> new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO});
+            if ("INCOME".equals(r[0])) v[0] = v[0].add(c); else v[1] = v[1].add(c);
+        }
+        // walk back from today's total: the balance at the end of a month is today's minus what happened after it
+        List<MonthPoint> out = new ArrayList<>();
+        BigDecimal end = total;
+        for (YearMonth m = last; !m.isBefore(first); m = m.minusMonths(1)) {
+            BigDecimal[] v = by.getOrDefault(m, new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO});
+            out.add(0, new MonthPoint(m.toString(), v[0].setScale(2, RoundingMode.HALF_EVEN), v[1].setScale(2, RoundingMode.HALF_EVEN), end.setScale(2, RoundingMode.HALF_EVEN)));
+            end = end.subtract(v[0]).add(v[1]);
+        }
+        return out;
+    }
+
     public Summary summary(UUID userId, Instant now) {
         UserSettings us = s(userId);
         LocalDate today = today(us, now);

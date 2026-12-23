@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Minus, Plus } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { TwoCol } from '../../components/layout/TwoCol'
+import { RoutineTrendCard } from '../stats/StatCards'
 import { WeekSkeleton } from '../../components/skeletons'
 import { api } from '../../lib/api'
 import { Button, Card, Eyebrow, Muted } from '../../components/ui'
@@ -15,7 +16,7 @@ export function WeekTab() {
   const setLimit = async (n: number) => { await api('/api/routine/settings', { method: 'PUT', json: { wildcardsPerMonth: n } }); await refresh() }
   const weekday = (d: string) => new Intl.DateTimeFormat(i18n.language, { weekday: 'short' }).format(new Date(`${d}T12:00:00`))
   return (
-    <TwoCol main={
+    <TwoCol main={<>
       <Card>
         <Eyebrow mb="4">{t('routine.thisWeekTitle')}</Eyebrow>
         <styled.div display="grid" gridTemplateColumns="repeat(7, 1fr)" gap="2">
@@ -36,7 +37,9 @@ export function WeekTab() {
         </styled.div>
         <Muted fontSize="13px" mt="4">{t('routine.weekHint')}</Muted>
       </Card>
-    } aside={
+      <RoutineTrendCard />
+    </>
+    } aside={<>
       <Card>
         <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3">
           <div>
@@ -50,6 +53,6 @@ export function WeekTab() {
           </styled.div>
         </styled.div>
       </Card>
-    } />
+    </>} />
   )
 }

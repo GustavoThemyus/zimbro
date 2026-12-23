@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowDownLeft, ArrowUpRight, CaretLeft, ChartDonut, Eye, EyeSlash, Fire, PencilSimple, Plus, Tag, Target } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { TwoCol } from '../../components/layout/TwoCol'
+import { FinanceTrendCard } from '../stats/StatCards'
 import { useConfirm } from '../../components/ui/Confirm'
 import { BalanceSkeleton } from '../../components/skeletons'
 import { ApiError, api } from '../../lib/api'
@@ -160,6 +161,7 @@ export function SummaryTab() {
         )}
       </Card>
     </>} aside={<>
+      <FinanceTrendCard currency={data.primaryCurrency} />
       <AiInsightCard module="FINANCE" />
       <Card>
         <styled.div display="flex" alignItems="center" justifyContent="space-between" mb="4">

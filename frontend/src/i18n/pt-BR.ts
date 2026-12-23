@@ -217,5 +217,12 @@ const ptBR = {
       BALANCE: ['Equilíbrio', 'Os três módulos no nível {{n}}'], PRESENCE: ['Presença', 'Use o app em {{n}} dias diferentes'],
     },
   },
+  charts: {
+    axis: { finance: 'Finanças', routine: 'Rotina', training: 'Treino', closing: 'Fechamento' },
+    financeTitle: 'Evolução', balance: 'Saldo', flow: 'Entradas e saídas', empty: 'Ainda não há dados suficientes para o gráfico.',
+    routineTitle: 'Hábitos cumpridos por semana', byWeekday: 'Por dia da semana',
+    trainingTitle: 'Treinos por semana', minutes: 'Minutos', sessions: 'Treinos', musclesTitle: 'Grupos musculares no mês', sets: '{{n}} séries',
+    balanceTitle: 'Equilíbrio', balanceHelp: 'Constância de cada área nos últimos 30 dias.',
+  },
 }
 export default ptBR

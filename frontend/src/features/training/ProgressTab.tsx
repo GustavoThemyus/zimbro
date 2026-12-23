@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ClockCounterClockwise, Fire, Minus, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { TwoCol } from '../../components/layout/TwoCol'
+import { TrainingTrendCard } from '../stats/StatCards'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ListSkeleton, WeekSkeleton } from '../../components/skeletons'
 import { api } from '../../lib/api'
@@ -60,6 +61,7 @@ export function ProgressTab() {
           <Fire size={16} weight="fill" aria-hidden style={{ color: 'var(--warning)' }} />{t('training.streakWeeks', { count: data.weekStreak })}
         </styled.div>
       </Card>
+      <TrainingTrendCard />
       <Card>
         <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3">
           <div><Eyebrow>{t('training.weeklyGoal')}</Eyebrow><Muted fontSize="13px" mt="1">{t('training.daysPerWeek', { count: s.weeklyGoal })}</Muted></div>

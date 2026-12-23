@@ -136,24 +136,16 @@ html.light { --edge: color-mix(in srgb, var(--accent) 62%, transparent); --edge-
   .edge-dashed:hover { border-color: var(--edge) !important; }
 }
 .edge-field:focus-within, .edge-field:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
-.edge-sheet {
-  -webkit-backdrop-filter: blur(20px) saturate(130%);
-  backdrop-filter: blur(20px) saturate(130%);
-  background: color-mix(in srgb, var(--canvas) 78%, transparent) !important;
-}
+.edge-sheet { background: var(--canvas) !important; }
 /* the one coloured card per screen: accent gradient in the corner, same hairline as the rest */
 .edge-hero { background-image: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%) !important; }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glass, .glass-bar, .edge-sheet { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass, .glass-bar { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass-bar { background: var(--canvas); }
-  .edge-sheet { background: var(--canvas) !important; }
-  .rank-overlay { background: color-mix(in srgb, var(--canvas) 94%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-bar { background: var(--canvas); }
-  .edge-sheet { background: var(--canvas) !important; }
-  .rank-overlay { background: color-mix(in srgb, var(--canvas) 94%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
@@ -188,7 +180,6 @@ html.light { --edge: color-mix(in srgb, var(--accent) 62%, transparent); --edge-
 .rank-overlay {
   position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px;
   background: color-mix(in srgb, var(--canvas) 58%, transparent);
-  -webkit-backdrop-filter: blur(10px) saturate(120%); backdrop-filter: blur(10px) saturate(120%);
   animation: rank-fade .25s ease both; overflow: hidden;
 }
 .rank-watermark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--accent); opacity: .09; pointer-events: none; max-width: 120vw; }

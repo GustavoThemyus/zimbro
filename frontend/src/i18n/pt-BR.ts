@@ -134,6 +134,7 @@ const ptBR = {
     board: { view: 'Ver tarefas como', list: 'Lista', board: 'Quadro', todo: 'A fazer', doing: 'Fazendo', done: 'Feito', empty: 'Nada aqui.', moveTo: 'Mover "{{title}}" para {{column}}' },
     strip: { label: 'Semana de {{from}} a {{to}}', prev: 'Semana anterior', next: 'Próxima semana', due_one: '{{count}} tarefa', due_other: '{{count}} tarefas', on: 'Tarefas de {{day}}', none: 'Nenhuma tarefa aberta para esse dia.' },
     cover: { label: 'Capa (opcional)', hint: 'Uma das imagens prontas aparece no hábito.', pick: 'Escolher capa', change: 'Trocar capa' },
+    challenge: { label: 'Desafio dos 66 dias', hint: 'Opcional. Mostra quantos dias faltam para o hábito se formar e paga um bônus no 66º dia feito.' },
     formed: 'Formado', formedHint: 'Dias feitos desde o início; com 66 o hábito está formado.', ofFormed: '{{n}}/{{of}}',
     focus: { label: 'Próximo hábito', next: 'Agora', done: 'Feito', skip_one: 'Pular · {{left}} curinga', skip_other: 'Pular · {{left}} curingas' },
     todayTabs: {
@@ -143,7 +144,7 @@ const ptBR = {
     compare: { title: 'Sua semana', pct: '{{pct}}% vs. semana passada', last: 'Semana passada', now: 'Esta semana', line_one: '{{count}} feito até hoje, contra {{before}} nos mesmos dias da semana passada.', line_other: '{{count}} feitos até hoje, contra {{before}} nos mesmos dias da semana passada.' },
     starter: {
       title: 'Comece com o básico', help: 'Oito hábitos em que quase todo recomeço se apoia. Desmarque o que não quiser; dá para mudar tudo depois.',
-      add_one: 'Adicionar {{count}} hábito', add_other: 'Adicionar {{count}} hábitos', none: 'Desmarcar todos', all: 'Marcar todos',
+      add_one: 'Adicionar {{count}} hábito', add_other: 'Adicionar {{count}} hábitos', none: 'Desmarcar todos', all: 'Marcar todos', photos: 'Com fotos de capa',
       wake: 'Acordar cedo', water: 'Beber 2 L de água', train: 'Treinar', read: 'Ler 10 minutos', pray: 'Orar ou meditar', study: 'Estudar', plan: 'Planejar o dia', sleep: 'Dormir antes das 23h',
     },
     newHabit: 'Novo hábito', editHabit: 'Editar hábito', habitName: 'Nome do hábito', frequency: 'Frequência', days: 'Dias da semana', timesPerWeek: 'Vezes por semana',

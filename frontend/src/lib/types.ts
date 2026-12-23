@@ -148,7 +148,7 @@ export interface FinImportRow { date: string; description: string; amount: numbe
 export type HabitFrequency = 'DAILY' | 'WEEKDAYS' | 'TIMES_PER_WEEK'
 /** Optional part of the day; null = any time. */
 export type Shift = 'MORNING' | 'AFTERNOON' | 'NIGHT'
-export interface Habit { id: string; name: string; icon: string; color: string; frequency: HabitFrequency; weekdays: string; timesPerWeek: number; archived: boolean; shift: Shift | null; image: string | null }
+export interface Habit { id: string; name: string; icon: string; color: string; frequency: HabitFrequency; weekdays: string; timesPerWeek: number; archived: boolean; shift: Shift | null; image: string | null; challenge: boolean }
 export interface HabitToday { habit: Habit; scheduledToday: boolean; status: 'DONE' | 'SKIP' | null; streak: number; weekCount: number; weekTarget: number; doneTotal: number }
 export interface DayCell { day: string; scheduled: number; done: number; skipped: number; excused: boolean; today: boolean; doneAny: number }
 export type TaskPriority = 'LOW' | 'NORMAL' | 'HIGH'

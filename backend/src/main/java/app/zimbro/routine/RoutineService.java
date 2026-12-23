@@ -32,10 +32,10 @@ public class RoutineService {
     }
 
     /* ---------------- DTOs ---------------- */
-    /** image: a ready-made picture key used as the habit's cover, or null. */
-    public record Habit(UUID id, String name, String icon, String color, String frequency, String weekdays, int timesPerWeek, boolean archived, String shift, String image) {}
-    /** image: null keeps the cover, "" removes it, a ready-made key picks it. */
-    public record HabitInput(String name, String icon, String color, String frequency, String weekdays, Integer timesPerWeek, Boolean archived, String shift, String image) {}
+    /** image: a ready-made picture key used as the habit's cover, or null. challenge: the optional 66-day challenge is on. */
+    public record Habit(UUID id, String name, String icon, String color, String frequency, String weekdays, int timesPerWeek, boolean archived, String shift, String image, boolean challenge) {}
+    /** image: null keeps the cover, "" removes it, a ready-made key picks it. challenge: null keeps it (off on a new habit). */
+    public record HabitInput(String name, String icon, String color, String frequency, String weekdays, Integer timesPerWeek, Boolean archived, String shift, String image, Boolean challenge) {}
     /** doneTotal: days marked done since the habit began (counts towards the 66 it takes to form it). */
     public record HabitToday(Habit habit, boolean scheduledToday, String status, int streak, int weekCount, int weekTarget, int doneTotal) {}
     /** doneAny: every habit marked done that day, times-per-week ones included (for comparing weeks). */
@@ -73,7 +73,7 @@ public class RoutineService {
     /* ---------------- habits ---------------- */
     private static Habit habit(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new Habit((UUID) rs.getObject("id"), rs.getString("name"), rs.getString("icon"), rs.getString("color"), rs.getString("frequency"),
-            rs.getString("weekdays"), rs.getInt("times_per_week"), rs.getBoolean("archived"), rs.getString("shift"), rs.getString("image"));
+            rs.getString("weekdays"), rs.getInt("times_per_week"), rs.getBoolean("archived"), rs.getString("shift"), rs.getString("image"), rs.getBoolean("challenge"));
     }
 
     @Transactional(readOnly = true)
@@ -106,9 +106,9 @@ public class RoutineService {
     @Transactional
     public Habit createHabit(UUID userId, HabitInput in, Instant now) {
         validate(in);
-        UUID id = jdbc.queryForObject("insert into routine_habits (user_id, name, icon, color, frequency, weekdays, times_per_week, created_on, shift, image, position) values (?,?,?,?,?,?,?,?,?,?, (select coalesce(max(position),0)+1 from routine_habits where user_id = ?)) returning id",
+        UUID id = jdbc.queryForObject("insert into routine_habits (user_id, name, icon, color, frequency, weekdays, times_per_week, created_on, shift, image, challenge, position) values (?,?,?,?,?,?,?,?,?,?,?, (select coalesce(max(position),0)+1 from routine_habits where user_id = ?)) returning id",
             UUID.class, userId, name(in.name(), 80), icon(in.icon()), color(in.color()), in.frequency(), in.weekdays() == null ? "1111111" : in.weekdays(),
-            in.timesPerWeek() == null ? 3 : in.timesPerWeek(), Date.valueOf(today(userId, now)), shift(in.shift()), cover(in.image()), userId);
+            in.timesPerWeek() == null ? 3 : in.timesPerWeek(), Date.valueOf(today(userId, now)), shift(in.shift()), cover(in.image()), Boolean.TRUE.equals(in.challenge()), userId);
         return habits(userId).stream().filter((h) -> h.id().equals(id)).findFirst().orElseThrow();
     }
 
@@ -119,6 +119,7 @@ public class RoutineService {
         jdbc.update("update routine_habits set name = ?, icon = ?, color = ?, frequency = ?, weekdays = ?, times_per_week = ?, archived = coalesce(?, archived), shift = ? where id = ?",
             name(in.name(), 80), icon(in.icon()), color(in.color()), in.frequency(), in.weekdays() == null ? "1111111" : in.weekdays(), in.timesPerWeek() == null ? 3 : in.timesPerWeek(), in.archived(), shift(in.shift()), id);
         if (in.image() != null) jdbc.update("update routine_habits set image = ? where id = ?", cover(in.image()), id);
+        if (in.challenge() != null) jdbc.update("update routine_habits set challenge = ? where id = ?", in.challenge(), id);
         return habits(userId).stream().filter((h) -> h.id().equals(id)).findFirst().orElseThrow();
     }
 
@@ -192,7 +193,7 @@ public class RoutineService {
                 var m = rewardOnce(userId, "streak:" + habitId + ":" + freq + ":" + streak, today, null, 0, 5, 20, "routine.streak." + streak, today);
                 tokens += m.tokens(); xp += m.xp();
             }
-            if (doneTotal(habitId) >= RoutineRules.FORMED_DAYS) {
+            if (challengeOn(habitId) && doneTotal(habitId) >= RoutineRules.FORMED_DAYS) {
                 var f = rewardOnce(userId, "formed:" + habitId, today, null, 0, RoutineRules.FORMED_TOKENS, RoutineRules.FORMED_XP, "routine.formed", today);
                 tokens += f.tokens(); xp += f.xp();
             }
@@ -232,6 +233,9 @@ public class RoutineService {
         return new Reward(r.tokens(), r.xp());
     }
 
+    private boolean challengeOn(UUID habitId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("select challenge from routine_habits where id = ?", Boolean.class, habitId));
+    }
     private int doneTotal(UUID habitId) {
         Integer n = jdbc.queryForObject("select count(*) from routine_habit_logs where habit_id = ? and status = 'DONE'", Integer.class, habitId);
         return n == null ? 0 : n;

@@ -136,6 +136,7 @@ const en: typeof ptBR = {
     board: { view: 'Show tasks as', list: 'List', board: 'Board', todo: 'To do', doing: 'Doing', done: 'Done', empty: 'Nothing here.', moveTo: 'Move "{{title}}" to {{column}}' },
     strip: { label: 'Week from {{from}} to {{to}}', prev: 'Previous week', next: 'Next week', due_one: '{{count}} task', due_other: '{{count}} tasks', on: 'Tasks for {{day}}', none: 'No open task for that day.' },
     cover: { label: 'Cover (optional)', hint: 'One of the ready-made pictures shows on the habit.', pick: 'Pick a cover', change: 'Change cover' },
+    challenge: { label: '66-day challenge', hint: 'Optional. Shows how many days are left for the habit to form and pays a bonus on the 66th day done.' },
     formed: 'Formed', formedHint: 'Days done since it began; at 66 the habit is formed.', ofFormed: '{{n}}/{{of}}',
     focus: { label: 'Next habit', next: 'Now', done: 'Done', skip_one: 'Skip · {{left}} wildcard', skip_other: 'Skip · {{left}} wildcards' },
     todayTabs: {
@@ -145,7 +146,7 @@ const en: typeof ptBR = {
     compare: { title: 'Your week', pct: '{{pct}}% vs. last week', last: 'Last week', now: 'This week', line_one: '{{count}} done so far, against {{before}} on the same days last week.', line_other: '{{count}} done so far, against {{before}} on the same days last week.' },
     starter: {
       title: 'Start with the basics', help: 'Eight habits almost every fresh start leans on. Untick what you do not want; you can change it all later.',
-      add_one: 'Add {{count}} habit', add_other: 'Add {{count}} habits', none: 'Untick all', all: 'Tick all',
+      add_one: 'Add {{count}} habit', add_other: 'Add {{count}} habits', none: 'Untick all', all: 'Tick all', photos: 'With cover photos',
       wake: 'Wake up early', water: 'Drink 2 L of water', train: 'Train', read: 'Read 10 minutes', pray: 'Pray or meditate', study: 'Study', plan: 'Plan the day', sleep: 'Sleep before 11 pm',
     },
     newHabit: 'New habit', editHabit: 'Edit habit', habitName: 'Habit name', frequency: 'Frequency', days: 'Days of the week', timesPerWeek: 'Times per week',

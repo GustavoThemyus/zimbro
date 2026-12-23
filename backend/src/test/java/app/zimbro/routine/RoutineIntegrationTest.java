@@ -270,6 +270,15 @@ class RoutineIntegrationTest {
         for (int i = 1; i <= 65; i++) jdbc.update("insert into routine_habit_logs (habit_id, user_id, day, status) values (?::uuid, ?, current_date - ?, 'DONE')", hid, u, i);
         assertTrue(api("GET", "/api/routine/overview", null).body().contains("\"doneTotal\":65"));
         String d = today();
+        // the 66-day challenge is opt-in: off by default, so the 66th day pays nothing extra
+        assertTrue(gone.body().contains("\"challenge\":false"), gone.body());
+        api("POST", "/api/routine/habits/" + hid + "/check", "{\"day\":\"" + d + "\",\"status\":\"DONE\"}");
+        assertEquals(0, jdbc.queryForObject("select count(*) from routine_reward where user_id = ? and key = ?", Integer.class, u, "formed:" + hid));
+        api("POST", "/api/routine/habits/" + hid + "/check", "{\"day\":\"" + d + "\",\"status\":\"NONE\"}");
+        // with it on, the 66th day pays the formed bonus once; leaving challenge out of an update keeps it
+        var on = api("PUT", "/api/routine/habits/" + hid, "{\"name\":\"Capa 2\",\"frequency\":\"DAILY\",\"challenge\":true}");
+        assertTrue(on.body().contains("\"challenge\":true"), on.body());
+        assertTrue(api("PUT", "/api/routine/habits/" + hid, "{\"name\":\"Capa 2\",\"frequency\":\"DAILY\"}").body().contains("\"challenge\":true"));
         var c = api("POST", "/api/routine/habits/" + hid + "/check", "{\"day\":\"" + d + "\",\"status\":\"DONE\"}");
         assertEquals(200, c.statusCode(), c.body());
         assertEquals(1, jdbc.queryForObject("select count(*) from routine_reward where user_id = ? and key = ?", Integer.class, u, "formed:" + hid));

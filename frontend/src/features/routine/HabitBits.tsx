@@ -4,7 +4,7 @@ import { Check, Fire, Images, Plant, ShieldCheck, Trash } from '@phosphor-icons/
 import { styled } from 'styled-system/jsx'
 import { BarChart } from '../../components/charts/Charts'
 import { PictureGallery, pictureByKey, readyPictureUrl } from '../../components/goal-picture'
-import { Badge, Button, ButtonRow, Card, Chip, Eyebrow, IconRing, Muted } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, Chip, Eyebrow, IconRing, Muted, Toggle } from '../../components/ui'
 import { api } from '../../lib/api'
 import type { DayCell, HabitToday } from '../../lib/types'
 import { WEEKDAY_KEYS, habitIcon } from './common'
@@ -54,7 +54,7 @@ export function FocusHabit({ h, wildcardsLeft, onDone, onSkip, onOpen }: {
   const I = habitIcon(h.habit.icon)
   return (
     <section className="habit-focus" aria-label={t('routine.focus.label')}>
-      {cover && <img className="habit-focus-img" src={readyPictureUrl(cover.key)} alt="" />}
+      {cover && <div className="habit-focus-media"><img className="habit-focus-img" src={readyPictureUrl(cover.key)} alt="" /></div>}
       <div className="habit-focus-body">
         <styled.div display="flex" alignItems="center" gap="3">
           {!cover && <IconRing icon={I} size={40} color={h.habit.color} />}
@@ -67,7 +67,7 @@ export function FocusHabit({ h, wildcardsLeft, onDone, onSkip, onOpen }: {
         <styled.p display="flex" flexWrap="wrap" alignItems="center" gap="3" fontSize="12px" color="muted" fontVariantNumeric="tabular-nums">
           <span>{t(`routine.freq.${h.habit.frequency}`)}</span>
           {h.streak > 0 && <styled.span display="inline-flex" alignItems="center" gap="1"><Fire size={14} weight="fill" aria-hidden style={{ color: 'var(--warning)' }} />{t('goals.streak', { count: h.streak })}</styled.span>}
-          <FormedMark total={h.doneTotal} />
+          {h.habit.challenge && <FormedMark total={h.doneTotal} />}
         </styled.p>
         <styled.div display="grid" gridTemplateColumns="1fr 1fr" gap="2">
           <Button variant="solid" onClick={onDone} icon={<Check size={18} weight="bold" aria-hidden />}>{t('routine.focus.done')}</Button>
@@ -107,6 +107,7 @@ export function WeekCompareCard({ week, lastWeek }: { week: DayCell[]; lastWeek:
 export function StarterPack({ onAdded }: { onAdded: () => void }) {
   const { t } = useTranslation()
   const [picked, setPicked] = useState<string[]>(STARTERS.map((s) => s.key))
+  const [photos, setPhotos] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const add = async () => {
@@ -115,7 +116,7 @@ export function StarterPack({ onAdded }: { onAdded: () => void }) {
       for (const s of STARTERS.filter((x) => picked.includes(x.key))) {
         await api('/api/routine/habits', { method: 'POST', json: {
           name: t(`routine.starter.${s.key}`), icon: s.icon, color: s.color, frequency: s.frequency, weekdays: s.frequency === 'WEEKDAYS' ? '1111100' : '1111111',
-          timesPerWeek: 3, shift: s.shift, image: s.image,
+          timesPerWeek: 3, shift: s.shift, image: photos ? s.image : null,
         } })
       }
       onAdded()
@@ -139,6 +140,7 @@ export function StarterPack({ onAdded }: { onAdded: () => void }) {
           )
         })}
       </div>
+      <Toggle checked={photos} onChange={setPhotos} label={t('routine.starter.photos')} />
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <styled.div display="flex" gap="2" flexWrap="wrap" alignItems="center">
         <Button variant="solid" onClick={add} disabled={busy || picked.length === 0}>{t('routine.starter.add', { count: picked.length })}</Button>

@@ -9,7 +9,7 @@ import { ListSkeleton } from '../../components/skeletons'
 import { ApiError, api } from '../../lib/api'
 import { CATEGORY_COLORS } from '../finance/common'
 import type { FinReward, Habit, HabitFrequency, HabitToday, RoutineCheck, RoutineOverview, Shift } from '../../lib/types'
-import { Badge, Button, ButtonRow, Card, Chip, ChoiceGroup, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Segmented, Sheet, CheckBall } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, Chip, ChoiceGroup, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Segmented, Sheet, CheckBall, Toggle } from '../../components/ui'
 import { AiInsightCard } from '../ai/ai'
 import { AiSuggest } from '../ai/Suggest'
 import { HABIT_ICONS, WEEKDAY_KEYS, habitIcon, useOverview, useRefresh } from './common'
@@ -55,12 +55,13 @@ function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void 
   const [times, setTimes] = useState(habit?.timesPerWeek ?? 3)
   const [shift, setShift] = useState<Shift | 'ANY'>(habit?.shift ?? 'ANY')
   const [image, setImage] = useState<string | null>(habit?.image ?? null)
+  const [challenge, setChallenge] = useState(habit?.challenge ?? false)
   const [error, setError] = useState<string | null>(null)
   const save = async () => {
     if (!name.trim()) return setError(t('routine.nameRequired'))
     if (frequency === 'WEEKDAYS' && !weekdays.includes('1')) return setError(t('routine.pickDay'))
     try {
-      const body = { name: name.trim(), icon, color, frequency, weekdays, timesPerWeek: times, shift: shift === 'ANY' ? null : shift, image: image ?? '' }
+      const body = { name: name.trim(), icon, color, frequency, weekdays, timesPerWeek: times, shift: shift === 'ANY' ? null : shift, image: image ?? '', challenge }
       await api(habit ? `/api/routine/habits/${habit.id}` : '/api/routine/habits', { method: habit ? 'PUT' : 'POST', json: body })
       onDone(); void refresh()
     } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) }
@@ -125,6 +126,10 @@ function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void 
         </styled.div>
       </Field>
       <Field group label={t('routine.cover.label')} hint={t('routine.cover.hint')}><HabitCoverField value={image} onChange={setImage} /></Field>
+      <div>
+        <Toggle checked={challenge} onChange={setChallenge} label={t('routine.challenge.label')} />
+        <Muted fontSize="12px" mt="1" px="4">{t('routine.challenge.hint')}</Muted>
+      </div>
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <ButtonRow>
         <Button variant="solid" onClick={save}>{t('finance.save')}</Button>
@@ -207,7 +212,7 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
               {h.streak > 0 && <styled.span display="inline-flex" alignItems="center" gap="1"><Fire size={16} weight="fill" aria-hidden style={{ color: 'var(--warning)' }} />{h.streak}</styled.span>}
               {h.habit.frequency === 'TIMES_PER_WEEK' && <span>{h.weekCount}/{h.weekTarget} {t('routine.thisWeek')}</span>}
               {skipped && <span>{t('routine.wildcardUsed')}</span>}
-              {!skipped && <FormedMark total={h.doneTotal} />}
+              {!skipped && h.habit.challenge && <FormedMark total={h.doneTotal} />}
             </styled.span>
           )}
         </styled.button>

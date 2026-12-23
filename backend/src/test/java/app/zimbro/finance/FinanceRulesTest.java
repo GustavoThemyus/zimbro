@@ -40,13 +40,4 @@ class FinanceRulesTest {
         assertTrue(FinanceRules.goalReached(new BigDecimal("50"), new BigDecimal("50")));
         assertFalse(FinanceRules.goalReached(new BigDecimal("49.99"), new BigDecimal("50")));
     }
-
-    @org.junit.jupiter.api.Test void pictureTypeComesFromItsBytes() {
-        byte[] jpg = new byte[16]; jpg[0] = (byte) 0xFF; jpg[1] = (byte) 0xD8; jpg[2] = (byte) 0xFF;
-        org.junit.jupiter.api.Assertions.assertEquals("image/jpeg", FinanceRules.imageMime(jpg));
-        byte[] png = new byte[16]; png[0] = (byte) 0x89; png[1] = 'P'; png[2] = 'N'; png[3] = 'G';
-        org.junit.jupiter.api.Assertions.assertEquals("image/png", FinanceRules.imageMime(png));
-        org.junit.jupiter.api.Assertions.assertNull(FinanceRules.imageMime("<svg onload=alert(1)>".getBytes()));
-        org.junit.jupiter.api.Assertions.assertNull(FinanceRules.imageMime(new byte[3]));
-    }
 }

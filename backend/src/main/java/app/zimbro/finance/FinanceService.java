@@ -6,6 +6,7 @@ import app.zimbro.fx.FxMath;
 import app.zimbro.fx.FxService;
 import app.zimbro.gamification.GamificationService;
 import app.zimbro.gamification.Module;
+import app.zimbro.pictures.GoalPictureStore;
 import app.zimbro.settings.UserSettings;
 import app.zimbro.settings.UserSettingsRepository;
 import java.math.BigDecimal;
@@ -31,8 +32,10 @@ public class FinanceService {
     private final GamificationService gamification;
     private final FxService fx;
 
-    public FinanceService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, FxService fx) {
-        this.jdbc = jdbc; this.settings = settings; this.gamification = gamification; this.fx = fx;
+    private final GoalPictureStore pictures;
+
+    public FinanceService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, FxService fx, GoalPictureStore pictures) {
+        this.jdbc = jdbc; this.settings = settings; this.gamification = gamification; this.fx = fx; this.pictures = pictures;
     }
 
     /* ---------------- DTOs ---------------- */
@@ -298,45 +301,21 @@ public class FinanceService {
         return goals(userId).stream().filter((g) -> g.id().equals(id)).findFirst().orElseThrow();
     }
 
-    private void applyImage(UUID goalId, GoalInput in) {
-        if (in.imageFocus() != null) {
-            if (in.imageFocus() < 0 || in.imageFocus() > 100) throw ApiException.badRequest("validation", "Invalid image focus");
-            jdbc.update("update finance_goals set image_focus = ? where id = ?", in.imageFocus(), goalId);
-        }
-        String img = in.image();
-        if (img == null) return;
-        if (img.isEmpty()) {
-            jdbc.update("delete from finance_goal_images where goal_id = ?", goalId);
-            jdbc.update("update finance_goals set image = null, image_version = image_version + 1 where id = ?", goalId);
-        } else if ("custom".equals(img)) {
-            Integer has = jdbc.queryForObject("select count(*) from finance_goal_images where goal_id = ?", Integer.class, goalId);
-            if (has == null || has == 0) throw ApiException.badRequest("validation", "No picture uploaded");
-            jdbc.update("update finance_goals set image = 'custom' where id = ?", goalId);
-        } else {
-            if (!FinanceRules.GOAL_IMAGES.contains(img)) throw ApiException.badRequest("validation", "Unknown picture");
-            jdbc.update("delete from finance_goal_images where goal_id = ?", goalId);
-            jdbc.update("update finance_goals set image = ?, image_version = image_version + 1 where id = ?", img, goalId);
-        }
-    }
+    private void applyImage(UUID goalId, GoalInput in) { pictures.apply(GoalPictureStore.Kind.FINANCE, goalId, in.image(), in.imageFocus()); }
 
     /** The user's own picture, already shrunk by the app: WebP, JPEG or PNG, checked by its first bytes, at most 400 KB. */
     @Transactional
     public Goal uploadGoalImage(UUID userId, UUID goalId, byte[] bytes) {
         owns("finance_goals", goalId, userId);
-        String mime = FinanceRules.imageMime(bytes);
-        if (mime == null) throw ApiException.badRequest("validation", "Send a WebP, JPEG or PNG picture");
-        if (bytes.length > FinanceRules.GOAL_IMAGE_MAX) throw ApiException.badRequest("validation", "Picture too large");
-        jdbc.update("insert into finance_goal_images (goal_id, mime, bytes) values (?,?,?) on conflict (goal_id) do update set mime = excluded.mime, bytes = excluded.bytes", goalId, mime, bytes);
-        jdbc.update("update finance_goals set image = 'custom', image_version = image_version + 1 where id = ?", goalId);
+        pictures.upload(GoalPictureStore.Kind.FINANCE, goalId, bytes);
         return goals(userId).stream().filter((g) -> g.id().equals(goalId)).findFirst().orElseThrow();
     }
 
     @Transactional(readOnly = true)
     public GoalImage goalImage(UUID userId, UUID goalId) {
         owns("finance_goals", goalId, userId);
-        var list = jdbc.query("select mime, bytes from finance_goal_images where goal_id = ?", (rs, i) -> new GoalImage(rs.getString("mime"), rs.getBytes("bytes")), goalId);
-        if (list.isEmpty()) throw ApiException.notFound("not_found", "No picture");
-        return list.get(0);
+        var p = pictures.load(GoalPictureStore.Kind.FINANCE, goalId);
+        return new GoalImage(p.mime(), p.bytes());
     }
 
     @Transactional

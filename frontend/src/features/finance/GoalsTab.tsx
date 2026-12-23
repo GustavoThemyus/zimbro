@@ -11,7 +11,8 @@ import { CURRENCIES, type FinGoal, type FinReward } from '../../lib/types'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
 import { Badge, Button, ButtonRow, Card, Field, IconRing, IconSelect, Input, Muted, ProgressBar, Sheet, EmptyState } from '../../components/ui'
 import { parseMoney, useGoals, useRefresh } from './common'
-import { GoalPictureField, GoalStrip, useGoalPictureUrl, type PictureDraft } from './GoalPicture'
+import { GoalPictureField, GoalStrip, useGoalPictureUrl, type PictureDraft } from '../../components/goal-picture'
+import { financePicture } from './goalPicture'
 
 function GoalForm({ goal, primary, onDone }: { goal: FinGoal | null; primary: string; onDone: () => void }) {
   const { t } = useTranslation()
@@ -51,7 +52,7 @@ function GoalForm({ goal, primary, onDone }: { goal: FinGoal | null; primary: st
       </Field>
       <Field label={t('finance.target')}><Input inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="0,00" /></Field>
       <Field label={t('finance.deadline')}><Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} /></Field>
-      <Field group label={t('finance.picture.label')}><GoalPictureField goal={goal} value={picture} onChange={setPicture} /></Field>
+      <Field group label={t('picture.label')}><GoalPictureField saved={goal && financePicture(goal)} value={picture} onChange={setPicture} /></Field>
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <ButtonRow>
         <Button variant="solid" onClick={save}>{t('finance.save')}</Button>
@@ -64,7 +65,7 @@ function GoalForm({ goal, primary, onDone }: { goal: FinGoal | null; primary: st
 /** A goal's card: with a picture, the title sits over its vignette at the top; without one, the piggy-bank row. */
 function GoalCard({ goal: g, onEdit, children }: { goal: FinGoal; onEdit: () => void; children: ReactNode }) {
   const { t } = useTranslation()
-  const src = useGoalPictureUrl(g)
+  const src = useGoalPictureUrl(financePicture(g))
   const title = (
     <styled.button type="button" onClick={onEdit} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" p="0" minW="0">
       <styled.p fontSize="15px" fontWeight={g.image ? '600' : undefined}>{g.name}</styled.p>

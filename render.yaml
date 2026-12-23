@@ -4,6 +4,10 @@ services:
     runtime: docker
     rootDir: backend
     plan: free
+    # frontend-only commits must not restart the API (the free instance takes ~2 min to boot)
+    buildFilter:
+      paths:
+        - backend/**
     healthCheckPath: /actuator/health
     envVars:
       - key: DATABASE_URL        # jdbc:postgresql://<neon-host>/<db>?sslmode=require

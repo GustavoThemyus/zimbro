@@ -13,3 +13,6 @@ export const NAMED: Partial<Record<string, (n: number, t: (k: string) => string)
   BELT: (n, t) => t(`training.belts.${['WHITE', 'BLUE', 'PURPLE', 'BROWN', 'BLACK'][n] ?? 'WHITE'}`),
   RANK: (n, t) => t(`ranks.r${n}`),
 }
+
+/** A tier on the bronze(1)/silver(2)/gold(3) scale: the last tier of any achievement is gold. */
+export const medalOf = (tier: number, tiers: number) => (tier <= 0 ? 0 : tier + (3 - tiers)) as 0 | 1 | 2 | 3

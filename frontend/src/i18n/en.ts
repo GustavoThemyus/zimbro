@@ -191,6 +191,7 @@ const en: typeof ptBR = {
   progress: {
     title: 'Achievements and shop', tagline: 'What you have proven and what your tokens can earn.',
     inventory: { count_one: '{{count}} item of yours', count_other: '{{count}} items of yours', empty: 'Titles, frames, colors and effects you buy end up here.', toShop: 'See the shop' },
+    earned: 'Earned', earnedEmpty: 'Achievements you earn show up here, in the colors of each area.', 
     tabs: { achievements: 'Achievements', shop: 'Shop', inventory: 'Inventory', rewards: 'Rewards' },
     tiers: { 1: 'Bronze', 2: 'Silver', 3: 'Gold' },
     filter: { ALL: 'All', ROUTINE: 'Routine', FINANCE: 'Finance', TRAINING: 'Training', SYSTEM: 'General' },

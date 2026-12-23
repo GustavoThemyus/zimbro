@@ -61,8 +61,9 @@ export interface Gamification {
 }
 
 export type AchModule = 'ROUTINE' | 'FINANCE' | 'TRAINING' | 'SYSTEM'
-export interface Unlocked { code: string; tier: 1 | 2 | 3 }
-export interface AchievementItem { code: string; module: AchModule; tier: 0 | 1 | 2 | 3; value: number; thresholds: [number, number, number]; unlockedAt: (string | null)[] }
+export interface Unlocked { code: string; tier: 1 | 2 | 3; medal?: 1 | 2 | 3 }
+/** thresholds has one entry per tier (1 to 3); the last tier is always gold. */
+export interface AchievementItem { code: string; module: AchModule; tier: 0 | 1 | 2 | 3; value: number; thresholds: number[]; unlockedAt: (string | null)[] }
 export type ShopKind = 'TITLE' | 'FRAME' | 'ACCENT' | 'EFFECT'
 export interface ShopItem { code: string; kind: ShopKind; price: number; owned: boolean; unlocked: boolean; minRank: number | null; achievement: string | null; achievementTier: number }
 export interface ShopState { tokens: number; rankIndex: number; title: string | null; frame: string | null; effects: boolean; items: ShopItem[] }

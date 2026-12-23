@@ -402,3 +402,7 @@ html.light {
   content: ''; position: absolute; top: 0; left: 12px; right: 12px; border-top: 1px solid var(--colors-hairline);
 }
 .list-row:hover::before, .list-row:hover + .list-row::before, .list-row:focus-visible::before, .list-row:focus-visible + .list-row::before { opacity: 0; }
+
+/* earned achievements: a touch more glow than the module headers, still soft */
+.icon-glow-strong { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--glow, transparent) 55%, transparent)); }
+@media (prefers-reduced-transparency: reduce) { .icon-glow-strong { filter: none; } }

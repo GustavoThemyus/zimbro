@@ -78,14 +78,15 @@ export function ProgressionHost() {
 function AchievementToast({ a }: { a: Unlocked }) {
   const { t } = useTranslation()
   const [name] = t(`progress.ach.${a.code}`, { returnObjects: true }) as unknown as [string]
-  const metal = TIER_COLOR[a.tier]
+  const medal = a.medal ?? a.tier
+  const metal = TIER_COLOR[medal]
   return (
     <div className="lv-toast" role="status" aria-live="polite" style={{ '--accent': metal } as React.CSSProperties}>
       <span className="lv-toast-bar" aria-hidden />
       <Medal size={30} weight="light" className="lv-toast-icon" aria-hidden />
       <div>
         <p className="lv-toast-title">{t('progress.unlocked')}</p>
-        <p className="lv-toast-sub">{name} · {t(`progress.tiers.${a.tier}`)}</p>
+        <p className="lv-toast-sub">{name} · {t(`progress.tiers.${medal}`)}</p>
       </div>
     </div>
   )

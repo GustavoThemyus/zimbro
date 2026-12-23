@@ -189,6 +189,7 @@ const ptBR = {
   progress: {
     title: 'Conquistas e loja', tagline: 'O que você já provou e o que dá para conquistar com os tokens.',
     inventory: { count_one: '{{count}} item seu', count_other: '{{count}} itens seus', empty: 'Os títulos, molduras, cores e efeitos que você comprar ficam aqui.', toShop: 'Ver a loja' },
+    earned: 'Conquistadas', earnedEmpty: 'As conquistas que você ganhar aparecem aqui, com as cores de cada área.', 
     tabs: { achievements: 'Conquistas', shop: 'Loja', inventory: 'Inventário', rewards: 'Recompensas' },
     tiers: { 1: 'Bronze', 2: 'Prata', 3: 'Ouro' },
     filter: { ALL: 'Todas', ROUTINE: 'Rotina', FINANCE: 'Financeiro', TRAINING: 'Treino', SYSTEM: 'Geral' },

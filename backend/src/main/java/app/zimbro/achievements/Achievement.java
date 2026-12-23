@@ -3,7 +3,8 @@ package app.zimbro.achievements;
 import app.zimbro.gamification.Module;
 
 /**
- * The fixed catalogue: each achievement has three tiers (bronze, silver, gold) over one metric.
+ * The fixed catalogue: each achievement has one to three tiers over one metric. The last tier is always gold:
+ * with three tiers they are bronze, silver, gold; with two, silver and gold; with one, gold only.
  * Names live in the frontend (i18n); here only the code, the metric and the thresholds.
  */
 public enum Achievement {
@@ -52,19 +53,24 @@ public enum Achievement {
     public final String metric;
     private final long[] thresholds;
 
-    Achievement(Module module, String metric, long bronze, long silver, long gold) {
-        this.module = module; this.metric = metric; this.thresholds = new long[] {bronze, silver, gold};
+    Achievement(Module module, String metric, long... thresholds) {
+        if (thresholds.length < 1 || thresholds.length > 3) throw new IllegalArgumentException("1 to 3 tiers");
+        this.module = module; this.metric = metric; this.thresholds = thresholds.clone();
     }
 
+    public int tiers() { return thresholds.length; }
     public long threshold(int tier) { return thresholds[tier - 1]; }
     public long[] thresholds() { return thresholds.clone(); }
 
-    /** Highest tier (0..3) reached by this metric value. */
+    /** Highest tier (0..tiers()) reached by this metric value. */
     public int tierFor(long value) {
         int t = 0;
-        for (int i = 0; i < 3; i++) if (value >= thresholds[i]) t = i + 1;
+        for (int i = 0; i < thresholds.length; i++) if (value >= thresholds[i]) t = i + 1;
         return t;
     }
+
+    /** Medal of a tier on the bronze(1)/silver(2)/gold(3) scale: the last tier is always gold. */
+    public int medal(int tier) { return tier + (3 - thresholds.length); }
 
     /** Reward per tier: bronze 10 tokens / 15 XP, silver 30 / 40, gold 80 / 100 (finance multiplier applies on top). */
     public static int tokens(int tier) { return switch (tier) { case 1 -> 10; case 2 -> 30; default -> 80; }; }

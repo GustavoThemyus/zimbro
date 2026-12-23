@@ -48,8 +48,9 @@ public class AchievementService {
                 int inserted = jdbc.update("insert into user_achievements (user_id, code, tier) values (?,?,?) on conflict do nothing", userId, a.name(), t);
                 if (inserted == 0) continue; // another request got there first: never pay twice
                 Module m = a.module;
-                gamification.award(userId, m, Achievement.tokens(t), Achievement.xp(t), "achievement:" + a.name() + ":" + t, LocalDate.now());
-                out.add(new Unlocked(a.name(), t));
+                int medal = a.medal(t); // the last tier always pays and reads as gold
+                gamification.award(userId, m, Achievement.tokens(medal), Achievement.xp(medal), "achievement:" + a.name() + ":" + medal, LocalDate.now());
+                out.add(new Unlocked(a.name(), t, medal));
             }
         }
         return out;
@@ -86,7 +87,7 @@ public class AchievementService {
     /** Unseen tiers, oldest first, for the celebration toast. */
     public List<Unlocked> unseen(UUID userId) {
         return jdbc.query("select code, tier from user_achievements where user_id = ? and not seen order by unlocked_at, tier",
-                (rs, i) -> new Unlocked(rs.getString(1), rs.getInt(2)), userId);
+                (rs, i) -> { String code = rs.getString(1); int t = rs.getInt(2); return new Unlocked(code, t, medalOf(code, t)); }, userId);
     }
 
     @Transactional
@@ -98,6 +99,11 @@ public class AchievementService {
         return t == null ? 0 : t;
     }
 
-    public record Unlocked(String code, int tier) {}
+    private static int medalOf(String code, int tier) {
+        try { return Achievement.valueOf(code).medal(tier); } catch (IllegalArgumentException e) { return tier; }
+    }
+
+    /** tier counts from 1 up to the achievement's own number of tiers; medal is the same tier on the bronze(1)..gold(3) scale. */
+    public record Unlocked(String code, int tier, int medal) {}
     public record Item(String code, String module, int tier, long value, long[] thresholds, String[] unlockedAt) {}
 }

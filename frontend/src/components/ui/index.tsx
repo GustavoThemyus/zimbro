@@ -200,7 +200,7 @@ export function IconRing({ icon: Icon, size = 40, color, framed }: { icon: React
   if (!framed) {
     return (
       <styled.span display="inline-flex" alignItems="center" justifyContent="center" flexShrink="0" color="gray.11" style={{ width: size, height: size, ...(color ? { color } : {}) }}>
-        <Icon size={size} weight="light" aria-hidden />
+        <Icon size={Math.round(size * 0.8)} weight="light" aria-hidden />
       </styled.span>
     )
   }

@@ -227,7 +227,7 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
     )
   }
 
-  const switchRow = <styled.div display="flex" justifyContent="flex-end" mb="3"><ViewSwitch value={view} onChange={setView} /></styled.div>
+  const switchRow = <styled.div display="flex" justifyContent="flex-start" mb="3"><ViewSwitch value={view} onChange={setView} /></styled.div>
   if (view === 'grid') return <>{switchRow}<MonthGrid onReward={onReward} /></>
 
   return (

@@ -95,6 +95,16 @@ body::before {
   .app-main { padding-top: calc(env(safe-area-inset-top) + 44px) !important; }
 }
 
+/* Installed app, dark: a soft vignette exactly as tall as the status bar, in place of the solid band iOS used to paint there.
+   (With the light theme the bar stays solid and the inset is 0, so this draws nothing.) */
+.status-vignette {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 10; pointer-events: none;
+  height: env(safe-area-inset-top);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--canvas) 88%, transparent) 0%, color-mix(in srgb, var(--canvas) 55%, transparent) 55%, transparent 100%);
+}
+html.light .status-vignette { display: none; }
+@media (min-width: 768px) { .status-vignette { display: none; } }
+
 /* Top scrim: fades content out under the status bar, only once the page has scrolled (opacity is set from JS). */
 .top-scrim {
   position: fixed; top: 0; left: 0; right: 0; z-index: 9; pointer-events: none; opacity: 0;

@@ -85,7 +85,7 @@ function TopScrim() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf) }
   }, [])
-  return <div ref={el} className="top-scrim" aria-hidden />
+  return <><div className="status-vignette" aria-hidden /><div ref={el} className="top-scrim" aria-hidden /></>
 }
 
 const COLLAPSE_KEY = 'zimbro.sidebarCollapsed'

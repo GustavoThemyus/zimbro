@@ -20,6 +20,9 @@
         var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         d.classList.add(dark ? 'dark' : 'light');
         document.querySelector('meta[name=theme-color]').setAttribute('content', dark ? '#101010' : '#f6f4f2');
+        // installed app, dark: the status bar is see-through and a soft vignette sits in its place (white clock stays readable);
+        // light keeps the solid bar, since iOS draws the clock white on a see-through bar
+        document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').setAttribute('content', dark ? 'black-translucent' : 'default');
         d.dataset.accent = ls.getItem('zimbro.accent') || 'orange';
         var ic = ls.getItem('zimbro.icon');
         if (ic === 'dark' || ic === 'light') {

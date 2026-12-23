@@ -8,13 +8,13 @@ import { IconRing, ProgressBar } from '../ui'
  * Module header: tinted icon, title and tagline, and a compact level readout on the right.
  * The module's level is context, not the focus: the tab content below is what the screen is for.
  */
-export function ModuleHeader({ icon, name, tagline, color, level }: { icon: ElementType; name: string; tagline: string; color: string; level?: Level }) {
+export function ModuleHeader({ icon, name, tagline, color, iconColor, level }: { icon: ElementType; name: string; tagline: string; color: string; iconColor?: string; level?: Level }) {
   const { t } = useTranslation()
   const pct = level ? (level.xpIntoLevel / level.xpForNext) * 100 : 0
   return (
     <styled.header display="flex" alignItems={{ base: 'flex-start', md: 'center' }} justifyContent="space-between" gap="4" flexWrap="wrap">
       <styled.div display="flex" alignItems="center" gap="4" minW="0">
-        <IconRing icon={icon} size={48} color={color} />
+        <span className="icon-glow" style={{ '--glow': color } as React.CSSProperties}><IconRing icon={icon} size={48} color={iconColor ?? color} /></span>
         <styled.div minW="0">
           <styled.h1 fontSize={{ base: '28px', md: '36px' }} fontWeight="600" lineHeight="1.1" letterSpacing="-0.025em">{name}</styled.h1>
           <styled.p mt="1" fontSize="13px" color="muted">{tagline}</styled.p>

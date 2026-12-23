@@ -22,7 +22,7 @@ import { HomeHeroSkeleton } from '../../components/skeletons'
 
 const modules = [
   { key: 'finance', to: '/financeiro', icon: Wallet, color: 'var(--mod-finance)' },
-  { key: 'routine', to: '/rotina', icon: ListChecks, color: 'var(--mod-routine)' },
+  { key: 'routine', to: '/rotina', icon: ListChecks, color: 'var(--mod-routine)', iconColor: 'var(--colors-gray-12)' },
   { key: 'training', to: '/treino', icon: Barbell, color: 'var(--mod-training)' },
 ] as const
 
@@ -105,16 +105,16 @@ export function HomePage() {
             <RankBadge rank={g.data?.rankIndex ?? 0} size={64} />
             <styled.div minW="0">
               <styled.p fontSize="13px" color="muted">{t(`ranks.r${g.data?.rankIndex ?? 0}`)}</styled.p>
-              <styled.p fontFamily="display" fontSize={{ base: '36px', md: '44px' }} lineHeight="1" mt="1" fontVariantNumeric="tabular-nums">
+              <styled.p fontFamily="body" fontWeight="600" letterSpacing="-0.03em" fontSize={{ base: '36px', md: '44px' }} lineHeight="1" mt="1" fontVariantNumeric="tabular-nums">
                 <styled.span fontFamily="body" fontSize="15px" color="muted" mr="2" verticalAlign="middle">{t('home.level')}</styled.span>{lvl?.level ?? 1}
               </styled.p>
             </styled.div>
           </styled.div>
-          <Link to="/conquistas?aba=loja" aria-label={`${t('home.tokens')}: ${hidden ? '' : tokens}. ${t('progress.tabs.shop')}`} className="avatar-link" style={{ textAlign: 'right', flexShrink: 0, color: 'inherit', textDecoration: 'none' }}>
+          <Link to="/conquistas?aba=loja" aria-label={`${t('home.tokens')}: ${hidden ? '' : tokens}. ${t('progress.tabs.shop')}`} className="avatar-link" style={{ display: 'block', textAlign: 'right', flexShrink: 0, color: 'inherit', textDecoration: 'none' }}>
             <styled.p fontSize="22px" fontWeight="600" lineHeight="1" display="inline-flex" alignItems="center" gap="2" fontVariantNumeric="tabular-nums">
               <Coin size={20} weight="light" aria-hidden style={{ color: 'var(--accent)' }} />{mask(hidden, tokens)}
             </styled.p>
-            <styled.p mt="1.5" fontSize="13px" color="muted" display="inline-flex" alignItems="center" gap="1">{t('home.tokens')}<CaretRight size={12} weight="light" aria-hidden /></styled.p>
+            <styled.p mt="1.5" fontSize="13px" color="muted" display="flex" justifyContent="flex-end" alignItems="center" gap="1">{t('home.tokens')}<CaretRight size={12} weight="light" aria-hidden /></styled.p>
           </Link>
         </styled.div>
         <styled.div mt="5" mb="2"><ProgressBar color="var(--accent)" label={t('home.level')} value={lvl ? (lvl.xpIntoLevel / lvl.xpForNext) * 100 : 0} /></styled.div>
@@ -144,13 +144,13 @@ export function HomePage() {
       <Card>
         <Eyebrow dash mb="4">{t('home.modules')}</Eyebrow>
         <styled.div display="flex" flexDirection="column">
-          {modules.map(({ key, to, icon, color }, i) => {
+          {modules.map(({ key, to, icon, color, ...m }, i) => {
             const l = g.data?.[key]
             return (
               <Link key={key} to={to} style={{ textDecoration: 'none' }}>
                 <styled.div className="edge-row" display="flex" alignItems="center" gap="4" px="3" mx="-3" py="3" minH="64px" borderRadius="control" color="gray.12"
                   style={i ? { borderTop: '1px solid var(--colors-hairline)' } : undefined}>
-                  <IconRing icon={icon} color={color} />
+                  <IconRing icon={icon} color={'iconColor' in m ? m.iconColor : color} />
                   <styled.div flex="1" minW="0">
                     <styled.div display="flex" justifyContent="space-between" alignItems="baseline" gap="3">
                       <styled.p fontSize="15px" fontWeight="500" truncate>{t(`modules.${key}.name`)}</styled.p>

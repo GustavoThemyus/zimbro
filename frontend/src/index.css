@@ -23,7 +23,7 @@ html.light[data-accent='bronze'] { --accent: #8a5a1c; }
 /* theme-dependent glass parameters */
 html.dark {
   --check: #34d683;
-  --mod-finance: #a0ca92; --mod-routine: #7fb0e8; --mod-training: #d4a24c;
+  --mod-finance: #a0ca92; --mod-routine: #6cb4ff; --mod-training: #d4a24c;
   --canvas: #101010;
   --bg-a: 17%; --bg-b: 11%; --positive: #a0ca92; --warning: #d4a24c; --focus: rgba(238, 238, 238, 0.45);
   --glass-bg: rgba(255, 255, 255, 0.07);
@@ -35,7 +35,7 @@ html.dark {
 }
 html.light {
   --check: #17a354;
-  --mod-finance: #3b6e32; --mod-routine: #2f67a8; --mod-training: #9a6b12;
+  --mod-finance: #3b6e32; --mod-routine: #2a6fc4; --mod-training: #9a6b12;
   --canvas: #f6f4f2;
   --bg-a: 15%; --bg-b: 10%; --positive: #3b6e32; --warning: #9a6b12; --focus: rgba(16, 16, 16, 0.4);
   --glass-bg: rgba(16, 16, 16, 0.86);
@@ -295,7 +295,7 @@ html.light .skeleton { background-color: rgba(16,16,16,.07); background-image: l
 .tab-in { animation: tab-in 150ms var(--ease-out) both; }
 @keyframes tab-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 /* progress fill: grows from zero on load, follows changes after */
-.bar-fill { transition: width var(--dur-2) var(--ease-out); }
+.bar-fill { transition: width var(--dur-2) var(--ease-out); box-shadow: 0 0 6px -1px color-mix(in srgb, var(--bar, transparent) 55%, transparent); }
 /* press feedback on anything button-like */
 button:not(:disabled):active, [role='button']:active { transition: transform var(--dur-1) var(--ease-out); }
 .btn-solid:active:not(:disabled), .edge-chip:active:not(:disabled), .icon-ghost:active:not(:disabled) { transform: scale(.97); }
@@ -332,3 +332,16 @@ html.dark .btn-danger { color: #1a0808 !important; }
   80% { opacity: 1; }
   to { transform: translate(var(--dx), 105vh) rotate(var(--rot)); opacity: 0; }
 }
+/* app drop-down menu: glass list, accent-tinted highlight, caret turns when open */
+.select-menu { background: color-mix(in srgb, var(--colors-surface-card) 88%, transparent); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); }
+.select-item[data-highlighted] { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.select-item[data-state='checked'] { color: var(--colors-gray-12); font-weight: 500; }
+.select-item[data-disabled] { opacity: .45; }
+.select-caret { display: inline-flex; color: var(--colors-muted); transition: transform var(--dur-1) var(--ease-out); }
+.select-caret[data-state='open'] { transform: rotate(180deg); }
+@media (prefers-reduced-transparency: reduce) { .select-menu { background: var(--colors-surface-card); backdrop-filter: none; } }
+/* soft glow behind module header icons, in the module colour */
+.icon-glow { display: inline-flex; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--glow) 38%, transparent)); }
+@media (prefers-reduced-transparency: reduce) { .icon-glow { filter: none; } .bar-fill { box-shadow: none; } }
+/* select menus open above sheets (1400) and below the confirm dialog (1500) */
+[data-scope='select'][data-part='positioner'] { z-index: 1450 !important; }

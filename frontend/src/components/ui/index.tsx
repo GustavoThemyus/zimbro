@@ -3,7 +3,7 @@ import { Dialog } from '@ark-ui/react/dialog'
 import { Portal } from '@ark-ui/react/portal'
 import { Select as ArkSelect, createListCollection } from '@ark-ui/react/select'
 import { CaretDown, Check, Eye, EyeSlash } from '@phosphor-icons/react'
-import { useEffect, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
+import { Children, isValidElement, useEffect, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { css, cx } from 'styled-system/css'
 import { styled } from 'styled-system/jsx'
 import { button, dialog, input, select as selectRecipe } from 'styled-system/recipes'
@@ -57,10 +57,63 @@ export function PasswordInput({ showLabel, hideLabel, ...props }: ComponentProps
   )
 }
 
-export function NativeSelect(props: ComponentProps<typeof ark.select>) {
+interface SelectItem { value: string; label: string; disabled?: boolean }
+
+/** Reads `<option>` children (also inside arrays and fragments) into select items. */
+function optionsOf(children: ReactNode): SelectItem[] {
+  const out: SelectItem[] = []
+  Children.forEach(children, (c) => {
+    if (!isValidElement(c)) return
+    const p = c.props as { value?: string | number; children?: ReactNode; disabled?: boolean }
+    if (c.type === 'option') {
+      const text = Children.toArray(p.children).filter((x) => typeof x === 'string' || typeof x === 'number').join('')
+      out.push({ value: String(p.value ?? text), label: text, disabled: p.disabled })
+    } else if (p.children) out.push(...optionsOf(p.children))
+  })
+  return out
+}
+
+/**
+ * The app's own drop-down menu (Ark UI select in the site's look). Same API as a native `<select>`:
+ * `<option>` children, `value`, and `onChange` receiving `{ target: { value } }`, so call sites stay as they were.
+ */
+export function NativeSelect({ value, onChange, children, disabled, ...rest }: {
+  value?: string | number
+  onChange?: (e: { target: { value: string }; currentTarget: { value: string } }) => void
+  children?: ReactNode
+  disabled?: boolean
+  'aria-label'?: string
+}) {
+  const c = selectRecipe()
+  const items = optionsOf(children)
+  const collection = createListCollection({ items, isItemDisabled: (i: SelectItem) => !!i.disabled })
+  const v = value === undefined ? '' : String(value)
+  const current = items.find((o) => o.value === v)
   return (
-    <styled.select className="edge-field" minH="44px" px="3" borderRadius="control" borderWidth="0" bg="surface.panel"
-      color="gray.12" fontSize="sm" width="full" {...(props as object)} />
+    <ArkSelect.Root collection={collection} value={[v]} disabled={disabled} positioning={{ sameWidth: true, gutter: 6 }}
+      onValueChange={(d) => { const nv = d.value[0]; if (nv !== undefined) onChange?.({ target: { value: nv }, currentTarget: { value: nv } }) }}
+      className={cx(c.root, css({ width: 'full' }))}>
+      {rest['aria-label'] && <ArkSelect.Label className={css({ srOnly: true })}>{rest['aria-label']}</ArkSelect.Label>}
+      <ArkSelect.Control className={c.control}>
+        <ArkSelect.Trigger className={cx(c.trigger, 'edge-field', css({ minH: '44px', px: '4', borderRadius: 'control', bg: 'surface.panel', borderWidth: '0', justifyContent: 'space-between', gap: '3', color: 'gray.12', fontSize: 'sm', cursor: 'pointer', textAlign: 'left' }))}>
+          <styled.span truncate>{current?.label ?? ''}</styled.span>
+          <ArkSelect.Indicator className="select-caret"><CaretDown size={16} weight="light" aria-hidden /></ArkSelect.Indicator>
+        </ArkSelect.Trigger>
+      </ArkSelect.Control>
+      <Portal>
+        <ArkSelect.Positioner className={c.positioner}>
+          <ArkSelect.Content className={cx(c.content, 'edge-sheet select-menu', css({ borderWidth: '0', borderRadius: 'card', p: '1', maxH: '320px', overflowY: 'auto' }))}>
+            {items.map((o) => (
+              <ArkSelect.Item key={o.value} item={o} className={cx(c.item, 'select-item', css({ minH: '44px', borderRadius: 'control', gap: '3', px: '3', justifyContent: 'flex-start', fontSize: 'sm' }))}>
+                <RadioDot checked={o.value === v} />
+                <ArkSelect.ItemText>{o.label}</ArkSelect.ItemText>
+              </ArkSelect.Item>
+            ))}
+          </ArkSelect.Content>
+        </ArkSelect.Positioner>
+      </Portal>
+      <ArkSelect.HiddenSelect />
+    </ArkSelect.Root>
   )
 }
 
@@ -236,7 +289,7 @@ export function ProgressBar({ value, label, tone = 'positive', color }: { value:
   return (
     <styled.div role="progressbar" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}
       className="ruler" position="relative" h="6px" borderRadius="pill" bg="gray.4" overflow="hidden">
-      <styled.div className="bar-fill" h="full" bg={color ? undefined : tone} borderRadius="pill" style={{ width: `${grown ? pct : 0}%`, ...(color ? { background: color } : {}) }} />
+      <styled.div className="bar-fill" h="full" bg={color ? undefined : tone} borderRadius="pill" style={{ width: `${grown ? pct : 0}%`, '--bar': color ?? `var(--colors-${tone})`, ...(color ? { background: color } : {}) } as CSSProperties} />
     </styled.div>
   )
 }

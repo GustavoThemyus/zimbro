@@ -49,7 +49,7 @@ function CategoryForm({ cat, primary, onDone, onBack }: { cat: FinCategory | nul
       <Field label={t('finance.categoryName')}><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} /></Field>
       <Segmented<EntryKind> label={t('finance.kindExpense')} value={kind} onChange={setKind}
         options={[{ value: 'EXPENSE', label: t('finance.kindExpense') }, { value: 'INCOME', label: t('finance.kindIncome') }]} />
-      <Field label={t('finance.icon')}>
+      <Field label={t('finance.icon')} group>
         <styled.div display="flex" flexWrap="wrap" gap="2">
           {Object.keys(CATEGORY_ICONS).map((k) => {
             const I = CATEGORY_ICONS[k]

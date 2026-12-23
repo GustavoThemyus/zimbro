@@ -332,6 +332,7 @@ export function Badge({ tone = 'muted', children, pulse }: { tone?: 'muted' | 'p
 }
 
 /** `group`: the children are buttons/chips, not one input. A <label> there would pass :hover and clicks to the first button. */
+/** group: for several controls (icon grids, chips). A <label> forwards hover, press and clicks to its first control, so it must wrap only one. */
 export function Field({ label, hint, children, group }: { label: string; hint?: string; children: ReactNode; group?: boolean }) {
   return (
     <styled.label as={group ? 'div' : 'label'} role={group ? 'group' : undefined} aria-label={group ? label : undefined} display="flex" flexDirection="column" gap="2">

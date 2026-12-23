@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import i18n from '../i18n'
 import { api, refreshSession, setAccessToken, setSessionLostHandler, fetchBlob } from '../lib/api'
@@ -51,6 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>(null)
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const qc = useQueryClient()
+  const saveSeq = useRef(0)
 
   const loadMe = useCallback(async () => {
     const data = await api<Me>('/api/me')
@@ -139,9 +140,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     async saveSettings(patch) {
       if (!me) return
-      const next = { ...me.settings, ...patch }
-      const saved = await api<Settings>('/api/settings', { method: 'PUT', json: next })
-      setMe({ ...me, settings: saved })
+      // Optimistic: the screen changes at once; the server confirms (or we roll back) afterwards.
+      const before = me.settings
+      const next = { ...before, ...patch }
+      const seq = ++saveSeq.current
+      setMe((m) => (m ? { ...m, settings: { ...m.settings, ...patch } } : m))
+      try {
+        const saved = await api<Settings>('/api/settings', { method: 'PUT', json: next })
+        if (seq === saveSeq.current) setMe((m) => (m ? { ...m, settings: saved } : m))
+      } catch (e) {
+        if (seq === saveSeq.current) setMe((m) => (m ? { ...m, settings: before } : m))
+        throw e
+      }
     },
     async saveName(name) {
       await api('/api/me/profile', { method: 'PUT', json: { displayName: name } })

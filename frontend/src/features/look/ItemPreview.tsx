@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { useAuth } from '../../app/AuthContext'
 import { UserAvatar } from '../../components/UserAvatar'
 import { EXTRA_ACCENTS, type ShopItem } from '../../lib/types'
-import { LineArt } from './backgrounds'
+import { Scene } from './backgrounds'
 import { BASE_PALETTE, PALETTES, paletteKey, type PaletteTone } from './palettes'
 
 /** Dark or light, as the page is right now (the settings re-render this when they change). */
@@ -62,13 +62,9 @@ export function ItemPreview({ item, name, titleIcon }: { item: ShopItem; name: s
     return <MiniScreen tone={tone} accent={(a && a[mode]) ?? accent} label={name} />
   }
   if (item.kind === 'BACKGROUND') {
-    // a classical figure is shown whole, on the right, beside the mini screen; area icons fill the screen behind it
-    const figure = item.code === 'BG_ATLAS' || item.code === 'BG_DISCOBOLUS'
     return (
-      <MiniScreen lite={figure ? 'left' : true} tone={tone} accent={accent} label={name}
-        back={<div style={{ color: accent, opacity: mode === 'light' ? 0.95 : 0.9, position: 'absolute', inset: 0, left: figure ? '44%' : 0, top: figure ? '-3%' : 0 }}>
-          <LineArt code={item.code} scale={figure ? 0.46 : 0.4} />
-        </div>} />
+      <MiniScreen lite="left" tone={tone} accent={accent} label={name}
+        back={<div style={{ color: accent, opacity: mode === 'light' ? 0.9 : 0.85, position: 'absolute', inset: 0 }}><Scene code={item.code} small /></div>} />
     )
   }
   if (item.kind === 'FRAME' || item.kind === 'TITLE') {

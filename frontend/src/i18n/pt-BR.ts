@@ -340,7 +340,7 @@ const ptBR = {
     needRank: 'Exige a patente {{rank}}', needAchievement: 'Exige {{name}} ({{tier}})', notEnough: 'Faltam {{n}} tokens',
     buyConfirm: 'Comprar {{name}} por {{price}} tokens?', buyLabel: 'Comprar', bought: 'Comprado',
     sections: { BACKGROUND: 'Fundos de tela', PALETTE: 'Temas', TITLE: 'Títulos', FRAME: 'Molduras da foto', ACCENT: 'Cores de destaque', EFFECT: 'Efeitos' },
-    sectionHelp: { BACKGROUND: 'Desenhos de traço na sua cor de destaque, bem leves atrás do app. O da sua área é grátis.', PALETTE: 'Mudam o fundo e os cartões do app, no claro e no escuro. A cor de destaque continua a sua.', TITLE: 'Aparece sob o seu nome. Um por vez.', FRAME: 'Um anel em volta da sua foto.', ACCENT: 'Somam-se às quatro cores da Aparência.', EFFECT: 'Comemorações nas subidas.' },
+    sectionHelp: { BACKGROUND: 'Gravuras e desenhos clássicos em domínio público, em vidro na sua cor de destaque, atrás do app. O da sua área é grátis.', PALETTE: 'Mudam o fundo e os cartões do app, no claro e no escuro. A cor de destaque continua a sua.', TITLE: 'Aparece sob o seu nome. Um por vez.', FRAME: 'Um anel em volta da sua foto.', ACCENT: 'Somam-se às quatro cores da Aparência.', EFFECT: 'Comemorações nas subidas.' },
     rarity: { COMMON: 'Comum', RARE: 'Raro', EPIC: 'Épico', LEGENDARY: 'Lendário' },
     effectsOn: 'Efeitos ligados', preview: 'Prévia',
     rewards: {

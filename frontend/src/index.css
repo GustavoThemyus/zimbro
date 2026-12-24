@@ -738,8 +738,8 @@ html.light .mcell { color: #fff; }
 @media (prefers-reduced-motion: reduce) { .rd-card { transition: none; } }
 
 /* Line-art background (work area): faint, in the accent, fixed behind every screen */
-.app-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; color: var(--accent); opacity: .14; }
-html.light .app-bg { opacity: .17; }
+.app-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; color: var(--accent); opacity: .34; }
+html.light .app-bg { opacity: .3; }
 
 /* ---------- Shop: cards by rarity, each with a drawn preview of the item applied ---------- */
 .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
@@ -787,3 +787,18 @@ html.light .rarity-tag[data-rarity="LEGENDARY"] { color: #8f6312; }
 .mini-lite { inset: auto 22% 16% 8%; padding: 0; gap: 6px; }
 .mini-lite .mini-card { background: color-mix(in srgb, var(--m-card) 85%, transparent); }
 .mini-left { inset: auto 52% 16% 8%; }
+
+/* Background scenes: large drawings as masks, filled with a diagonal glass sheen over a soft halo (see features/look/backgrounds.tsx) */
+.scene { position: absolute; inset: 0; container-type: size; overflow: hidden; }
+.scene-piece { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%);
+  /* one scene unit mixes the short and long sides, so a drawing is large on a desktop and still generous on a phone */
+  width: calc(var(--w) * (55cqmin + 18cqmax)); }
+@container (max-aspect-ratio: 1 / 1) { .scene-piece { left: var(--xm); top: var(--ym); } }
+.scene-piece i, .scene-halo { position: absolute; inset: 0; display: block; }
+.scene-piece i { -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.scene-glass {
+  background: linear-gradient(135deg, currentColor 0%, color-mix(in srgb, currentColor 62%, transparent) 30%,
+    color-mix(in srgb, currentColor 24%, transparent) 52%, color-mix(in srgb, currentColor 55%, transparent) 76%, currentColor 100%);
+}
+.scene-halo { filter: blur(12px); opacity: .22; }
+.scene-halo i { background: currentColor; }

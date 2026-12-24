@@ -50,7 +50,7 @@ export function ShopSection({ kind, items, state, onBought, wear, idPrefix }: {
           <styled.div minW="200px"><Toggle label={t('progress.effectsOn')} checked={state.effects} onChange={(v) => wear({ effects: v })} /></styled.div>
         )}
         {kind === 'BACKGROUND' && (
-          <styled.div display="flex" gap="3" alignItems="center" flexWrap="wrap">
+          <styled.div display="flex" gap="3" alignItems="flex-end" flexWrap="wrap">
             <styled.label display="flex" flexDirection="column" gap="1" fontSize="12px" color="muted" minW="200px">
               {t('look.area')}
               <NativeSelect value={look.area ?? ''} aria-label={t('look.area')} onChange={(e) => void save({ area: (e.target.value || null) as WorkArea | null })}>
@@ -58,7 +58,7 @@ export function ShopSection({ kind, items, state, onBought, wear, idPrefix }: {
                 {WORK_AREAS.map((a) => <option key={a} value={a}>{t(`look.areas.${a}`)}</option>)}
               </NativeSelect>
             </styled.label>
-            {look.background && <styled.div minW="200px"><Toggle label={t('look.showBackground')} checked={look.backgroundOn} onChange={(v) => void save({ backgroundOn: v })} /></styled.div>}
+            {look.background && <styled.div minW="200px" className="look-toggle"><Toggle label={t('look.showBackground')} checked={look.backgroundOn} onChange={(v) => void save({ backgroundOn: v })} /></styled.div>}
           </styled.div>
         )}
       </styled.div>

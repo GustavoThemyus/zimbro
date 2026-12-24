@@ -88,13 +88,13 @@ class AchievementShopIntegrationTest {
     @Test @Order(3)
     void shopChargesChecksRequirementsAndEquips() throws Exception {
         jdbc.update("update gamification_profile set tokens = 100 where user_id = ?", userId);
-        assertEquals(409, api("POST", "/api/shop/buy/TITLE_FIRST_UP", null).statusCode(), "150 > 100 tokens");
+        assertEquals(409, api("POST", "/api/shop/buy/TITLE_FIRST_UP", null).statusCode(), "200 > 100 tokens");
 
         jdbc.update("update gamification_profile set tokens = 5000 where user_id = ?", userId);
         var r = api("POST", "/api/shop/buy/TITLE_FIRST_UP", null);
         assertEquals(200, r.statusCode(), r.body());
         assertTrue(r.body().contains("\"title\":\"TITLE_FIRST_UP\""), "first title is worn straight away: " + r.body());
-        assertEquals(5000 - 150, tokens());
+        assertEquals(5000 - 200, tokens());
         assertEquals(409, api("POST", "/api/shop/buy/TITLE_FIRST_UP", null).statusCode(), "already owned");
         assertEquals(409, api("POST", "/api/shop/buy/TITLE_EVERYDAY_ATLAS", null).statusCode(), "needs the Titan rank");
         assertEquals(409, api("POST", "/api/shop/buy/FRAME_BLACK_BELT", null).statusCode(), "needs the belt achievement");

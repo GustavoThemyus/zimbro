@@ -13,8 +13,9 @@ export const SCENES: Record<string, Piece[]> = {
     { src: '/bg/classic-athene.webp', ratio: 0.5509, x: 84, y: 30, xm: 26, ym: 24, w: 0.6 },
   ],
   BG_TECH: [
-    { src: '/bg/phonograph.webp', ratio: 0.6721, x: 74, y: 56, xm: 58, ym: 62, w: 1.05 },
-    { src: '/bg/edison-lamp.webp', ratio: 0.5533, x: 20, y: 34, xm: 24, ym: 24, w: 0.7 },
+    { src: '/bg/tech-math.webp', ratio: 1.423, x: 27, y: 60, xm: 50, ym: 27, w: 1.0 },
+    { src: '/bg/phonograph.webp', ratio: 0.6721, x: 82, y: 58, xm: 70, ym: 74, w: 0.95 },
+    { src: '/bg/edison-lamp.webp', ratio: 0.5533, x: 56, y: 18, xm: 22, ym: 76, w: 0.5 },
   ],
   BG_HEALTH: [
     { src: '/bg/health-rod.webp', ratio: 0.36, x: 80, y: 52, xm: 74, ym: 60, w: 0.95 },
@@ -100,4 +101,5 @@ export const ART_CREDITS: Record<string, { title: string; author: string; licenc
   'serv-scissors': { title: "Scissors (PSF).svg", author: "Pearson Scott Foresman (vector: Malyszkz)", licence: "Public domain", page: "https://commons.wikimedia.org/wiki/File:Scissors_(PSF).svg" },
   'sports-sprinters': { title: "Panathenaic Amphora Sprinters.jpg", author: "RickyBennison", licence: "CC0", page: "https://commons.wikimedia.org/wiki/File:Panathenaic_Amphora_Sprinters.jpg" },
   'student-quill': { title: "Quill (PSF).png", author: "Pearson Scott Foresman", licence: "Public domain", page: "https://commons.wikimedia.org/wiki/File:Quill_(PSF).png" },
+  'tech-math': { title: "Formulas, graphs and an algorithm (original drawing for Zimbro)", author: "Zimbro", licence: "CC0", page: "" },
 }

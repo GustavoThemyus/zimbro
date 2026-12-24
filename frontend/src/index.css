@@ -214,7 +214,7 @@ html.light .edge-hero {
   display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-radius: 16px; overflow: hidden;
   background: color-mix(in srgb, var(--canvas) 88%, var(--accent) 12%); color: inherit;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 10px 30px rgba(0,0,0,0.35);
-  animation: lv-in .6s cubic-bezier(.2,.8,.2,1) both, lv-out .6s ease 2.6s forwards;
+  animation: lv-in 1s cubic-bezier(.2,.8,.2,1) both, lv-out 1s ease 2.6s forwards;
 }
 .lv-toast-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--accent); transform-origin: left; animation: lv-bar 3.2s linear forwards; }
 .lv-toast-title { font-family: var(--fonts-body); font-size: 15px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
@@ -631,7 +631,7 @@ html.light .mcell { color: #fff; }
 .ach-spot { position: relative; width: min(340px, 100%); display: flex; flex-direction: column; align-items: center; text-align: center;
   padding: 28px 24px 22px; border-radius: 20px; border: 1px solid var(--colors-hairline);
   background: linear-gradient(var(--colors-surface\.card), var(--colors-surface\.card)), var(--canvas); box-shadow: 0 24px 60px rgba(0,0,0,.35);
-  animation: ach-in .6s cubic-bezier(.2,.9,.3,1.15) both; }
+  animation: ach-in 1s cubic-bezier(.2,.9,.3,1.15) both; }
 .ach-spot-medal { width: 104px; height: 104px; border-radius: 999px; display: grid; place-items: center; color: var(--metal);
   background: color-mix(in srgb, var(--metal) 14%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--metal) 40%, transparent); }
 .ach-spot-eyebrow { margin-top: 18px; font-size: 13px; font-weight: 600; color: var(--metal); }
@@ -802,3 +802,6 @@ html.light .rarity-tag[data-rarity="LEGENDARY"] { color: #8f6312; }
 }
 .scene-halo { filter: blur(12px); opacity: .22; }
 .scene-halo i { background: currentColor; }
+
+/* Aparência: the background switch sits level with the area select beside it. */
+.look-toggle > button { min-height: 44px; height: 44px; }

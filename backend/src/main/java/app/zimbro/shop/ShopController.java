@@ -27,6 +27,12 @@ public class ShopController {
     @PostMapping("/shop/buy/{code}")
     public ShopService.State buy(@AuthenticationPrincipal Jwt jwt, @PathVariable String code) { return service.buy(CurrentUser.id(jwt), code); }
 
+    public record LookIn(String area, String background, boolean backgroundOn, String palette) {}
+    @PutMapping("/shop/look")
+    public ShopService.State look(@AuthenticationPrincipal Jwt jwt, @RequestBody LookIn in) {
+        return service.look(CurrentUser.id(jwt), in.area(), in.background(), in.backgroundOn(), in.palette());
+    }
+
     @PutMapping("/shop/equip")
     public ShopService.State equip(@AuthenticationPrincipal Jwt jwt, @RequestBody EquipIn in) {
         return service.equip(CurrentUser.id(jwt), in.title(), in.frame(), in.effects());

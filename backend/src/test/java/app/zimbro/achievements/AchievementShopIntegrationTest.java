@@ -126,4 +126,34 @@ class AchievementShopIntegrationTest {
         jdbc.update("update gamification_profile set tokens = 10 where user_id = ?", userId);
         assertEquals(409, api("POST", "/api/rewards/" + m.group(1) + "/redeem", null).statusCode());
     }
+
+    @Test @Order(20)
+    void workAreaFreesItsBackgroundAndPalettesAreBought() throws Exception {
+        jdbc.update("update gamification_profile set tokens = 5000 where user_id = ?", userId);
+        String shop = api("GET", "/api/shop", null).body();
+        assertTrue(shop.contains("\"code\":\"TITLE_FIRST_UP\",\"kind\":\"TITLE\",\"rarity\":\"COMMON\""), shop);
+        assertTrue(shop.contains("\"code\":\"PALETTE_PORPHYRY\",\"kind\":\"PALETTE\",\"rarity\":\"LEGENDARY\""), shop);
+        assertEquals(400, api("PUT", "/api/shop/look", "{\"area\":\"PIRATE\",\"backgroundOn\":true}").statusCode());
+        // a background not owned and a palette not bought are refused
+        assertEquals(400, api("PUT", "/api/shop/look", "{\"area\":null,\"background\":\"BG_LAW\",\"backgroundOn\":true}").statusCode());
+        assertEquals(400, api("PUT", "/api/shop/look", "{\"area\":null,\"backgroundOn\":true,\"palette\":\"PALETTE_STONE\"}").statusCode());
+        // choosing an area frees its background and puts it on
+        var r = api("PUT", "/api/shop/look", "{\"area\":\"TECH\",\"backgroundOn\":true}");
+        assertEquals(200, r.statusCode(), r.body());
+        assertTrue(r.body().contains("\"look\":{\"area\":\"TECH\",\"background\":\"BG_TECH\",\"backgroundOn\":true,\"palette\":null}"), r.body());
+        assertTrue(r.body().contains("\"code\":\"BG_TECH\",\"kind\":\"BACKGROUND\",\"rarity\":\"RARE\",\"price\":600,\"owned\":true,\"free\":true"), r.body());
+        assertTrue(api("GET", "/api/settings", null).body().contains("\"workArea\":\"TECH\",\"background\":\"BG_TECH\",\"backgroundOn\":true"));
+        assertEquals(409, api("POST", "/api/shop/buy/BG_TECH", null).statusCode(), "already yours");
+        // changing area: the old free one gives way to the new one
+        r = api("PUT", "/api/shop/look", "{\"area\":\"HEALTH\",\"background\":\"BG_TECH\",\"backgroundOn\":true}");
+        assertTrue(r.body().contains("\"background\":\"BG_HEALTH\""), r.body());
+        // bought items can be used; turning the background off keeps the choice
+        long before = tokens();
+        assertEquals(200, api("POST", "/api/shop/buy/BG_LAW", null).statusCode());
+        assertEquals(200, api("POST", "/api/shop/buy/PALETTE_STONE", null).statusCode());
+        assertEquals(before - 1000, tokens());
+        r = api("PUT", "/api/shop/look", "{\"area\":\"HEALTH\",\"background\":\"BG_LAW\",\"backgroundOn\":false,\"palette\":\"PALETTE_STONE\"}");
+        assertTrue(r.body().contains("\"look\":{\"area\":\"HEALTH\",\"background\":\"BG_LAW\",\"backgroundOn\":false,\"palette\":\"PALETTE_STONE\"}"), r.body());
+        assertEquals(409, api("POST", "/api/shop/buy/PALETTE_PORPHYRY", null).statusCode(), "legendary needs a rank");
+    }
 }

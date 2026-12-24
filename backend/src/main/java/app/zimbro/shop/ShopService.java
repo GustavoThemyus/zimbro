@@ -25,8 +25,10 @@ public class ShopService {
     }
 
     /* ---------------- DTOs ---------------- */
-    public record ItemDto(String code, String kind, int price, boolean owned, boolean unlocked, Integer minRank, String achievement, int achievementTier) {}
-    public record State(long tokens, int rankIndex, String title, String frame, boolean effects, List<ItemDto> items) {}
+    /** free: the background of the person's own work area (owned without buying). */
+    public record ItemDto(String code, String kind, String rarity, int price, boolean owned, boolean free, boolean unlocked, Integer minRank, String achievement, int achievementTier) {}
+    public record Look(String area, String background, boolean backgroundOn, String palette) {}
+    public record State(long tokens, int rankIndex, String title, String frame, boolean effects, Look look, List<ItemDto> items) {}
     public record Reward(UUID id, String name, String icon, int price, boolean archived) {}
     public record Redemption(UUID id, String name, int price, String redeemedOn) {}
     public record Rewards(long tokens, List<Reward> rewards, List<Redemption> history) {}
@@ -43,6 +45,7 @@ public class ShopService {
     }
 
     public boolean owns(UUID u, ShopItem i) {
+        if (i.kind == ShopItem.Kind.BACKGROUND && i == ShopItem.freeBackground(area(u))) return true;
         Integer n = jdbc.queryForObject("select count(*) from user_items where user_id = ? and item_code = ?", Integer.class, u, i.name());
         return n != null && n > 0;
     }
@@ -52,10 +55,12 @@ public class ShopService {
         var p = gamification.ensure(u);
         int rank = rank(u);
         Set<String> mine = owned(u);
-        var row = jdbc.queryForMap("select active_title, active_frame, effects_enabled from user_settings where user_id = ?", u);
-        List<ItemDto> items = Arrays.stream(ShopItem.values()).map(i -> new ItemDto(i.name(), i.kind.name(), i.price, mine.contains(i.name()),
-                unlocked(u, i, rank), i.minRank >= 0 ? i.minRank : null, i.achievement, i.achievementTier)).toList();
-        return new State(p.getTokens(), rank, (String) row.get("active_title"), (String) row.get("active_frame"), (Boolean) row.get("effects_enabled"), items);
+        var row = jdbc.queryForMap("select active_title, active_frame, effects_enabled, work_area, background, background_on, palette from user_settings where user_id = ?", u);
+        ShopItem free = ShopItem.freeBackground((String) row.get("work_area"));
+        List<ItemDto> items = Arrays.stream(ShopItem.values()).map(i -> new ItemDto(i.name(), i.kind.name(), i.rarity().name(), i.price,
+                mine.contains(i.name()) || i == free, i == free, unlocked(u, i, rank), i.minRank >= 0 ? i.minRank : null, i.achievement, i.achievementTier)).toList();
+        Look look = new Look((String) row.get("work_area"), (String) row.get("background"), (Boolean) row.get("background_on"), (String) row.get("palette"));
+        return new State(p.getTokens(), rank, (String) row.get("active_title"), (String) row.get("active_frame"), (Boolean) row.get("effects_enabled"), look, items);
     }
 
     @Transactional
@@ -77,6 +82,33 @@ public class ShopService {
     public State equip(UUID u, String title, String frame, boolean effects) {
         jdbc.update("update user_settings set active_title = ?, active_frame = ?, effects_enabled = ? where user_id = ?",
                 check(u, title, ShopItem.Kind.TITLE), check(u, frame, ShopItem.Kind.FRAME), effects, u);
+        return state(u);
+    }
+
+    private String area(UUID u) {
+        List<String> r = jdbc.query("select work_area from user_settings where user_id = ?", (rs, i) -> rs.getString(1), u);
+        return r.isEmpty() ? null : r.get(0);   // the column itself may be null
+    }
+
+    /**
+     * Work area, background (owned, or the area's free one), whether it shows, and palette (owned). Null clears.
+     * Choosing an area for the first time also puts its background on, if none was chosen yet.
+     */
+    @Transactional
+    public State look(UUID u, String area, String background, boolean backgroundOn, String palette) {
+        if (area != null && !ShopItem.AREAS.contains(area)) throw ApiException.badRequest("validation", "Invalid area");
+        String before = area(u);
+        jdbc.update("update user_settings set work_area = ? where user_id = ?", area, u);
+        // the old area's free background, not bought, gives way to the new area's
+        ShopItem asked = background == null ? null : ShopItem.parse(background);
+        if (asked != null && asked == ShopItem.freeBackground(before) && !owns(u, asked)) {
+            ShopItem now = ShopItem.freeBackground(area);
+            background = now == null ? null : now.name();
+        }
+        String bg = check(u, background, ShopItem.Kind.BACKGROUND);
+        if (bg == null && before == null && area != null) bg = ShopItem.freeBackground(area).name();
+        jdbc.update("update user_settings set background = ?, background_on = ?, palette = ? where user_id = ?",
+                bg, backgroundOn, check(u, palette, ShopItem.Kind.PALETTE), u);
         return state(u);
     }
 

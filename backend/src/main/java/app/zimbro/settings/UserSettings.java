@@ -23,6 +23,11 @@ public class UserSettings {
     private String accent = "orange";
     @Column(name = "app_icon") private String appIcon = "light";
     private boolean onboarded = false;
+    // the look is changed through the shop (PUT /api/shop/look); here it is only read, so the app can apply it on load
+    @Column(name = "work_area", insertable = false, updatable = false) private String workArea;
+    @Column(name = "background", insertable = false, updatable = false) private String background;
+    @Column(name = "background_on", insertable = false, updatable = false) private Boolean backgroundOn;
+    @Column(name = "palette", insertable = false, updatable = false) private String palette;
     @Column(name = "updated_at") private Instant updatedAt = Instant.now();
 
     protected UserSettings() {}
@@ -43,6 +48,10 @@ public class UserSettings {
     public String getAccent() { return accent; }
     public String getAppIcon() { return appIcon; }
     public boolean isOnboarded() { return onboarded; }
+    public String getWorkArea() { return workArea; }
+    public String getBackground() { return background; }
+    public boolean isBackgroundOn() { return backgroundOn == null || backgroundOn; }
+    public String getPalette() { return palette; }
 
     public void apply(String theme, String language, String timezone, LocalTime dayStart, LocalTime closing,
                       String primaryCurrency, String visibleCurrencies,

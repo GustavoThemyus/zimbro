@@ -40,9 +40,44 @@ public enum ShopItem {
     ACCENT_BRONZE(Kind.ACCENT, 1000, -1, null, 0),
     // effects
     EFFECT_CONFETTI(Kind.EFFECT, 800, -1, null, 0),
-    EFFECT_LAURELS(Kind.EFFECT, 1500, 6, null, 0);
+    EFFECT_LAURELS(Kind.EFFECT, 1500, 6, null, 0),
+    // line-art backgrounds, one per work area; the person's own area is free (see Look), the classic one is cheap
+    BG_CLASSIC(Kind.BACKGROUND, 300, -1, null, 0),
+    BG_TECH(Kind.BACKGROUND, 600, -1, null, 0),
+    BG_HEALTH(Kind.BACKGROUND, 600, -1, null, 0),
+    BG_LAW(Kind.BACKGROUND, 600, -1, null, 0),
+    BG_EDUCATION(Kind.BACKGROUND, 600, -1, null, 0),
+    BG_ENGINEERING(Kind.BACKGROUND, 600, -1, null, 0),
+    BG_FINANCE(Kind.BACKGROUND, 600, -1, null, 0),
+    BG_BUSINESS(Kind.BACKGROUND, 600, -1, null, 0),
+    BG_ARTS(Kind.BACKGROUND, 600, -1, null, 0),
+    BG_SCIENCE(Kind.BACKGROUND, 600, -1, null, 0),
+    BG_AGRO(Kind.BACKGROUND, 600, -1, null, 0),
+    BG_SECURITY(Kind.BACKGROUND, 600, -1, null, 0),
+    BG_SERVICES(Kind.BACKGROUND, 600, -1, null, 0),
+    BG_COMMUNICATION(Kind.BACKGROUND, 600, -1, null, 0),
+    BG_SPORTS(Kind.BACKGROUND, 600, -1, null, 0),
+    BG_FAITH(Kind.BACKGROUND, 600, -1, null, 0),
+    BG_STUDENT(Kind.BACKGROUND, 600, -1, null, 0),
+    // palettes: new canvas and surfaces, light and dark, keeping the chosen accent
+    PALETTE_STONE(Kind.PALETTE, 400, -1, null, 0),
+    PALETTE_PARCHMENT(Kind.PALETTE, 700, -1, null, 0),
+    PALETTE_FOREST(Kind.PALETTE, 1200, -1, null, 0),
+    PALETTE_DEEP_SEA(Kind.PALETTE, 1200, -1, null, 0),
+    PALETTE_PORPHYRY(Kind.PALETTE, 2500, 8, null, 0);
 
-    public enum Kind { TITLE, FRAME, ACCENT, EFFECT }
+    public enum Kind { TITLE, FRAME, ACCENT, EFFECT, BACKGROUND, PALETTE }
+    /** Rarity follows the price: the dearest (legendary) ones also ask for a rank or an achievement. */
+    public enum Rarity { COMMON, RARE, EPIC, LEGENDARY }
+    public Rarity rarity() { return price < 400 ? Rarity.COMMON : price < 900 ? Rarity.RARE : price < 2000 ? Rarity.EPIC : Rarity.LEGENDARY; }
+    /** Work areas; each but OTHER frees its own background. */
+    public static final java.util.List<String> AREAS = java.util.List.of("TECH", "HEALTH", "LAW", "EDUCATION", "ENGINEERING", "FINANCE", "BUSINESS",
+        "ARTS", "SCIENCE", "AGRO", "SECURITY", "SERVICES", "COMMUNICATION", "SPORTS", "FAITH", "STUDENT", "OTHER");
+    /** The background a work area gets for free: its own, or the classic one for OTHER. */
+    public static ShopItem freeBackground(String area) {
+        if (area == null) return null;
+        return "OTHER".equals(area) ? BG_CLASSIC : parse("BG_" + area);
+    }
 
     public final Kind kind;
     public final int price;

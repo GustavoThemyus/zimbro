@@ -27,12 +27,14 @@ public class SettingsController {
 
     public record SettingsDto(String theme, String language, String timezone, String dayStartTime, String closingTime,
                               String primaryCurrency, List<String> visibleCurrencies, String accent, String appIcon,
-                              boolean aiFinance, boolean aiRoutine, boolean aiTraining, boolean aiClosing, boolean onboarded) {
+                              boolean aiFinance, boolean aiRoutine, boolean aiTraining, boolean aiClosing, boolean onboarded,
+                              String workArea, String background, boolean backgroundOn, String palette) {
         public static SettingsDto from(UserSettings s) {
             return new SettingsDto(s.getTheme(), s.getLanguage(), s.getTimezone(),
                     s.getDayStartTime().toString(), s.getClosingTime().toString(),
                     s.getPrimaryCurrency(), Arrays.asList(s.getVisibleCurrencies().split(",")), s.getAccent(), s.getAppIcon(),
-                    s.isAiFinance(), s.isAiRoutine(), s.isAiTraining(), s.isAiClosing(), s.isOnboarded());
+                    s.isAiFinance(), s.isAiRoutine(), s.isAiTraining(), s.isAiClosing(), s.isOnboarded(),
+                    s.getWorkArea(), s.getBackground(), s.isBackgroundOn(), s.getPalette());
         }
     }
 

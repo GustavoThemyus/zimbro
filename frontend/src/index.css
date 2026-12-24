@@ -738,8 +738,8 @@ html.light .mcell { color: #fff; }
 @media (prefers-reduced-motion: reduce) { .rd-card { transition: none; } }
 
 /* Line-art background (work area): faint, in the accent, fixed behind every screen */
-.app-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; color: var(--accent); opacity: .085; }
-html.light .app-bg { opacity: .1; }
+.app-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; color: var(--accent); opacity: .14; }
+html.light .app-bg { opacity: .17; }
 
 /* ---------- Shop: cards by rarity, each with a drawn preview of the item applied ---------- */
 .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
@@ -786,3 +786,4 @@ html.light .rarity-tag[data-rarity="LEGENDARY"] { color: #8f6312; }
   color: var(--m-canvas); background: var(--m-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--m-accent) 25%, transparent); }
 .mini-lite { inset: auto 22% 16% 8%; padding: 0; gap: 6px; }
 .mini-lite .mini-card { background: color-mix(in srgb, var(--m-card) 85%, transparent); }
+.mini-left { inset: auto 52% 16% 8%; }

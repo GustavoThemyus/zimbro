@@ -18,14 +18,14 @@ const currentAccent = () => getComputedStyle(document.documentElement).getProper
  * applied to it, so the person sees what they are buying: a palette recolours it, an accent tints it, a background
  * sits behind it, a title or a frame appears on the profile, an effect celebrates on it.
  */
-function MiniScreen({ tone, accent, back, children, label, lite }: { tone: PaletteTone; accent: string; back?: ReactNode; children?: ReactNode; label: string; lite?: boolean }) {
+function MiniScreen({ tone, accent, back, children, label, lite }: { tone: PaletteTone; accent: string; back?: ReactNode; children?: ReactNode; label: string; lite?: boolean | 'left' }) {
   const vars = { '--m-canvas': tone.canvas, '--m-card': tone.card, '--m-panel': tone.panel, '--m-text': tone.text, '--m-muted': tone.muted, '--m-accent': accent } as CSSProperties
   return (
     <div className="mini" style={vars} role="img" aria-label={label}>
       <div className="mini-glow" />
       {back && <div className="mini-back">{back}</div>}
       {children ?? (
-        <div className={lite ? 'mini-ui mini-lite' : 'mini-ui'}>
+        <div className={lite === 'left' ? 'mini-ui mini-lite mini-left' : lite ? 'mini-ui mini-lite' : 'mini-ui'}>
           <div className="mini-head"><span className="mini-dot" /><span className="mini-line" style={{ width: '42%' }} /></div>
           <div className="mini-card">
             <span className="mini-line" style={{ width: '58%' }} />
@@ -62,7 +62,14 @@ export function ItemPreview({ item, name, titleIcon }: { item: ShopItem; name: s
     return <MiniScreen tone={tone} accent={(a && a[mode]) ?? accent} label={name} />
   }
   if (item.kind === 'BACKGROUND') {
-    return <MiniScreen lite tone={tone} accent={accent} label={name} back={<div style={{ color: accent, opacity: mode === 'light' ? 0.7 : 0.62, height: '100%' }}><LineArt code={item.code} tile={170} /></div>} />
+    // a classical figure is shown whole, on the right, beside the mini screen; area icons fill the screen behind it
+    const figure = item.code === 'BG_ATLAS' || item.code === 'BG_DISCOBOLUS'
+    return (
+      <MiniScreen lite={figure ? 'left' : true} tone={tone} accent={accent} label={name}
+        back={<div style={{ color: accent, opacity: mode === 'light' ? 0.95 : 0.9, position: 'absolute', inset: 0, left: figure ? '44%' : 0, top: figure ? '-3%' : 0 }}>
+          <LineArt code={item.code} scale={figure ? 0.46 : 0.4} />
+        </div>} />
+    )
   }
   if (item.kind === 'FRAME' || item.kind === 'TITLE') {
     const TitleIcon = titleIcon ?? Medal

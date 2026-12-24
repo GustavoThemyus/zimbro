@@ -88,13 +88,13 @@ class AchievementShopIntegrationTest {
     @Test @Order(3)
     void shopChargesChecksRequirementsAndEquips() throws Exception {
         jdbc.update("update gamification_profile set tokens = 100 where user_id = ?", userId);
-        assertEquals(409, api("POST", "/api/shop/buy/TITLE_FIRST_UP", null).statusCode(), "200 > 100 tokens");
+        assertEquals(409, api("POST", "/api/shop/buy/TITLE_FIRST_UP", null).statusCode(), "270 > 100 tokens");
 
         jdbc.update("update gamification_profile set tokens = 5000 where user_id = ?", userId);
         var r = api("POST", "/api/shop/buy/TITLE_FIRST_UP", null);
         assertEquals(200, r.statusCode(), r.body());
         assertTrue(r.body().contains("\"title\":\"TITLE_FIRST_UP\""), "first title is worn straight away: " + r.body());
-        assertEquals(5000 - 200, tokens());
+        assertEquals(5000 - 270, tokens());
         assertEquals(409, api("POST", "/api/shop/buy/TITLE_FIRST_UP", null).statusCode(), "already owned");
         assertEquals(409, api("POST", "/api/shop/buy/TITLE_EVERYDAY_ATLAS", null).statusCode(), "needs the Titan rank");
         assertEquals(409, api("POST", "/api/shop/buy/FRAME_BLACK_BELT", null).statusCode(), "needs the belt achievement");
@@ -141,7 +141,7 @@ class AchievementShopIntegrationTest {
         var r = api("PUT", "/api/shop/look", "{\"area\":\"TECH\",\"backgroundOn\":true}");
         assertEquals(200, r.statusCode(), r.body());
         assertTrue(r.body().contains("\"look\":{\"area\":\"TECH\",\"background\":\"BG_TECH\",\"backgroundOn\":true,\"palette\":null}"), r.body());
-        assertTrue(r.body().contains("\"code\":\"BG_TECH\",\"kind\":\"BACKGROUND\",\"rarity\":\"RARE\",\"price\":600,\"owned\":true,\"free\":true"), r.body());
+        assertTrue(r.body().contains("\"code\":\"BG_TECH\",\"kind\":\"BACKGROUND\",\"rarity\":\"RARE\",\"price\":670,\"owned\":true,\"free\":true"), r.body());
         assertTrue(api("GET", "/api/settings", null).body().contains("\"workArea\":\"TECH\",\"background\":\"BG_TECH\",\"backgroundOn\":true"));
         assertEquals(409, api("POST", "/api/shop/buy/BG_TECH", null).statusCode(), "already yours");
         // changing area: the old free one gives way to the new one
@@ -151,7 +151,7 @@ class AchievementShopIntegrationTest {
         long before = tokens();
         assertEquals(200, api("POST", "/api/shop/buy/BG_LAW", null).statusCode());
         assertEquals(200, api("POST", "/api/shop/buy/PALETTE_STONE", null).statusCode());
-        assertEquals(before - 1000, tokens());
+        assertEquals(before - (670 + 470), tokens());
         r = api("PUT", "/api/shop/look", "{\"area\":\"HEALTH\",\"background\":\"BG_LAW\",\"backgroundOn\":false,\"palette\":\"PALETTE_STONE\"}");
         assertTrue(r.body().contains("\"look\":{\"area\":\"HEALTH\",\"background\":\"BG_LAW\",\"backgroundOn\":false,\"palette\":\"PALETTE_STONE\"}"), r.body());
         assertEquals(409, api("POST", "/api/shop/buy/PALETTE_PORPHYRY", null).statusCode(), "legendary needs a rank");

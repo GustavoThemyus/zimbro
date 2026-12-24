@@ -13,7 +13,7 @@ export const SCENES: Record<string, Piece[]> = {
     { src: '/bg/classic-athene.webp', ratio: 0.5509, x: 84, y: 30, xm: 26, ym: 24, w: 0.6 },
   ],
   BG_TECH: [
-    { src: '/bg/tech-math.webp', ratio: 1.423, x: 40, y: 66, xm: 52, ym: 30, w: 1.0 },
+    { src: '/bg/tech-math.webp', ratio: 1.423, x: 37, y: 62, xm: 52, ym: 30, w: 1.0 },
     { src: '/bg/phonograph.webp', ratio: 0.6721, x: 82, y: 56, xm: 70, ym: 74, w: 0.95 },
   ],
   BG_HEALTH: [

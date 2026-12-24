@@ -352,7 +352,7 @@ const en: typeof ptBR = {
       archive: 'Archive', unarchive: 'Restore', archived: 'Archived', deleteConfirm: 'Delete this reward?',
     },
     items: {
-      BG_CLASSIC: 'Classic', BG_TECH: 'Technology', BG_HEALTH: 'Health', BG_LAW: 'Law', BG_EDUCATION: 'Education', BG_ENGINEERING: 'Engineering', BG_FINANCE: 'Finance', BG_BUSINESS: 'Business', BG_ARTS: 'Arts', BG_SCIENCE: 'Science', BG_AGRO: 'Farming', BG_SECURITY: 'Security', BG_SERVICES: 'Services', BG_COMMUNICATION: 'Communication', BG_SPORTS: 'Sports', BG_FAITH: 'Faith', BG_STUDENT: 'Studies', BG_ATLAS: 'Atlas', BG_DISCOBOLUS: 'Discobolus',
+      BG_CLASSIC: 'Classic', BG_TECH: 'Technology', BG_HEALTH: 'Health', BG_LAW: 'Law', BG_EDUCATION: 'Education', BG_ENGINEERING: 'Engineering', BG_FINANCE: 'Finance', BG_BUSINESS: 'Business', BG_ARTS: 'Arts', BG_SCIENCE: 'Science', BG_AGRO: 'Farming', BG_SECURITY: 'Security', BG_SERVICES: 'Services', BG_COMMUNICATION: 'Communication', BG_SPORTS: 'Sports', BG_FAITH: 'Faith', BG_STUDENT: 'Studies', BG_ATLAS: 'Atlas', BG_DISCOBOLUS: 'Discobolus', BG_CREATION: 'Creation of Adam',
       PALETTE_STONE: 'Stone', PALETTE_PARCHMENT: 'Parchment', PALETTE_FOREST: 'Forest', PALETTE_DEEP_SEA: 'Deep sea', PALETTE_PORPHYRY: 'Porphyry',
       TITLE_FIRST_UP: 'First one up', TITLE_DAWN_SENTINEL: 'Dawn sentinel', TITLE_CONSTANT: 'Constant',
       TITLE_TIRELESS_LEARNER: 'Tireless learner', TITLE_BILINGUAL: 'Bilingual in the making', TITLE_SHARP_MIND: 'Sharp mind',

@@ -11,7 +11,7 @@ describe('look', () => {
     expect(paletteKey(null)).toBeNull()
   })
   it('has a scene of one to three drawings for every area, the classic one and the two figures', () => {
-    const codes = [...WORK_AREAS.map((a) => (a === 'OTHER' ? 'BG_CLASSIC' : `BG_${a}`)), 'BG_ATLAS', 'BG_DISCOBOLUS']
+    const codes = [...WORK_AREAS.map((a) => (a === 'OTHER' ? 'BG_CLASSIC' : `BG_${a}`)), 'BG_ATLAS', 'BG_DISCOBOLUS', 'BG_CREATION']
     for (const c of codes) {
       expect(SCENES[c]?.length, c).toBeGreaterThanOrEqual(1)
       expect(SCENES[c].length, c).toBeLessThanOrEqual(3)

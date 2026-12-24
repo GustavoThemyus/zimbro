@@ -61,6 +61,7 @@ public enum ShopItem {
     BG_STUDENT(Kind.BACKGROUND, 600, -1, null, 0),
     BG_ATLAS(Kind.BACKGROUND, 1500, -1, null, 0),
     BG_DISCOBOLUS(Kind.BACKGROUND, 1500, -1, null, 0),
+    BG_CREATION(Kind.BACKGROUND, 1500, -1, null, 0),
     // palettes: new canvas and surfaces, light and dark, keeping the chosen accent
     PALETTE_STONE(Kind.PALETTE, 400, -1, null, 0),
     PALETTE_PARCHMENT(Kind.PALETTE, 700, -1, null, 0),

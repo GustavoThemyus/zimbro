@@ -350,7 +350,7 @@ const ptBR = {
       archive: 'Arquivar', unarchive: 'Reativar', archived: 'Arquivadas', deleteConfirm: 'Excluir esta recompensa?',
     },
     items: {
-      BG_CLASSIC: 'Clássico', BG_TECH: 'Tecnologia', BG_HEALTH: 'Saúde', BG_LAW: 'Direito', BG_EDUCATION: 'Educação', BG_ENGINEERING: 'Engenharia', BG_FINANCE: 'Finanças', BG_BUSINESS: 'Negócios', BG_ARTS: 'Artes', BG_SCIENCE: 'Ciências', BG_AGRO: 'Campo', BG_SECURITY: 'Segurança', BG_SERVICES: 'Serviços', BG_COMMUNICATION: 'Comunicação', BG_SPORTS: 'Esportes', BG_FAITH: 'Fé', BG_STUDENT: 'Estudos', BG_ATLAS: 'Atlas', BG_DISCOBOLUS: 'Discóbolo',
+      BG_CLASSIC: 'Clássico', BG_TECH: 'Tecnologia', BG_HEALTH: 'Saúde', BG_LAW: 'Direito', BG_EDUCATION: 'Educação', BG_ENGINEERING: 'Engenharia', BG_FINANCE: 'Finanças', BG_BUSINESS: 'Negócios', BG_ARTS: 'Artes', BG_SCIENCE: 'Ciências', BG_AGRO: 'Campo', BG_SECURITY: 'Segurança', BG_SERVICES: 'Serviços', BG_COMMUNICATION: 'Comunicação', BG_SPORTS: 'Esportes', BG_FAITH: 'Fé', BG_STUDENT: 'Estudos', BG_ATLAS: 'Atlas', BG_DISCOBOLUS: 'Discóbolo', BG_CREATION: 'Criação de Adão',
       PALETTE_STONE: 'Pedra', PALETTE_PARCHMENT: 'Pergaminho', PALETTE_FOREST: 'Floresta', PALETTE_DEEP_SEA: 'Mar profundo', PALETTE_PORPHYRY: 'Pórfiro',
       TITLE_FIRST_UP: 'Primeiro de pé', TITLE_DAWN_SENTINEL: 'Sentinela da aurora', TITLE_CONSTANT: 'Constante',
       TITLE_TIRELESS_LEARNER: 'Aprendiz incansável', TITLE_BILINGUAL: 'Bilíngue em formação', TITLE_SHARP_MIND: 'Mente afiada',

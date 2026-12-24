@@ -13,9 +13,8 @@ export const SCENES: Record<string, Piece[]> = {
     { src: '/bg/classic-athene.webp', ratio: 0.5509, x: 84, y: 30, xm: 26, ym: 24, w: 0.6 },
   ],
   BG_TECH: [
-    { src: '/bg/tech-math.webp', ratio: 1.423, x: 27, y: 60, xm: 50, ym: 27, w: 1.0 },
-    { src: '/bg/phonograph.webp', ratio: 0.6721, x: 82, y: 58, xm: 70, ym: 74, w: 0.95 },
-    { src: '/bg/edison-lamp.webp', ratio: 0.5533, x: 56, y: 18, xm: 22, ym: 76, w: 0.5 },
+    { src: '/bg/tech-math.webp', ratio: 1.423, x: 40, y: 66, xm: 52, ym: 30, w: 1.0 },
+    { src: '/bg/phonograph.webp', ratio: 0.6721, x: 82, y: 56, xm: 70, ym: 74, w: 0.95 },
   ],
   BG_HEALTH: [
     { src: '/bg/health-rod.webp', ratio: 0.36, x: 80, y: 52, xm: 74, ym: 60, w: 0.95 },
@@ -83,7 +82,6 @@ export const ART_CREDITS: Record<string, { title: string; author: string; licenc
   'classic-apollo': { title: "Apollo (PSF).png", author: "Pearson Scott Foresman", licence: "Public domain", page: "https://commons.wikimedia.org/wiki/File:Apollo_(PSF).png" },
   'classic-athene': { title: "Athene (PSF).png", author: "Pearson Scott Foresman", licence: "Public domain", page: "https://commons.wikimedia.org/wiki/File:Athene_(PSF).png" },
   'creation-hands': { title: "The Creation of Adam (detail of the hands)", author: "Michelangelo", licence: "Public domain", page: "https://commons.wikimedia.org/wiki/File:Creation_of_Adam_(Michelangelo)_Detail.jpg" },
-  'edison-lamp': { title: "Light bulb Edison 2 (cropped).jpg", author: "Thomas Edison (reprinted by the Norris Peters Co.)", licence: "Public domain", page: "https://commons.wikimedia.org/wiki/File:Light_bulb_Edison_2_(cropped).jpg" },
   'edu-globe': { title: "Globe (PSF).png", author: "Pearson Scott Foresman", licence: "Public domain", page: "https://commons.wikimedia.org/wiki/File:Globe_(PSF).png" },
   'edu-owl': { title: "Owl (PSF).png", author: "Pearson Scott Foresman", licence: "Public domain", page: "https://commons.wikimedia.org/wiki/File:Owl_(PSF).png" },
   'eng-bridge': { title: "Suspension bridge (PSF).png", author: "Pearson Scott Foresman", licence: "Public domain", page: "https://commons.wikimedia.org/wiki/File:Suspension_bridge_(PSF).png" },

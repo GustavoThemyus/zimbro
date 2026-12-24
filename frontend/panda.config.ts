@@ -17,11 +17,11 @@ export default defineConfig({
     extend: {
       tokens: {
         fonts: {
-          // Inter for everything; Playfair only for key numbers and the home greeting (see docs/DESIGN-factory.md + decisions)
+          // Inter for everything; the italic serif (Liberation Serif Italic, OFL) only for key numbers and the home greeting (see docs/DESIGN-factory.md + decisions)
           body: { value: "'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" },
           // no separate mono face any more: Inter with tabular figures does the "instrument" job
           mono: { value: "'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif" },
-          display: { value: "'Playfair Display', Georgia, 'Times New Roman', serif" },
+          display: { value: "'Zimbro Serif', 'Times New Roman', Georgia, serif" },
         },
         // one type scale for the whole app: 12 · 13 · 15 · 17 · 22 · 28 · 36 · 44
         fontSizes: {

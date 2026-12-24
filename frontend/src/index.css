@@ -1,4 +1,9 @@
 @layer reset, base, tokens, recipes, utilities;
+/* Italic serif for the greeting and key numbers: Liberation Serif Italic (SIL OFL 1.1, see /fonts/LiberationSerif-OFL.txt),
+   subset to Latin. Served for both styles so every display text is italic. */
+@font-face { font-family: 'Zimbro Serif'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/zimbro-serif-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Zimbro Serif'; font-style: italic; font-weight: 400 700; font-display: swap; src: url('/fonts/zimbro-serif-italic.woff2') format('woff2'); }
+
 
 :root { --accent: #ee6018; }
 html.dark[data-accent='orange'], html:not(.light):not([data-accent]) { --accent: #ee6018; }

@@ -256,7 +256,7 @@ export function Display({ children, size = 'md', ...rest }: { children: ReactNod
   )
 }
 
-/** Playfair is reserved for the home greeting and key numbers. */
+/** The italic serif is reserved for the home greeting and key numbers. */
 export function Greeting({ children, ...rest }: ComponentProps<typeof styled.h1>) {
   return (
     <styled.h1 fontFamily="display" fontWeight="400" lineHeight="1.1" letterSpacing="0.005em" color="gray.default"

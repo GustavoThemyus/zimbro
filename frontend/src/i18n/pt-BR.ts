@@ -309,7 +309,7 @@ const ptBR = {
     theme: 'Tema', themeLight: 'Claro', themeDark: 'Escuro', themeSystem: 'Sistema', language: 'Idioma',
     currencies: 'Moedas', primaryCurrency: 'Moeda principal', visibleCurrencies: 'Moedas visíveis',
     time: 'Dia e horários', timezone: 'Fuso horário', dayStart: 'O dia começa às', closingTime: 'Fechamento do dia às',
-    ai: 'Inteligência artificial (Gemini)', aiHelp: 'A IA vem desligada. Ligue só nas áreas que quiser: nada é enviado ao Gemini enquanto estiver desligada, e o app funciona normalmente. Enviamos apenas dados agregados e nomes que você mesmo criou, nunca seu nome, e-mail, foto, contas ou anotações.',
+    ai: 'Inteligência artificial', aiHelp: 'A IA vem desligada. Ligue só nas áreas que quiser: nada é enviado ao Gemini enquanto estiver desligada, e o app funciona normalmente. Enviamos apenas dados agregados e nomes que você mesmo criou, nunca seu nome, e-mail, foto, contas ou anotações.',
     aiFinance: 'Financeiro: análise, lançar por texto', aiRoutine: 'Rotina: análise e sugestão de hábitos',
     aiTraining: 'Treino: análise e sugestão de rotinas', aiClosing: 'Resumo semanal geral na tela inicial',
     gamification: 'Tokens e penalidades', gamificationHelp: 'Você define o quanto o sistema cobra. Nunca zera seus tokens.',

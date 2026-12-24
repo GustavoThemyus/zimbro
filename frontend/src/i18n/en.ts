@@ -311,7 +311,7 @@ const en: typeof ptBR = {
     theme: 'Theme', themeLight: 'Light', themeDark: 'Dark', themeSystem: 'System', language: 'Language',
     currencies: 'Currencies', primaryCurrency: 'Main currency', visibleCurrencies: 'Visible currencies',
     time: 'Day and times', timezone: 'Time zone', dayStart: 'Day starts at', closingTime: 'Daily close at',
-    ai: 'Artificial intelligence (Gemini)', aiHelp: 'AI starts off. Turn it on only in the areas you want: nothing is sent to Gemini while it is off, and the app works normally. Only aggregated data and names you created yourself are sent, never your name, e-mail, photo, accounts or notes.',
+    ai: 'Artificial intelligence', aiHelp: 'AI starts off. Turn it on only in the areas you want: nothing is sent to Gemini while it is off, and the app works normally. Only aggregated data and names you created yourself are sent, never your name, e-mail, photo, accounts or notes.',
     aiFinance: 'Finance: analysis, add by text', aiRoutine: 'Routine: analysis and habit suggestions',
     aiTraining: 'Training: analysis and routine suggestions', aiClosing: 'General weekly summary on the home screen',
     gamification: 'Tokens and penalties', gamificationHelp: 'You decide how much the system charges. It never zeroes your tokens.',

@@ -2,7 +2,8 @@ import { Desktop, Moon, Sun, Translate } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { useAuth } from '../../app/AuthContext'
-import { ACCENTS, CURRENCIES, EXTRA_ACCENTS, type AppIcon, type Language, type Theme } from '../../lib/types'
+import { ACCENTS, CURRENCIES, EXTRA_ACCENTS, WORK_AREAS, type AppIcon, type Language, type Theme, type WorkArea } from '../../lib/types'
+import { useLook } from '../look/useLook'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
 import { Chip, Segmented, Field, IconSelect, Input, Muted, NativeSelect, Toggle } from '../../components/ui'
 import { useFeedbackPref } from '../progression/feedback'
@@ -18,6 +19,7 @@ export function AppearanceSection() {
   const navigate = useNavigate()
   const owned = (v: string) => !!shop.data?.items.find((i) => i.code === `ACCENT_${v.toUpperCase()}` && i.owned)
   const [feedback, setFeedback] = useFeedbackPref()
+  const { look, save } = useLook()
   return (
     <styled.div display="flex" flexDirection="column" gap="5">
       <Field group label={t('settings.theme')}>
@@ -51,6 +53,13 @@ export function AppearanceSection() {
           ))}
         </styled.div>
       </Field>
+      <Field label={t('look.area')} hint={t('look.areaHint')}>
+        <NativeSelect value={look.area ?? ''} aria-label={t('look.area')} onChange={(e) => void save({ area: (e.target.value || null) as WorkArea | null })}>
+          <option value="">{t('look.areaNone')}</option>
+          {WORK_AREAS.map((a) => <option key={a} value={a}>{t(`look.areas.${a}`)}</option>)}
+        </NativeSelect>
+      </Field>
+      {look.background && <Toggle label={t('look.showBackground')} checked={look.backgroundOn} onChange={(v) => void save({ backgroundOn: v })} />}
       <Field group label={t('settings.appIcon')} hint={t('settings.appIconHelp')}>
         <Segmented<AppIcon> label={t('settings.appIcon')} value={s.appIcon} onChange={(appIcon) => void saveSettings({ appIcon })}
           options={[

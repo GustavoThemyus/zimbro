@@ -223,6 +223,14 @@ const ptBR = {
       unitConfirm: 'Trocar entre capítulos e páginas zera o progresso deste livro. O que já rendeu continua seu. Trocar mesmo assim?',
       deleteConfirm: 'Excluir este livro? O progresso some, mas o que ele rendeu continua seu.' },
   },
+  look: {
+    area: 'Sua área de trabalho', areaNone: 'Não informar', showBackground: 'Mostrar fundo', yourArea: 'Sua área',
+    areaHint: 'O fundo de tela da sua área sai de graça. Os outros ficam na loja.',
+    areas: { TECH: 'Tecnologia', HEALTH: 'Saúde', LAW: 'Direito', EDUCATION: 'Educação', ENGINEERING: 'Engenharia', FINANCE: 'Finanças e contabilidade',
+      BUSINESS: 'Negócios e vendas', ARTS: 'Artes e design', SCIENCE: 'Ciências e pesquisa', AGRO: 'Agro e campo', SECURITY: 'Segurança e forças armadas',
+      SERVICES: 'Serviços e comércio', COMMUNICATION: 'Comunicação e mídia', SPORTS: 'Esporte e atividade física', FAITH: 'Vida religiosa',
+      STUDENT: 'Estudante', OTHER: 'Outra' },
+  },
   training: {
     week: {
       title: 'Esta semana', sessions: 'Dias', minutes: 'Minutos', sets: 'Séries', bjj: 'Jiu-jitsu', met: 'Meta cumprida',
@@ -331,8 +339,9 @@ const ptBR = {
     buy: 'Comprar por {{price}}', use: 'Usar', inUse: 'Em uso', remove: 'Tirar',
     needRank: 'Exige a patente {{rank}}', needAchievement: 'Exige {{name}} ({{tier}})', notEnough: 'Faltam {{n}} tokens',
     buyConfirm: 'Comprar {{name}} por {{price}} tokens?', buyLabel: 'Comprar', bought: 'Comprado',
-    sections: { TITLE: 'Títulos', FRAME: 'Molduras da foto', ACCENT: 'Cores de destaque', EFFECT: 'Efeitos' },
-    sectionHelp: { TITLE: 'Aparece sob o seu nome. Um por vez.', FRAME: 'Um anel em volta da sua foto.', ACCENT: 'Somam-se às quatro cores da Aparência.', EFFECT: 'Comemorações nas subidas.' },
+    sections: { BACKGROUND: 'Fundos de tela', PALETTE: 'Temas', TITLE: 'Títulos', FRAME: 'Molduras da foto', ACCENT: 'Cores de destaque', EFFECT: 'Efeitos' },
+    sectionHelp: { BACKGROUND: 'Desenhos de traço na sua cor de destaque, bem leves atrás do app. O da sua área é grátis.', PALETTE: 'Mudam o fundo e os cartões do app, no claro e no escuro. A cor de destaque continua a sua.', TITLE: 'Aparece sob o seu nome. Um por vez.', FRAME: 'Um anel em volta da sua foto.', ACCENT: 'Somam-se às quatro cores da Aparência.', EFFECT: 'Comemorações nas subidas.' },
+    rarity: { COMMON: 'Comum', RARE: 'Raro', EPIC: 'Épico', LEGENDARY: 'Lendário' },
     effectsOn: 'Efeitos ligados', preview: 'Prévia',
     rewards: {
       empty: 'Crie recompensas suas: um doce, um filme, um passeio. Você paga com os tokens que ganhou.',
@@ -341,6 +350,8 @@ const ptBR = {
       archive: 'Arquivar', unarchive: 'Reativar', archived: 'Arquivadas', deleteConfirm: 'Excluir esta recompensa?',
     },
     items: {
+      BG_CLASSIC: 'Clássico', BG_TECH: 'Tecnologia', BG_HEALTH: 'Saúde', BG_LAW: 'Direito', BG_EDUCATION: 'Educação', BG_ENGINEERING: 'Engenharia', BG_FINANCE: 'Finanças', BG_BUSINESS: 'Negócios', BG_ARTS: 'Artes', BG_SCIENCE: 'Ciências', BG_AGRO: 'Campo', BG_SECURITY: 'Segurança', BG_SERVICES: 'Serviços', BG_COMMUNICATION: 'Comunicação', BG_SPORTS: 'Esportes', BG_FAITH: 'Fé', BG_STUDENT: 'Estudos',
+      PALETTE_STONE: 'Pedra', PALETTE_PARCHMENT: 'Pergaminho', PALETTE_FOREST: 'Floresta', PALETTE_DEEP_SEA: 'Mar profundo', PALETTE_PORPHYRY: 'Pórfiro',
       TITLE_FIRST_UP: 'Primeiro de pé', TITLE_DAWN_SENTINEL: 'Sentinela da aurora', TITLE_CONSTANT: 'Constante',
       TITLE_TIRELESS_LEARNER: 'Aprendiz incansável', TITLE_BILINGUAL: 'Bilíngue em formação', TITLE_SHARP_MIND: 'Mente afiada',
       TITLE_CLOSED_GUARD: 'Guarda fechada', TITLE_IRON_DISCIPLINE: 'Disciplina de ferro', TITLE_BLACK_BELT_IN_PROGRESS: 'Faixa preta em construção',

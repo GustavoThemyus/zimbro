@@ -1,0 +1,48 @@
+/** One palette: the canvas and the three surfaces, for dark and light. The accent stays the person's own. */
+export interface PaletteTone { canvas: string; card: string; panel: string; floating: string; text: string; muted: string }
+export interface Palette { dark: PaletteTone; light: PaletteTone }
+
+/** The app's own (no palette bought), used by the previews. */
+export const BASE_PALETTE: Palette = {
+  dark: { canvas: '#101010', card: 'rgba(29,26,24,.5)', panel: '#232120', floating: '#232120', text: '#eeeeee', muted: '#8a8380' },
+  light: { canvas: '#f6f4f2', card: '#ffffff', panel: '#efedeb', floating: '#ffffff', text: '#161514', muted: '#6f6a66' },
+}
+
+/** Keyed by the shop code without PALETTE_ ("stone"). */
+export const PALETTES: Record<string, Palette> = {
+  stone: {
+    dark: { canvas: '#15181c', card: 'rgba(38,43,50,.6)', panel: '#2b3139', floating: '#2b3139', text: '#e9eaec', muted: '#8b9096' },
+    light: { canvas: '#e6e9ed', card: '#ffffff', panel: '#d9dee4', floating: '#ffffff', text: '#15171a', muted: '#5f656d' },
+  },
+  parchment: {
+    dark: { canvas: '#1b160e', card: 'rgba(50,41,26,.62)', panel: '#3a301f', floating: '#3a301f', text: '#efe6d6', muted: '#a09178' },
+    light: { canvas: '#efe3c9', card: '#fffaee', panel: '#e4d6b8', floating: '#fffaee', text: '#2a2218', muted: '#6e604b' },
+  },
+  forest: {
+    dark: { canvas: '#0e1a13', card: 'rgba(30,50,38,.62)', panel: '#24392c', floating: '#24392c', text: '#e4ede6', muted: '#86998b' },
+    light: { canvas: '#e2ede4', card: '#fbfdfb', panel: '#d3e3d6', floating: '#fbfdfb', text: '#152019', muted: '#566a5c' },
+  },
+  'deep-sea': {
+    dark: { canvas: '#0a1520', card: 'rgba(22,42,62,.62)', panel: '#1d3349', floating: '#1d3349', text: '#e3ebf2', muted: '#8497a8' },
+    light: { canvas: '#e0eaf4', card: '#ffffff', panel: '#d1deec', floating: '#ffffff', text: '#131c25', muted: '#55657a' },
+  },
+  porphyry: {
+    dark: { canvas: '#1d0c12', card: 'rgba(54,22,32,.62)', panel: '#3e1c27', floating: '#3e1c27', text: '#f1e4e6', muted: '#a38a90' },
+    light: { canvas: '#f2e2e3', card: '#fffafa', panel: '#e8d0d2', floating: '#fffafa', text: '#271518', muted: '#735a5e' },
+  },
+}
+export const paletteKey = (code: string | null | undefined) => code ? code.replace(/^PALETTE_/, '').toLowerCase().replace(/_/g, '-') : null
+
+/** Writes the palettes as CSS once: html.dark[data-palette=x] { canvas and Panda surface tokens }. */
+export function installPaletteStyles() {
+  if (document.getElementById('zimbro-palettes')) return
+  const css = Object.entries(PALETTES).map(([k, p]) => (['dark', 'light'] as const).map((m) => {
+    const v = p[m]
+    return `html.${m}[data-palette='${k}'] { --canvas: ${v.canvas}; --colors-surface\\.void: ${v.canvas}; --colors-surface\\.card: ${v.card}; `
+      + `--colors-surface\\.panel: ${v.panel}; --colors-surface\\.floating: ${v.floating}; }`
+  }).join('\n')).join('\n')
+  const el = document.createElement('style')
+  el.id = 'zimbro-palettes'
+  el.textContent = css
+  document.head.appendChild(el)
+}

@@ -11,6 +11,7 @@ import { useQuery } from '@tanstack/react-query'
 import { api } from '../../lib/api'
 import type { Gamification } from '../../lib/types'
 import { useAuth } from '../../app/AuthContext'
+import { AppBackground } from '../../features/look/AppBackground'
 import { useShop } from '../../lib/progress'
 
 const items = [
@@ -101,6 +102,7 @@ export function Shell() {
   const toggle = () => setCollapsed((v) => { localStorage.setItem(COLLAPSE_KEY, v ? '0' : '1'); return !v })
   return (
     <styled.div minH="100dvh" color="gray.12">
+      <AppBackground />
       <TopScrim />
       <styled.aside display={{ base: 'none', md: 'flex' }} position="fixed" top="0" left="0" bottom="0" flexDirection="column"
         gap="6" p="5" borderRightWidth="1px" borderColor="hairline" overflow="hidden"

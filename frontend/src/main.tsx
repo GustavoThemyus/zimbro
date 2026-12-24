@@ -8,6 +8,9 @@ import './index.css'
 import './i18n'
 import App from './App'
 import { AuthProvider } from './app/AuthContext'
+import { installPaletteStyles } from './features/look/palettes'
+
+installPaletteStyles()
 import { ConfirmProvider } from './components/ui/Confirm'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 30_000 } } })

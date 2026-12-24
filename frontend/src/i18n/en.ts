@@ -225,6 +225,14 @@ const en: typeof ptBR = {
       unitConfirm: 'Switching between chapters and pages resets this book’s progress. What it earned stays yours. Switch anyway?',
       deleteConfirm: 'Delete this book? Its progress goes, but what it earned stays yours.' },
   },
+  look: {
+    area: 'Your line of work', areaNone: 'Rather not say', showBackground: 'Show background', yourArea: 'Your area',
+    areaHint: 'Your area’s background is free. The others are in the shop.',
+    areas: { TECH: 'Technology', HEALTH: 'Health', LAW: 'Law', EDUCATION: 'Education', ENGINEERING: 'Engineering', FINANCE: 'Finance and accounting',
+      BUSINESS: 'Business and sales', ARTS: 'Arts and design', SCIENCE: 'Science and research', AGRO: 'Farming and agribusiness', SECURITY: 'Security and armed forces',
+      SERVICES: 'Services and retail', COMMUNICATION: 'Communication and media', SPORTS: 'Sport and fitness', FAITH: 'Religious life',
+      STUDENT: 'Student', OTHER: 'Other' },
+  },
   training: {
     week: {
       title: 'This week', sessions: 'Days', minutes: 'Minutes', sets: 'Sets', bjj: 'Jiu-jitsu', met: 'Goal met',
@@ -333,8 +341,9 @@ const en: typeof ptBR = {
     buy: 'Buy for {{price}}', use: 'Use', inUse: 'In use', remove: 'Remove',
     needRank: 'Needs the rank {{rank}}', needAchievement: 'Needs {{name}} ({{tier}})', notEnough: '{{n}} tokens short',
     buyConfirm: 'Buy {{name}} for {{price}} tokens?', buyLabel: 'Buy', bought: 'Bought',
-    sections: { TITLE: 'Titles', FRAME: 'Photo frames', ACCENT: 'Accent colours', EFFECT: 'Effects' },
-    sectionHelp: { TITLE: 'Shown under your name. One at a time.', FRAME: 'A ring around your photo.', ACCENT: 'Added to the four colours in Appearance.', EFFECT: 'Celebrations when you level up.' },
+    sections: { BACKGROUND: 'Backgrounds', PALETTE: 'Themes', TITLE: 'Titles', FRAME: 'Photo frames', ACCENT: 'Accent colours', EFFECT: 'Effects' },
+    sectionHelp: { BACKGROUND: 'Line drawings in your accent colour, faint behind the app. Your own area’s is free.', PALETTE: 'Change the app’s canvas and cards, in light and dark. The accent stays yours.', TITLE: 'Shown under your name. One at a time.', FRAME: 'A ring around your photo.', ACCENT: 'Added to the four colours in Appearance.', EFFECT: 'Celebrations when you level up.' },
+    rarity: { COMMON: 'Common', RARE: 'Rare', EPIC: 'Epic', LEGENDARY: 'Legendary' },
     effectsOn: 'Effects on', preview: 'Preview',
     rewards: {
       empty: 'Create rewards of your own: a treat, a film, an outing. You pay with the tokens you earned.',
@@ -343,6 +352,8 @@ const en: typeof ptBR = {
       archive: 'Archive', unarchive: 'Restore', archived: 'Archived', deleteConfirm: 'Delete this reward?',
     },
     items: {
+      BG_CLASSIC: 'Classic', BG_TECH: 'Technology', BG_HEALTH: 'Health', BG_LAW: 'Law', BG_EDUCATION: 'Education', BG_ENGINEERING: 'Engineering', BG_FINANCE: 'Finance', BG_BUSINESS: 'Business', BG_ARTS: 'Arts', BG_SCIENCE: 'Science', BG_AGRO: 'Farming', BG_SECURITY: 'Security', BG_SERVICES: 'Services', BG_COMMUNICATION: 'Communication', BG_SPORTS: 'Sports', BG_FAITH: 'Faith', BG_STUDENT: 'Studies',
+      PALETTE_STONE: 'Stone', PALETTE_PARCHMENT: 'Parchment', PALETTE_FOREST: 'Forest', PALETTE_DEEP_SEA: 'Deep sea', PALETTE_PORPHYRY: 'Porphyry',
       TITLE_FIRST_UP: 'First one up', TITLE_DAWN_SENTINEL: 'Dawn sentinel', TITLE_CONSTANT: 'Constant',
       TITLE_TIRELESS_LEARNER: 'Tireless learner', TITLE_BILINGUAL: 'Bilingual in the making', TITLE_SHARP_MIND: 'Sharp mind',
       TITLE_CLOSED_GUARD: 'Closed guard', TITLE_IRON_DISCIPLINE: 'Iron discipline', TITLE_BLACK_BELT_IN_PROGRESS: 'Black belt in progress',

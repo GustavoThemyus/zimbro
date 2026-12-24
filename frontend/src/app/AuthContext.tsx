@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useQueryClient } from '@tanstack/react-query'
 import i18n from '../i18n'
 import { api, refreshSession, setAccessToken, setSessionLostHandler, fetchBlob } from '../lib/api'
-import type { Me, Settings } from '../lib/types'
+import type { Look, Me, Settings } from '../lib/types'
+import { paletteKey } from '../features/look/palettes'
 
 type Status = 'loading' | 'anon' | 'authed'
 
@@ -14,6 +15,8 @@ interface AuthValue {
   register: (input: { email: string; password: string; displayName: string; language: string }) => Promise<void>
   logout: () => Promise<void>
   saveSettings: (patch: Partial<Settings>) => Promise<void>
+  /** The look was saved through the shop: mirror it into the settings so it applies at once. */
+  setLook: (look: Look) => void
   saveName: (name: string) => Promise<void>
   uploadPhoto: (blob: Blob) => Promise<void>
   removePhoto: () => Promise<void>
@@ -26,12 +29,18 @@ export const useAuth = () => {
   return v
 }
 
+/** The browser bar takes the canvas colour: the theme's, or the palette's when one is on. */
+function syncThemeColor() {
+  const canvas = getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim()
+  if (canvas) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas)
+}
+
 function applyTheme(theme: Settings['theme']) {
   const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
   const root = document.documentElement
   root.classList.toggle('dark', dark)
   root.classList.toggle('light', !dark)
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#101010' : '#f6f4f2')
+  syncThemeColor()
 }
 
 function applyAccent(accent: string) {
@@ -82,6 +91,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const language = me?.settings.language
   const accent = me?.settings.accent
   const appIcon = me?.settings.appIcon
+  const palette = me ? paletteKey(me.settings.palette) : undefined
+  useEffect(() => {
+    if (palette === undefined) return
+    if (palette) { document.documentElement.dataset.palette = palette; localStorage.setItem('zimbro.palette', palette) }
+    else { delete document.documentElement.dataset.palette; localStorage.removeItem('zimbro.palette') }
+    syncThemeColor()
+  }, [palette])
   useEffect(() => {
     if (!accent) return
     applyAccent(accent)
@@ -137,6 +153,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     async logout() {
       try { await api('/api/auth/logout', { method: 'POST', headers: { 'X-Zimbro-Client': 'web' } }) } finally { clear() }
+    },
+    setLook(look) {
+      setMe((m) => (m ? { ...m, settings: { ...m.settings, workArea: look.area, background: look.background, backgroundOn: look.backgroundOn, palette: look.palette } } : m))
     },
     async saveSettings(patch) {
       if (!me) return

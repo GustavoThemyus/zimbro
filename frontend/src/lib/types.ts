@@ -34,7 +34,17 @@ export interface Settings {
   aiTraining: boolean
   aiClosing: boolean
   onboarded: boolean
+  /** The look, changed through the shop (PUT /api/shop/look); read here to apply on load. */
+  workArea: WorkArea | null
+  background: string | null
+  backgroundOn: boolean
+  palette: string | null
 }
+
+export const WORK_AREAS = ['TECH', 'HEALTH', 'LAW', 'EDUCATION', 'ENGINEERING', 'FINANCE', 'BUSINESS', 'ARTS', 'SCIENCE', 'AGRO',
+  'SECURITY', 'SERVICES', 'COMMUNICATION', 'SPORTS', 'FAITH', 'STUDENT', 'OTHER'] as const
+export type WorkArea = typeof WORK_AREAS[number]
+export interface Look { area: WorkArea | null; background: string | null; backgroundOn: boolean; palette: string | null }
 
 export interface Me {
   id: string
@@ -64,9 +74,10 @@ export type AchModule = 'ROUTINE' | 'FINANCE' | 'TRAINING' | 'SYSTEM'
 export interface Unlocked { code: string; tier: 1 | 2 | 3; medal?: 1 | 2 | 3 }
 /** thresholds has one entry per tier (1 to 3); the last tier is always gold. */
 export interface AchievementItem { code: string; module: AchModule; tier: 0 | 1 | 2 | 3; value: number; thresholds: number[]; unlockedAt: (string | null)[] }
-export type ShopKind = 'TITLE' | 'FRAME' | 'ACCENT' | 'EFFECT'
-export interface ShopItem { code: string; kind: ShopKind; price: number; owned: boolean; unlocked: boolean; minRank: number | null; achievement: string | null; achievementTier: number }
-export interface ShopState { tokens: number; rankIndex: number; title: string | null; frame: string | null; effects: boolean; items: ShopItem[] }
+export type ShopKind = 'TITLE' | 'FRAME' | 'ACCENT' | 'EFFECT' | 'BACKGROUND' | 'PALETTE'
+export type Rarity = 'COMMON' | 'RARE' | 'EPIC' | 'LEGENDARY'
+export interface ShopItem { code: string; kind: ShopKind; rarity: Rarity; price: number; owned: boolean; free: boolean; unlocked: boolean; minRank: number | null; achievement: string | null; achievementTier: number }
+export interface ShopState { tokens: number; rankIndex: number; title: string | null; frame: string | null; effects: boolean; look: Look; items: ShopItem[] }
 export interface PersonalReward { id: string; name: string; icon: string; price: number; archived: boolean }
 export interface Redemption { id: string; name: string; price: number; redeemedOn: string }
 export interface RewardsState { tokens: number; rewards: PersonalReward[]; history: Redemption[] }

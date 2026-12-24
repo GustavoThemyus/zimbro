@@ -736,3 +736,53 @@ html.light .mcell { color: #fff; }
 .rd-chapters button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rd-lib { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; background: var(--colors-surface\.panel); }
 @media (prefers-reduced-motion: reduce) { .rd-card { transition: none; } }
+
+/* Line-art background (work area): faint, in the accent, fixed behind every screen */
+.app-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; color: var(--accent); opacity: .085; }
+html.light .app-bg { opacity: .1; }
+
+/* ---------- Shop: cards by rarity, each with a drawn preview of the item applied ---------- */
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
+@media (min-width: 768px) { .shop-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; } }
+.shop-card { --rar: var(--colors-hairline); display: flex; flex-direction: column; gap: 10px; padding: 10px; border-radius: 16px;
+  background: var(--colors-surface\.card); box-shadow: inset 0 0 0 1px var(--rar); }
+.shop-card[data-rarity="RARE"] { --rar: color-mix(in srgb, #5b9bd5 55%, transparent); }
+.shop-card[data-rarity="EPIC"] { --rar: color-mix(in srgb, #a477e0 60%, transparent); }
+.shop-card[data-rarity="LEGENDARY"] { --rar: color-mix(in srgb, #d9a441 75%, transparent);
+  box-shadow: inset 0 0 0 1px var(--rar), 0 0 18px -4px color-mix(in srgb, #d9a441 45%, transparent); }
+.shop-card[data-locked] { opacity: .72; }
+.rarity-tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; color: var(--colors-muted); background: var(--colors-surface\.panel); }
+.rarity-tag[data-rarity="RARE"] { color: #5b9bd5; background: color-mix(in srgb, #5b9bd5 14%, transparent); }
+.rarity-tag[data-rarity="EPIC"] { color: #a477e0; background: color-mix(in srgb, #a477e0 14%, transparent); }
+.rarity-tag[data-rarity="LEGENDARY"] { color: #c8922e; background: color-mix(in srgb, #d9a441 16%, transparent); }
+html.light .rarity-tag[data-rarity="RARE"] { color: #2f6aa6; }
+html.light .rarity-tag[data-rarity="EPIC"] { color: #7046ad; }
+html.light .rarity-tag[data-rarity="LEGENDARY"] { color: #8f6312; }
+
+/* the mini screen: a drawing of the app, coloured by the --m-* values of what it previews */
+.mini { position: relative; aspect-ratio: 16 / 10; border-radius: 11px; overflow: hidden; background: var(--m-canvas); color: var(--m-text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-text) 10%, transparent); isolation: isolate; }
+.mini-glow { position: absolute; inset: 0; z-index: -2; background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-accent) 11%, transparent), transparent 65%); }
+.mini-back { position: absolute; inset: 0; z-index: -1; }
+.mini-ui { position: absolute; inset: 0; padding: 9% 8%; display: flex; flex-direction: column; gap: 7%; }
+.mini-head { display: flex; align-items: center; gap: 6px; }
+.mini-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--m-accent); flex-shrink: 0; }
+.mini-line { display: block; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--m-text) 55%, transparent); }
+.mini-card { display: flex; flex-direction: column; gap: 6px; padding: 7px 8px; border-radius: 7px; background: var(--m-card);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-text) 9%, transparent); }
+.mini-bar { display: block; height: 5px; border-radius: 3px; background: var(--m-panel); overflow: hidden; }
+.mini-bar i { display: block; height: 100%; background: var(--m-accent); border-radius: 3px; }
+.mini-row { display: flex; gap: 6px; align-items: stretch; }
+.mini-small { flex: 1; justify-content: center; }
+.mini-btn { width: 34%; border-radius: 999px; background: var(--m-accent); }
+.mini-profile { flex-direction: row; align-items: center; gap: 10px; padding: 0 10%; }
+.mini-who { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; }
+.mini-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-title { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--m-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-fx { align-items: center; justify-content: center; }
+.mini-fx-bit { position: absolute; }
+.mini-confetti { width: 5px; height: 9px; border-radius: 1px; }
+.mini-level { position: relative; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 15px;
+  color: var(--m-canvas); background: var(--m-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--m-accent) 25%, transparent); }
+.mini-lite { inset: auto 22% 16% 8%; padding: 0; gap: 6px; }
+.mini-lite .mini-card { background: color-mix(in srgb, var(--m-card) 85%, transparent); }

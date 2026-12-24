@@ -108,7 +108,7 @@ export function ItemCard({ item, state, onBought, wear }: { item: ShopItem; stat
       : <Button variant="outline" size="sm" w="full" onClick={onUse}>{inUse ? t('progress.remove') : t('progress.use')}</Button>
   ) : item.unlocked ? (
     <Button variant="solid" size="sm" w="full" onClick={() => void onBuy()} disabled={short > 0 || buy.isPending} aria-label={`${name}: ${t('progress.buy', { price: item.price })}`}>
-      {short > 0 ? t('progress.notEnough', { n: short }) : t('progress.buy', { price: item.price })}
+      {t('progress.buy', { price: item.price })}
     </Button>
   ) : null
 

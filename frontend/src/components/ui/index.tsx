@@ -392,6 +392,8 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
     const measure = () => {
       const b = el.querySelectorAll<HTMLElement>('[role="radio"]')[idx]
       if (b) setBox({ x: b.offsetLeft, w: b.offsetWidth })
+      // when the options do not fit (phones), the row scrolls sideways: keep the chosen one in view, centred
+      if (b && el.scrollWidth > el.clientWidth) el.scrollTo({ left: b.offsetLeft - (el.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' })
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -399,7 +401,7 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
     return () => ro.disconnect()
   }, [idx, n])
   return (
-    <styled.div ref={track} role="radiogroup" aria-label={label} position="relative" display="grid" p="1" borderRadius="14px" bg="surface.panel"
+    <styled.div ref={track} role="radiogroup" aria-label={label} className="seg-track" position="relative" display="grid" p="1" borderRadius="14px" bg="surface.panel" overflowX="auto"
       style={{ gridTemplateColumns: `repeat(${n}, minmax(max-content, 1fr))` }}>
       <styled.span aria-hidden className="seg-ind" position="absolute" top="1" bottom="1" left="0" borderRadius="10px" pointerEvents="none"
         style={box

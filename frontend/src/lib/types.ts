@@ -191,3 +191,11 @@ export interface Prayer {
 }
 export interface PrayerCollection { today: string; prayers: Prayer[] }
 export interface PrayResult { prayer: Prayer; habitsDone: string[]; reward: FinReward }
+
+export type BookUnit = 'CHAPTER' | 'PAGE'
+export interface Book {
+  id: string; title: string; author: string; unit: BookUnit; total: number; page: number; libraryKey: string | null; finishedOn: string | null
+  read: number[]; readToday: number; done: number; pct: number
+}
+export interface Shelf { today: string; books: Book[] }
+export interface BookChange { book: Book; reward: FinReward; finished: boolean }

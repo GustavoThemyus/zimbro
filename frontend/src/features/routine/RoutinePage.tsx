@@ -12,11 +12,12 @@ import { TodayTab } from './TodayTab'
 import { WeekTab } from './WeekTab'
 import { AppointmentsTab } from './AppointmentsTab'
 import { PrayerTab } from '../prayer/PrayerTab'
+import { ReadingTab } from '../reading/ReadingTab'
 import { useSearchParams } from 'react-router-dom'
 
-type Tab = 'today' | 'tasks' | 'appointments' | 'prayer' | 'week'
+type Tab = 'today' | 'tasks' | 'appointments' | 'prayer' | 'reading' | 'week'
 // the tab also lives in the address (?aba=compromissos), so reminders can open it
-const SLUG: Record<Tab, string> = { today: 'hoje', tasks: 'tarefas', appointments: 'compromissos', prayer: 'oracao', week: 'semana' }
+const SLUG: Record<Tab, string> = { today: 'hoje', tasks: 'tarefas', appointments: 'compromissos', prayer: 'oracao', reading: 'leitura', week: 'semana' }
 
 export function RoutinePage() {
   const { t } = useTranslation()
@@ -38,13 +39,14 @@ export function RoutinePage() {
     <styled.div display="flex" flexDirection="column" gap="4" w="full">
       <ModuleHeader icon={ListChecks} name={t('modules.routine.name')} tagline={t('modules.routine.tagline')} color="var(--mod-routine)" iconColor="var(--colors-gray-12)" level={level} />
       <Segmented<Tab> label={t('modules.routine.name')} value={tab} onChange={setTab}
-        options={[{ value: 'today', label: t('routine.tabs.today') }, { value: 'tasks', label: t('routine.tabs.tasks') }, { value: 'appointments', label: t('routine.tabs.appointments') }, { value: 'prayer', label: t('routine.tabs.prayer') }, { value: 'week', label: t('routine.tabs.week') }]} />
+        options={[{ value: 'today', label: t('routine.tabs.today') }, { value: 'tasks', label: t('routine.tabs.tasks') }, { value: 'appointments', label: t('routine.tabs.appointments') }, { value: 'prayer', label: t('routine.tabs.prayer') }, { value: 'reading', label: t('routine.tabs.reading') }, { value: 'week', label: t('routine.tabs.week') }]} />
       <styled.div role="status" aria-live="polite" className="reward-note">{note && (taken ? <Badge>{note}</Badge> : <Badge tone="positive" pulse>{note}</Badge>)}</styled.div>
       <div key={tab} className="tab-in">
         {tab === 'today' && <TodayTab onReward={onReward} onOpenAppointments={() => setTab('appointments')} />}
         {tab === 'tasks' && <TasksTab onReward={onReward} />}
         {tab === 'appointments' && <AppointmentsTab onReward={onReward} />}
         {tab === 'prayer' && <PrayerTab onReward={onReward} />}
+        {tab === 'reading' && <ReadingTab onReward={onReward} />}
         {tab === 'week' && <WeekTab />}
       </div>
     </styled.div>

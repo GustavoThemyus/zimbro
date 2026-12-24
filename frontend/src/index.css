@@ -700,3 +700,39 @@ html.light .mcell { color: #fff; }
 @supports not selector(::-webkit-scrollbar) {
   * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
 }
+
+/* Segmented control: scrolls sideways without a bar when its options do not fit */
+.seg-track { scrollbar-width: none; overscroll-behavior-x: contain; }
+.seg-track::-webkit-scrollbar { display: none; }
+
+/* ---------- Reading (Rotina > Leitura) ---------- */
+.rd-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 768px) { .rd-grid { grid-template-columns: 1fr 1fr; } }
+.rd-card { height: 100%; display: block; background: var(--colors-surface\.card); border: 0; border-radius: 14px; padding: 14px 16px;
+  box-shadow: inset 0 0 0 1px var(--colors-hairline); transition: box-shadow .2s ease; }
+.rd-card:hover { box-shadow: inset 0 0 0 1px var(--hair-strong); }
+.rd-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.rd-card[data-done] { opacity: .8; }
+/* a book spine: a narrow upright tile in the accent */
+.rd-spine { flex-shrink: 0; width: 30px; height: 40px; border-radius: 4px 7px 7px 4px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 3px 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+.rd-card[data-done] .rd-spine { color: #fff; background: var(--check); box-shadow: none; }
+.rd-text { font-size: 17px; line-height: 1.75; max-width: 62ch; margin: 0; }
+.rd-ideas ul { list-style: disc; margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; line-height: 1.55; }
+.rd-ideas li::marker { color: var(--accent); }
+.rd-question { padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.rd-question p { margin: 0; font-style: italic; line-height: 1.6; }
+.rd-part { display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--colors-hairline); }
+.rd-part:first-child { border-top: 0; }
+.rd-part-check { flex-shrink: 0; min-width: 44px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; cursor: pointer; padding: 0; }
+.rd-part-open { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left;
+  background: transparent; border: 0; color: inherit; cursor: pointer; font-size: 15px; padding: 6px 4px; }
+.rd-part-open svg { color: var(--colors-muted); flex-shrink: 0; }
+.rd-part-check:focus-visible, .rd-part-open:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 8px; }
+.rd-chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; max-height: 320px; overflow-y: auto; padding: 2px; }
+.rd-chapters button { min-height: 44px; border-radius: 10px; border: 0; cursor: pointer; font-variant-numeric: tabular-nums; color: inherit;
+  background: var(--colors-surface\.panel); box-shadow: inset 0 0 0 1px var(--colors-hairline); }
+.rd-chapters button[aria-pressed="true"] { background: var(--check); color: #fff; box-shadow: none; font-weight: 600; }
+.rd-chapters button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.rd-lib { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; background: var(--colors-surface\.panel); }
+@media (prefers-reduced-motion: reduce) { .rd-card { transition: none; } }

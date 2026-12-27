@@ -5,6 +5,7 @@ import { styled } from 'styled-system/jsx'
 import { api } from '../../lib/api'
 import type { Gamification, Unlocked } from '../../lib/types'
 import { useAchievements, useShop } from '../../lib/progress'
+import { effectOn } from '../achievements/shopShared'
 import { NAMED, TIER_COLOR } from '../achievements/common'
 import { burst } from './effects'
 import { Medal } from '@phosphor-icons/react'
@@ -23,7 +24,7 @@ export function ProgressionHost() {
   const level = g.data?.global.level
   const celebrated = g.data?.levelCelebrated
   const shop = useShop()
-  const owns = (code: string) => !!shop.data?.effects && !!shop.data.items.find((i) => i.code === code && i.owned)
+  const owns = (code: string) => effectOn(shop.data, code)
   const [queue, setQueue] = useState<Unlocked[]>([])
   const seenSent = useRef('')
   const fresh = g.data?.newAchievements

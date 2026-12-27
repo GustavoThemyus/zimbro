@@ -82,7 +82,7 @@ export interface AchievementItem { code: string; module: AchModule; tier: 0 | 1 
 export type ShopKind = 'TITLE' | 'FRAME' | 'ACCENT' | 'EFFECT' | 'BACKGROUND' | 'PALETTE'
 export type Rarity = 'COMMON' | 'RARE' | 'EPIC' | 'LEGENDARY'
 export interface ShopItem { code: string; kind: ShopKind; rarity: Rarity; price: number; owned: boolean; free: boolean; unlocked: boolean; minRank: number | null; achievement: string | null; achievementTier: number }
-export interface ShopState { tokens: number; rankIndex: number; title: string | null; frame: string | null; effects: boolean; look: Look; items: ShopItem[] }
+export interface ShopState { tokens: number; rankIndex: number; title: string | null; frame: string | null; effects: boolean; effectsOff: string[]; look: Look; items: ShopItem[] }
 export interface PersonalReward { id: string; name: string; icon: string; price: number; archived: boolean }
 export interface Redemption { id: string; name: string; price: number; redeemedOn: string }
 export interface RewardsState { tokens: number; rewards: PersonalReward[]; history: Redemption[] }

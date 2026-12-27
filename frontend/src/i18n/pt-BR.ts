@@ -393,6 +393,7 @@ const ptBR = {
     tiers: { 1: 'Bronze', 2: 'Prata', 3: 'Ouro' },
     filter: { ALL: 'Todas', ROUTINE: 'Rotina', FINANCE: 'Financeiro', TRAINING: 'Academia', BJJ: 'Jiu-jitsu', SYSTEM: 'Geral' },
     filterKinds: 'Categoria', filterAll: 'Todos',
+    sort: 'Ordenar', sorts: { default: 'Padrão', rarity: 'Raridade', name: 'Nome (A a Z)', priceAsc: 'Menor preço', priceDesc: 'Maior preço' },
     summary: '{{done}} de {{total}} níveis conquistados',
     next: 'Próximo: {{value}} de {{target}}', complete: 'Completa', unlocked: 'Conquista desbloqueada',
     allGold: 'Todas em ouro: o selo do Atlas é seu.',

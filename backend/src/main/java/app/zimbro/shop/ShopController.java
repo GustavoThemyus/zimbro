@@ -18,7 +18,7 @@ public class ShopController {
 
     public ShopController(ShopService service) { this.service = service; }
 
-    public record EquipIn(String title, String frame, boolean effects) {}
+    public record EquipIn(String title, String frame, boolean effects, java.util.List<String> effectsOff) {}
     public record RewardIn(@NotBlank @Size(max = 80) String name, @Size(max = 30) String icon, @Min(1) @Max(100000) int price, boolean archived) {}
 
     @GetMapping("/shop")
@@ -35,7 +35,7 @@ public class ShopController {
 
     @PutMapping("/shop/equip")
     public ShopService.State equip(@AuthenticationPrincipal Jwt jwt, @RequestBody EquipIn in) {
-        return service.equip(CurrentUser.id(jwt), in.title(), in.frame(), in.effects());
+        return service.equip(CurrentUser.id(jwt), in.title(), in.frame(), in.effects(), in.effectsOff());
     }
 
     @GetMapping("/rewards")

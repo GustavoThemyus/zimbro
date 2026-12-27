@@ -28,7 +28,8 @@ public class ShopService {
     /** free: the background of the person's own work area (owned without buying). */
     public record ItemDto(String code, String kind, String rarity, int price, boolean owned, boolean free, boolean unlocked, Integer minRank, String achievement, int achievementTier) {}
     public record Look(String area, String background, boolean backgroundOn, String palette) {}
-    public record State(long tokens, int rankIndex, String title, String frame, boolean effects, Look look, List<ItemDto> items) {}
+    /** effectsOff: owned effects switched off one by one (`effects` stays as the old all-or-nothing flag for older clients). */
+    public record State(long tokens, int rankIndex, String title, String frame, boolean effects, List<String> effectsOff, Look look, List<ItemDto> items) {}
     public record Reward(UUID id, String name, String icon, int price, boolean archived) {}
     public record Redemption(UUID id, String name, int price, String redeemedOn) {}
     public record Rewards(long tokens, List<Reward> rewards, List<Redemption> history) {}
@@ -55,12 +56,12 @@ public class ShopService {
         var p = gamification.ensure(u);
         int rank = rank(u);
         Set<String> mine = owned(u);
-        var row = jdbc.queryForMap("select active_title, active_frame, effects_enabled, work_area, background, background_on, palette from user_settings where user_id = ?", u);
+        var row = jdbc.queryForMap("select active_title, active_frame, effects_enabled, effects_off, work_area, background, background_on, palette from user_settings where user_id = ?", u);
         ShopItem free = ShopItem.freeBackground((String) row.get("work_area"));
         List<ItemDto> items = Arrays.stream(ShopItem.values()).map(i -> new ItemDto(i.name(), i.kind.name(), i.rarity().name(), i.price,
                 mine.contains(i.name()) || i == free, i == free, unlocked(u, i, rank), i.minRank >= 0 ? i.minRank : null, i.achievement, i.achievementTier)).toList();
         Look look = new Look((String) row.get("work_area"), (String) row.get("background"), (Boolean) row.get("background_on"), (String) row.get("palette"));
-        return new State(p.getTokens(), rank, (String) row.get("active_title"), (String) row.get("active_frame"), (Boolean) row.get("effects_enabled"), look, items);
+        return new State(p.getTokens(), rank, (String) row.get("active_title"), (String) row.get("active_frame"), (Boolean) row.get("effects_enabled"), splitCodes((String) row.get("effects_off")), look, items);
     }
 
     @Transactional
@@ -79,11 +80,24 @@ public class ShopService {
 
     /** Null clears the slot. Only owned items can be worn. */
     @Transactional
-    public State equip(UUID u, String title, String frame, boolean effects) {
+    public State equip(UUID u, String title, String frame, boolean effects) { return equip(u, title, frame, effects, null); }
+
+    /** effectsOff null keeps the current list; otherwise every code must be an effect. */
+    @Transactional
+    public State equip(UUID u, String title, String frame, boolean effects, List<String> effectsOff) {
         jdbc.update("update user_settings set active_title = ?, active_frame = ?, effects_enabled = ? where user_id = ?",
                 check(u, title, ShopItem.Kind.TITLE), check(u, frame, ShopItem.Kind.FRAME), effects, u);
+        if (effectsOff != null) {
+            for (String c : effectsOff) {
+                ShopItem i = ShopItem.parse(c);
+                if (i == null || i.kind != ShopItem.Kind.EFFECT) throw ApiException.badRequest("item", "Not an effect: " + c);
+            }
+            jdbc.update("update user_settings set effects_off = ? where user_id = ?", String.join(",", new TreeSet<>(effectsOff)), u);
+        }
         return state(u);
     }
+
+    private static List<String> splitCodes(String s) { return s == null || s.isBlank() ? List.of() : List.of(s.split(",")); }
 
     private String area(UUID u) {
         List<String> r = jdbc.query("select work_area from user_settings where user_id = ?", (rs, i) -> rs.getString(1), u);

@@ -1,4 +1,4 @@
-import { Baby, Barbell, BookOpen, Brain, Check, Code, Cross, Disc, Globe, Hammer, Heart, House, Infinity as InfinityIcon, Lightning, Lock, Medal, Shield, Sun, SunHorizon, Translate, TreeStructure, type Icon } from '@phosphor-icons/react'
+import { Baby, Barbell, BookOpen, Brain, Code, Cross, Disc, Globe, Hammer, Heart, House, Infinity as InfinityIcon, Lightning, Lock, Medal, Shield, Sun, SunHorizon, Translate, TreeStructure, type Icon } from '@phosphor-icons/react'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +10,7 @@ import { api } from '../../lib/api'
 import { useShop } from '../../lib/progress'
 import { EXTRA_ACCENTS, WORK_AREAS, type ShopItem, type ShopKind, type ShopState, type WorkArea } from '../../lib/types'
 import { ItemPreview } from '../look/ItemPreview'
-import { KINDS, useKindFilter, useWear, type Wear } from './shopShared'
+import { effectOn, KINDS, sortItems, useKindFilter, useShopSort, useWear, type Wear } from './shopShared'
 import { KindFilter } from './KindFilter'
 import { useLook } from '../look/useLook'
 import { PurchaseSpotlight } from './PurchaseSpotlight'
@@ -26,15 +26,16 @@ const TITLE_ICONS: Record<string, Icon> = {
 }
 
 export function ShopTab() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { data } = useShop()
   const { set, wear } = useWear()
   const { cat, setCat, kinds } = useKindFilter()
+  const { sort, setSort } = useShopSort()
   if (!data) return <Loading label={t('common.loading')}><div className="shop-grid">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} h="236px" radius="16px" />)}</div></Loading>
   return (
     <styled.div display="flex" flexDirection="column" gap="8">
-      <KindFilter cat={cat} onChange={setCat} available={KINDS.filter((k) => data.items.some((i) => i.kind === k))} />
-      {kinds.map((k) => <ShopSection key={k} kind={k} items={data.items.filter((i) => i.kind === k)} state={data} onBought={set} wear={wear} idPrefix="shop" />)}
+      <KindFilter cat={cat} onChange={setCat} available={KINDS.filter((k) => data.items.some((i) => i.kind === k))} sort={sort} onSort={setSort} />
+      {kinds.map((k) => <ShopSection key={k} kind={k} items={sortItems(data.items.filter((i) => i.kind === k), sort, (i) => t(`progress.items.${i.code}`), i18n.language)} state={data} onBought={set} wear={wear} idPrefix="shop" />)}
     </styled.div>
   )
 }
@@ -53,9 +54,6 @@ export function ShopSection({ kind, items, state, onBought, wear, idPrefix }: {
           <Eyebrow id={`${idPrefix}-${kind}`} dash>{t(`progress.sections.${kind}`)}</Eyebrow>
           <Muted fontSize="13px" mt="1">{t(`progress.sectionHelp.${kind}`)}</Muted>
         </div>
-        {kind === 'EFFECT' && state.items.some((i) => i.kind === 'EFFECT' && i.owned) && (
-          <styled.div minW="200px"><Toggle label={t('progress.effectsOn')} checked={state.effects} onChange={(v) => wear({ effects: v })} /></styled.div>
-        )}
         {kind === 'BACKGROUND' && (
           <styled.div display="flex" gap="3" alignItems="flex-end" flexWrap="wrap">
             <styled.label display="flex" flexDirection="column" gap="1" fontSize="12px" color="muted" minW="200px">
@@ -89,14 +87,14 @@ export function ItemCard({ item, state, onBought, wear }: { item: ShopItem; stat
       onBought(s)
       setCelebrate(true)
       feedback('purchase')
-      if (s.effects && s.items.some((i) => i.code === 'EFFECT_CONFETTI' && i.owned)) burst('confetti')
+      if (effectOn(s, 'EFFECT_CONFETTI')) burst('confetti')
     },
   })
   const accent = item.kind === 'ACCENT' ? EXTRA_ACCENTS.find((a) => `ACCENT_${a.value.toUpperCase()}` === item.code) : undefined
   const inUse = item.kind === 'TITLE' ? state.title === item.code
     : item.kind === 'FRAME' ? state.frame === item.code
     : item.kind === 'ACCENT' ? me?.settings.accent === accent?.value
-    : item.kind === 'EFFECT' ? item.owned && state.effects
+    : item.kind === 'EFFECT' ? effectOn(state, item.code)
     : item.kind === 'BACKGROUND' ? look.background === item.code && look.backgroundOn
     : item.kind === 'PALETTE' ? look.palette === item.code : false
   const short = item.price - state.tokens
@@ -116,11 +114,14 @@ export function ItemCard({ item, state, onBought, wear }: { item: ShopItem; stat
     if (item.kind === 'ACCENT' && accent && !inUse) void saveSettings({ accent: accent.value })
     if (item.kind === 'BACKGROUND') void save(inUse ? { backgroundOn: false } : { background: item.code, backgroundOn: true })
     if (item.kind === 'PALETTE') void save({ palette: inUse ? null : item.code })
+    if (item.kind === 'EFFECT') {
+      const off = state.effects ? state.effectsOff : state.items.filter((i) => i.kind === 'EFFECT').map((i) => i.code)
+      wear({ effectsOff: inUse ? [...off, item.code] : off.filter((c) => c !== item.code) })
+    }
   }
 
   const action = item.owned ? (
-    item.kind === 'EFFECT' ? <Muted fontSize="13px" display="flex" alignItems="center" gap="1"><Check size={14} aria-hidden />{t('progress.bought')}</Muted>
-      : inUse && item.kind === 'ACCENT' ? null
+    inUse && item.kind === 'ACCENT' ? null
       : <Button variant="outline" size="sm" w="full" onClick={onUse}>{inUse ? t('progress.remove') : t('progress.use')}</Button>
   ) : item.unlocked ? (
     <Button variant="solid" size="sm" w="full" onClick={() => void onBuy()} disabled={short > 0 || buy.isPending} aria-label={`${name}: ${t('progress.buy', { price: item.price })}`}>

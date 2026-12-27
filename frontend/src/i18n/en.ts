@@ -395,6 +395,7 @@ const en: typeof ptBR = {
     tiers: { 1: 'Bronze', 2: 'Silver', 3: 'Gold' },
     filter: { ALL: 'All', ROUTINE: 'Routine', FINANCE: 'Finance', TRAINING: 'Gym', BJJ: 'Jiu-jitsu', SYSTEM: 'General' },
     filterKinds: 'Category', filterAll: 'All',
+    sort: 'Sort', sorts: { default: 'Default', rarity: 'Rarity', name: 'Name (A to Z)', priceAsc: 'Lowest price', priceDesc: 'Highest price' },
     summary: '{{done}} of {{total}} tiers earned',
     next: 'Next: {{value}} of {{target}}', complete: 'Complete', unlocked: 'Achievement unlocked',
     allGold: 'All gold: the Atlas seal is yours.',

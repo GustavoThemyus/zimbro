@@ -181,17 +181,19 @@ export function SummaryTab() {
               const I = iconFor(b.icon)
               const left = b.limit - b.spent
               const ratio = b.spent / b.limit
+              // half the budget turns yellow; from 90% (and over the limit) it's red
+              const tone = ratio >= 0.9 ? 'negative' : ratio >= 0.5 ? 'warning' : 'positive'
               const color = cats.data?.find((c) => c.id === b.categoryId)?.color
               return (
                 <div key={b.categoryId}>
                   <styled.div display="flex" alignItems="center" gap="3" mb="2">
                     <IconRing icon={I} size={36} color={color} />
                     <styled.span flex="1" fontSize="sm">{b.name}</styled.span>
-                    <styled.span fontSize="13px" color={left < 0 ? 'negative' : ratio >= 0.75 ? 'warning' : 'muted'}>
+                    <styled.span fontSize="13px" color={tone === 'positive' ? 'muted' : tone}>
                       {mask(hidden, `${formatMoney(Math.abs(left), b.currency, loc)} ${left < 0 ? t('finance.over') : t('finance.left')}`)}
                     </styled.span>
                   </styled.div>
-                  <ProgressBar label={b.name} tone={ratio >= 1 ? 'negative' : ratio >= 0.75 ? 'warning' : 'positive'} value={Math.min(100, ratio * 100)} />
+                  <ProgressBar label={b.name} tone={tone} value={Math.min(100, ratio * 100)} />
                   <Muted mt="1" fontSize="12px">{mask(hidden, `${formatMoney(b.spent, b.currency, loc)} ${t('finance.of')} ${formatMoney(b.limit, b.currency, loc)}`)}</Muted>
                 </div>
               )

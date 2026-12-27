@@ -329,7 +329,7 @@ export function ProgressBar({ value, label, tone = 'positive', color, glow, over
   return (
     <styled.div role="progressbar" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={gold ? `${Math.round(over! * 100)}%` : undefined}
       className="ruler" position="relative" h="6px" borderRadius="pill" bg="gray.4" overflow="hidden" style={blocks !== 10 ? { '--seg': `${100 / blocks}%` } as CSSProperties : undefined}>
-      <styled.div className={glow ? 'bar-fill bar-glow' : 'bar-fill'} h="full" bg={color ? undefined : tone} borderRadius="pill" style={{ width: `${grown ? pct : 0}%`, '--bar': color ?? `var(--colors-${tone})`, ...(color ? { background: color } : {}) } as CSSProperties} />
+      <styled.div className={glow ? 'bar-fill bar-glow' : 'bar-fill'} h="full" borderRadius="pill" style={{ width: `${grown ? pct : 0}%`, '--bar': color ?? `var(--colors-${tone})`, background: color ?? `var(--colors-${tone})` } as CSSProperties} />
       {gold > 0 && <span className="bar-over" style={{ width: `${grown ? gold : 0}%` }} aria-hidden />}
     </styled.div>
   )

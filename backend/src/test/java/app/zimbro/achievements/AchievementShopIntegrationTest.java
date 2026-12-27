@@ -100,6 +100,16 @@ class AchievementShopIntegrationTest {
         assertEquals(409, api("POST", "/api/shop/buy/FRAME_BLACK_BELT", null).statusCode(), "needs the belt achievement");
         assertEquals(400, api("PUT", "/api/shop/equip", "{\"title\":null,\"frame\":\"FRAME_GOLD\",\"effects\":true}").statusCode(), "frame not owned");
         assertEquals(404, api("POST", "/api/shop/buy/NOPE", null).statusCode());
+
+        // each effect switches off on its own; leaving the list out keeps it; only effects can be listed
+        var off = api("PUT", "/api/shop/equip", "{\"title\":\"TITLE_FIRST_UP\",\"frame\":null,\"effects\":true,\"effectsOff\":[\"EFFECT_LAURELS\"]}");
+        assertEquals(200, off.statusCode(), off.body());
+        assertTrue(off.body().contains("\"effectsOff\":[\"EFFECT_LAURELS\"]"), off.body());
+        var kept = api("PUT", "/api/shop/equip", "{\"title\":\"TITLE_FIRST_UP\",\"frame\":null,\"effects\":true}");
+        assertTrue(kept.body().contains("\"effectsOff\":[\"EFFECT_LAURELS\"]"), kept.body());
+        assertEquals(400, api("PUT", "/api/shop/equip", "{\"title\":\"TITLE_FIRST_UP\",\"frame\":null,\"effects\":true,\"effectsOff\":[\"TITLE_FIRST_UP\"]}").statusCode());
+        var on = api("PUT", "/api/shop/equip", "{\"title\":\"TITLE_FIRST_UP\",\"frame\":null,\"effects\":true,\"effectsOff\":[]}");
+        assertTrue(on.body().contains("\"effectsOff\":[]"), on.body());
     }
 
     @Test @Order(4)

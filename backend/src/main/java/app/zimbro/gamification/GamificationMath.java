@@ -7,15 +7,21 @@ public final class GamificationMath {
     /** Highest rank index: one rank every 10 levels, level 200 is the 21st. */
     public static final int MAX_RANK = 20;
 
-    // Total XP at which level L starts = round(SCALE * (L-1)^EXPONENT).
-    // Calibrated so ~60 XP/day reaches level 10 in about a week, 50 in ~4 months, 100 in ~1 year, 200 in ~3 years.
+    // The step from level L to L+1 = (SCALE * (L^EXPONENT - (L-1)^EXPONENT)) * GROWTH^(L-1): the gentle power curve,
+    // each step a further 0.2% dearer than the one before. At ~60 XP/day: level 10 in about a week, 50 in ~4 months,
+    // 100 in ~13 months, 200 in ~4 years.
     private static final double SCALE = 13.8;
     private static final double EXPONENT = 1.6;
+    private static final double GROWTH = 1.002;
     private static final double PENALTY_DECAY = 0.85;
     private static final long[] START = new long[MAX_LEVEL + 1];
 
     static {
-        for (int l = 1; l <= MAX_LEVEL; l++) START[l] = Math.round(SCALE * Math.pow(l - 1, EXPONENT));
+        double total = 0;
+        for (int l = 1; l <= MAX_LEVEL; l++) {
+            START[l] = Math.round(total);
+            total += SCALE * (Math.pow(l, EXPONENT) - Math.pow(l - 1, EXPONENT)) * Math.pow(GROWTH, l - 1);
+        }
     }
 
     private GamificationMath() {}

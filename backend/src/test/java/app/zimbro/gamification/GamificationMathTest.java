@@ -23,8 +23,16 @@ class GamificationMathTest {
         long daysTo200 = GamificationMath.xpAtLevelStart(200) / perDay;
         assertTrue(daysTo10 >= 5 && daysTo10 <= 10, "level 10 in " + daysTo10 + " days");
         assertTrue(daysTo50 >= 90 && daysTo50 <= 140, "level 50 in " + daysTo50 + " days");
-        assertTrue(daysTo100 >= 300 && daysTo100 <= 400, "level 100 in " + daysTo100 + " days");
-        assertTrue(daysTo200 >= 1000 && daysTo200 <= 1200, "level 200 in " + daysTo200 + " days");
+        assertTrue(daysTo100 >= 360 && daysTo100 <= 450, "level 100 in " + daysTo100 + " days");
+        assertTrue(daysTo200 >= 1300 && daysTo200 <= 1550, "level 200 in " + daysTo200 + " days");
+    }
+
+    @Test
+    void eachStepIsAtLeastPointTwoPercentDearer() {
+        for (int l = 10; l < GamificationMath.MAX_LEVEL - 1; l++) {
+            double ratio = (double) GamificationMath.xpForStep(l + 1) / GamificationMath.xpForStep(l);
+            assertTrue(ratio >= 1.0015, "step " + l + " grew only " + ratio); // rounding to whole XP blurs the last decimal
+        }
     }
 
     @Test
@@ -59,7 +67,7 @@ class GamificationMathTest {
         assertEquals(200, at.level());
         assertEquals(at.xpForNext(), at.xpIntoLevel());
         assertEquals(200, GamificationMath.levelOf(max * 10).level());
-        assertTrue(max > 60_000 && max < 70_000, "total XP to 200 should be ~65k, was " + max);
+        assertTrue(max > 80_000 && max < 90_000, "total XP to 200 should be ~84k (0.2% dearer each step), was " + max);
     }
 
     @Test

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { feedback } from '../progression/feedback'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ListChecks } from '@phosphor-icons/react'
@@ -32,7 +33,7 @@ export function RoutinePage() {
   const [taken, setTaken] = useState(false)
   // a positive reward is celebrated; undoing something shows, quietly, what went back
   const onReward = (r: FinReward) => {
-    if (r.tokens > 0 || r.xp > 0) { setTaken(false); setNote(t('finance.rewardLine', { tokens: r.tokens, xp: r.xp })) }
+    if (r.tokens > 0 || r.xp > 0) { setTaken(false); setNote(t('finance.rewardLine', { tokens: r.tokens, xp: r.xp })); feedback('reward') }
     else if (r.tokens < 0 || r.xp < 0) { setTaken(true); setNote(t('routine.takenBack', { tokens: -r.tokens, xp: -r.xp })) }
   }
 

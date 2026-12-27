@@ -361,6 +361,13 @@ const en: typeof ptBR = {
     ratesBase: 'Value of 1 {{code}}', rates: 'Exchange rates', ratesStale: 'Rates out of date (showing last saved reading).', ratesEmpty: 'Rates unavailable right now.',
     modules: 'Your modules', recent: 'Recent activity', recentEmpty: 'Nothing here yet. Every completed action shows up here.',
   },
+  feedback: {
+    title: 'Sound and vibration', hint: 'For each celebration in the app, pick whether it plays a sound, vibrates, both or nothing. Applies to this device.',
+    allOn: 'Turn all on', allOff: 'Turn all off', sound: 'Sound', vibration: 'Vibration', try: 'Try it',
+    events: { level: 'Level up', rank: 'New rank', achievement: 'New achievement', purchase: 'Shop purchase', reward: 'Tokens and XP earned', goal: 'Savings goal reached', water: 'Water goal reached' },
+    help: { level: 'The "Leveled up!" notice.', rank: 'The new rank screen, every 10 levels.', achievement: 'When an achievement or a new tier of it unlocks.', purchase: 'When you buy an item in the shop.', reward: 'The tokens and XP notice when you log entries, habits, tasks and prayers.', goal: 'When a deposit completes a Finance goal.', water: 'When the drop fills and "Hydrated!" shows.' },
+    note: 'On iPhone, sound plays only after your first tap on the screen, and vibration is a light tap (iOS 18 or later). Tapping an option that is on turns it off.',
+  },
   hints: { achievements: 'See achievements', goals: 'See goals', accounts: 'See accounts', entries: 'See entries', currencies: 'See currencies', shop: 'See the shop', palettes: 'See colour themes', accents: 'See colours in the shop', water: 'See water' },
   settings: {
     title: 'Settings',

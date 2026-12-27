@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { feedback } from '../progression/feedback'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Wallet } from '@phosphor-icons/react'
@@ -33,6 +34,7 @@ export function FinancePage() {
     const line = r.tokens > 0 || r.xp > 0 ? t('finance.rewardLine', { tokens: r.tokens, xp: r.xp }) : ''
     const text = [extra, line].filter(Boolean).join(' · ')
     if (text) setNote(text)
+    if (extra) feedback('goal'); else if (line) feedback('reward')
   }
 
   return (

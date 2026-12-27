@@ -359,6 +359,13 @@ const ptBR = {
     ratesBase: 'Valor de 1 {{code}}', rates: 'Cotações', ratesStale: 'Cotações desatualizadas (última leitura salva).', ratesEmpty: 'Cotações indisponíveis no momento.',
     modules: 'Seus módulos', recent: 'Atividade recente', recentEmpty: 'Nada por aqui ainda. Cada ação concluída aparece aqui.',
   },
+  feedback: {
+    title: 'Som e vibração', hint: 'Escolha, em cada comemoração do app, se ela toca um som, vibra, os dois ou nada. Vale para este aparelho.',
+    allOn: 'Ligar tudo', allOff: 'Desligar tudo', sound: 'Som', vibration: 'Vibração', try: 'Testar',
+    events: { level: 'Subida de nível', rank: 'Nova patente', achievement: 'Nova conquista', purchase: 'Compra na loja', reward: 'Tokens e XP ganhos', goal: 'Meta financeira batida', water: 'Meta de água batida' },
+    help: { level: 'O aviso "Subiu de nível!".', rank: 'A tela da nova patente, a cada 10 níveis.', achievement: 'Quando uma conquista ou um novo nível dela é desbloqueado.', purchase: 'Ao comprar um item na loja.', reward: 'O aviso de tokens e XP ao lançar, marcar hábitos, tarefas e orações.', goal: 'Quando um depósito completa uma meta do Financeiro.', water: 'Quando a gota enche e aparece "Hidratado!".' },
+    note: 'No iPhone, o som só toca depois do primeiro toque na tela, e a vibração é um toque leve (iOS 18 ou mais recente). Tocar em um botão ligado de novo o desliga.',
+  },
   hints: { achievements: 'Ver conquistas', goals: 'Ver metas', accounts: 'Ver contas', entries: 'Ver lançamentos', currencies: 'Ver moedas', shop: 'Ver a loja', palettes: 'Ver temas de cores', accents: 'Ver cores na loja', water: 'Ver água' },
   settings: {
     title: 'Configurações',

@@ -9,7 +9,7 @@ import { NAMED, TIER_COLOR } from '../achievements/common'
 import { burst } from './effects'
 import { Medal } from '@phosphor-icons/react'
 import { Button } from '../../components/ui'
-import { levelFeedback } from './feedback'
+import { feedback } from './feedback'
 import { celebrationFor, type Celebration } from './levelUp'
 import { RankBadge } from './RankBadge'
 import { RankIcon } from './RankIcon'
@@ -48,7 +48,7 @@ export function ProgressionHost() {
     if (c.kind === 'none') return
     handled.current = level
     setShown(c)
-    levelFeedback(c.kind)
+    feedback(c.kind === 'rank' ? 'rank' : 'level')
     if (c.kind === 'rank' && owns('EFFECT_LAURELS')) burst('laurels')
     else if (owns('EFFECT_CONFETTI')) burst('confetti')
     void api('/api/gamification/celebrated', { method: 'POST', json: { level } })
@@ -82,6 +82,8 @@ function AchievementSpotlight({ a, left, onClose }: { a: Unlocked; left: number;
   const at = item?.unlockedAt[a.tier - 1]
   const [opened] = useState(() => new Date())
   const when = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' }).format(at ? new Date(at) : opened)
+  // each new tier gets its own sound and pulse (the key remounts this per tier)
+  useEffect(() => { feedback('achievement') }, [])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', onKey)

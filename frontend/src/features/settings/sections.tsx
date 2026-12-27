@@ -7,7 +7,6 @@ import { ACCENTS, CURRENCIES, EXTRA_ACCENTS, WORK_AREAS, type AppIcon, type Lang
 import { useLook } from '../look/useLook'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
 import { Chip, Segmented, Field, IconSelect, Input, Muted, NativeSelect, Toggle } from '../../components/ui'
-import { useFeedbackPref } from '../progression/feedback'
 import { useShop } from '../../lib/progress'
 import { Lock } from '@phosphor-icons/react'
 import { useNavigate } from 'react-router-dom'
@@ -26,7 +25,6 @@ export function AppearanceSection() {
   const shop = useShop()
   const navigate = useNavigate()
   const owned = (v: string) => !!shop.data?.items.find((i) => i.code === `ACCENT_${v.toUpperCase()}` && i.owned)
-  const [feedback, setFeedback] = useFeedbackPref()
   const { look, save } = useLook()
   return (
     <styled.div display="flex" flexDirection="column" gap="5">
@@ -89,10 +87,6 @@ export function AppearanceSection() {
             { value: 'dark', label: t('settings.iconDark'), icon: <img src="/brand/icon-dark-192.png" alt="" width={28} height={28} style={{ borderRadius: 6 }} /> },
           ]} />
       </Field>
-      <styled.div display="flex" flexDirection="column" gap="2">
-        <Toggle label={t('progression.feedback')} checked={feedback} onChange={setFeedback} />
-        <Muted>{t('progression.feedbackHelp')}</Muted>
-      </styled.div>
     </styled.div>
   )
 }

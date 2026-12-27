@@ -6,7 +6,7 @@ import { styled } from 'styled-system/jsx'
 import { Button, Card, Chip, Eyebrow, Field, Input, Muted, Sheet } from '../../components/ui'
 import { api } from '../../lib/api'
 import { optimistic, tempId } from '../../lib/optimistic'
-import { levelFeedback } from '../progression/feedback'
+import { feedback } from '../progression/feedback'
 
 /** habitId: logged by marking a habit linked to water (undone by unmarking it, not here) */
 interface WaterEntry { id: string; ml: number; at: string; habitId?: string | null }
@@ -76,8 +76,7 @@ export function WaterCard() {
   const celebrate = () => {
     setCelebrating(false)
     requestAnimationFrame(() => setCelebrating(true))
-    levelFeedback('toast')
-    navigator.vibrate?.([20, 40, 20, 40, 60])
+    feedback('water')
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setCelebrating(false), 2200)
   }

@@ -16,7 +16,7 @@ import { KindFilter } from './KindFilter'
 import { useLook } from '../look/useLook'
 import { PurchaseSpotlight } from './PurchaseSpotlight'
 import { burst } from '../progression/effects'
-import { levelFeedback } from '../progression/feedback'
+import { feedback } from '../progression/feedback'
 
 /** Each title gets a symbol of what it stands for (not a letter): the early riser a sunrise, the learner a book, the Atlas a globe. */
 const TITLE_ICONS: Record<string, Icon> = {
@@ -88,7 +88,7 @@ export function ItemCard({ item, state, onBought, wear }: { item: ShopItem; stat
     onSuccess: (s) => {
       onBought(s)
       setCelebrate(true)
-      levelFeedback('toast')
+      feedback('purchase')
       if (s.effects && s.items.some((i) => i.code === 'EFFECT_CONFETTI' && i.owned)) burst('confetti')
     },
   })

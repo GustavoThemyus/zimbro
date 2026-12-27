@@ -295,6 +295,11 @@ const ptBR = {
       r10: 'General de Brigada', r11: 'General de Divisão', r12: 'General de Exército', r13: 'Marechal',
       r14: 'Hoplita', r15: 'Discóbolo', r16: 'Campeão Olímpico', r17: 'Estratego', r18: 'Titã', r19: 'Portador do Céu', r20: 'Atlas',
     },
+  deleteAccount: {
+    open: 'Excluir conta', title: 'Excluir sua conta',
+    body: 'Todos os seus hábitos, lançamentos, metas, treinos, orações, fechamentos, itens e conquistas serão apagados. Não dá para desfazer.',
+    password: 'Digite sua senha para confirmar', confirm: 'Excluir minha conta', cancel: 'Cancelar', wrong: 'Senha incorreta.',
+  },
   more: {
     groups: { progress: 'Progresso', account: 'Conta e aparência', closing: 'Fechamento do dia', system: 'Sistema' },
     desc: { goals: 'Pessoais, profissionais e financeiras', inventory: 'Os itens que você já tem', achievements: 'Níveis bronze, prata e ouro', shop: 'Títulos, molduras, cores e efeitos', rewards: 'Prêmios seus, pagos com tokens',       perfil: 'Nome e foto', aparencia: 'Tema, idioma, cor e ícone do app', moedas: 'Moeda principal e as que aparecem',

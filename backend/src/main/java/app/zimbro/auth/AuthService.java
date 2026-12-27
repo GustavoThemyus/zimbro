@@ -77,6 +77,16 @@ public class AuthService {
         refreshTokens.findByTokenHash(TokenService.hash(rawToken)).ifPresent(RefreshToken::revoke);
     }
 
+    /** Erases the account and everything in it (every table cascades from users). The password is asked again. */
+    @Transactional
+    public void deleteAccount(UUID userId, String password) {
+        User user = users.findById(userId).orElseThrow(() -> ApiException.unauthorized("no_user", "User not found"));
+        if (password == null || !encoder.matches(password, user.getPasswordHash()))
+            throw new ApiException(org.springframework.http.HttpStatus.FORBIDDEN, "wrong_password", "Wrong password");
+        users.delete(user);
+        users.flush();
+    }
+
     private Session issue(UUID userId) {
         String raw = tokens.newRefreshToken();
         refreshTokens.save(new RefreshToken(userId, TokenService.hash(raw), Instant.now().plus(tokens.refreshTtl())));

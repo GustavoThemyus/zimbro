@@ -177,4 +177,18 @@ class FoundationIntegrationTest {
                 .header("Authorization", "Bearer " + access).header("Content-Type", "multipart/form-data; boundary=" + boundary)
                 .PUT(BodyPublishers.ofByteArray(all)).build(), BodyHandlers.ofString());
     }
+    @Test @Order(99)
+    void deleteAccountAsksThePasswordAndErasesEverything() throws Exception {
+        var r = send("POST", "/api/auth/register", "{\"email\":\"bye@example.com\",\"password\":\"senha-forte-1\",\"displayName\":\"Bye\"}", "Content-Type", "application/json");
+        assertEquals(200, r.statusCode(), r.body());
+        String token = json(r.body(), "accessToken"), cookie = cookieOf(r);
+        assertEquals(403, send("DELETE", "/api/me", "{\"password\":\"errada-123\"}", "Authorization", "Bearer " + token, "Content-Type", "application/json").statusCode());
+        assertEquals(200, send("GET", "/api/me", null, "Authorization", "Bearer " + token).statusCode(), "a wrong password changes nothing");
+        var d = send("DELETE", "/api/me", "{\"password\":\"senha-forte-1\"}", "Authorization", "Bearer " + token, "Content-Type", "application/json");
+        assertEquals(204, d.statusCode(), d.body());
+        assertTrue(d.headers().allValues("set-cookie").stream().anyMatch(c -> c.startsWith("zimbro_rt=;") && c.contains("Max-Age=0")), "cookie cleared");
+        assertEquals(401, send("POST", "/api/auth/refresh", null, "Cookie", cookie, "X-Zimbro-Client", "web").statusCode(), "the old session is gone");
+        assertEquals(401, send("POST", "/api/auth/login", "{\"email\":\"bye@example.com\",\"password\":\"senha-forte-1\"}", "Content-Type", "application/json").statusCode(), "the account is gone");
+    }
+
 }

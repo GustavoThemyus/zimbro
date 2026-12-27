@@ -14,6 +14,8 @@ interface AuthValue {
   login: (email: string, password: string) => Promise<void>
   register: (input: { email: string; password: string; displayName: string; language: string }) => Promise<void>
   logout: () => Promise<void>
+  /** Erases the account for good (the password is asked again), then ends the session here. */
+  deleteAccount: (password: string) => Promise<void>
   saveSettings: (patch: Partial<Settings>) => Promise<void>
   /** The look was saved through the shop: mirror it into the settings so it applies at once. */
   setLook: (look: Look) => void
@@ -153,6 +155,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     async logout() {
       try { await api('/api/auth/logout', { method: 'POST', headers: { 'X-Zimbro-Client': 'web' } }) } finally { clear() }
+    },
+    async deleteAccount(password) {
+      await api('/api/me', { method: 'DELETE', json: { password } })
+      clear()
     },
     setLook(look) {
       setMe((m) => (m ? { ...m, settings: { ...m.settings, workArea: look.area, background: look.background, backgroundOn: look.backgroundOn, palette: look.palette } } : m))

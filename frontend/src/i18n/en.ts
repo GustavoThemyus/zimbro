@@ -297,6 +297,11 @@ const en: typeof ptBR = {
       r10: 'Brigadier General', r11: 'Major General', r12: 'General', r13: 'Marshal',
       r14: 'Hoplite', r15: 'Discobolus', r16: 'Olympic Champion', r17: 'Strategos', r18: 'Titan', r19: 'Sky-Bearer', r20: 'Atlas',
     },
+  deleteAccount: {
+    open: 'Delete account', title: 'Delete your account',
+    body: 'All your habits, entries, goals, workouts, prayers, closings, items and achievements will be erased. This cannot be undone.',
+    password: 'Type your password to confirm', confirm: 'Delete my account', cancel: 'Cancel', wrong: 'Wrong password.',
+  },
   more: {
     groups: { progress: 'Progress', account: 'Account and look', closing: 'Daily close', system: 'System' },
     desc: { goals: 'Personal, professional and money', inventory: 'Items you already own', achievements: 'Bronze, silver and gold tiers', shop: 'Titles, frames, colours and effects', rewards: 'Your own prizes, paid in tokens',       perfil: 'Name and photo', aparencia: 'Theme, language, colour and app icon', moedas: 'Main currency and the ones shown',

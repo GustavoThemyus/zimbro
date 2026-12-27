@@ -109,9 +109,9 @@ export function LogTab({ onResult }: { onResult: (r: TrResult) => void }) {
                   <styled.div display="flex" alignItems="center" justifyContent="space-between">
                     <styled.div display="flex" alignItems="center" gap="1" ml={knownEx(r.exercise) ? '-2' : '0'}>
                       {knownEx(r.exercise) && <MuscleThumb exercise={knownEx(r.exercise)!} onOpen={() => setMuscleEx(knownEx(r.exercise)!)} size={20} />}
-                      <Eyebrow>{t('training.exerciseN', { n: ri + 1 })} {r.exercise}</Eyebrow>
+                      <Eyebrow>{r.exercise}</Eyebrow>
                     </styled.div>
-                    <styled.button type="button" aria-label={`${t('training.removeExercise')} ${ri + 1}: ${r.exercise}`} onClick={() => setRows(rows.filter((_, i) => i !== ri))} bg="transparent" borderWidth="0" cursor="pointer" color="muted"><Trash size={20} weight="light" aria-hidden /></styled.button>
+                    <styled.button type="button" aria-label={`${t('training.removeExercise')}: ${r.exercise}`} onClick={() => setRows(rows.filter((_, i) => i !== ri))} bg="transparent" borderWidth="0" cursor="pointer" color="muted"><Trash size={20} weight="light" aria-hidden /></styled.button>
                   </styled.div>
                   {r.sets.map((s, si) => (
                     <styled.div key={si} display="grid" gridTemplateColumns="28px 1fr 1fr" gap="2" alignItems="center">
@@ -124,10 +124,9 @@ export function LogTab({ onResult }: { onResult: (r: TrResult) => void }) {
                     onClick={() => setRows(rows.map((x, i) => (i !== ri ? x : { ...x, sets: [...x.sets, { ...(x.sets[x.sets.length - 1] ?? { reps: '', weight: '' }) }] })))}>{t('training.addSet')}</Button></styled.div>
                 </styled.div>
               ))}
-              <styled.div display="grid" gridTemplateColumns={{ base: '1fr auto', md: 'auto 1fr auto' }} gap="2" alignItems="center">
-                <styled.label htmlFor="tr-new-exercise" fontSize="sm" fontWeight="medium" whiteSpace="nowrap" gridColumn={{ base: '1 / -1', md: 'auto' }}>{t('training.exerciseN', { n: rows.length + 1 })}</styled.label>
+              <styled.div display="grid" gridTemplateColumns="1fr auto" gap="2" alignItems="center">
                 <Input ref={newExRef} id="tr-new-exercise" list="tr-exercises" enterKeyHint="next" autoComplete="off" placeholder={t('training.exerciseName')}
-                  aria-label={`${t('training.exerciseN', { n: rows.length + 1 })} ${t('training.exerciseName')}`} value={newEx} onChange={(e) => setNewEx(e.target.value)}
+                  aria-label={t('training.exerciseName')} value={newEx} onChange={(e) => setNewEx(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addExercise() } }} />
                 <datalist id="tr-exercises">{known.map((k) => <option key={k.id} value={k.name} />)}</datalist>
                 <Button variant="outline" icon={<Plus size={20} weight="light" aria-hidden />} onClick={addExercise}>{t('training.addExercise')}</Button>

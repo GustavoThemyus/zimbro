@@ -31,7 +31,7 @@ public class WaterService {
         this.jdbc = jdbc; this.settings = settings; this.gamification = gamification;
     }
 
-    public record Entry(UUID id, int ml, Instant at) {}
+    public record Entry(UUID id, int ml, Instant at, UUID habitId) {}
     public record State(String day, int goalMl, int totalMl, boolean reached, int streak, List<Entry> entries) {}
     public record Reward(int tokens, int xp) {}
     public record Change(State state, Reward reward, boolean reached) {}
@@ -49,8 +49,8 @@ public class WaterService {
 
     private State state(UUID userId, LocalDate day) {
         int goal = goal(userId);
-        List<Entry> entries = jdbc.query("select id, ml, created_at from water_entries where user_id = ? and day = ? order by created_at",
-            (rs, i) -> new Entry((UUID) rs.getObject(1), rs.getInt(2), rs.getTimestamp(3).toInstant()), userId, Date.valueOf(day));
+        List<Entry> entries = jdbc.query("select id, ml, created_at, habit_id from water_entries where user_id = ? and day = ? order by created_at",
+            (rs, i) -> new Entry((UUID) rs.getObject(1), rs.getInt(2), rs.getTimestamp(3).toInstant(), (UUID) rs.getObject(4)), userId, Date.valueOf(day));
         int total = entries.stream().mapToInt(Entry::ml).sum();
         // days the goal was reached in a row, ending today (or yesterday while today is still open)
         Set<LocalDate> hit = new HashSet<>(jdbc.query("select day from water_reward where user_id = ? and day >= ?",
@@ -82,6 +82,17 @@ public class WaterService {
         if (ml < GOAL_MIN || ml > GOAL_MAX) throw ApiException.badRequest("validation", "Goal between " + GOAL_MIN + " and " + GOAL_MAX + " ml");
         jdbc.update("insert into water_settings (user_id, goal_ml) values (?,?) on conflict (user_id) do update set goal_ml = excluded.goal_ml", userId, ml);
         return settle(userId, today(userId, now));
+    }
+
+    /** A habit linked to water: done logs its water for that day (once), undone takes that entry back. */
+    @Transactional
+    public Reward fromHabit(UUID userId, UUID habitId, LocalDate day, boolean done) {
+        var rows = jdbc.queryForList("select water_ml from routine_habits where id = ?", Integer.class, habitId);
+        Integer ml = rows.isEmpty() ? null : rows.get(0);
+        int changed = done && ml != null
+            ? jdbc.update("insert into water_entries (user_id, day, ml, habit_id) values (?,?,?,?) on conflict (habit_id, day) where habit_id is not null do nothing", userId, Date.valueOf(day), ml, habitId)
+            : jdbc.update("delete from water_entries where habit_id = ? and day = ?", habitId, Date.valueOf(day));
+        return changed == 0 ? new Reward(0, 0) : settle(userId, day).reward();
     }
 
     /** Pays the day's reward when the goal is reached, takes it back when it no longer is. */

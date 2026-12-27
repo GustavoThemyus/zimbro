@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Barbell, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
@@ -10,6 +10,25 @@ import { Button, ButtonRow, Card, Eyebrow, Field, Input, Muted, Sheet, EmptyStat
 import { AiSuggest } from '../ai/Suggest'
 import { useRefresh, useRoutines } from './common'
 import { BodyMap } from '../../components/body/BodyMap'
+
+/**
+ * The routine's exercises, one per line, each line labelled "Exercício 1:", "Exercício 2:"… in a column beside it.
+ * Lines don't wrap (they scroll sideways) so every label stays level with its line; the column scrolls with the text.
+ */
+function NumberedLines({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
+  const { t } = useTranslation()
+  const gutter = useRef<HTMLDivElement>(null)
+  const lines = value.split('\n')
+  return (
+    <div className="numbered-field edge-field">
+      <div className="numbered-gutter" ref={gutter} aria-hidden>
+        {lines.map((_, i) => <div key={i}>{t('training.exerciseN', { n: i + 1 })}</div>)}
+      </div>
+      <textarea value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} rows={8} wrap="off" spellCheck={false}
+        onScroll={(e) => { if (gutter.current) gutter.current.scrollTop = e.currentTarget.scrollTop }} />
+    </div>
+  )
+}
 
 function RoutineForm({ routine, onDone }: { routine: TrRoutine | null; onDone: () => void }) {
   const { t } = useTranslation()
@@ -34,7 +53,7 @@ function RoutineForm({ routine, onDone }: { routine: TrRoutine | null; onDone: (
     <styled.div display="flex" flexDirection="column" gap="4">
       <Field label={t('training.routineName')}><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Treino A" /></Field>
       <Field label={t('training.exercisesOnePerLine')}>
-        <styled.textarea value={text} onChange={(e) => setText(e.target.value)} rows={8} className="edge-field" w="full" borderRadius="control" borderWidth="0" bg="surface.panel" color="inherit" p="3" fontSize="15px" resize="vertical" fontFamily="inherit" />
+        <NumberedLines value={text} onChange={setText} label={t('training.exercisesOnePerLine')} />
       </Field>
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <ButtonRow>

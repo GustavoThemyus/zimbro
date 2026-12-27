@@ -26,22 +26,23 @@ public class RoutineService {
     private final GamificationService gamification;
     private final AchievementService achievements;
     private final app.zimbro.achievements.AchievementJobs achievementJobs;
+    private final app.zimbro.water.WaterService water;
 
     public RoutineService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, AchievementService achievements,
-                          app.zimbro.achievements.AchievementJobs achievementJobs) {
-        this.achievements = achievements; this.achievementJobs = achievementJobs;
+                          app.zimbro.achievements.AchievementJobs achievementJobs, app.zimbro.water.WaterService water) {
+        this.achievements = achievements; this.achievementJobs = achievementJobs; this.water = water;
         this.jdbc = jdbc; this.settings = settings; this.gamification = gamification;
     }
 
     /* ---------------- DTOs ---------------- */
     /** image: a ready-made picture key used as the habit's cover, or null. challenge: the optional 66-day challenge is on. */
     public record Habit(UUID id, String name, String icon, String color, String frequency, String weekdays, int timesPerWeek, boolean archived, String shift, String image, boolean challenge,
-                        String prayerRule, List<UUID> prayerIds) {
-        Habit withPrayers(List<UUID> ids) { return new Habit(id, name, icon, color, frequency, weekdays, timesPerWeek, archived, shift, image, challenge, prayerRule, ids); }
+                        String prayerRule, List<UUID> prayerIds, Integer waterMl) {
+        Habit withPrayers(List<UUID> ids) { return new Habit(id, name, icon, color, frequency, weekdays, timesPerWeek, archived, shift, image, challenge, prayerRule, ids, waterMl); }
     }
     /** image: null keeps the cover, "" removes it, a ready-made key picks it. challenge: null keeps it (off on a new habit). */
     public record HabitInput(String name, String icon, String color, String frequency, String weekdays, Integer timesPerWeek, Boolean archived, String shift, String image, Boolean challenge,
-                             String prayerRule, List<UUID> prayerIds) {}
+                             String prayerRule, List<UUID> prayerIds, Integer waterMl) {}
     /** doneTotal: days marked done since the habit began (counts towards the 66 it takes to form it). */
     public record HabitToday(Habit habit, boolean scheduledToday, String status, int streak, int weekCount, int weekTarget, int doneTotal) {}
     /** doneAny: every habit marked done that day, times-per-week ones included (for comparing weeks). */
@@ -79,7 +80,8 @@ public class RoutineService {
     /* ---------------- habits ---------------- */
     private static Habit habit(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new Habit((UUID) rs.getObject("id"), rs.getString("name"), rs.getString("icon"), rs.getString("color"), rs.getString("frequency"),
-            rs.getString("weekdays"), rs.getInt("times_per_week"), rs.getBoolean("archived"), rs.getString("shift"), rs.getString("image"), rs.getBoolean("challenge"), rs.getString("prayer_rule"), List.of());
+            rs.getString("weekdays"), rs.getInt("times_per_week"), rs.getBoolean("archived"), rs.getString("shift"), rs.getString("image"), rs.getBoolean("challenge"), rs.getString("prayer_rule"), List.of(),
+            (Integer) rs.getObject("water_ml"));
     }
 
     @Transactional(readOnly = true)
@@ -133,7 +135,15 @@ public class RoutineService {
             in.timesPerWeek() == null ? 3 : in.timesPerWeek(), Date.valueOf(today(userId, now)), shift(in.shift()), cover(in.image()), Boolean.TRUE.equals(in.challenge()), userId);
         if (in.prayerRule() != null) jdbc.update("update routine_habits set prayer_rule = ? where id = ?", prayerRule(in.prayerRule()), id);
         if (in.prayerIds() != null) linkPrayers(userId, id, in.prayerIds());
+        setWater(id, in.waterMl());
         return habits(userId).stream().filter((h) -> h.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    /** waterMl: null keeps it, 0 turns it off, 50..3000 ml logs that much water when the habit is marked done. */
+    private void setWater(UUID habitId, Integer ml) {
+        if (ml == null) return;
+        if (ml != 0 && (ml < 50 || ml > 3000)) throw ApiException.badRequest("validation", "Water between 50 and 3000 ml");
+        jdbc.update("update routine_habits set water_ml = ? where id = ?", ml == 0 ? null : ml, habitId);
     }
 
     @Transactional
@@ -146,6 +156,7 @@ public class RoutineService {
         if (in.challenge() != null) jdbc.update("update routine_habits set challenge = ? where id = ?", in.challenge(), id);
         if (in.prayerRule() != null) jdbc.update("update routine_habits set prayer_rule = ? where id = ?", prayerRule(in.prayerRule()), id);
         if (in.prayerIds() != null) linkPrayers(userId, id, in.prayerIds());
+        setWater(id, in.waterMl());
         return habits(userId).stream().filter((h) -> h.id().equals(id)).findFirst().orElseThrow();
     }
 
@@ -191,8 +202,15 @@ public class RoutineService {
     }
 
     /* ---------------- check-in ---------------- */
+    /** Marks a habit; one linked to water also logs (or takes back) its water for that day. */
     @Transactional
     public CheckResult check(UUID userId, UUID habitId, LocalDate day, String status, Instant now) {
+        CheckResult r = checkHabit(userId, habitId, day, status, now);
+        var w = water.fromHabit(userId, habitId, day, "DONE".equals(status));
+        return w.tokens() == 0 && w.xp() == 0 ? r : new CheckResult(new Reward(r.reward().tokens() + w.tokens(), r.reward().xp() + w.xp()), r.streak());
+    }
+
+    private CheckResult checkHabit(UUID userId, UUID habitId, LocalDate day, String status, Instant now) {
         owns("routine_habits", habitId, userId);
         LocalDate today = today(userId, now);
         checkDay(day, today);

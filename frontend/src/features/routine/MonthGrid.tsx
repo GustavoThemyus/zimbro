@@ -113,6 +113,7 @@ export function MonthGrid({ onReward }: { onReward: (r: FinReward) => void }) {
     try {
       const r = await api<RoutineCheck>(`/api/routine/habits/${h.id}/check`, { method: 'POST', json: { day, status: done ? 'NONE' : 'DONE' } })
       onReward(r.reward)
+      void qc.invalidateQueries({ queryKey: ['water'] })
     } catch { if (before) qc.setQueryData(key, before) }
     void refresh()
   }

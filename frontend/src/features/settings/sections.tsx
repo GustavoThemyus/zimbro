@@ -1,4 +1,4 @@
-import { Desktop, Moon, Sun, Translate } from '@phosphor-icons/react'
+import { Translate } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { useAuth } from '../../app/AuthContext'
@@ -10,6 +10,16 @@ import { useFeedbackPref } from '../progression/feedback'
 import { useShop } from '../../lib/progress'
 import { Lock } from '@phosphor-icons/react'
 import { useNavigate } from 'react-router-dom'
+
+/** Each theme with a small two-tone swatch: its ground and its glow. */
+const THEME_OPTIONS: { value: Theme; swatch: string }[] = [
+  { value: 'system', swatch: 'linear-gradient(135deg, #f6f4f2 50%, #101010 50%)' },
+  { value: 'light', swatch: 'radial-gradient(circle at 30% 30%, #f3d9c9, #f6f4f2 70%)' },
+  { value: 'dark', swatch: 'radial-gradient(circle at 30% 30%, #4a2a18, #101010 70%)' },
+  { value: 'white', swatch: '#ffffff' },
+  { value: 'black', swatch: '#030303' },
+  { value: 'lilac', swatch: 'radial-gradient(circle at 30% 30%, #d9a8e2, #f8f0f8 75%)' },
+]
 
 export function AppearanceSection() {
   const { t } = useTranslation()
@@ -23,8 +33,16 @@ export function AppearanceSection() {
   return (
     <styled.div display="flex" flexDirection="column" gap="5">
       <Field group label={t('settings.theme')}>
-        <Segmented<Theme> label={t('settings.theme')} value={s.theme} onChange={(theme) => void saveSettings({ theme })}
-          options={[{ value: 'light', label: t('settings.themeLight'), icon: <Sun size={20} weight="light" aria-hidden /> }, { value: 'dark', label: t('settings.themeDark'), icon: <Moon size={20} weight="light" aria-hidden /> }, { value: 'system', label: t('settings.themeSystem'), icon: <Desktop size={20} weight="light" aria-hidden /> }]} />
+        <styled.div role="radiogroup" aria-label={t('settings.theme')} display="flex" flexWrap="wrap" gap="2">
+          {THEME_OPTIONS.map((o) => (
+            <Chip key={o.value} mark="radio" role="radio" aria-checked={s.theme === o.value} active={s.theme === o.value} onClick={() => void saveSettings({ theme: o.value })}>
+              <styled.span display="inline-flex" alignItems="center" gap="2">
+                <span aria-hidden className="theme-swatch" style={{ background: o.swatch }} />
+                {t(`settings.themes.${o.value}`)}
+              </styled.span>
+            </Chip>
+          ))}
+        </styled.div>
       </Field>
       <Field group label={t('settings.language')}>
         <Segmented<Language> label={t('settings.language')} value={s.language} onChange={(language) => void saveSettings({ language })}

@@ -51,6 +51,26 @@ html.light {
   --tab-bg: rgba(16, 16, 16, 0.06);
 }
 
+/* theme variants on top of dark/light */
+/* Preto: near-black ground, cards a shade above it, the accent glow barely there */
+html.dark[data-theme='black'] {
+  --canvas: #030303; --bg-a: 5%; --bg-b: 3%;
+  --colors-surface\.card: rgba(16, 15, 14, 0.62); --colors-surface\.panel: #121110; --colors-surface\.floating: #141312; --colors-surface\.void: #030303;
+  --tab-bg: rgba(237, 232, 227, 0.07);
+}
+/* Branco: pure white ground, the glow just as faint */
+html.light[data-theme='white'] {
+  --canvas: #ffffff; --bg-a: 5%; --bg-b: 3%;
+  --colors-surface\.card: rgba(250, 250, 250, 0.9); --colors-surface\.panel: #f4f4f4; --colors-surface\.void: #ffffff;
+}
+/* Lilás: soft pink-lilac ground with a lilac glow; the accent turns lilac too */
+html.light[data-theme='lilac'] {
+  --canvas: #f8f0f8; --bg-tint: #c98fd6; --bg-a: 30%; --bg-b: 22%;
+  --colors-surface\.card: rgba(255, 250, 255, 0.78); --colors-surface\.panel: #f1e4f2; --colors-surface\.floating: #fffaff; --colors-surface\.void: #f8f0f8;
+  --tab-bg: rgba(122, 60, 130, 0.08);
+}
+html.light[data-theme='lilac'], html.light[data-theme='lilac'][data-accent] { --accent: #9b4fa6; }
+
 /* motion: short, only in answer to an action or while loading */
 :root { --dur-1: 120ms; --dur-2: 200ms; /* bars and charts fill in as long as the finance evolution line draws */ --dur-open: 700ms; --ease-out: cubic-bezier(.2, .8, .2, 1); }
 
@@ -81,17 +101,17 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(1100px 760px at 8% -10%, color-mix(in srgb, var(--accent) var(--bg-a), transparent), transparent 72%),
-    radial-gradient(900px 640px at 100% 105%, color-mix(in srgb, var(--accent) var(--bg-b), transparent), transparent 72%),
-    radial-gradient(520px 420px at 105% 12%, color-mix(in srgb, var(--accent) calc(var(--bg-b) * 0.6), transparent), transparent 70%);
+    radial-gradient(1100px 760px at 8% -10%, color-mix(in srgb, var(--bg-tint, var(--accent)) var(--bg-a), transparent), transparent 72%),
+    radial-gradient(900px 640px at 100% 105%, color-mix(in srgb, var(--bg-tint, var(--accent)) var(--bg-b), transparent), transparent 72%),
+    radial-gradient(520px 420px at 105% 12%, color-mix(in srgb, var(--bg-tint, var(--accent)) calc(var(--bg-b) * 0.6), transparent), transparent 70%);
 }
 
 /* Phones: smaller glows, same strength. */
 @media (max-width: 767px) {
   body::before {
     background:
-      radial-gradient(620px 420px at 0% -8%, color-mix(in srgb, var(--accent) calc(var(--bg-a) * 0.8), transparent), transparent 72%),
-      radial-gradient(640px 460px at 100% 100%, color-mix(in srgb, var(--accent) var(--bg-b), transparent), transparent 72%);
+      radial-gradient(620px 420px at 0% -8%, color-mix(in srgb, var(--bg-tint, var(--accent)) calc(var(--bg-a) * 0.8), transparent), transparent 72%),
+      radial-gradient(640px 460px at 100% 100%, color-mix(in srgb, var(--bg-tint, var(--accent)) var(--bg-b), transparent), transparent 72%);
   }
 }
 
@@ -319,12 +339,13 @@ html.light .skeleton { background-color: rgba(16,16,16,.07); background-image: l
 @keyframes sheen { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 /* content replacing a skeleton fades in instead of popping */
 .fade-in { animation: fade-in var(--dur-2) var(--ease-out) backwards; }
-@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+/* cards rise a little as they appear; backwards fill only, so no transform stays behind to break the cards' blur */
+@keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 /* a tab's content arrives with a short rise */
 /* tab content fades in; nothing is left on the element afterwards (fill backwards, no transform), because a lingering
    transform or opacity on an ancestor stops the cards' frosted blur from seeing the art behind (Safari above all) */
 .tab-in { animation: tab-in 150ms var(--ease-out) backwards; }
-@keyframes tab-in { from { opacity: 0; } }
+@keyframes tab-in { from { opacity: 0; transform: translateY(10px); } }
 /* progress fill: grows from zero on load, follows changes after */
 .bar-fill { transition: width var(--dur-open) var(--ease-out); box-shadow: 0 0 6px -1px color-mix(in srgb, var(--bar, transparent) 55%, transparent); }
 /* level bars (home modules, module HUD): a touch brighter */
@@ -830,7 +851,8 @@ html.light .rarity-tag[data-rarity="LEGENDARY"] { color: #8f6312; }
 .sync-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 80;
   display: flex; gap: 10px; align-items: flex-start; max-width: min(420px, calc(100vw - 32px)); padding: 12px 14px; border-radius: 14px;
   background: linear-gradient(var(--colors-surface\.floating), var(--colors-surface\.floating)), var(--canvas); color: var(--colors-gray-12);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colors-negative) 45%, transparent), 0 12px 32px rgba(0,0,0,.3); animation: fade-in .2s ease both; }
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colors-negative) 45%, transparent), 0 12px 32px rgba(0,0,0,.3); animation: toast-in .2s ease both; }
+@keyframes toast-in { from { opacity: 0; } }
 .sync-toast svg { color: var(--colors-negative); flex-shrink: 0; margin-top: 1px; }
 .sync-toast-title { font-size: 14px; font-weight: 600; }
 .sync-toast-sub { font-size: 12px; color: var(--colors-muted); margin-top: 2px; }
@@ -882,10 +904,24 @@ html.light .cal-day[data-selected] { color: #fff; }
   animation: water-splash 900ms cubic-bezier(.2, .8, .3, 1) forwards; }
 @keyframes water-splash { 0% { transform: translate(-50%, -50%) rotate(var(--a)) translateY(0) scale(.4); opacity: 1; }
   100% { transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(1); opacity: 0; } }
-.water-burst-text { position: absolute; left: 12px; top: -14px; padding: 3px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; color: #0b2a4a; background: linear-gradient(180deg, #9fd4ff, #4a9be0); box-shadow: 0 6px 18px -6px #4a9be0; 
+.water-burst-text { position: absolute; left: 12px; top: -14px; padding: 3px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; color: #0b2a4a; background: #6cb4ff; box-shadow: 0 6px 18px -6px #4a9be0; 
   animation: water-text 2.2s ease forwards; pointer-events: none; }
 @keyframes water-text { 0% { opacity: 0; transform: translateY(8px) scale(.9); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
 .water-card { position: relative; overflow: visible; }
 .water-done { color: #7cc4ff !important; }
 html.light .water-done { color: #1f6fc4 !important; }
 @media (prefers-reduced-motion: reduce) { .water-wave, .water-drop[data-celebrate] svg, .water-ring, .water-splash, .water-burst-text { animation: none; } .water-ring, .water-splash { display: none; } }
+
+.theme-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--colors-hairline-strong, rgba(128,128,128,.4)); flex-shrink: 0; }
+
+/* goal cards: same height in a row, even spacing inside, the last row (actions, link, habits) always at the bottom */
+.goal-card { display: flex; flex-direction: column; gap: 14px; }
+.goal-body { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.goal-body > :last-child { margin-top: auto; }
+.goal-progress { display: flex; flex-direction: column; gap: 6px; }
+
+/* routine exercises: a text box whose lines are labelled "Exercício 1:", "Exercício 2:"… */
+.numbered-field { display: grid; grid-template-columns: auto minmax(0, 1fr); border-radius: var(--radii-control, 12px); background: var(--colors-surface\.panel); overflow: hidden; }
+.numbered-gutter, .numbered-field textarea { font: inherit; font-size: 15px; line-height: 24px; padding-block: 12px; }
+.numbered-gutter { padding-inline: 12px 6px; color: var(--colors-muted); white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; user-select: none; }
+.numbered-field textarea { padding-inline: 0 12px; min-height: calc(8 * 24px + 24px); border: 0; outline: none; background: transparent; color: inherit; resize: vertical; white-space: pre; overflow-x: auto; }

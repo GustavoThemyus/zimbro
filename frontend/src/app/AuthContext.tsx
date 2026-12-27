@@ -38,10 +38,13 @@ function syncThemeColor() {
 }
 
 function applyTheme(theme: Settings['theme']) {
-  const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+  const dark = theme === 'dark' || theme === 'black' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
   const root = document.documentElement
   root.classList.toggle('dark', dark)
   root.classList.toggle('light', !dark)
+  // the variants ride on top of dark/light (black, white, lilac)
+  if (theme === 'black' || theme === 'white' || theme === 'lilac') root.dataset.theme = theme
+  else delete root.dataset.theme
   syncThemeColor()
 }
 

@@ -83,20 +83,20 @@ function GoalCard({ goal: g, onEdit, children }: { goal: FinGoal; onEdit: () => 
   const badge = g.completedOn && <Badge tone="positive" pill>{t('finance.reached')}</Badge>
   if (g.image) {
     return (
-      <Card className="goal-card-pic">
+      <Card className="goal-card goal-card-pic">
         <GoalStrip src={src} focus={g.imageFocus} top={badge}>{title}</GoalStrip>
-        <styled.div mt="3">{children}</styled.div>
+        <div className="goal-body">{children}</div>
       </Card>
     )
   }
   return (
-    <Card>
-      <styled.div display="flex" alignItems="center" gap="3" mb="3">
+    <Card className="goal-card">
+      <styled.div display="flex" alignItems="center" gap="3">
         <IconRing icon={PiggyBank} size={40} />
         {title}
         {badge}
       </styled.div>
-      {children}
+      <div className="goal-body">{children}</div>
     </Card>
   )
 }
@@ -130,16 +130,18 @@ export function GoalsTab({ primary, onReward }: { primary: string; onReward: (r:
       <CardGrid>
         {(data ?? []).map((g) => (
           <GoalCard key={g.id} goal={g} onEdit={() => setEditing(g)}>
-            <ProgressBar label={g.name} value={Math.min(100, (g.saved / g.target) * 100)} over={g.target > 0 ? g.saved / g.target : undefined} />
-            <Muted fontSize="13px" mt="2">{mask(hidden, `${formatMoney(g.saved, g.currency, loc)} ${t('finance.of')} ${formatMoney(g.target, g.currency, loc)}`)}</Muted>
-            <styled.div mt="2" display="flex" flexWrap="wrap" alignItems="center" gap="2">
+            <div className="goal-progress">
+              <ProgressBar label={g.name} value={Math.min(100, (g.saved / g.target) * 100)} over={g.target > 0 ? g.saved / g.target : undefined} />
+              <Muted fontSize="13px">{mask(hidden, `${formatMoney(g.saved, g.currency, loc)} ${t('finance.of')} ${formatMoney(g.target, g.currency, loc)}`)}</Muted>
+            </div>
+            {!hidden && <PaceLine pace={financePace(g, localToday())} amount={(v, per) => t(`goals.pace.${per}`, { value: formatMoney(v, g.currency, loc) })} />}
+            {g.saved >= g.target && <OvershootLine current={g.saved} target={g.target} deadline={g.deadline} tokens={g.bonusTokens} xp={g.bonusXp} today={localToday()} />}
+            {g.habits.length > 0 && <HabitChips habits={g.habits} />}
+            <styled.div display="flex" flexWrap="wrap" alignItems="center" gap="2" className="goal-actions">
               <Button size="sm" variant="outline" icon={<PiggyBank size={18} weight="light" aria-hidden />} onClick={() => open(g, 'in')}>{t('finance.contribute')}</Button>
               <Button size="sm" variant="outline" icon={<ArrowCircleUp size={18} weight="light" aria-hidden />} disabled={g.saved <= 0} onClick={() => open(g, 'out')}>{t('finance.withdraw')}</Button>
               <Button size="sm" variant="ghost" ml="auto" icon={<PencilSimple size={18} weight="light" aria-hidden />} onClick={() => setEditing(g)} aria-label={t('finance.editGoalNamed', { name: g.name })}>{t('finance.editShort')}</Button>
             </styled.div>
-            {!hidden && <styled.div mt="2"><PaceLine pace={financePace(g, localToday())} amount={(v, per) => t(`goals.pace.${per}`, { value: formatMoney(v, g.currency, loc) })} /></styled.div>}
-            {g.saved >= g.target && <styled.div mt="2"><OvershootLine current={g.saved} target={g.target} deadline={g.deadline} tokens={g.bonusTokens} xp={g.bonusXp} today={localToday()} /></styled.div>}
-            {g.habits.length > 0 && <styled.div mt="3"><HabitChips habits={g.habits} /></styled.div>}
           </GoalCard>
         ))}
       </CardGrid>

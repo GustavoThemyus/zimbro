@@ -18,9 +18,11 @@
       try {
         var d = document.documentElement, ls = localStorage;
         var t = ls.getItem('zimbro.theme') || 'system';
-        var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        var dark = t === 'dark' || t === 'black' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         d.classList.add(dark ? 'dark' : 'light');
-        document.querySelector('meta[name=theme-color]').setAttribute('content', dark ? '#101010' : '#f6f4f2');
+        if (t === 'black' || t === 'white' || t === 'lilac') d.dataset.theme = t;
+        var tc = { black: '#030303', white: '#ffffff', lilac: '#f8f0f8' }[t] || (dark ? '#101010' : '#f6f4f2');
+        document.querySelector('meta[name=theme-color]').setAttribute('content', tc);
         d.dataset.accent = ls.getItem('zimbro.accent') || 'orange';
         var pl = ls.getItem('zimbro.palette'); if (pl) d.dataset.palette = pl;
         var ic = ls.getItem('zimbro.icon');

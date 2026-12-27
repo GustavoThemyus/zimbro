@@ -60,13 +60,16 @@ function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void 
   const [challenge, setChallenge] = useState(habit?.challenge ?? false)
   const [prayerIds, setPrayerIds] = useState<string[]>(habit?.prayerIds ?? [])
   const [prayerRule, setPrayerRule] = useState<'ANY' | 'ALL'>(habit?.prayerRule ?? 'ANY')
+  const [waterMl, setWaterMl] = useState<number | null>(habit?.waterMl ?? null)
+  const [waterText, setWaterText] = useState(habit?.waterMl ? String(habit.waterMl / 1000).replace('.', ',') : '')
   const [error, setError] = useState<string | null>(null)
   const save = async () => {
     if (!name.trim()) return setError(t('routine.nameRequired'))
     if (frequency === 'WEEKDAYS' && !weekdays.includes('1')) return setError(t('routine.pickDay'))
+    if (waterMl !== null && (waterMl < 50 || waterMl > 3000)) return setError(t('routine.water.range'))
     // instant: the sheet closes and the habit shows (or changes) in the list at once; the server confirms in the background
-    const body = { name: name.trim(), icon, color, frequency, weekdays, timesPerWeek: times, shift: shift === 'ANY' ? null : shift, image: image ?? '', challenge, prayerIds, prayerRule }
-    const shown: Habit = { ...(habit ?? { id: tempId(), archived: false }), ...body, image: image || null }
+    const body = { name: name.trim(), icon, color, frequency, weekdays, timesPerWeek: times, shift: shift === 'ANY' ? null : shift, image: image ?? '', challenge, prayerIds, prayerRule, waterMl: waterMl ?? 0 }
+    const shown: Habit = { ...(habit ?? { id: tempId(), archived: false }), ...body, image: image || null, waterMl }
     onDone()
     await optimistic(qc, [{ key: ['routine', 'overview'], apply: (o) => {
       const ov = o as RoutineOverview
@@ -141,6 +144,24 @@ function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void 
         <Muted fontSize="12px" mt="1" px="4">{t('routine.challenge.hint')}</Muted>
       </div>
       <HabitPrayers ids={prayerIds} onIds={setPrayerIds} rule={prayerRule} onRule={setPrayerRule} />
+      <div>
+        <Toggle checked={waterMl !== null} onChange={(on) => { setWaterMl(on ? 1000 : null); setWaterText(on ? '1' : '') }} label={t('routine.water.label')} />
+        <Muted fontSize="12px" mt="1" px="4">{t('routine.water.hint')}</Muted>
+        {waterMl !== null && (
+          <styled.div display="flex" flexWrap="wrap" alignItems="center" gap="2" mt="3" px="4">
+            {[250, 500, 1000, 1500].map((ml) => (
+              <Chip key={ml} active={waterMl === ml} onClick={() => { setWaterMl(ml); setWaterText(String(ml / 1000).replace('.', ',')) }}>
+                {ml < 1000 ? `${ml} ml` : `${String(ml / 1000).replace('.', ',')} L`}
+              </Chip>
+            ))}
+            <styled.div display="flex" alignItems="center" gap="2">
+              <Input aria-label={t('routine.water.custom')} inputMode="decimal" value={waterText} w="80px"
+                onChange={(e) => { setWaterText(e.target.value); const v = Number(e.target.value.replace(',', '.')); setWaterMl(Number.isFinite(v) && v > 0 ? Math.round(v * 1000) : 0) }} />
+              <Muted fontSize="13px">L</Muted>
+            </styled.div>
+          </styled.div>
+        )}
+      </div>
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <ButtonRow>
         <Button variant="solid" onClick={save}>{t('finance.save')}</Button>
@@ -191,6 +212,8 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
       true,
     )
     if (r) onReward((r as RoutineCheck).reward)
+    // a habit linked to water logs it (or takes it back) on the home card
+    if (h.habit.waterMl) void qc.invalidateQueries({ queryKey: ['water'] })
   }
   const excuse = async () => {
     await mutate(

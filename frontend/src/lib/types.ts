@@ -1,4 +1,5 @@
-export type Theme = 'light' | 'dark' | 'system'
+/** black: near-black dark with a barely-there glow; white: its light twin; lilac: soft pink-lilac (light). */
+export type Theme = 'light' | 'dark' | 'system' | 'black' | 'white' | 'lilac'
 export type Language = 'pt-BR' | 'en'
 export type BaseAccent = 'orange' | 'green' | 'amber' | 'clay'
 /** The four free accents plus the five sold in the shop. */
@@ -160,7 +161,7 @@ export interface FinImportRow { date: string; description: string; amount: numbe
 export type HabitFrequency = 'DAILY' | 'WEEKDAYS' | 'TIMES_PER_WEEK'
 /** Optional part of the day; null = any time. */
 export type Shift = 'MORNING' | 'AFTERNOON' | 'NIGHT'
-export interface Habit { id: string; name: string; icon: string; color: string; frequency: HabitFrequency; weekdays: string; timesPerWeek: number; archived: boolean; shift: Shift | null; image: string | null; challenge: boolean; prayerRule: 'ANY' | 'ALL'; prayerIds: string[] }
+export interface Habit { id: string; name: string; icon: string; color: string; frequency: HabitFrequency; weekdays: string; timesPerWeek: number; archived: boolean; shift: Shift | null; image: string | null; challenge: boolean; prayerRule: 'ANY' | 'ALL'; prayerIds: string[]; /** ml of water logged when marked done, or null */ waterMl?: number | null }
 export interface HabitToday { habit: Habit; scheduledToday: boolean; status: 'DONE' | 'SKIP' | null; streak: number; weekCount: number; weekTarget: number; doneTotal: number }
 export interface DayCell { day: string; scheduled: number; done: number; skipped: number; excused: boolean; today: boolean; doneAny: number }
 export type TaskPriority = 'LOW' | 'NORMAL' | 'HIGH'

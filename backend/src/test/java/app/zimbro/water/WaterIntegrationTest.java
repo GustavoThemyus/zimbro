@@ -119,4 +119,26 @@ class WaterIntegrationTest {
         assertTrue(tokens() >= t0);
         assertEquals(404, as(register("water-third@example.com"), "POST", "/api/finance/goals/" + id + "/withdraw", "{\"amount\":1}").statusCode());
     }
+
+    @Test @Order(3)
+    void aHabitLinkedToWaterLogsItWhenDone() throws Exception {
+        assertEquals(400, api("POST", "/api/routine/habits", "{\"name\":\"Agua\",\"frequency\":\"DAILY\",\"waterMl\":10}").statusCode());
+        var h = api("POST", "/api/routine/habits", "{\"name\":\"Beber 1L de manhã\",\"frequency\":\"DAILY\",\"waterMl\":1000}");
+        assertTrue(h.statusCode() < 300 && h.body().contains("\"waterMl\":1000"), h.body());
+        String hid = id(h);
+        String today = first(api("GET", "/api/routine/overview", null).body(), "\"today\"\\s*:\\s*\"([^\"]*)\"");
+        int before = Integer.parseInt(first(api("GET", "/api/water", null).body(), "\"totalMl\":(\\d+)"));
+        api("POST", "/api/routine/habits/" + hid + "/check", "{\"day\":\"" + today + "\",\"status\":\"DONE\"}");
+        var w = api("GET", "/api/water", null).body();
+        assertEquals(before + 1000, Integer.parseInt(first(w, "\"totalMl\":(\\d+)")), w);
+        assertTrue(w.contains("\"habitId\":\"" + hid + "\""), w);
+        // marking it again does not log twice; unmarking takes it back
+        api("POST", "/api/routine/habits/" + hid + "/check", "{\"day\":\"" + today + "\",\"status\":\"DONE\"}");
+        assertEquals(before + 1000, Integer.parseInt(first(api("GET", "/api/water", null).body(), "\"totalMl\":(\\d+)")));
+        api("POST", "/api/routine/habits/" + hid + "/check", "{\"day\":\"" + today + "\",\"status\":\"NONE\"}");
+        assertEquals(before, Integer.parseInt(first(api("GET", "/api/water", null).body(), "\"totalMl\":(\\d+)")));
+        // turning the link off (0) keeps the habit plain
+        var off = api("PUT", "/api/routine/habits/" + hid, "{\"name\":\"Beber 1L de manhã\",\"frequency\":\"DAILY\",\"waterMl\":0}");
+        assertTrue(off.body().contains("\"waterMl\":null"), off.body());
+    }
 }

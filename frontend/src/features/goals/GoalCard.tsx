@@ -26,16 +26,16 @@ function Frame({ src, focus, title, meta, badge, onOpen, openLabel, icon, childr
   )
   if (src) {
     return (
-      <Card className="goal-card-pic">
+      <Card className="goal-card goal-card-pic">
         <GoalStrip src={src} focus={focus} top={badge}>{head}</GoalStrip>
-        <styled.div mt="2.5" display="flex" flexDirection="column" gap="2.5">{children}</styled.div>
+        <div className="goal-body">{children}</div>
       </Card>
     )
   }
   return (
-    <Card>
-      <styled.div display="flex" alignItems="center" gap="3" mb="3"><IconRing icon={icon} size={40} />{head}{badge}</styled.div>
-      <styled.div display="flex" flexDirection="column" gap="3">{children}</styled.div>
+    <Card className="goal-card">
+      <styled.div display="flex" alignItems="center" gap="3"><IconRing icon={icon} size={40} />{head}{badge}</styled.div>
+      <div className="goal-body">{children}</div>
     </Card>
   )
 }
@@ -96,14 +96,14 @@ export function FinanceGoalCard({ goal: g }: { goal: FinGoal }) {
   return (
     <Frame src={src} focus={g.imageFocus} title={g.name} meta={meta} icon={PiggyBank} openLabel={t('goals.openFinance')}
       onOpen={() => navigate('/financeiro?aba=metas')} badge={g.completedOn && <Badge tone="positive" pill>{t('goals.done')}</Badge>}>
-      <ProgressBar label={g.name} value={financeProgress(g) * 100} over={g.target > 0 ? g.saved / g.target : undefined} />
-      <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3">
+      <div className="goal-progress">
+        <ProgressBar label={g.name} value={financeProgress(g) * 100} over={g.target > 0 ? g.saved / g.target : undefined} />
         <Muted fontSize="13px">{mask(hidden, `${formatMoney(g.saved, g.currency, lng)} ${t('finance.of')} ${formatMoney(g.target, g.currency, lng)}`)}</Muted>
-        <Link to="/financeiro?aba=metas" style={{ fontSize: 13, color: 'var(--accent)', flexShrink: 0 }}>{t('goals.openFinance')}</Link>
-      </styled.div>
+      </div>
       {!hidden && <PaceLine pace={financePace(g, localToday())} amount={(v, per) => t(`goals.pace.${per}`, { value: formatMoney(v, g.currency, lng) })} />}
       <OvershootLine current={g.saved} target={g.target} deadline={g.deadline} tokens={g.bonusTokens} xp={g.bonusXp} today={localToday()} />
       <HabitChips habits={g.habits} />
+      <Link to="/financeiro?aba=metas" style={{ fontSize: 13, color: 'var(--accent)', alignSelf: 'flex-start' }}>{t('goals.openFinance')}</Link>
     </Frame>
   )
 }

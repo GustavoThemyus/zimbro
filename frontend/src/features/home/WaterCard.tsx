@@ -8,7 +8,8 @@ import { api } from '../../lib/api'
 import { optimistic, tempId } from '../../lib/optimistic'
 import { levelFeedback } from '../progression/feedback'
 
-interface WaterEntry { id: string; ml: number; at: string }
+/** habitId: logged by marking a habit linked to water (undone by unmarking it, not here) */
+interface WaterEntry { id: string; ml: number; at: string; habitId?: string | null }
 export interface WaterState { day: string; goalMl: number; totalMl: number; reached: boolean; streak: number; entries: WaterEntry[] }
 const KEY = ['water']
 const GOALS = [1000, 1500, 2000, 2500, 3000, 3500, 4000]
@@ -92,9 +93,9 @@ export function WaterCard() {
     void qc.invalidateQueries({ queryKey: KEY }); void qc.invalidateQueries({ queryKey: ['gamification'] })
   }
   const undo = async () => {
-    const last = data?.entries.at(-1)
+    const last = data?.entries.filter((e) => !e.habitId).at(-1)
     if (!last || last.id.startsWith('tmp-')) return
-    await optimistic(qc, [{ key: KEY, apply: (o) => { const s = o as WaterState; return { ...after(s, s.totalMl - last.ml, s.goalMl), entries: s.entries.slice(0, -1) } } }],
+    await optimistic(qc, [{ key: KEY, apply: (o) => { const s = o as WaterState; return { ...after(s, s.totalMl - last.ml, s.goalMl), entries: s.entries.filter((e) => e.id !== last.id) } } }],
       () => api(`/api/water/${last.id}`, { method: 'DELETE' }))
     void qc.invalidateQueries({ queryKey: KEY }); void qc.invalidateQueries({ queryKey: ['gamification'] })
   }
@@ -134,9 +135,9 @@ export function WaterCard() {
               <Button key={ml} size="sm" variant="outline" icon={<Drop size={16} weight="fill" aria-hidden style={{ color: '#4a9be0' }} />} onClick={() => void add(ml)}>+{amount(ml)}</Button>
             ))}
             <Button size="sm" variant="outline" icon={<Plus size={16} weight="light" aria-hidden />} onClick={() => { setCustom(''); setCustomOpen(true) }}>{t('water.other')}</Button>
-            {data.entries.length > 0 && (
+            {data.entries.some((e) => !e.habitId) && (
               <Button size="sm" variant="ghost" icon={<ArrowCounterClockwise size={16} weight="light" aria-hidden />} onClick={() => void undo()}
-                aria-label={t('water.undoLabel', { amount: amount(data.entries.at(-1)!.ml) })}>{t('water.undo')}</Button>
+                aria-label={t('water.undoLabel', { amount: amount(data.entries.filter((e) => !e.habitId).at(-1)!.ml) })}>{t('water.undo')}</Button>
             )}
           </styled.div>
         </styled.div>

@@ -112,34 +112,41 @@ export function WaterCard() {
   const left = Math.max(0, data.goalMl - data.totalMl)
   return (
     <Card className="water-card">
+      {/* head: the name and the day's goal across the top */}
+      <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="2">
+        <Eyebrow>{t('water.title')}</Eyebrow>
+        <Button variant="ghost" size="sm" icon={<Target size={16} weight="light" aria-hidden />} onClick={() => { setGoalInput(String(data.goalMl / 1000).replace('.', ',')); setGoalOpen(true) }}
+          aria-label={t('water.goalEdit')}>{t('water.goal', { amount: amount(data.goalMl) })}</Button>
+      </styled.div>
+
+      {/* middle: the drop beside where the day stands */}
       <styled.div display="flex" alignItems="center" gap={{ base: '4', md: '6' }}>
-        <styled.div flexShrink="0" w={{ base: '84px', md: '100px' }} h={{ base: '101px', md: '120px' }}>
+        <styled.div flexShrink="0" w={{ base: '76px', md: '96px' }} h={{ base: '91px', md: '115px' }}>
           <WaterDrop level={level} celebrating={celebrating} />
         </styled.div>
-        <styled.div flex="1" minW="0" display="flex" flexDirection="column" gap="2">
-          <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="2">
-            <Eyebrow>{t('water.title')}</Eyebrow>
-            <Button variant="ghost" size="sm" icon={<Target size={16} weight="light" aria-hidden />} onClick={() => { setGoalInput(String(data.goalMl / 1000).replace('.', ',')); setGoalOpen(true) }}
-              aria-label={t('water.goalEdit')}>{t('water.goal', { amount: amount(data.goalMl) })}</Button>
-          </styled.div>
-          <styled.p fontSize={{ base: '26px', md: '30px' }} fontWeight="600" lineHeight="1.1" fontVariantNumeric="tabular-nums" aria-live="polite">
-            {amount(data.totalMl)} <styled.span fontSize="15px" fontWeight="400" color="muted">{t('water.of', { amount: amount(data.goalMl) })}</styled.span>
+        <styled.div flex="1" minW="0" display="flex" flexDirection="column" gap="1.5">
+          <styled.p fontSize={{ base: '30px', md: '38px' }} fontWeight="600" lineHeight="1" letterSpacing="-0.02em" fontVariantNumeric="tabular-nums" aria-live="polite">
+            {amount(data.totalMl)} <styled.span fontSize="15px" fontWeight="400" letterSpacing="0" color="muted">{t('water.of', { amount: amount(data.goalMl) })}</styled.span>
           </styled.p>
           <Muted fontSize="13px" className={data.reached ? 'water-done' : undefined}>
             {data.reached ? t('water.reached') : t('water.left', { amount: amount(left) })}
             {data.streak > 1 ? ` · ${t('water.streak', { count: data.streak })}` : ''}
           </Muted>
-          <styled.div display="flex" flexWrap="wrap" gap="2" mt="1">
-            {QUICK.map((ml) => (
-              <Button key={ml} size="sm" variant="outline" icon={<Drop size={16} weight="fill" aria-hidden style={{ color: '#4a9be0' }} />} onClick={() => void add(ml)}>+{amount(ml)}</Button>
-            ))}
-            <Button size="sm" variant="outline" icon={<Plus size={16} weight="light" aria-hidden />} onClick={() => { setCustom(''); setCustomOpen(true) }}>{t('water.other')}</Button>
-            {data.entries.some((e) => !e.habitId) && (
-              <Button size="sm" variant="ghost" icon={<ArrowCounterClockwise size={16} weight="light" aria-hidden />} onClick={() => void undo()}
-                aria-label={t('water.undoLabel', { amount: amount(data.entries.filter((e) => !e.habitId).at(-1)!.ml) })}>{t('water.undo')}</Button>
-            )}
-          </styled.div>
         </styled.div>
+      </styled.div>
+
+      <DayRuler entries={data.entries} amount={amount} />
+
+      {/* foot: logging first, undo set apart on the other side */}
+      <styled.div className="water-actions" display="flex" flexWrap="wrap" alignItems="center" gap="2">
+        {QUICK.map((ml) => (
+          <Button key={ml} size="sm" variant="outline" icon={<Drop size={16} weight="fill" aria-hidden style={{ color: '#4a9be0' }} />} onClick={() => void add(ml)}>+{amount(ml)}</Button>
+        ))}
+        <Button size="sm" variant="outline" icon={<Plus size={16} weight="light" aria-hidden />} onClick={() => { setCustom(''); setCustomOpen(true) }}>{t('water.other')}</Button>
+        {data.entries.some((e) => !e.habitId) && (
+          <Button size="sm" variant="ghost" ml="auto" icon={<ArrowCounterClockwise size={16} weight="light" aria-hidden />} onClick={() => void undo()}
+            aria-label={t('water.undoLabel', { amount: amount(data.entries.filter((e) => !e.habitId).at(-1)!.ml) })}>{t('water.undo')}</Button>
+        )}
       </styled.div>
       {celebrating && <p className="water-burst-text" role="status">{t('water.done')}</p>}
 
@@ -165,5 +172,34 @@ export function WaterCard() {
         </styled.div>
       </Sheet>
     </Card>
+  )
+}
+
+const RULER_FROM = 0, RULER_TO = 24
+const hourOf = (d: Date) => d.getHours() + d.getMinutes() / 60
+
+/**
+ * The day's sips on a line across the whole day: a drop at each glass's time (bigger for more water) and a mark for now,
+ * so the rhythm shows at a glance (a long gap since lunch is easy to see).
+ */
+function DayRuler({ entries, amount }: { entries: WaterEntry[]; amount: (ml: number) => string }) {
+  const { t, i18n } = useTranslation()
+  const now = new Date()
+  const pos = (h: number) => `${(Math.min(RULER_TO, Math.max(RULER_FROM, h)) - RULER_FROM) / (RULER_TO - RULER_FROM) * 100}%`
+  const last = entries.at(-1)
+  const time = (iso: string) => new Date(iso).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })
+  const summary = last ? t('water.ruler', { count: entries.length, time: time(last.at) }) : t('water.rulerEmpty')
+  return (
+    <div className="water-ruler">
+      <div className="water-ruler-line" role="img" aria-label={summary}>
+        <span className="water-ruler-now" style={{ left: pos(hourOf(now)) }} aria-hidden />
+        {entries.map((e) => {
+          const size = Math.round(8 + Math.min(1, e.ml / 1000) * 10)
+          return <span key={e.id} className="water-ruler-sip" style={{ left: pos(hourOf(new Date(e.at))), width: size, height: size * 1.2 }} title={`${time(e.at)} · ${amount(e.ml)}`} aria-hidden />
+        })}
+      </div>
+      <div className="water-ruler-scale" aria-hidden>{[0, 6, 12, 18, 24].map((h) => <span key={h}>{h}h</span>)}</div>
+      <Muted fontSize="12px" mt="1">{summary}</Muted>
+    </div>
   )
 }

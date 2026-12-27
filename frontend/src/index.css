@@ -991,8 +991,7 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
 .home-pair { display: grid; gap: var(--spacing-4); align-items: stretch; }
 .home-pair > section { min-width: 0; }
 @media (min-width: 1024px) {
-  .home-pair:has(> .water-card) { grid-template-columns: 2fr 3fr; }
-  .home-pair > .water-card { display: flex; flex-direction: column; justify-content: center; }
+  .home-pair:has(> .water-card) { grid-template-columns: 3fr 2fr; }
 }
 .goal-carousel-arrow:hover { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent); }
 .goal-carousel-arrow:focus-visible { outline: 1px solid var(--focus); outline-offset: 2px; }
@@ -1009,3 +1008,14 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
 @media (min-width: 1024px) { .home-stack { gap: 44px; } .home-band, .home-pair { gap: var(--spacing-5); } }
 /* a card for reference, not action: no glass, just the hairline, so it sits back */
 .card-quiet.card-glass { background: color-mix(in srgb, var(--colors-surface\.card) 40%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Water card: head, drop with the day's total, the day ruler, then the actions anchored at the bottom */
+.water-card { display: flex; flex-direction: column; gap: var(--spacing-4); }
+.water-actions { margin-top: auto; padding-top: var(--spacing-3); border-top: 1px solid var(--colors-hairline); }
+.water-ruler-line { position: relative; height: 26px; }
+.water-ruler-line::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; translate: 0 -50%; border-radius: 2px;
+  background: color-mix(in srgb, #4a9be0 18%, transparent); }
+.water-ruler-sip { position: absolute; top: 50%; translate: -50% -55%; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #6cb4ff;
+  box-shadow: 0 0 8px -2px color-mix(in srgb, #4a9be0 70%, transparent); }
+.water-ruler-now { position: absolute; top: 3px; bottom: 3px; width: 2px; translate: -50% 0; border-radius: 2px; background: var(--colors-gray-10); }
+.water-ruler-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--colors-muted); font-variant-numeric: tabular-nums; }

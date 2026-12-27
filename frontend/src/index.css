@@ -648,6 +648,12 @@ html.light .mcell { color: #fff; }
 .ach-spot-what { margin-top: 8px; font-size: 14px; opacity: .78; }
 .ach-spot-when { margin-top: 4px; font-size: 12px; opacity: .55; }
 .rank-overlay:has(.ach-spot) { backdrop-filter: blur(6px); }
+/* purchase: the item's own preview takes the medal's place, tinted by its rarity */
+.buy-spot { --metal: var(--colors-muted); width: min(380px, 100%); }
+.buy-spot[data-rarity="RARE"] { --metal: #5b9bd5; }
+.buy-spot[data-rarity="EPIC"] { --metal: #a477e0; }
+.buy-spot[data-rarity="LEGENDARY"] { --metal: #d9a441; }
+.buy-spot-preview { width: 100%; border-radius: 14px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--metal) 45%, transparent), 0 0 32px -8px color-mix(in srgb, var(--metal) 60%, transparent); }
 @media (prefers-reduced-motion: reduce) { .ach-spot { animation: none; } }
 @media (prefers-reduced-transparency: reduce) { .rank-overlay:has(.ach-spot) { backdrop-filter: none; background: var(--canvas); } }
 

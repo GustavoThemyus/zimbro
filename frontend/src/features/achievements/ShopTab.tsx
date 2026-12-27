@@ -1,5 +1,6 @@
 import { Baby, Barbell, BookOpen, Brain, Check, Code, Cross, Disc, Globe, Hammer, Heart, House, Infinity as InfinityIcon, Lightning, Lock, Medal, Shield, Sun, SunHorizon, Translate, TreeStructure, type Icon } from '@phosphor-icons/react'
 import { useMutation } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { useAuth } from '../../app/AuthContext'
@@ -12,6 +13,9 @@ import { EXTRA_ACCENTS, WORK_AREAS, type ShopItem, type ShopKind, type ShopState
 import { ItemPreview } from '../look/ItemPreview'
 import { KINDS, useWear, type Wear } from './shopShared'
 import { useLook } from '../look/useLook'
+import { PurchaseSpotlight } from './PurchaseSpotlight'
+import { burst } from '../progression/effects'
+import { levelFeedback } from '../progression/feedback'
 
 /** Each title gets a symbol of what it stands for (not a letter): the early riser a sunrise, the learner a book, the Atlas a globe. */
 const TITLE_ICONS: Record<string, Icon> = {
@@ -75,7 +79,16 @@ export function ItemCard({ item, state, onBought, wear }: { item: ShopItem; stat
   const { me, saveSettings } = useAuth()
   const { look, save } = useLook()
   const name = t(`progress.items.${item.code}`)
-  const buy = useMutation({ mutationFn: () => api<ShopState>(`/api/shop/buy/${item.code}`, { method: 'POST' }), onSuccess: onBought })
+  const [celebrate, setCelebrate] = useState(false)
+  const buy = useMutation({
+    mutationFn: () => api<ShopState>(`/api/shop/buy/${item.code}`, { method: 'POST' }),
+    onSuccess: (s) => {
+      onBought(s)
+      setCelebrate(true)
+      levelFeedback('toast')
+      if (s.effects && s.items.some((i) => i.code === 'EFFECT_CONFETTI' && i.owned)) burst('confetti')
+    },
+  })
   const accent = item.kind === 'ACCENT' ? EXTRA_ACCENTS.find((a) => `ACCENT_${a.value.toUpperCase()}` === item.code) : undefined
   const inUse = item.kind === 'TITLE' ? state.title === item.code
     : item.kind === 'FRAME' ? state.frame === item.code
@@ -127,6 +140,8 @@ export function ItemCard({ item, state, onBought, wear }: { item: ShopItem; stat
           : !item.owned && <Muted fontSize="12px" mt="1" fontVariantNumeric="tabular-nums">{item.price} {t('progress.tokens')}</Muted>}
       </styled.div>
       {action && <div>{action}</div>}
+      {celebrate && <PurchaseSpotlight item={item} name={name} titleIcon={TITLE_ICONS[item.code]}
+        onUse={item.kind === 'EFFECT' ? undefined : onUse} onClose={() => setCelebrate(false)} />}
     </article>
   )
 }

@@ -340,6 +340,7 @@ const en: typeof ptBR = {
     tokens: 'tokens', balance: 'Balance',
     buy: 'Buy for {{price}}', use: 'Use', inUse: 'In use', remove: 'Remove',
     needRank: 'Needs the rank {{rank}}', needAchievement: 'Needs {{name}} ({{tier}})', notEnough: '{{n}} tokens short',
+    purchase: { title: 'New in your collection', useNow: 'Use now', later: 'Continue', kind: { BACKGROUND: 'Background for the whole app', PALETTE: 'Colour palette', ACCENT: 'Accent colour', TITLE: 'Title for your profile', FRAME: 'Frame for your photo', EFFECT: 'Celebration effect, already on' } },
     buyConfirm: 'Buy {{name}} for {{price}} tokens?', buyLabel: 'Buy', bought: 'Bought',
     sections: { BACKGROUND: 'Backgrounds', PALETTE: 'Themes', TITLE: 'Titles', FRAME: 'Photo frames', ACCENT: 'Accent colours', EFFECT: 'Effects' },
     sectionHelp: { BACKGROUND: 'Public-domain engravings and classic drawings, in glass in your accent colour, behind the app. Your own area’s is free.', PALETTE: 'Change the app’s canvas and cards, in light and dark. The accent stays yours.', TITLE: 'Shown under your name. One at a time.', FRAME: 'A ring around your photo.', ACCENT: 'Added to the four colours in Appearance.', EFFECT: 'Celebrations when you level up.' },

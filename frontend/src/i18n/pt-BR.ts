@@ -338,6 +338,7 @@ const ptBR = {
     tokens: 'tokens', balance: 'Saldo',
     buy: 'Comprar por {{price}}', use: 'Usar', inUse: 'Em uso', remove: 'Tirar',
     needRank: 'Exige a patente {{rank}}', needAchievement: 'Exige {{name}} ({{tier}})', notEnough: 'Faltam {{n}} tokens',
+    purchase: { title: 'Novo na sua coleção', useNow: 'Usar agora', later: 'Continuar', kind: { BACKGROUND: 'Fundo para o app inteiro', PALETTE: 'Paleta de cores', ACCENT: 'Cor de destaque', TITLE: 'Título para o seu perfil', FRAME: 'Moldura para a sua foto', EFFECT: 'Efeito nas comemorações, já ativo' } },
     buyConfirm: 'Comprar {{name}} por {{price}} tokens?', buyLabel: 'Comprar', bought: 'Comprado',
     sections: { BACKGROUND: 'Fundos de tela', PALETTE: 'Temas', TITLE: 'Títulos', FRAME: 'Molduras da foto', ACCENT: 'Cores de destaque', EFFECT: 'Efeitos' },
     sectionHelp: { BACKGROUND: 'Gravuras e desenhos clássicos em domínio público, em vidro na sua cor de destaque, atrás do app. O da sua área é grátis.', PALETTE: 'Mudam o fundo e os cartões do app, no claro e no escuro. A cor de destaque continua a sua.', TITLE: 'Aparece sob o seu nome. Um por vez.', FRAME: 'Um anel em volta da sua foto.', ACCENT: 'Somam-se às quatro cores da Aparência.', EFFECT: 'Comemorações nas subidas.' },

@@ -21,6 +21,7 @@ public class UserSettings {
     @Column(name = "ai_routine") private boolean aiRoutine = false;
     @Column(name = "ai_training") private boolean aiTraining = false;
     @Column(name = "ai_closing") private boolean aiClosing = false;
+    @Column(name = "ai_food") private boolean aiFood = false;
     private String accent = "orange";
     private String accent2;
     private String accent3;
@@ -50,6 +51,8 @@ public class UserSettings {
     public boolean isAiRoutine() { return aiRoutine; }
     public boolean isAiTraining() { return aiTraining; }
     public boolean isAiClosing() { return aiClosing; }
+    public boolean isAiFood() { return aiFood; }
+    public void setAiFood(boolean v) { this.aiFood = v; }
     public String getAccent() { return accent; }
     public String getAccent2() { return accent2; }
     public String getAccent3() { return accent3; }

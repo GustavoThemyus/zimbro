@@ -63,6 +63,7 @@ function AiSection() {
         <Toggle label={t('settings.aiFinance')} checked={s.aiFinance} onChange={(v) => void saveSettings({ aiFinance: v })} />
         <Toggle label={t('settings.aiRoutine')} checked={s.aiRoutine} onChange={(v) => void saveSettings({ aiRoutine: v })} />
         <Toggle label={t('settings.aiTraining')} checked={s.aiTraining} onChange={(v) => void saveSettings({ aiTraining: v })} />
+        <Toggle label={t('settings.aiFood')} checked={s.aiFood} onChange={(v) => void saveSettings({ aiFood: v })} />
         <Toggle label={t('settings.aiClosing')} checked={s.aiClosing} onChange={(v) => void saveSettings({ aiClosing: v })} />
       </styled.div>
     </Section>

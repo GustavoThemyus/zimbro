@@ -23,6 +23,7 @@ public class AiController {
     @GetMapping("/status") public Status status(@AuthenticationPrincipal Jwt j) { return svc.status(id(j), Instant.now()); }
     @PostMapping("/insight") public Text insight(@AuthenticationPrincipal Jwt j, @RequestBody ModuleBody b) { return svc.insight(id(j), b.module(), Instant.now()); }
     @PostMapping("/expense") public ExpenseDraft expense(@AuthenticationPrincipal Jwt j, @RequestBody TextBody b) { return svc.expense(id(j), b.text(), Instant.now()); }
+    @PostMapping("/food") public FoodDraft food(@AuthenticationPrincipal Jwt j, @RequestBody TextBody b) { return svc.food(id(j), b.text(), Instant.now()); }
     @PostMapping("/suggest") public Suggestion suggest(@AuthenticationPrincipal Jwt j, @RequestBody SuggestBody b) { return svc.suggest(id(j), b.module(), b.goal(), b.daysPerWeek(), Instant.now()); }
     public record ExerciseBody(java.util.UUID exerciseId) {}
     @PostMapping("/exercise-muscles") public app.zimbro.training.TrainingService.Exercise exerciseMuscles(@AuthenticationPrincipal Jwt j, @RequestBody ExerciseBody b) { return svc.exerciseMuscles(id(j), b.exerciseId(), Instant.now()); }

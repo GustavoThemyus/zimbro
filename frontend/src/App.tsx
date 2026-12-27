@@ -7,6 +7,7 @@ import { ClosingPage } from './features/closing/ClosingPage'
 import { HomePage } from './features/home/HomePage'
 import { RoutinePage } from './features/routine/RoutinePage'
 import { TrainingPage } from './features/training/TrainingPage'
+import { NutritionPage } from './features/nutrition/NutritionPage'
 import { OnboardingPage } from './features/settings/OnboardingPage'
 import { FinancePage } from './features/finance/FinancePage'
 import { MorePage } from './features/settings/MorePage'
@@ -30,6 +31,7 @@ export default function App() {
         <Route path="financeiro" element={<FinancePage />} />
         <Route path="rotina" element={<RoutinePage />} />
         <Route path="treino" element={<TrainingPage />} />
+        <Route path="alimentacao" element={<NutritionPage />} />
         <Route path="fechamento" element={<ClosingPage />} />
         <Route path="conquistas" element={<ProgressPage />} />
         <Route path="metas" element={<GoalsPage />} />

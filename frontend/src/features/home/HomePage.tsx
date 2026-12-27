@@ -21,6 +21,7 @@ import { WaterCard } from './WaterCard'
 import { useSections } from '../settings/SettingsPage'
 import { AiWeeklyCard } from '../ai/ai'
 import { HomeGoalsStrip } from '../goals/HomeGoalsStrip'
+import { HomeFoodCard } from '../nutrition/HomeFoodCard'
 import { reasonLabel } from './activity'
 import { HomeHeroSkeleton } from '../../components/skeletons'
 
@@ -155,6 +156,8 @@ export function HomePage() {
         <WaterCard />
         <HomeGoalsStrip />
       </div>
+
+      <HomeFoodCard />
 
       <AiWeeklyCard />
       </div>

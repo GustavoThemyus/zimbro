@@ -4,11 +4,11 @@ import { ApiError } from '../../lib/api'
 import type { AiModule } from '../../lib/types'
 
 /** True when the user turned AI on for this module (it is off by default). */
-export function useAiOn(module: AiModule | 'SUMMARY'): boolean {
+export function useAiOn(module: AiModule | 'SUMMARY' | 'FOOD'): boolean {
   const { me } = useAuth()
   const s = me?.settings
   if (!s) return false
-  return module === 'FINANCE' ? s.aiFinance : module === 'ROUTINE' ? s.aiRoutine : module === 'TRAINING' ? s.aiTraining : s.aiClosing
+  return module === 'FINANCE' ? s.aiFinance : module === 'ROUTINE' ? s.aiRoutine : module === 'TRAINING' ? s.aiTraining : module === 'FOOD' ? s.aiFood : s.aiClosing
 }
 
 export function aiError(t: TFunction, e: unknown): string {

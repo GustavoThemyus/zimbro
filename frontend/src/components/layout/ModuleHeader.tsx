@@ -10,7 +10,8 @@ import { IconRing, ProgressBar } from '../ui'
  */
 export interface HeaderLevel { label: string; color: string; level?: Level }
 
-export function ModuleHeader({ icon, name, tagline, color, iconColor, level, levels }: { icon: ElementType; name: string; tagline: string; color: string; iconColor?: string; level?: Level; levels?: HeaderLevel[] }) {
+/** `plain`: a page without a level of its own (no XP bar on the right). */
+export function ModuleHeader({ icon, name, tagline, color, iconColor, level, levels, plain }: { icon: ElementType; name: string; tagline: string; color: string; iconColor?: string; level?: Level; levels?: HeaderLevel[]; plain?: boolean }) {
   const { t } = useTranslation()
   const pct = level ? (level.xpIntoLevel / level.xpForNext) * 100 : 0
   return (
@@ -22,7 +23,7 @@ export function ModuleHeader({ icon, name, tagline, color, iconColor, level, lev
           <styled.p mt="1" fontSize="13px" color="muted">{tagline}</styled.p>
         </styled.div>
       </styled.div>
-      {levels ? (
+      {plain ? null : levels ? (
         // two sides with their own level (gym and jiu-jitsu): side by side on the phone, stacked on wide screens
         <styled.div w={{ base: 'full', md: '240px' }} flexShrink="0" display="grid" gridTemplateColumns={{ base: '1fr 1fr', md: '1fr' }} gap={{ base: '4', md: '3' }}>
           {levels.map((l) => (

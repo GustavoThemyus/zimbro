@@ -29,14 +29,14 @@ public class SettingsController {
                               String primaryCurrency, List<String> visibleCurrencies, String accent, String appIcon,
                               boolean aiFinance, boolean aiRoutine, boolean aiTraining, boolean aiClosing, boolean onboarded,
                               String workArea, String background, boolean backgroundOn, String palette, boolean themePure,
-                              String accent2, String accent3) {
+                              String accent2, String accent3, boolean aiFood) {
         public static SettingsDto from(UserSettings s) {
             return new SettingsDto(s.getTheme(), s.getLanguage(), s.getTimezone(),
                     s.getDayStartTime().toString(), s.getClosingTime().toString(),
                     s.getPrimaryCurrency(), Arrays.asList(s.getVisibleCurrencies().split(",")), s.getAccent(), s.getAppIcon(),
                     s.isAiFinance(), s.isAiRoutine(), s.isAiTraining(), s.isAiClosing(), s.isOnboarded(),
                     s.getWorkArea(), s.getBackground(), s.isBackgroundOn(), s.getPalette(), s.isThemePure(),
-                    s.getAccent2(), s.getAccent3());
+                    s.getAccent2(), s.getAccent3(), s.isAiFood());
         }
     }
 
@@ -46,7 +46,7 @@ public class SettingsController {
                                  @NotBlank String accent, @NotBlank String appIcon,
                                  boolean aiFinance, boolean aiRoutine, boolean aiTraining, boolean aiClosing,
                                  boolean onboarded, Boolean themePure,
-                                 String accent2, String accent3) {}
+                                 String accent2, String accent3, Boolean aiFood) {}
 
     public record ProfileUpdate(@NotBlank @Size(max = 80) String displayName) {}
 
@@ -76,6 +76,7 @@ public class SettingsController {
                 in.accent(), in.appIcon(), in.aiFinance(), in.aiRoutine(), in.aiTraining(), in.aiClosing(), in.onboarded());
         if (in.themePure() != null) s.setThemePure(in.themePure());
         s.setAccentMix(a2, a3);
+        if (in.aiFood() != null) s.setAiFood(in.aiFood());
         return SettingsDto.from(settings.save(s));
     }
 

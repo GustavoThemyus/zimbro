@@ -33,6 +33,8 @@ export interface Settings {
   accent: Accent
   /** Three accents by area (free ones only): the second paints Routine, Training and Food, the third Finance. Both null = off. */
   accent2: BaseAccent | null
+  /** The AI that drafts meals from a sentence (off by default, like the others). */
+  aiFood: boolean
   accent3: BaseAccent | null
   appIcon: AppIcon
   aiFinance: boolean
@@ -236,3 +238,16 @@ export interface Book {
 }
 export interface Shelf { today: string; books: Book[] }
 export interface BookChange { book: Book; reward: FinReward; finished: boolean }
+
+/* ---------- food and calories ---------- */
+export type Meal = 'BREAKFAST' | 'LUNCH' | 'SNACK' | 'DINNER'
+export const MEALS: Meal[] = ['BREAKFAST', 'LUNCH', 'SNACK', 'DINNER']
+export type Activity = 'SEDENTARY' | 'LIGHT' | 'MODERATE' | 'ACTIVE' | 'VERY_ACTIVE'
+export const ACTIVITIES: Activity[] = ['SEDENTARY', 'LIGHT', 'MODERATE', 'ACTIVE', 'VERY_ACTIVE']
+export type BodyGoal = 'LOSE' | 'KEEP' | 'GAIN'
+export interface BodyProfile { sex: 'M' | 'F'; birthDate: string; heightCm: number; weightKg: number; activity: Activity; goal: BodyGoal; age: number }
+export interface NutriTarget { bmr: number; tdee: number; kcal: number; proteinG: number; carbsG: number; fatG: number }
+export interface FoodItem { name: string; qty: string; kcal: number; protein: number; carbs: number; fat: number }
+export interface FoodEntry extends FoodItem { id: string; meal: Meal }
+export interface NutritionDay { day: string; today: string; profile: BodyProfile | null; target: NutriTarget | null; totals: { kcal: number; protein: number; carbs: number; fat: number }; entries: FoodEntry[] }
+export interface FoodDraft { meal: Meal; items: FoodItem[] }

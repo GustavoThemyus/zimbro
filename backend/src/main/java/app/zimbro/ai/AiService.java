@@ -50,6 +50,8 @@ public class AiService {
     public record RoutineDraft(String name, List<String> exercises) {}
     public record HabitDraft(String name, String frequency, int timesPerWeek) {}
     public record Suggestion(List<RoutineDraft> routines, List<HabitDraft> habits) {}
+    public record FoodItem(String name, String qty, int kcal, BigDecimal protein, BigDecimal carbs, BigDecimal fat) {}
+    public record FoodDraft(String meal, List<FoodItem> items) {}
 
     /* ---------------- gates ---------------- */
     private UserSettings cfg(UUID u) { return settings.findById(u).orElseThrow(() -> ApiException.notFound("no_settings", "No settings")); }
@@ -61,7 +63,7 @@ public class AiService {
     /** Checks the module switch and the key, then spends one call of today's allowance. */
     private UserSettings gate(UUID userId, String module, Instant now) {
         UserSettings s = cfg(userId);
-        boolean on = switch (module) { case "FINANCE" -> s.isAiFinance(); case "ROUTINE" -> s.isAiRoutine(); case "TRAINING" -> s.isAiTraining(); case "SUMMARY" -> s.isAiClosing(); default -> false; };
+        boolean on = switch (module) { case "FINANCE" -> s.isAiFinance(); case "ROUTINE" -> s.isAiRoutine(); case "TRAINING" -> s.isAiTraining(); case "SUMMARY" -> s.isAiClosing(); case "FOOD" -> s.isAiFood(); default -> false; };
         if (!on) throw err(HttpStatus.FORBIDDEN, "ai_disabled", "AI is turned off for this module");
         if (!model.configured()) throw err(HttpStatus.SERVICE_UNAVAILABLE, "ai_unavailable", "AI is not configured on the server");
         LocalDate d = today(s, now);
@@ -178,6 +180,42 @@ public class AiService {
         UUID accId = null; String low = text.toLowerCase(Locale.ROOT);
         for (var a : finance.accounts(userId)) if (!a.archived() && !a.name().isBlank() && low.contains(a.name().toLowerCase(Locale.ROOT))) { accId = a.id(); break; }
         return new ExpenseDraft(amount, kind, catId, accId, date.toString(), clean(n.path("note").asText(""), 60));
+    }
+
+    /* ---------------- 3. meal from text ---------------- */
+    /** Only the sentence about the food is sent. Nothing is saved here: the user checks and edits the draft first. */
+    @Transactional
+    public FoodDraft food(UUID userId, String rawText, Instant now) {
+        String text = clean(rawText, 300);
+        if (text.isBlank()) throw ApiException.badRequest("validation", "Text is required");
+        UserSettings s = gate(userId, "FOOD", now);
+        String out = call(sys(s, "Split the sentence into the foods eaten and estimate each one with typical Brazilian portions when no amount is given. "
+            + "Reply with JSON only: {\"meal\":\"BREAKFAST\"|\"LUNCH\"|\"SNACK\"|\"DINNER\"|null,\"items\":[{\"name\":string,\"qty\":string,\"kcal\":integer,\"protein\":number,\"carbs\":number,\"fat\":number}]}. "
+            + "name is short (max 40 chars) in the user's language; qty is the portion (e.g. \"2 unidades\", \"150 g\"); protein, carbs and fat are grams. "
+            + "meal only when the sentence says it, otherwise null. At most 12 items."),
+            "<data>\nSentence: " + text + "\n</data>", true);
+        JsonNode n;
+        try { n = JSON.readTree(out); } catch (Exception e) { throw err(HttpStatus.UNPROCESSABLE_ENTITY, "ai_unparseable", "Could not understand the meal"); }
+        List<FoodItem> items = new ArrayList<>();
+        for (JsonNode it : n.path("items")) {
+            if (items.size() >= 12) break;
+            String name = clean(it.path("name").asText(""), 60).strip();
+            int kcal = it.path("kcal").asInt(-1);
+            if (name.isEmpty() || kcal < 0 || kcal > 5000) continue;
+            items.add(new FoodItem(name, clean(it.path("qty").asText(""), 40).strip(), kcal, grams(it.path("protein")), grams(it.path("carbs")), grams(it.path("fat"))));
+        }
+        if (items.isEmpty()) throw err(HttpStatus.UNPROCESSABLE_ENTITY, "ai_unparseable", "Could not understand the meal");
+        String meal = n.path("meal").asText("");
+        if (!app.zimbro.nutrition.NutritionService.MEALS.contains(meal)) {
+            // not said: the time of day picks it
+            int h = now.atZone(ZoneId.of(s.getTimezone())).getHour();
+            meal = h < 10 ? "BREAKFAST" : h < 15 ? "LUNCH" : h < 18 ? "SNACK" : "DINNER";
+        }
+        return new FoodDraft(meal, items);
+    }
+    private static BigDecimal grams(JsonNode v) {
+        double g = v.asDouble(0);
+        return BigDecimal.valueOf(g < 0 || g > 1000 || Double.isNaN(g) ? 0 : g).setScale(1, java.math.RoundingMode.HALF_EVEN);
     }
 
     /* ---------------- exercise muscles ---------------- */

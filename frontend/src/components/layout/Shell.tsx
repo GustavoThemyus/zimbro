@@ -1,6 +1,6 @@
 import { ProgressionHost } from '../../features/progression/ProgressionHost'
 import { SyncErrorHost } from '../SyncErrorHost'
-import { Barbell, Flag, GearSix, House, ListChecks, Medal, Moon, SidebarSimple, Storefront, Wallet, type Icon } from '@phosphor-icons/react'
+import { ForkKnife, Barbell, Flag, GearSix, House, ListChecks, Medal, Moon, SidebarSimple, Storefront, Wallet, type Icon } from '@phosphor-icons/react'
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -33,6 +33,7 @@ const sideItems: NavItem[] = [
   { to: '/financeiro', key: 'finance', icon: Wallet, group: 0 },
   { to: '/rotina', key: 'routine', icon: ListChecks, group: 0 },
   { to: '/treino', key: 'training', icon: Barbell, group: 0 },
+  { to: '/alimentacao', key: 'food', icon: ForkKnife, group: 0 },
   { to: '/metas', key: 'goals', icon: Flag, group: 1 },
   { to: '/conquistas', key: 'achievements', icon: Medal, group: 1 },
   { to: '/conquistas?aba=loja', key: 'shop', icon: Storefront, group: 1 },

@@ -1,4 +1,4 @@
-import { Backpack, Flag, Gift, Medal, SignOut, Storefront, Trash } from '@phosphor-icons/react'
+import { Backpack, Flag, ForkKnife, Gift, Medal, SignOut, Storefront, Trash } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
@@ -32,6 +32,7 @@ export function MorePage() {
       <CardGrid>
       <Card>
         <Eyebrow dash mb="2">{t('more.groups.progress')}</Eyebrow>
+        <RowLink to="/alimentacao" icon={<IconRing icon={ForkKnife} size={40} framed />} title={t('nutrition.title')} desc={t('more.desc.food')} />
         <RowLink to="/metas" icon={<IconRing icon={Flag} size={40} framed />} title={t('goals.title')} desc={t('more.desc.goals')} />
         {PROGRESS.map((x) => (
           <RowLink key={x.key} to={x.to} icon={<IconRing icon={x.icon} size={40} framed />} title={t(`progress.tabs.${x.key}`)} desc={t(`more.desc.${x.key}`)} />

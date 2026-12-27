@@ -31,4 +31,16 @@ class GoalRulesTest {
         assertFalse(GoalRules.validNumber(new BigDecimal("1000000000")));
         assertFalse(GoalRules.validNumber(null));
     }
+
+    @org.junit.jupiter.api.Test
+    void overshootIsProportionalAndCapped() {
+        var t = new java.math.BigDecimal("10");
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new int[] {0, 0}, OvershootBonus.due(new java.math.BigDecimal("10"), t, 15, 50));
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new int[] {3, 10}, OvershootBonus.due(new java.math.BigDecimal("12"), t, 15, 50));
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new int[] {15, 50}, OvershootBonus.due(new java.math.BigDecimal("99"), t, 15, 50));
+        var today = java.time.LocalDate.of(2026, 12, 26);
+        org.junit.jupiter.api.Assertions.assertTrue(OvershootBonus.open(today, today));
+        org.junit.jupiter.api.Assertions.assertFalse(OvershootBonus.open(today.minusDays(1), today));
+        org.junit.jupiter.api.Assertions.assertFalse(OvershootBonus.open(null, today));
+    }
 }

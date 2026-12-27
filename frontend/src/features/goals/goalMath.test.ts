@@ -4,9 +4,9 @@ import { financePace, formatDay, lifePace, lifeProgress, nextStep, orderGoals, p
 
 const life = (o: Partial<LifeGoal>): LifeGoal => ({
   id: 'l', area: 'PERSONAL', name: 'L', why: null, mode: 'STEPS', target: null, current: 0, unit: null, deadline: null, completedOn: null,
-  image: null, imageFocus: 50, imageVersion: 0, position: 0, steps: [], habits: [], createdOn: '2026-01-01', ...o,
+  image: null, imageFocus: 50, imageVersion: 0, position: 0, steps: [], habits: [], createdOn: '2026-01-01', bonusTokens: 0, bonusXp: 0, ...o,
 })
-const fin = (o: Partial<FinGoal>): FinGoal => ({ id: 'f', name: 'F', currency: 'BRL', target: 100, saved: 0, deadline: null, completedOn: null, image: null, imageFocus: 50, imageVersion: 0, createdOn: '2026-01-01', habits: [], ...o })
+const fin = (o: Partial<FinGoal>): FinGoal => ({ id: 'f', name: 'F', currency: 'BRL', target: 100, saved: 0, deadline: null, completedOn: null, image: null, imageFocus: 50, imageVersion: 0, createdOn: '2026-01-01', habits: [], bonusTokens: 0, bonusXp: 0, ...o })
 const step = (id: string, done: boolean) => ({ id, title: id, position: 0, doneOn: done ? '2026-12-01' : null })
 
 describe('goal progress', () => {

@@ -14,7 +14,7 @@ import { parseMoney, useGoals, useRefresh } from './common'
 import { GoalPictureField, GoalStrip, useGoalPictureUrl, type PictureDraft } from '../../components/goal-picture'
 import { financePicture } from './goalPicture'
 import { HabitPicker } from '../goals/HabitPicker'
-import { HabitChips, PaceLine } from '../goals/GoalBits'
+import { HabitChips, OvershootLine, PaceLine } from '../goals/GoalBits'
 import { financePace, formatDay, localToday } from '../goals/goalMath'
 import { useQueryClient } from '@tanstack/react-query'
 
@@ -133,6 +133,7 @@ export function GoalsTab({ primary, onReward }: { primary: string; onReward: (r:
               <Button size="sm" variant="outline" icon={<PiggyBank size={20} weight="light" aria-hidden />} onClick={() => { setSaving(g); setAmount(''); setError(null) }}>{t('finance.contribute')}</Button>
             </styled.div>
             {!hidden && <styled.div mt="2"><PaceLine pace={financePace(g, localToday())} amount={(v, per) => t(`goals.pace.${per}`, { value: formatMoney(v, g.currency, loc) })} /></styled.div>}
+            {g.saved >= g.target && <styled.div mt="2"><OvershootLine current={g.saved} target={g.target} deadline={g.deadline} tokens={g.bonusTokens} xp={g.bonusXp} today={localToday()} /></styled.div>}
             {g.habits.length > 0 && <styled.div mt="3"><HabitChips habits={g.habits} /></styled.div>}
           </GoalCard>
         ))}

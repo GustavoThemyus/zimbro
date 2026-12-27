@@ -11,7 +11,7 @@ import type { FinGoal, LifeGoal } from '../../lib/types'
 import { financePicture } from '../finance/goalPicture'
 import { lifePicture } from './common'
 import { financePace, financeProgress, formatDay, formatNumber, lifePace, lifeProgress, localToday, nextStep, stepsDone } from './goalMath'
-import { HabitChips, PaceLine } from './GoalBits'
+import { HabitChips, OvershootLine, PaceLine } from './GoalBits'
 
 /** The frame both kinds of goal share: the cover with the title over it, or a quiet icon row when there is no picture. */
 function Frame({ src, focus, title, meta, badge, onOpen, openLabel, icon, children }: {
@@ -79,6 +79,7 @@ export function LifeGoalCard({ goal: g, onOpen, onCheck, onNumber, busy }: {
       <PaceLine pace={lifePace(g, localToday())} amount={(v, per) => g.mode === 'NUMBER'
         ? t(`goals.pace.${per}`, { value: `${formatNumber(Math.round(v * 10) / 10, lng)}${g.unit ? ` ${g.unit}` : ''}` })
         : t(`goals.pace.${per}`, { value: t('goals.pace.steps', { count: Math.ceil(v) }) })} />
+      {g.mode === 'NUMBER' && <OvershootLine current={g.current} target={g.target} deadline={g.deadline} tokens={g.bonusTokens} xp={g.bonusXp} today={localToday()} />}
       <HabitChips habits={g.habits} />
     </Frame>
   )
@@ -101,6 +102,7 @@ export function FinanceGoalCard({ goal: g }: { goal: FinGoal }) {
         <Link to="/financeiro?aba=metas" style={{ fontSize: 13, color: 'var(--accent)', flexShrink: 0 }}>{t('goals.openFinance')}</Link>
       </styled.div>
       {!hidden && <PaceLine pace={financePace(g, localToday())} amount={(v, per) => t(`goals.pace.${per}`, { value: formatMoney(v, g.currency, lng) })} />}
+      <OvershootLine current={g.saved} target={g.target} deadline={g.deadline} tokens={g.bonusTokens} xp={g.bonusXp} today={localToday()} />
       <HabitChips habits={g.habits} />
     </Frame>
   )

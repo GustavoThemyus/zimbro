@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { Fire } from '@phosphor-icons/react'
+import { Fire, Sparkle } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { IconRing } from '../../components/ui'
 import type { LinkedHabit } from '../../lib/types'
 import { habitIcon } from '../routine/common'
-import type { Pace } from './goalMath'
+import { formatDay, type Pace } from './goalMath'
 
 const DOT: Record<Pace['status'], string> = { AHEAD: 'var(--positive)', ON_TRACK: 'currentColor', BEHIND: 'var(--warning, #d9a23a)' }
 
@@ -27,6 +27,38 @@ export function PaceLine({ pace, amount }: { pace: Pace | null; amount: (value: 
         {' · '}{need}
       </span>
     </styled.p>
+  )
+}
+
+/**
+ * Going past the goal: how far past, what the bonus has paid so far, and whether it still adds up (until the deadline).
+ * At the target with a deadline still ahead it invites to go further; without a deadline it says one is needed.
+ */
+export function OvershootLine({ current, target, deadline, tokens, xp, today }: {
+  current: number; target: number | null; deadline: string | null; tokens: number; xp: number; today: string
+}) {
+  const { t, i18n } = useTranslation()
+  if (!target || target <= 0 || current < target) return null
+  const open = !!deadline && deadline >= today
+  const pct = Math.round(Math.min(1, (current - target) / target) * 100)
+  const maxed = pct >= 100
+  const until = deadline ? formatDay(deadline, i18n.language) : ''
+  if (pct === 0) {
+    if (!open) return deadline ? null : <styled.p fontSize="12px" color="muted" className="goal-over">{t('goals.over.needDeadline')}</styled.p>
+    return (
+      <styled.p display="flex" alignItems="center" gap="2" fontSize="12px" color="muted" className="goal-over">
+        <Sparkle size={14} weight="light" aria-hidden />{t('goals.over.invite', { date: until })}
+      </styled.p>
+    )
+  }
+  return (
+    <styled.div display="flex" alignItems="flex-start" gap="2" fontSize="12px" className="goal-over" data-on={open && !maxed ? 'true' : undefined}>
+      <Sparkle size={16} weight="fill" aria-hidden />
+      <styled.span display="flex" flexDirection="column" gap="0.5">
+        <styled.span color="gray.12" fontWeight="500">{t('goals.over.past', { pct })} · {t('goals.over.paid', { tokens, xp })}</styled.span>
+        <styled.span color="muted">{maxed ? t('goals.over.maxed') : open ? t('goals.over.until', { date: until }) : t('goals.over.closed')}</styled.span>
+      </styled.span>
+    </styled.div>
   )
 }
 

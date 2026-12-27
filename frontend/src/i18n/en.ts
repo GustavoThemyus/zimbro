@@ -66,6 +66,12 @@ const en: typeof ptBR = {
   },
   picture: { label: 'Picture', add: 'Upload a photo', empty: 'Pick a ready-made picture or upload yours', prevThemes: 'Previous themes', nextThemes: 'Next themes', ready: 'Ready-made pictures', credit: 'Photo by', themes: { all: 'All', superacao: 'Grit', jiujitsu: 'Jiu-jitsu', saude: 'Gym and health', dinheiro: 'Money', desenvolvimento: 'Personal growth', carreira: 'Career', estudo: 'Study', casamento: 'Wedding', casa: 'Home', carro: 'Car', classico: 'Classic cars', notebook: 'Laptop', viagem: 'Travel', igreja: 'Church' }, change: 'Change photo', remove: 'Remove', focus: 'Part that shows', drag: 'Drag to adjust', working: 'Preparing the photo…', error: 'That photo could not be used. Try another JPEG, PNG or WebP.' },
   goals: {
+    over: {
+      past: '{{pct}}% past the goal', paid: 'bonus +{{tokens}} tokens, +{{xp}} XP',
+      until: 'The further past, the more it pays, until {{date}} (up to double the reward).', closed: 'Deadline passed: the bonus is kept.',
+      maxed: 'Bonus maxed: double the goal reward.', invite: 'Goal reached. Go past it by {{date}} for a proportional bonus.',
+      needDeadline: 'With a deadline set, going past the goal pays a bonus.',
+    },
     title: 'Goals', tagline: 'Personal, professional and money goals, in one place.',
     filter: { all: 'All', PERSONAL: 'Personal', PROFESSIONAL: 'Professional', FINANCE: 'Money' },
     area: { label: 'Area', PERSONAL: 'Personal', PROFESSIONAL: 'Professional', FINANCE: 'Money' },

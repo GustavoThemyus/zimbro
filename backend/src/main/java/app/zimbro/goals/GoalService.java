@@ -32,8 +32,11 @@ public class GoalService {
     private final GamificationService gamification;
     private final GoalPictureStore pictures;
     private final RoutineService routine;
+    private final OvershootBonus overshoot;
 
-    public GoalService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, GoalPictureStore pictures, RoutineService routine) {
+    public GoalService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, GoalPictureStore pictures, RoutineService routine,
+                       OvershootBonus overshoot) {
+        this.overshoot = overshoot;
         this.jdbc = jdbc; this.settings = settings; this.gamification = gamification; this.pictures = pictures; this.routine = routine;
     }
 
@@ -41,7 +44,7 @@ public class GoalService {
     public record Step(UUID id, String title, int position, String doneOn) {}
     public record Goal(UUID id, String area, String name, String why, String mode, BigDecimal target, BigDecimal current, String unit,
                        String deadline, String completedOn, String image, int imageFocus, long imageVersion, int position,
-                       List<Step> steps, List<HabitSummary> habits, String createdOn) {}
+                       List<Step> steps, List<HabitSummary> habits, String createdOn, int bonusTokens, int bonusXp) {}
     /** steps: titles of the first steps, only when creating a STEPS goal. image/imageFocus as in finance goals. */
     public record GoalInput(String area, String name, String why, String mode, BigDecimal target, String unit, String deadline,
                             String image, Integer imageFocus, List<String> steps) {}
@@ -97,6 +100,7 @@ public class GoalService {
         links.values().forEach(allHabits::addAll);
         Map<UUID, HabitSummary> summaries = new HashMap<>();
         for (HabitSummary h : routine.habitSummaries(userId, allHabits, now)) summaries.put(h.id(), h);
+        Map<UUID, OvershootBonus.Paid> bonus = overshoot.paid(userId, OvershootBonus.LIFE);
         return jdbc.query("select * from life_goals where user_id = ? order by completed_on nulls first, position, created_at", (rs, i) -> {
             UUID id = (UUID) rs.getObject("id");
             Date dl = rs.getDate("deadline"), co = rs.getDate("completed_on");
@@ -104,7 +108,8 @@ public class GoalService {
             return new Goal(id, rs.getString("area"), rs.getString("name"), rs.getString("why"), rs.getString("mode"), rs.getBigDecimal("target"),
                 rs.getBigDecimal("current"), rs.getString("unit"), dl == null ? null : dl.toLocalDate().toString(), co == null ? null : co.toLocalDate().toString(),
                 rs.getString("image"), rs.getInt("image_focus"), rs.getLong("image_version"), rs.getInt("position"), steps.getOrDefault(id, List.of()), hs,
-                rs.getTimestamp("created_at").toInstant().atZone(zone).toLocalDate().toString());
+                rs.getTimestamp("created_at").toInstant().atZone(zone).toLocalDate().toString(),
+                bonus.getOrDefault(id, new OvershootBonus.Paid(0, 0)).tokens(), bonus.getOrDefault(id, new OvershootBonus.Paid(0, 0)).xp());
         }, userId);
     }
 
@@ -261,7 +266,7 @@ public class GoalService {
      */
     private Change settle(UUID userId, UUID goalId, Reward r, Instant now) {
         LocalDate today = today(userId, now);
-        var row = jdbc.queryForMap("select mode, current, target, completed_on from life_goals where id = ?", goalId);
+        var row = jdbc.queryForMap("select mode, current, target, completed_on, deadline from life_goals where id = ?", goalId);
         int[] dt = jdbc.queryForObject("select count(*) filter (where done_on is not null), count(*) from life_goal_steps where goal_id = ?",
             (rs, i) -> new int[] { rs.getInt(1), rs.getInt(2) }, goalId);
         boolean reached = GoalRules.reached((String) row.get("mode"), dt[0], dt[1], (BigDecimal) row.get("current"), (BigDecimal) row.get("target"));
@@ -274,6 +279,13 @@ public class GoalService {
             jdbc.update("update life_goals set completed_on = null where id = ?", goalId);
             r = plus(r, revokeKey(userId, "goal:" + goalId, "goals.completed", today));
             reopened = true;
+        }
+        // past the target before the deadline: a bonus in proportion to how far past (number goals only)
+        if ("NUMBER".equals(row.get("mode"))) {
+            Date dl = (Date) row.get("deadline");
+            var b = overshoot.settle(userId, OvershootBonus.LIFE, goalId, (BigDecimal) row.get("current"), (BigDecimal) row.get("target"),
+                dl == null ? null : dl.toLocalDate(), today, Module.SYSTEM, GoalRules.DONE_TOKENS, GoalRules.DONE_XP, "goals.overshoot");
+            r = plus(r, new Reward(b.tokens(), b.xp()));
         }
         return new Change(one(userId, goalId, now), r, nowReached, reopened);
     }

@@ -37,9 +37,11 @@ public class FinanceService {
     private final GoalPictureStore pictures;
     private final RoutineService routine;
 
+    private final app.zimbro.goals.OvershootBonus overshoot;
+
     public FinanceService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, FxService fx, GoalPictureStore pictures,
-                          RoutineService routine) {
-        this.routine = routine;
+                          RoutineService routine, app.zimbro.goals.OvershootBonus overshoot) {
+        this.routine = routine; this.overshoot = overshoot;
         this.jdbc = jdbc; this.settings = settings; this.gamification = gamification; this.fx = fx; this.pictures = pictures;
     }
 
@@ -52,7 +54,7 @@ public class FinanceService {
     public record TxInput(UUID accountId, UUID categoryId, String kind, BigDecimal amount, String date, String note) {}
     /** image: null (none), a ready-made key or "custom"; imageVersion changes whenever the picture does, for caching. */
     public record Goal(UUID id, String name, String currency, BigDecimal target, BigDecimal saved, String deadline, String completedOn,
-                       String image, int imageFocus, long imageVersion, String createdOn, List<RoutineService.HabitSummary> habits) {}
+                       String image, int imageFocus, long imageVersion, String createdOn, List<RoutineService.HabitSummary> habits, int bonusTokens, int bonusXp) {}
     /** image: null keeps it, "" removes it, a ready-made key picks it, "custom" keeps the uploaded one. imageFocus: null keeps it. */
     public record GoalInput(String name, String currency, BigDecimal target, String deadline, String image, Integer imageFocus) {}
     public record GoalImage(String mime, byte[] bytes) {}
@@ -289,13 +291,15 @@ public class FinanceService {
         links.values().forEach(all::addAll);
         Map<UUID, RoutineService.HabitSummary> summaries = new HashMap<>();
         for (var h : routine.habitSummaries(userId, all, now)) summaries.put(h.id(), h);
+        Map<UUID, app.zimbro.goals.OvershootBonus.Paid> bonus = overshoot.paid(userId, app.zimbro.goals.OvershootBonus.FINANCE);
         return jdbc.query("select id, name, currency, target, saved, deadline, completed_on, image, image_focus, image_version, created_at from finance_goals where user_id = ? order by completed_on nulls first, created_at", (rs, i) -> {
             UUID id = (UUID) rs.getObject("id");
             var hs = links.getOrDefault(id, List.of()).stream().map(summaries::get).filter(Objects::nonNull).toList();
             return new Goal(id, rs.getString("name"), rs.getString("currency"), rs.getBigDecimal("target"), rs.getBigDecimal("saved"),
                 rs.getDate("deadline") == null ? null : rs.getDate("deadline").toString(), rs.getDate("completed_on") == null ? null : rs.getDate("completed_on").toString(),
                 rs.getString("image"), rs.getInt("image_focus"), rs.getLong("image_version"),
-                rs.getTimestamp("created_at").toInstant().atZone(zone).toLocalDate().toString(), hs);
+                rs.getTimestamp("created_at").toInstant().atZone(zone).toLocalDate().toString(), hs,
+                bonus.getOrDefault(id, new app.zimbro.goals.OvershootBonus.Paid(0, 0)).tokens(), bonus.getOrDefault(id, new app.zimbro.goals.OvershootBonus.Paid(0, 0)).xp());
         }, userId);
     }
 
@@ -319,7 +323,10 @@ public class FinanceService {
         UUID id = jdbc.queryForObject("insert into finance_goals (user_id, name, currency, target, deadline) values (?,?,?,?,?) returning id", UUID.class,
             userId, name(in.name(), 80), cur(in.currency()), money(positive(in.target())), in.deadline() == null || in.deadline().isBlank() ? null : Date.valueOf(date(in.deadline(), "deadline")));
         applyImage(id, in);
-        return goals(userId).stream().filter((g) -> g.id().equals(id)).findFirst().orElseThrow();
+        // a new target or deadline can change the bonus for going past it
+        Goal g = goals(userId).stream().filter((x) -> x.id().equals(id)).findFirst().orElseThrow();
+        var b = overshootOf(userId, g, today(s(userId), Instant.now()));
+        return b.tokens() == 0 && b.xp() == 0 ? g : goals(userId).stream().filter((x) -> x.id().equals(id)).findFirst().orElseThrow();
     }
 
     @Transactional
@@ -374,7 +381,15 @@ public class FinanceService {
             var a = gamification.award(userId, Module.FINANCE, 20, 60, "finance.goal.completed", today); tokens += a.tokens(); xp += a.xp();
             g = goals(userId).stream().filter((x) -> x.id().equals(goalId)).findFirst().orElseThrow();
         }
+        var b = overshootOf(userId, g, today);
+        if (b.tokens() != 0 || b.xp() != 0) { tokens += b.tokens(); xp += b.xp(); g = goals(userId).stream().filter((x) -> x.id().equals(goalId)).findFirst().orElseThrow(); }
         return new ContributeResult(g, new Reward(tokens, xp), completed);
+    }
+
+    /** Saved past the target before the deadline: a bonus in proportion to how far past (see OvershootBonus). */
+    private app.zimbro.goals.OvershootBonus.Paid overshootOf(UUID userId, Goal g, LocalDate today) {
+        return overshoot.settle(userId, app.zimbro.goals.OvershootBonus.FINANCE, g.id(), g.saved(), g.target(),
+            g.deadline() == null ? null : LocalDate.parse(g.deadline()), today, Module.FINANCE, 20, 60, "finance.goal.overshoot");
     }
 
     /* ---------------- recurrences ---------------- */

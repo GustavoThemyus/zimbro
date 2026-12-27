@@ -187,4 +187,35 @@ class GoalsIntegrationTest {
         assertEquals(204, api("DELETE", "/api/goals/" + stepsGoal, null).statusCode());
         assertEquals(0, jdbc.queryForObject("select count(*) from life_goal_steps where goal_id = ?::uuid", Integer.class, stepsGoal));
     }
+
+    @Test @Order(5)
+    void goingPastTheTargetPaysAProportionalBonusUntilTheDeadline() throws Exception {
+        String deadline = java.time.LocalDate.now().plusDays(30).toString();
+        var g = api("POST", "/api/goals", "{\"area\":\"PERSONAL\",\"name\":\"Correr\",\"mode\":\"NUMBER\",\"target\":10,\"unit\":\"km\",\"deadline\":\"" + deadline + "\"}");
+        String gid = id(g);
+        api("PUT", "/api/goals/" + gid + "/progress", "{\"current\":10}");
+        long atTarget = tokens();
+        // 50% past the target: half the completion reward again (15 tokens -> 7)
+        var over = api("PUT", "/api/goals/" + gid + "/progress", "{\"current\":15}");
+        assertEquals(200, over.statusCode(), over.body());
+        assertEquals(atTarget + 7, tokens(), over.body());
+        assertTrue(over.body().contains("\"bonusTokens\":7"), over.body());
+        // way past: capped at double (another 8 to 15 total)
+        api("PUT", "/api/goals/" + gid + "/progress", "{\"current\":40}");
+        assertEquals(atTarget + 15, tokens());
+        // falling back to the target takes the bonus back
+        var back = api("PUT", "/api/goals/" + gid + "/progress", "{\"current\":10}");
+        assertEquals(atTarget, tokens(), back.body());
+        assertTrue(back.body().contains("\"bonusTokens\":0"), back.body());
+        // past the deadline nothing more is paid
+        jdbc.update("update life_goals set deadline = current_date - 1 where id = ?::uuid", gid);
+        api("PUT", "/api/goals/" + gid + "/progress", "{\"current\":20}");
+        assertEquals(atTarget, tokens(), "deadline passed: no bonus");
+        // no deadline: no bonus either
+        var free = id(api("POST", "/api/goals", "{\"area\":\"PERSONAL\",\"name\":\"Sem prazo\",\"mode\":\"NUMBER\",\"target\":2}"));
+        api("PUT", "/api/goals/" + free + "/progress", "{\"current\":2}");
+        long t = tokens();
+        api("PUT", "/api/goals/" + free + "/progress", "{\"current\":4}");
+        assertEquals(t, tokens());
+    }
 }

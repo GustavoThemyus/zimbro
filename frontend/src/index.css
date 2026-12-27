@@ -849,3 +849,7 @@ html.light .rarity-tag[data-rarity="LEGENDARY"] { color: #8f6312; }
 html.light .cal-day[data-selected] { color: #fff; }
 .cal-day[data-selected] .cal-dot[data-kind] { background: currentColor; }
 .cal-free:focus-visible { outline: 1px solid var(--focus); border-radius: 12px; }
+
+/* going past a goal: the sparkle takes the reward colour while the bonus still adds up */
+.goal-over svg { flex-shrink: 0; color: var(--colors-muted); margin-top: 1px; }
+.goal-over[data-on] svg { color: var(--warning); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--warning) 60%, transparent)); }

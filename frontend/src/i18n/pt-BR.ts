@@ -64,6 +64,12 @@ const ptBR = {
   },
   picture: { label: 'Imagem', add: 'Enviar foto', empty: 'Escolha uma imagem pronta ou envie a sua', prevThemes: 'Temas anteriores', nextThemes: 'Próximos temas', ready: 'Imagens prontas', credit: 'Foto de', themes: { all: 'Todas', superacao: 'Superação', jiujitsu: 'Jiu-jitsu', saude: 'Academia e saúde', dinheiro: 'Dinheiro', desenvolvimento: 'Desenvolvimento pessoal', carreira: 'Carreira', estudo: 'Estudo', casamento: 'Casamento', casa: 'Casa', carro: 'Carro', classico: 'Carros clássicos', notebook: 'Notebook', viagem: 'Viagem', igreja: 'Igreja' }, change: 'Trocar foto', remove: 'Remover', focus: 'Parte que aparece', drag: 'Arraste para ajustar', working: 'Preparando a foto…', error: 'Não deu para usar essa foto. Tente outra em JPEG, PNG ou WebP.' },
   goals: {
+    over: {
+      past: '{{pct}}% além da meta', paid: 'bônus +{{tokens}} tokens, +{{xp}} XP',
+      until: 'Quanto mais passar, mais rende, até {{date}} (máximo: o dobro do prêmio).', closed: 'Prazo encerrado: o bônus ficou guardado.',
+      maxed: 'Bônus no máximo: o dobro do prêmio da meta.', invite: 'Meta batida. Passe dela até {{date}} e ganhe bônus proporcional.',
+      needDeadline: 'Com um prazo definido, passar da meta rende bônus.',
+    },
     title: 'Metas', tagline: 'Pessoais, profissionais e financeiras, num lugar só.',
     filter: { all: 'Todas', PERSONAL: 'Pessoais', PROFESSIONAL: 'Profissionais', FINANCE: 'Financeiras' },
     area: { label: 'Área', PERSONAL: 'Pessoal', PROFESSIONAL: 'Profissional', FINANCE: 'Financeira' },

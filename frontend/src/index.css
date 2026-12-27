@@ -968,12 +968,25 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
 .goal-slide[data-pos='before'] { opacity: 0; transform: translateX(-24px); pointer-events: none; }
 .goal-slide[data-pos='after'] { opacity: 0; transform: translateX(24px); pointer-events: none; }
 .goal-carousel-arrow {
-  position: absolute; top: 50%; z-index: 2; width: 36px; height: 36px; border-radius: 999px; display: grid; place-items: center; cursor: pointer;
+  position: absolute; top: 50%; z-index: 2; width: 32px; height: 32px; border-radius: 999px; display: grid; place-items: center; cursor: pointer;
   color: var(--colors-gray-12); background: color-mix(in oklab, var(--canvas, #101010) 78%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   border: 1px solid var(--hair); transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.goal-carousel-arrow[data-side='prev'] { left: 0; transform: translate(-40%, -50%); }
-.goal-carousel-arrow[data-side='next'] { right: 0; transform: translate(40%, -50%); }
+.goal-carousel-arrow[data-side='prev'] { left: 8px; transform: translateY(-50%); }
+.goal-carousel-arrow[data-side='next'] { right: 8px; transform: translateY(-50%); }
+/* the arrows sit inside the card: its sides make room for them (the photo still runs edge to edge) */
+.goal-carousel .goal-card { padding-inline: 48px; }
+.goal-carousel .goal-card-pic > .goal-strip { margin-inline: -48px; }
+.goal-carousel .goal-card-pic .goal-strip-title { left: 48px; right: 48px; }
+/* the lit edge stays readable over the photo too */
+@media (hover: hover) { .goal-carousel .goal-card-pic.edge-host:has(.edge-opener:hover)::after { box-shadow: inset 0 0 0 1px var(--edge), inset 0 0 12px -6px var(--edge); } }
+.goal-carousel .goal-card-pic.edge-host:has(.edge-opener:focus-visible)::after { box-shadow: inset 0 0 0 1px var(--edge), inset 0 0 12px -6px var(--edge); }
+/* computers: a low photo band instead of the tall cover, so the whole goal fits at a glance */
+@media (min-width: 768px) {
+  .goal-carousel .goal-card { gap: 10px; padding-block: var(--spacing-4); }
+  .goal-carousel .goal-card-pic > .goal-strip { aspect-ratio: auto; height: 132px; margin-top: calc(-1 * var(--spacing-4)); }
+  .goal-carousel .goal-body { gap: 8px; }
+}
 .goal-carousel-arrow:hover { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent); }
 .goal-carousel-arrow:focus-visible { outline: 1px solid var(--focus); outline-offset: 2px; }
 .goal-dots { display: flex; justify-content: center; gap: 4px; margin-top: 10px; }

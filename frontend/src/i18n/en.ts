@@ -3,6 +3,7 @@ import type ptBR from './pt-BR'
 const en: typeof ptBR = {
   common: { save: 'Save', saving: 'Saving…', cancel: 'Cancel', remove: 'Remove', delete: 'Delete', loading: 'Loading…', back: 'Back', continue: 'Continue', done: 'Finish', error: 'Something went wrong. Please try again.', soon: 'Coming soon' },
   nav: { home: 'Home', finance: 'Finance', routine: 'Routine', training: 'Training', more: 'More', collapse: 'Collapse menu', expand: 'Expand menu' },
+  levels: { gym: 'Gym', bjj: 'Jiu-jitsu' },
   modules: {
     finance: { name: 'Finance', tagline: 'Money, calmly, with a long-term view.' },
     routine: { name: 'Routine & tasks', tagline: 'Habits and tasks that allow for the unexpected.' },
@@ -333,7 +334,7 @@ const en: typeof ptBR = {
     earned: 'Earned', earnedEmpty: 'Achievements you earn show up here, in the colors of each area.', 
     tabs: { achievements: 'Achievements', shop: 'Shop', inventory: 'Inventory', rewards: 'Rewards' },
     tiers: { 1: 'Bronze', 2: 'Silver', 3: 'Gold' },
-    filter: { ALL: 'All', ROUTINE: 'Routine', FINANCE: 'Finance', TRAINING: 'Training', SYSTEM: 'General' },
+    filter: { ALL: 'All', ROUTINE: 'Routine', FINANCE: 'Finance', TRAINING: 'Gym', BJJ: 'Jiu-jitsu', SYSTEM: 'General' },
     summary: '{{done}} of {{total}} tiers earned',
     next: 'Next: {{value}} of {{target}}', complete: 'Complete', unlocked: 'Achievement unlocked',
     allGold: 'All gold: the Atlas seal is yours.',

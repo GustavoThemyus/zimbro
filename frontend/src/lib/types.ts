@@ -65,12 +65,13 @@ export interface Gamification {
   finance: Level
   routine: Level
   training: Level
+  bjj: Level
   rules: Rules
   recent: GamificationEvent[]
   newAchievements?: Unlocked[]
 }
 
-export type AchModule = 'ROUTINE' | 'FINANCE' | 'TRAINING' | 'SYSTEM'
+export type AchModule = 'ROUTINE' | 'FINANCE' | 'TRAINING' | 'BJJ' | 'SYSTEM'
 export interface Unlocked { code: string; tier: 1 | 2 | 3; medal?: 1 | 2 | 3 }
 /** thresholds has one entry per tier (1 to 3); the last tier is always gold. */
 export interface AchievementItem { code: string; module: AchModule; tier: 0 | 1 | 2 | 3; value: number; thresholds: number[]; unlockedAt: (string | null)[] }

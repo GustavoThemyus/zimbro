@@ -1,5 +1,5 @@
 import { RankBadge } from '../progression/RankBadge'
-import { Backpack, Barbell, CaretRight, Coin, Gift, Medal, Storefront, Eye, EyeSlash, GearSix, ListChecks, MagnifyingGlass, Moon, Sparkle, Wallet } from '@phosphor-icons/react'
+import { Backpack, Barbell, CaretRight, HandFist, Coin, Gift, Medal, Storefront, Eye, EyeSlash, GearSix, ListChecks, MagnifyingGlass, Moon, Sparkle, Wallet } from '@phosphor-icons/react'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -25,7 +25,8 @@ import { HomeHeroSkeleton } from '../../components/skeletons'
 const modules = [
   { key: 'finance', to: '/financeiro', icon: Wallet, color: 'var(--mod-finance)' },
   { key: 'routine', to: '/rotina', icon: ListChecks, color: 'var(--mod-routine)', iconColor: 'var(--colors-gray-12)' },
-  { key: 'training', to: '/treino', icon: Barbell, color: 'var(--mod-training)' },
+  { key: 'training', to: '/treino', icon: Barbell, color: 'var(--mod-training)', label: 'levels.gym' },
+  { key: 'bjj', to: '/treino', icon: HandFist, color: 'var(--mod-bjj)', label: 'levels.bjj' },
 ] as const
 
 export function HomePage() {
@@ -159,10 +160,10 @@ export function HomePage() {
                   <IconRing icon={icon} color={'iconColor' in m ? m.iconColor : color} />
                   <styled.div flex="1" minW="0">
                     <styled.div display="flex" justifyContent="space-between" alignItems="baseline" gap="3">
-                      <styled.p fontSize="15px" fontWeight="500" truncate>{t(`modules.${key}.name`)}</styled.p>
+                      <styled.p fontSize="15px" fontWeight="500" truncate>{t('label' in m ? m.label : `modules.${key}.name`)}</styled.p>
                       <styled.p fontSize="13px" color="muted" flexShrink="0" fontVariantNumeric="tabular-nums">{t('home.level')} {l?.level ?? 1}</styled.p>
                     </styled.div>
-                    <styled.div mt="2"><ProgressBar glow color={color} label={t(`modules.${key}.name`)} value={l ? (l.xpIntoLevel / l.xpForNext) * 100 : 0} /></styled.div>
+                    <styled.div mt="2"><ProgressBar glow color={color} label={t('label' in m ? m.label : `modules.${key}.name`)} value={l ? (l.xpIntoLevel / l.xpForNext) * 100 : 0} /></styled.div>
                   </styled.div>
                   <CaretRight size={16} weight="light" aria-hidden style={{ color: 'var(--colors-muted)' }} />
                 </styled.div>

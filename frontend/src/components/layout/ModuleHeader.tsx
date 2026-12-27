@@ -8,7 +8,9 @@ import { IconRing, ProgressBar } from '../ui'
  * Module header: tinted icon, title and tagline, and a compact level readout on the right.
  * The module's level is context, not the focus: the tab content below is what the screen is for.
  */
-export function ModuleHeader({ icon, name, tagline, color, iconColor, level }: { icon: ElementType; name: string; tagline: string; color: string; iconColor?: string; level?: Level }) {
+export interface HeaderLevel { label: string; color: string; level?: Level }
+
+export function ModuleHeader({ icon, name, tagline, color, iconColor, level, levels }: { icon: ElementType; name: string; tagline: string; color: string; iconColor?: string; level?: Level; levels?: HeaderLevel[] }) {
   const { t } = useTranslation()
   const pct = level ? (level.xpIntoLevel / level.xpForNext) * 100 : 0
   return (
@@ -20,6 +22,20 @@ export function ModuleHeader({ icon, name, tagline, color, iconColor, level }: {
           <styled.p mt="1" fontSize="13px" color="muted">{tagline}</styled.p>
         </styled.div>
       </styled.div>
+      {levels ? (
+        // two sides with their own level (gym and jiu-jitsu): side by side on the phone, stacked on wide screens
+        <styled.div w={{ base: 'full', md: '240px' }} flexShrink="0" display="grid" gridTemplateColumns={{ base: '1fr 1fr', md: '1fr' }} gap={{ base: '4', md: '3' }}>
+          {levels.map((l) => (
+            <div key={l.label}>
+              <styled.div display="flex" justifyContent="space-between" alignItems="baseline" gap="2" mb="1.5" fontVariantNumeric="tabular-nums">
+                <styled.span fontSize="13px" color="gray.12" fontWeight="600" truncate>{l.label}</styled.span>
+                <styled.span fontSize="12px" color="muted" flexShrink="0">{t('home.level')} {l.level?.level ?? 1}</styled.span>
+              </styled.div>
+              <ProgressBar glow color={l.color} label={`${l.label}: ${t('home.level')}`} value={l.level ? (l.level.xpIntoLevel / l.level.xpForNext) * 100 : 0} />
+            </div>
+          ))}
+        </styled.div>
+      ) : (
       <styled.div w={{ base: 'full', md: '220px' }} flexShrink="0">
         <styled.div display="flex" justifyContent="space-between" alignItems="baseline" mb="2" fontVariantNumeric="tabular-nums">
           <styled.span fontSize="13px" color="gray.12" fontWeight="600">{t('home.level')} {level?.level ?? 1}</styled.span>
@@ -27,6 +43,7 @@ export function ModuleHeader({ icon, name, tagline, color, iconColor, level }: {
         </styled.div>
         <ProgressBar glow color={color} label={`${name}: ${t('home.level')}`} value={pct} />
       </styled.div>
+      )}
     </styled.header>
   )
 }

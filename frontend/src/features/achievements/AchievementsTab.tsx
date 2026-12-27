@@ -51,7 +51,7 @@ export function AchievementsTab() {
       </section>
       <styled.hr border="0" borderTop="1px solid var(--colors-hairline)" my="1" />
       <ChoiceGroup<Filter> label={t('progress.tabs.achievements')} value={filter} onChange={setFilter} mark={false}
-        options={(['ALL', 'ROUTINE', 'FINANCE', 'TRAINING', 'SYSTEM'] as Filter[]).map((f) => ({ value: f, label: t(`progress.filter.${f}`) }))} />
+        options={(['ALL', 'ROUTINE', 'FINANCE', 'TRAINING', 'BJJ', 'SYSTEM'] as Filter[]).map((f) => ({ value: f, label: t(`progress.filter.${f}`) }))} />
       <CardGrid>
         {list.map((a) => <AchievementCard key={a.code} a={a} fmt={fmt} />)}
       </CardGrid>

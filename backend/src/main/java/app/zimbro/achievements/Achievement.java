@@ -30,12 +30,12 @@ public enum Achievement {
     // training
     SESSIONS(Module.TRAINING, "sessions", 10, 100, 500),
     STRENGTH(Module.TRAINING, "strength", 10, 100, 300),
-    BJJ(Module.TRAINING, "bjj", 10, 100, 300),
+    BJJ(Module.BJJ, "bjj", 10, 100, 300),
     WEEKS_MET(Module.TRAINING, "weeks_met", 1, 12, 52),
     MINUTES(Module.TRAINING, "minutes", 600, 6000, 30000),
     SETS(Module.TRAINING, "sets", 50, 500, 3000),
-    MAT_WEEKS(Module.TRAINING, "bjj_weeks", 4, 26, 52),
-    BELT(Module.TRAINING, "belt", 1, 3, 4), // blue, brown, black
+    MAT_WEEKS(Module.BJJ, "bjj_weeks", 4, 26, 52),
+    BELT(Module.BJJ, "belt", 1, 3, 4), // blue, brown, black
     // daily closing
     CLOSED_DAYS(Module.SYSTEM, "closed_days", 7, 60, 365),
     CLOSING_STREAK(Module.SYSTEM, "closing_streak_best", 7, 30, 100),

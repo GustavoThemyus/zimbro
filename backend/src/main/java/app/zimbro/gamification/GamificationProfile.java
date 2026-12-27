@@ -11,6 +11,7 @@ public class GamificationProfile {
     @Column(name = "xp_finance") private long xpFinance;
     @Column(name = "xp_routine") private long xpRoutine;
     @Column(name = "xp_training") private long xpTraining;
+    @Column(name = "xp_bjj") private long xpBjj;
     @Column(name = "xp_system") private long xpSystem;
     @Column(name = "level_celebrated") private int levelCelebrated;
     @Column(name = "grace_days") private int graceDays = 2;
@@ -25,6 +26,7 @@ public class GamificationProfile {
     public long getXpFinance() { return xpFinance; }
     public long getXpRoutine() { return xpRoutine; }
     public long getXpTraining() { return xpTraining; }
+    public long getXpBjj() { return xpBjj; }
     public int getGraceDays() { return graceDays; }
     public int getPenaltyBase() { return penaltyBase; }
     public int getPenaltyDailyCap() { return penaltyDailyCap; }
@@ -32,10 +34,10 @@ public class GamificationProfile {
     public long getXpSystem() { return xpSystem; }
     public int getLevelCelebrated() { return levelCelebrated; }
     public void setLevelCelebrated(int level) { this.levelCelebrated = level; }
-    public long totalXp() { return xpFinance + xpRoutine + xpTraining + xpSystem; }
+    public long totalXp() { return xpFinance + xpRoutine + xpTraining + xpBjj + xpSystem; }
 
     public long xp(Module m) {
-        return switch (m) { case FINANCE -> xpFinance; case ROUTINE -> xpRoutine; case TRAINING -> xpTraining; case SYSTEM -> xpSystem; };
+        return switch (m) { case FINANCE -> xpFinance; case ROUTINE -> xpRoutine; case TRAINING -> xpTraining; case BJJ -> xpBjj; case SYSTEM -> xpSystem; };
     }
 
     public void addTokens(long delta) { this.tokens = Math.max(0, this.tokens + delta); }
@@ -47,6 +49,7 @@ public class GamificationProfile {
             case FINANCE -> xpFinance = Math.max(0, xpFinance + delta);
             case ROUTINE -> xpRoutine = Math.max(0, xpRoutine + delta);
             case TRAINING -> xpTraining = Math.max(0, xpTraining + delta);
+            case BJJ -> xpBjj = Math.max(0, xpBjj + delta);
             case SYSTEM -> xpSystem = Math.max(0, xpSystem + delta);
         }
     }

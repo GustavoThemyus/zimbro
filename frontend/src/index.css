@@ -28,7 +28,7 @@ html.light[data-accent='bronze'] { --accent: #8a5a1c; }
 /* theme-dependent glass parameters */
 html.dark {
   --check: #34d683;
-  --mod-finance: #a0ca92; --mod-routine: #6cb4ff; --mod-training: #d4a24c;
+  --mod-finance: #a0ca92; --mod-routine: #6cb4ff; --mod-training: #d4a24c; --mod-bjj: #c98fd0;
   --canvas: #101010;
   --bg-a: 17%; --bg-b: 11%; --positive: var(--check); --warning: #d4a24c; --focus: rgba(238, 238, 238, 0.45);
   --glass-bg: rgba(255, 255, 255, 0.07);
@@ -40,7 +40,7 @@ html.dark {
 }
 html.light {
   --check: #17a354;
-  --mod-finance: #3b6e32; --mod-routine: #2a6fc4; --mod-training: #9a6b12;
+  --mod-finance: #3b6e32; --mod-routine: #2a6fc4; --mod-training: #9a6b12; --mod-bjj: #8a4a92;
   --canvas: #f6f4f2;
   --bg-a: 15%; --bg-b: 10%; --positive: var(--check); --warning: #9a6b12; --focus: rgba(16, 16, 16, 0.4);
   --glass-bg: rgba(16, 16, 16, 0.86);

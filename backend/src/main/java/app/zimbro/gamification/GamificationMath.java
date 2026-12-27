@@ -52,7 +52,7 @@ public final class GamificationMath {
     public static int tokenPercent(Module module) {
         return switch (module) {
             case FINANCE -> 250;
-            case ROUTINE, TRAINING -> 100;
+            case ROUTINE, TRAINING, BJJ -> 100;
             case SYSTEM -> 100;
         };
     }

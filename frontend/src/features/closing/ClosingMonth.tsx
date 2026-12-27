@@ -10,7 +10,7 @@ import { WEEKDAY_KEYS } from '../routine/common'
 import { monthDays, shiftMonth, tones } from './monthMath'
 
 const TOPIC_COLOR: Record<ClosingMonthQuestion['topic'], string> = {
-  ROUTINE: 'var(--mod-routine)', FINANCE: 'var(--mod-finance)', TRAINING: 'var(--mod-training)', BJJ: 'var(--mod-training)',
+  ROUTINE: 'var(--mod-routine)', FINANCE: 'var(--mod-finance)', TRAINING: 'var(--mod-training)', BJJ: 'var(--mod-bjj)',
 }
 
 /** One question's month: a small Monday-first calendar, each answered day coloured by its answer. */

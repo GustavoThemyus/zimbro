@@ -154,13 +154,13 @@ public class TrainingService {
     public void deleteRoutine(UUID userId, UUID id) { owns("training_routines", id, userId); jdbc.update("delete from training_routines where id = ?", id); }
 
     /* ---------------- sessions ---------------- */
-    private Reward rewardOnce(UUID userId, String key, LocalDate day, String capPattern, int cap, int tokens, int xp, String reason, LocalDate today) {
+    private Reward rewardOnce(UUID userId, Module module, String key, LocalDate day, String capPattern, int cap, int tokens, int xp, String reason, LocalDate today) {
         if (capPattern != null) {
             Integer n = jdbc.queryForObject("select count(*) from training_reward where user_id = ? and key like ? and day = ?", Integer.class, userId, capPattern, Date.valueOf(day));
             if (n != null && n >= cap) return new Reward(0, 0);
         }
         if (jdbc.update("insert into training_reward (user_id, key, day) values (?,?,?) on conflict do nothing", userId, key, Date.valueOf(day)) == 0) return new Reward(0, 0);
-        var a = gamification.award(userId, Module.TRAINING, tokens, xp, reason, today);
+        var a = gamification.award(userId, module, tokens, xp, reason, today);
         return new Reward(a.tokens(), a.xp());
     }
 
@@ -212,12 +212,13 @@ public class TrainingService {
         int tokens = 0, xp = 0;
         List<String> records = new ArrayList<>();
         if (!d.isBefore(today.minusDays(1))) {
-            var base = rewardOnce(userId, "session:" + id, d, "session:%", MAX_SESSION_REWARDS_PER_DAY, 2, 8, "training.session", today);
+            // jiu-jitsu sessions raise the jiu-jitsu level; strength and other sessions the gym level
+            var base = rewardOnce(userId, "BJJ".equals(in.kind()) ? Module.BJJ : Module.TRAINING, "session:" + id, d, "session:%", MAX_SESSION_REWARDS_PER_DAY, 2, 8, "training.session", today);
             tokens += base.tokens(); xp += base.xp();
             for (var e : best.entrySet()) {
                 Double p = prior.get(e.getKey());
                 if (!TrainingRules.isRecord(p, e.getValue())) continue;
-                var r = rewardOnce(userId, "pr:" + e.getKey() + ":" + e.getValue(), d, "pr:%", MAX_PR_REWARDS_PER_DAY, 3, 12, "training.pr", today);
+                var r = rewardOnce(userId, Module.TRAINING, "pr:" + e.getKey() + ":" + e.getValue(), d, "pr:%", MAX_PR_REWARDS_PER_DAY, 3, 12, "training.pr", today);
                 if (r.tokens() > 0) { tokens += r.tokens(); xp += r.xp(); records.add(names.get(e.getKey())); }
             }
         }
@@ -267,6 +268,13 @@ public class TrainingService {
         return first == null ? TrainingRules.weekStart(today) : TrainingRules.weekStart(first.toLocalDate());
     }
 
+    /** The week's bonus goes to the side trained more that week: jiu-jitsu if it had more sessions than everything else. */
+    private Module weekModule(UUID userId, LocalDate monday) {
+        Integer bjj = jdbc.queryForObject("select count(*) filter (where kind = 'BJJ') - count(*) filter (where kind <> 'BJJ') from training_sessions where user_id = ? and day between ? and ?",
+            Integer.class, userId, Date.valueOf(monday), Date.valueOf(monday.plusDays(6)));
+        return bjj != null && bjj > 0 ? Module.BJJ : Module.TRAINING;
+    }
+
     /** Pays last week's bonus once if the goal was met, and a bonus on week-streak milestones. */
     @Transactional
     public void settleWeek(UUID userId, LocalDate today) {
@@ -274,10 +282,11 @@ public class TrainingService {
         int goal = settings(userId).weeklyGoal();
         Map<LocalDate, Integer> m = daysByWeek(userId, lastMonday.minusWeeks(80));
         if (!TrainingRules.weekMet(m.getOrDefault(lastMonday, 0), goal)) return;
-        var r = rewardOnce(userId, "week:" + lastMonday, today, null, 0, 8, 30, "training.week", today);
+        Module module = weekModule(userId, lastMonday);
+        var r = rewardOnce(userId, module, "week:" + lastMonday, today, null, 0, 8, 30, "training.week", today);
         if (r.tokens() == 0) return;
         int streak = TrainingRules.weekStreak(m, goal, lastMonday, firstMonday(userId, today));
-        if (TrainingRules.streakMilestone(streak)) rewardOnce(userId, "wstreak:" + streak + ":" + lastMonday, today, null, 0, 10, 40, "training.streak." + streak, today);
+        if (TrainingRules.streakMilestone(streak)) rewardOnce(userId, module, "wstreak:" + streak + ":" + lastMonday, today, null, 0, 10, 40, "training.streak." + streak, today);
     }
 
     @Transactional

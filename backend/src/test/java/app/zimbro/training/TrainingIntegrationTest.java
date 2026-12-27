@@ -116,6 +116,20 @@ class TrainingIntegrationTest {
         assertEquals(t3, tokens(), "no record and no session reward left today: " + s4.body());
     }
 
+    long xp(String col) { return jdbc.queryForObject("select " + col + " from gamification_profile where user_id = (select id from users where email = 'tr@example.com')", Long.class); }
+
+    @Test @Order(4)
+    void bjjSessionRaisesOnlyTheJiuJitsuLevel() throws Exception {
+        String y = java.time.LocalDate.parse(today()).minusDays(1).toString(); // today's session rewards are already capped
+        long gym = xp("xp_training"), bjj = xp("xp_bjj");
+        var r = api("POST", "/api/training/sessions", "{\"day\":\"" + y + "\",\"kind\":\"BJJ\",\"bjjType\":\"TECHNIQUE\",\"durationMin\":60}");
+        assertEquals(201, r.statusCode(), r.body());
+        assertEquals(gym, xp("xp_training"), "the gym level does not move");
+        assertEquals(bjj + 8, xp("xp_bjj"), "the jiu-jitsu level gets the session XP");
+        assertTrue(api("GET", "/api/gamification", null).body().contains("\"bjj\":{\"level\""));
+        jdbc.update("delete from training_sessions where day = ?::date and user_id = (select id from users where email = 'tr@example.com')", y); // later tests count this week's days
+    }
+
     @Test @Order(4)
     void bjjSessionAndHistory() throws Exception {
         var r = api("POST", "/api/training/sessions", "{\"day\":\"" + today() + "\",\"kind\":\"BJJ\",\"bjjType\":\"SPARRING\",\"durationMin\":90,\"notes\":\"Passagem de guarda\"}");

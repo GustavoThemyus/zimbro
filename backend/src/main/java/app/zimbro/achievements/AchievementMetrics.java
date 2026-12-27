@@ -159,7 +159,7 @@ public class AchievementMetrics {
         m.put("level", (long) level);
         m.put("rank", (long) GamificationMath.rankIndex(level));
         m.put("min_module_level", (long) Math.min(GamificationMath.levelOf(p.getXpFinance()).level(),
-                Math.min(GamificationMath.levelOf(p.getXpRoutine()).level(), GamificationMath.levelOf(p.getXpTraining()).level())));
+                Math.min(GamificationMath.levelOf(p.getXpRoutine()).level(), GamificationMath.levelOf(p.getXpTraining() + p.getXpBjj()).level())));
         m.put("tokens_earned", n("select coalesce(sum(tokens), 0) from gamification_events where user_id = ? and kind = 'AWARD' and reason not like 'achievement:%'", u));
         m.put("active_days", n("select count(distinct occurred_on) from gamification_events where user_id = ? and reason not like 'achievement:%'", u));
     }

@@ -1,6 +1,7 @@
 const ptBR = {
   common: { save: 'Salvar', saving: 'Salvando…', cancel: 'Cancelar', remove: 'Remover', delete: 'Excluir', loading: 'Carregando…', back: 'Voltar', continue: 'Continuar', done: 'Concluir', error: 'Algo deu errado. Tente de novo.', soon: 'Em breve' },
   nav: { home: 'Início', finance: 'Financeiro', routine: 'Rotina', training: 'Treino', more: 'Mais', collapse: 'Recolher menu', expand: 'Expandir menu' },
+  levels: { gym: 'Academia', bjj: 'Jiu-jitsu' },
   modules: {
     finance: { name: 'Financeiro', tagline: 'Dinheiro com calma e visão de longo prazo.' },
     routine: { name: 'Rotina e tarefas', tagline: 'Hábitos e tarefas que respeitam imprevistos.' },
@@ -331,7 +332,7 @@ const ptBR = {
     earned: 'Conquistadas', earnedEmpty: 'As conquistas que você ganhar aparecem aqui, com as cores de cada área.', 
     tabs: { achievements: 'Conquistas', shop: 'Loja', inventory: 'Inventário', rewards: 'Recompensas' },
     tiers: { 1: 'Bronze', 2: 'Prata', 3: 'Ouro' },
-    filter: { ALL: 'Todas', ROUTINE: 'Rotina', FINANCE: 'Financeiro', TRAINING: 'Treino', SYSTEM: 'Geral' },
+    filter: { ALL: 'Todas', ROUTINE: 'Rotina', FINANCE: 'Financeiro', TRAINING: 'Academia', BJJ: 'Jiu-jitsu', SYSTEM: 'Geral' },
     summary: '{{done}} de {{total}} níveis conquistados',
     next: 'Próximo: {{value}} de {{target}}', complete: 'Completa', unlocked: 'Conquista desbloqueada',
     allGold: 'Todas em ouro: o selo do Atlas é seu.',

@@ -114,7 +114,7 @@ public class GamificationService {
                 .map(e -> new EventDto(e.getModule().name(), e.getKind(), e.getTokens(), e.getXp(), e.getReason(), e.getOccurredOn().toString()))
                 .toList();
         return new Summary(p.getTokens(), level(p.totalXp(), p.totalXp()), GamificationMath.rankIndex(current), p.getLevelCelebrated(),
-                level(p.getXpFinance(), p.getXpFinance()), level(p.getXpRoutine(), p.getXpRoutine()), level(p.getXpTraining(), p.getXpTraining()),
+                level(p.getXpFinance(), p.getXpFinance()), level(p.getXpRoutine(), p.getXpRoutine()), level(p.getXpTraining(), p.getXpTraining()), level(p.getXpBjj(), p.getXpBjj()),
                 new Rules(p.getGraceDays(), p.getPenaltyBase(), p.getPenaltyDailyCap(), p.getTokenFloor()), recent, java.util.List.of());
     }
 
@@ -127,10 +127,10 @@ public class GamificationService {
     public record LevelDto(int level, long xpIntoLevel, long xpForNext, long totalXp) {}
     public record Rules(int graceDays, int penaltyBase, int penaltyDailyCap, int tokenFloor) {}
     public record EventDto(String module, String kind, int tokens, int xp, String reason, String date) {}
-    public record Summary(long tokens, LevelDto global, int rankIndex, int levelCelebrated, LevelDto finance, LevelDto routine, LevelDto training,
+    public record Summary(long tokens, LevelDto global, int rankIndex, int levelCelebrated, LevelDto finance, LevelDto routine, LevelDto training, LevelDto bjj,
                           Rules rules, java.util.List<EventDto> recent, java.util.List<?> newAchievements) {
         public Summary withNew(java.util.List<?> unseen) {
-            return new Summary(tokens, global, rankIndex, levelCelebrated, finance, routine, training, rules, recent, unseen);
+            return new Summary(tokens, global, rankIndex, levelCelebrated, finance, routine, training, bjj, rules, recent, unseen);
         }
     }
 }

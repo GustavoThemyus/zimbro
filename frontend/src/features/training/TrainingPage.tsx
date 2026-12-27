@@ -19,7 +19,6 @@ export function TrainingPage() {
   const { data } = useQuery({ queryKey: ['gamification'], queryFn: () => api<Gamification>('/api/gamification') })
   const [tab, setTab] = useState<Tab>('log')
   const [note, setNote] = useState<string | null>(null)
-  const level = data?.training
   useEffect(() => { if (!note) return; const id = setTimeout(() => setNote(null), 5000); return () => clearTimeout(id) }, [note])
   const onResult = (r: TrResult) => {
     const parts = [r.records.length ? t('training.record', { names: r.records.join(', ') }) : '', r.reward.tokens > 0 || r.reward.xp > 0 ? t('finance.rewardLine', { tokens: r.reward.tokens, xp: r.reward.xp }) : ''].filter(Boolean)
@@ -27,7 +26,8 @@ export function TrainingPage() {
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4" w="full">
-      <ModuleHeader icon={Barbell} name={t('modules.training.name')} tagline={t('modules.training.tagline')} color="var(--mod-training)" level={level} />
+      <ModuleHeader icon={Barbell} name={t('modules.training.name')} tagline={t('modules.training.tagline')} color="var(--mod-training)"
+        levels={[{ label: t('levels.gym'), color: 'var(--mod-training)', level: data?.training }, { label: t('levels.bjj'), color: 'var(--mod-bjj)', level: data?.bjj }]} />
       <Segmented<Tab> label={t('modules.training.name')} value={tab} onChange={setTab}
         options={[{ value: 'log', label: t('training.tabs.log') }, { value: 'progress', label: t('training.tabs.progress') }, { value: 'routines', label: t('training.tabs.routines') }, { value: 'techniques', label: t('training.tabs.techniques') }]} />
       <styled.div role="status" aria-live="polite" className="reward-note">{note && <Badge tone="positive" pulse>{note}</Badge>}</styled.div>

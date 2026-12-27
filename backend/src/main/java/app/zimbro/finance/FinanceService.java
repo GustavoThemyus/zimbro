@@ -585,8 +585,9 @@ public class FinanceService {
 
     /** Creates every due entry up to today (bounded). Entries made this way give no reward: only the user's own logging does. */
     @Transactional
-    public int materializeRecurrences(UUID userId, Instant now) {
-        LocalDate today = today(s(userId), now);
+    public int materializeRecurrences(UUID userId, Instant now) { return materializeRecurrences(userId, today(s(userId), now)); }
+
+    private int materializeRecurrences(UUID userId, LocalDate today) {
         int created = 0;
         var due = jdbc.query("select id, account_id, category_id, kind, amount, note, frequency, next_on, day_anchor from finance_recurrences where user_id = ? and active and next_on <= ?",
             (rs, i) -> new Object[]{rs.getObject("id"), rs.getObject("account_id"), rs.getObject("category_id"), rs.getString("kind"), rs.getBigDecimal("amount"),
@@ -709,11 +710,14 @@ public class FinanceService {
     }
 
     public Summary summary(UUID userId, Instant now) {
+        // read once and shared below: settings, month rules and categories used to be fetched again by each step
         UserSettings us = s(userId);
         LocalDate today = today(us, now);
-        materializeRecurrences(userId, now);
-        settleBudgets(userId, today);
-        MonthRules.Period period = months.period(userId, months.labelOf(userId, today));
+        materializeRecurrences(userId, today);
+        List<MonthRules.Rule> rules = months.rules(userId);
+        List<Category> allCats = categories(userId);
+        settleBudgets(userId, today, rules, allCats);
+        MonthRules.Period period = MonthRules.period(rules, MonthRules.labelOf(rules, today));
         String primary = us.getPrimaryCurrency();
         Map<String, BigDecimal> rates = rates();
         boolean[] missing = {false};
@@ -733,15 +737,19 @@ public class FinanceService {
             if (c == null) { missing[0] = true; continue; }
             if ("INCOME".equals(r[0])) income = income.add(c); else expense = expense.add(c);
         }
+        // one query feeds both the spending donut (in the primary currency) and the budget lines (in each limit's currency)
         Map<UUID, BigDecimal> bySlice = new LinkedHashMap<>();
-        var catRows = jdbc.query("select t.category_id, t.amount, a.currency from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? and t.kind = 'EXPENSE' and " + IN_MONTH,
-            (rs, i) -> new Object[]{rs.getObject(1), rs.getBigDecimal(2), rs.getString(3)}, userId, period.label(), Date.valueOf(period.start()), Date.valueOf(period.end()));
+        Map<UUID, List<Object[]>> monthSpend = new HashMap<>();
         UUID NONE = new UUID(0, 0);
-        for (Object[] r : catRows) {
-            BigDecimal c = conv((BigDecimal) r[1], (String) r[2], primary, rates);
-            if (c != null) bySlice.merge(r[0] == null ? NONE : (UUID) r[0], c, BigDecimal::add);
-        }
-        List<Category> allCats = categories(userId);
+        jdbc.query("select t.category_id, t.amount, a.currency from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? and t.kind = 'EXPENSE' and " + IN_MONTH,
+            rs -> {
+                UUID cat = (UUID) rs.getObject(1);
+                BigDecimal amount = rs.getBigDecimal(2);
+                String cur = rs.getString(3);
+                if (cat != null) monthSpend.computeIfAbsent(cat, (k) -> new ArrayList<>()).add(new Object[]{amount, cur});
+                BigDecimal c = conv(amount, cur, primary, rates);
+                if (c != null) bySlice.merge(cat == null ? NONE : cat, c, BigDecimal::add);
+            }, userId, period.label(), Date.valueOf(period.start()), Date.valueOf(period.end()));
         List<Slice> spending = new ArrayList<>();
         bySlice.forEach((id, amt) -> {
             Category c = allCats.stream().filter((x) -> x.id().equals(id)).findFirst().orElse(null);
@@ -749,8 +757,7 @@ public class FinanceService {
         });
         spending.sort((x, y) -> y.amount().compareTo(x.amount()));
         List<BudgetLine> budgets = new ArrayList<>();
-        Map<UUID, List<Object[]>> monthSpend = expensesByCategory(userId, period);
-        for (Category c : categories(userId)) {
+        for (Category c : allCats) {
             if (c.monthlyLimit() == null) continue;
             budgets.add(new BudgetLine(c.id(), c.name(), c.icon(), c.monthlyLimit(), c.limitCurrency(), spentInMonth(monthSpend, c.id(), c.limitCurrency(), rates, missing)));
         }
@@ -760,8 +767,10 @@ public class FinanceService {
 
     /** Rewards each category that stayed under its limit in the previous month (once), only if that month had entries. */
     @Transactional
-    public int settleBudgets(UUID userId, LocalDate today) {
-        MonthRules.Period prev = months.period(userId, months.labelOf(userId, today).minusMonths(1));
+    public int settleBudgets(UUID userId, LocalDate today) { return settleBudgets(userId, today, months.rules(userId), categories(userId)); }
+
+    private int settleBudgets(UUID userId, LocalDate today, List<MonthRules.Rule> rules, List<Category> cats) {
+        MonthRules.Period prev = MonthRules.period(rules, MonthRules.labelOf(rules, today).minusMonths(1));
         Map<String, BigDecimal> rates = rates();
         int rewarded = 0;
         Integer had = jdbc.queryForObject("select count(*) from finance_transactions t where t.user_id = ? and t.kind <> 'TRANSFER' and " + IN_MONTH, Integer.class,
@@ -769,7 +778,7 @@ public class FinanceService {
         if (had == null || had == 0) return 0;
         Set<UUID> paid = new HashSet<>(jdbc.queryForList("select category_id from finance_budget_reward where user_id = ? and month = ?", UUID.class, userId, prev.label()));
         Map<UUID, List<Object[]>> prevSpend = null;
-        for (Category c : categories(userId)) {
+        for (Category c : cats) {
             if (c.monthlyLimit() == null || paid.contains(c.id())) continue;
             if (prevSpend == null) prevSpend = expensesByCategory(userId, prev);
             boolean[] missing = {false};

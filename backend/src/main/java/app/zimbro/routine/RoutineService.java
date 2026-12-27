@@ -602,13 +602,19 @@ public class RoutineService {
     @Transactional(readOnly = true)
     public List<Pending> pendingHabits(UUID userId, LocalDate day) {
         List<Pending> out = new ArrayList<>();
-        for (Habit h : habits(userId)) {
-            if (h.archived() || !"DAILY".equals(h.frequency()) && !"WEEKDAYS".equals(h.frequency())) continue;
-            if (!RoutineRules.scheduled(h.frequency(), h.weekdays(), day)) continue;
-            Date created = jdbc.queryForObject("select created_on from routine_habits where id = ?", Date.class, h.id());
-            if (day.isBefore(created.toLocalDate())) continue;
-            boolean logged = Boolean.TRUE.equals(jdbc.queryForObject("select exists(select 1 from routine_habit_logs where habit_id = ? and day = ?) or exists(select 1 from routine_excused_days where user_id = ? and day = ?)", Boolean.class, h.id(), Date.valueOf(day), userId, Date.valueOf(day)));
-            if (!logged) out.add(new Pending(h.id(), h.name()));
+        List<Habit> due = habits(userId).stream()
+            .filter((h) -> !h.archived() && ("DAILY".equals(h.frequency()) || "WEEKDAYS".equals(h.frequency())) && RoutineRules.scheduled(h.frequency(), h.weekdays(), day)).toList();
+        if (due.isEmpty()) return out;
+        // a whole excused day asks nothing; otherwise one query each for start dates and that day's check-ins, not two per habit
+        Date d = Date.valueOf(day);
+        if (Boolean.TRUE.equals(jdbc.queryForObject("select exists(select 1 from routine_excused_days where user_id = ? and day = ?)", Boolean.class, userId, d))) return out;
+        Map<UUID, LocalDate> created = new HashMap<>();
+        jdbc.query("select id, created_on from routine_habits where user_id = ?", rs -> { created.put((UUID) rs.getObject(1), rs.getDate(2).toLocalDate()); }, userId);
+        Set<UUID> logged = new HashSet<>(jdbc.queryForList("select habit_id from routine_habit_logs where user_id = ? and day = ?", UUID.class, userId, d));
+        for (Habit h : due) {
+            LocalDate since = created.get(h.id());
+            if (since == null || day.isBefore(since) || logged.contains(h.id())) continue;
+            out.add(new Pending(h.id(), h.name()));
         }
         return out;
     }

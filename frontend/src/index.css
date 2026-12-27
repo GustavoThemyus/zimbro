@@ -265,7 +265,7 @@ html.light .btn-solid { color: #ffffff !important; }
 .eyebrow-dash::before { content: ''; display: block; width: 16px; height: 2px; border-radius: 2px; background: var(--accent); opacity: .85; margin-bottom: 10px; }
 .ruler::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: repeating-linear-gradient(to right, transparent 0, transparent calc(10% - 1px), color-mix(in srgb, var(--canvas) 70%, transparent) calc(10% - 1px), color-mix(in srgb, var(--canvas) 70%, transparent) 10%);
+  background: repeating-linear-gradient(to right, transparent 0, transparent calc(var(--seg, 10%) - 1px), color-mix(in srgb, var(--canvas) 70%, transparent) calc(var(--seg, 10%) - 1px), color-mix(in srgb, var(--canvas) 70%, transparent) var(--seg, 10%));
 }
 
 /* ---------- Check ball: empty ring, fills green with a soft glow ---------- */

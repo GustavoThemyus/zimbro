@@ -51,7 +51,7 @@ export function LifeGoalCard({ goal: g, onOpen, onCheck, onNumber, busy }: {
   const meta = [t(`goals.area.${g.area}`), g.deadline && t('goals.until', { date: formatDay(g.deadline, lng) })].filter(Boolean).join(' · ')
   return (
     <Frame src={src} focus={g.imageFocus} title={g.name} meta={meta} onOpen={onOpen} openLabel={t('goals.open', { name: g.name })} icon={Flag}
-      badge={g.completedOn && <Badge tone="positive">{t('goals.done')}</Badge>}>
+      badge={g.completedOn && <Badge tone="positive" pill>{t('goals.done')}</Badge>}>
       <ProgressBar label={g.name} value={lifeProgress(g) * 100} over={g.mode === 'NUMBER' && g.target ? g.current / g.target : undefined} />
       {g.mode === 'STEPS' ? (
         <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3">
@@ -95,7 +95,7 @@ export function FinanceGoalCard({ goal: g }: { goal: FinGoal }) {
   const meta = [t('goals.area.FINANCE'), g.deadline && t('goals.until', { date: formatDay(g.deadline, lng) })].filter(Boolean).join(' · ')
   return (
     <Frame src={src} focus={g.imageFocus} title={g.name} meta={meta} icon={PiggyBank} openLabel={t('goals.openFinance')}
-      onOpen={() => navigate('/financeiro?aba=metas')} badge={g.completedOn && <Badge tone="positive">{t('goals.done')}</Badge>}>
+      onOpen={() => navigate('/financeiro?aba=metas')} badge={g.completedOn && <Badge tone="positive" pill>{t('goals.done')}</Badge>}>
       <ProgressBar label={g.name} value={financeProgress(g) * 100} over={g.target > 0 ? g.saved / g.target : undefined} />
       <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3">
         <Muted fontSize="13px">{mask(hidden, `${formatMoney(g.saved, g.currency, lng)} ${t('finance.of')} ${formatMoney(g.target, g.currency, lng)}`)}</Muted>

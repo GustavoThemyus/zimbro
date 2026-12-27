@@ -80,7 +80,7 @@ function GoalCard({ goal: g, onEdit, children }: { goal: FinGoal; onEdit: () => 
       {g.deadline && <Muted fontSize="12px">{t('goals.until', { date: formatDay(g.deadline, i18n.language) })}</Muted>}
     </styled.button>
   )
-  const badge = g.completedOn && <Badge tone="positive">{t('finance.reached')}</Badge>
+  const badge = g.completedOn && <Badge tone="positive" pill>{t('finance.reached')}</Badge>
   if (g.image) {
     return (
       <Card className="goal-card-pic">

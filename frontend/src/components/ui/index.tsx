@@ -318,21 +318,23 @@ export function Chip({ children, active, ball, mark, dotColor, ...rest }: { acti
 export function ProgressBar({ value, label, tone = 'positive', color, glow, over }: { value: number; label: string; tone?: 'positive' | 'warning' | 'negative'; color?: string; glow?: boolean; over?: number }) {
   const pct = Math.max(0, Math.min(100, value))
   const gold = over && over > 1 ? (1 - 1 / over) * 100 : 0
+  // ten blocks for the target; going past adds blocks in proportion (200% = 20), so each one gets narrower
+  const blocks = gold ? Math.min(60, Math.round(10 * over!)) : 10
   // mount at 0 and grow to the value on the next frame (200ms); later changes use the same transition
   const [grown, setGrown] = useState(false)
   useEffect(() => { const id = requestAnimationFrame(() => setGrown(true)); return () => cancelAnimationFrame(id) }, [])
   return (
     <styled.div role="progressbar" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={gold ? `${Math.round(over! * 100)}%` : undefined}
-      className="ruler" position="relative" h="6px" borderRadius="pill" bg="gray.4" overflow="hidden">
+      className="ruler" position="relative" h="6px" borderRadius="pill" bg="gray.4" overflow="hidden" style={blocks !== 10 ? { '--seg': `${100 / blocks}%` } as CSSProperties : undefined}>
       <styled.div className={glow ? 'bar-fill bar-glow' : 'bar-fill'} h="full" bg={color ? undefined : tone} borderRadius="pill" style={{ width: `${grown ? pct : 0}%`, '--bar': color ?? `var(--colors-${tone})`, ...(color ? { background: color } : {}) } as CSSProperties} />
       {gold > 0 && <span className="bar-over" style={{ width: `${grown ? gold : 0}%` }} aria-hidden />}
     </styled.div>
   )
 }
 
-export function Badge({ tone = 'muted', children, pulse }: { tone?: 'muted' | 'positive' | 'negative'; children: ReactNode; pulse?: boolean }) {
+export function Badge({ tone = 'muted', children, pulse, pill }: { tone?: 'muted' | 'positive' | 'negative'; children: ReactNode; pulse?: boolean; pill?: boolean }) {
   return (
-    <styled.span className="edge-quiet" display="inline-flex" alignItems="center" gap="2" borderRadius="chip" borderWidth="0" px="2.5" minH="26px"
+    <styled.span className="edge-quiet" display="inline-flex" alignItems="center" gap="2" borderRadius={pill ? 'pill' : 'chip'} borderWidth="0" px={pill ? '3' : '2.5'} minH="26px"
       fontSize="13px" fontWeight="500" fontVariantNumeric="tabular-nums" color={tone === 'muted' ? 'gray.11' : tone}
       style={tone === 'muted' ? undefined : { background: `color-mix(in srgb, var(--colors-${tone}) 12%, transparent)` }}>
       {pulse && <span className="pulse" />}{children}

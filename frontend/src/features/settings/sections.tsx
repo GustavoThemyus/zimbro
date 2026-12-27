@@ -52,23 +52,23 @@ export function AppearanceSection() {
           options={[{ value: 'pt-BR', label: 'Português', icon: <Translate size={20} weight="light" aria-hidden /> }, { value: 'en', label: 'English', icon: <Translate size={20} weight="light" aria-hidden /> }]} />
       </Field>
       <Field group label={t('settings.accent')}>
-        <styled.div role="radiogroup" aria-label={t('settings.accent')} display="flex" flexWrap="wrap" gap="2">
+        <styled.div role="radiogroup" aria-label={t('settings.accent')} display="grid" gridTemplateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' }} gap="2">
           {ACCENTS.map((a) => (
-            <Chip key={a.value} mark="radio" dotColor={a.dark} role="radio" aria-checked={s.accent === a.value} active={s.accent === a.value} onClick={() => void saveSettings({ accent: a.value })}>
+            <Chip key={a.value} w="full" justifyContent="flex-start" mark="radio" dotColor={a.dark} role="radio" aria-checked={s.accent === a.value} active={s.accent === a.value} onClick={() => void saveSettings({ accent: a.value })}>
               {t(`settings.accentNames.${a.value}`)}
             </Chip>
           ))}
           {EXTRA_ACCENTS.map((a) => owned(a.value) ? (
-            <Chip key={a.value} mark="radio" dotColor={a.dark} role="radio" aria-checked={s.accent === a.value} active={s.accent === a.value} onClick={() => void saveSettings({ accent: a.value })}>
+            <Chip key={a.value} w="full" justifyContent="flex-start" mark="radio" dotColor={a.dark} role="radio" aria-checked={s.accent === a.value} active={s.accent === a.value} onClick={() => void saveSettings({ accent: a.value })}>
               {t(`settings.accentNames.${a.value}`)}
             </Chip>
           ) : (
             // not bought yet: shows the colour and a lock, and opens the shop on the accents
-            <Chip key={a.value} mark={false} onClick={() => navigate('/conquistas?aba=loja&cat=ACCENT')} aria-label={`${t(`settings.accentNames.${a.value}`)}: ${t('progress.tabs.shop')}`}>
-              <styled.span display="inline-flex" alignItems="center" gap="2" opacity=".75">
-                <span aria-hidden style={{ width: 12, height: 12, borderRadius: 999, background: a.dark }} />
-                {t(`settings.accentNames.${a.value}`)}
-                <Lock size={14} weight="light" aria-hidden />
+            <Chip key={a.value} w="full" justifyContent="flex-start" mark={false} onClick={() => navigate('/conquistas?aba=loja&cat=ACCENT')} aria-label={`${t(`settings.accentNames.${a.value}`)}: ${t('progress.tabs.shop')}`}>
+              <styled.span display="flex" alignItems="center" gap="2" opacity=".75" flex="1" minW="0">
+                <span aria-hidden style={{ width: 20, height: 20, display: 'grid', placeItems: 'center', flexShrink: 0 }}><span style={{ width: 12, height: 12, borderRadius: 999, background: a.dark }} /></span>
+                <styled.span truncate>{t(`settings.accentNames.${a.value}`)}</styled.span>
+                <Lock size={14} weight="light" aria-hidden style={{ marginLeft: 'auto', flexShrink: 0 }} />
               </styled.span>
             </Chip>
           ))}

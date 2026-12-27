@@ -31,6 +31,7 @@ class FoundationIntegrationTest {
     @Container @ServiceConnection
     static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine");
 
+    @org.springframework.beans.factory.annotation.Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
     @LocalServerPort int port;
     static final HttpClient http = HttpClient.newHttpClient();
     static String access;
@@ -131,9 +132,18 @@ class FoundationIntegrationTest {
         String newCookie = cookieOf(r1);
         assertNotEquals(refreshCookie, newCookie);
 
+        // another tab sending the old cookie right after the swap: a race, so it gets a session and nobody is logged out
+        var race = send("POST", "/api/auth/refresh", null, "Cookie", refreshCookie, "X-Zimbro-Client", "web");
+        assertEquals(200, race.statusCode(), "a parallel tab within the grace period is not theft");
+        var stillIn = send("POST", "/api/auth/refresh", null, "Cookie", newCookie, "X-Zimbro-Client", "web");
+        assertEquals(200, stillIn.statusCode(), "the first tab keeps its session");
+        String latest = cookieOf(stillIn);
+
+        // the same old cookie long after the swap: theft, every session goes
+        jdbc.update("update refresh_tokens set rotated_at = now() - interval '5 minutes' where rotated_at is not null");
         var reuse = send("POST", "/api/auth/refresh", null, "Cookie", refreshCookie, "X-Zimbro-Client", "web");
         assertEquals(401, reuse.statusCode());
-        var afterTheft = send("POST", "/api/auth/refresh", null, "Cookie", newCookie, "X-Zimbro-Client", "web");
+        var afterTheft = send("POST", "/api/auth/refresh", null, "Cookie", latest, "X-Zimbro-Client", "web");
         assertEquals(401, afterTheft.statusCode(), "reuse must revoke the whole family");
     }
 

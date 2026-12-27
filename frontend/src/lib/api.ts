@@ -24,7 +24,7 @@ export const apiUrl = (path: string) => `${BASE}${path}`
 
 /** Exchanges the httpOnly refresh cookie for a new access token. Shared so parallel 401s refresh once. */
 export function refreshSession(): Promise<string | null> {
-  refreshing ??= fetch(apiUrl('/api/auth/refresh'), {
+  const call = () => fetch(apiUrl('/api/auth/refresh'), {
     method: 'POST',
     credentials: 'include',
     headers: { 'X-Zimbro-Client': 'web' },
@@ -36,7 +36,9 @@ export function refreshSession(): Promise<string | null> {
       return accessToken
     })
     .catch(() => null)
-    .finally(() => { refreshing = null })
+  // Tabs share the refresh cookie: one refreshes at a time, so the next one sends the cookie the first just received.
+  const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined
+  refreshing ??= (locks ? locks.request('zimbro-refresh', call) : call()).finally(() => { refreshing = null })
   return refreshing
 }
 

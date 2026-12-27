@@ -13,6 +13,7 @@ public class RefreshToken {
     @Column(name = "expires_at", nullable = false) private Instant expiresAt;
     private boolean revoked;
     @Column(name = "created_at", nullable = false) private Instant createdAt = Instant.now();
+    @Column(name = "rotated_at") private Instant rotatedAt;
 
     protected RefreshToken() {}
     public RefreshToken(UUID userId, String tokenHash, Instant expiresAt) {
@@ -22,4 +23,7 @@ public class RefreshToken {
     public Instant getExpiresAt() { return expiresAt; }
     public boolean isRevoked() { return revoked; }
     public void revoke() { this.revoked = true; }
+    public Instant getRotatedAt() { return rotatedAt; }
+    /** Swapped for a new token (not a logout): remembered so a parallel tab's late request isn't taken for theft. */
+    public void rotate(Instant now) { this.revoked = true; this.rotatedAt = now; }
 }

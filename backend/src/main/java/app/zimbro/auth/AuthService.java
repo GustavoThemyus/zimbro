@@ -55,19 +55,24 @@ public class AuthService {
         return issue(user.getId());
     }
 
+    static final java.time.Duration REUSE_GRACE = java.time.Duration.ofSeconds(30);
+
     // noRollbackFor: the family revocation on token reuse must commit even though we then throw.
     @Transactional(noRollbackFor = ApiException.class)
     public Session refresh(String rawToken) {
         if (rawToken == null || rawToken.isBlank()) throw ApiException.unauthorized("no_session", "No session");
         RefreshToken stored = refreshTokens.findByTokenHash(TokenService.hash(rawToken))
                 .orElseThrow(() -> ApiException.unauthorized("no_session", "Invalid session"));
+        Instant now = Instant.now();
         if (stored.isRevoked()) {
-            // Reuse of a rotated token: assume theft, drop every session of that user.
+            // Two tabs refreshing a moment apart both send the cookie they had: the later one is a race, not theft.
+            if (stored.getRotatedAt() != null && stored.getRotatedAt().isAfter(now.minus(REUSE_GRACE))) return issue(stored.getUserId());
+            // Reuse of a rotated token after that: assume theft, drop every session of that user.
             refreshTokens.revokeAllForUser(stored.getUserId());
             throw ApiException.unauthorized("session_reused", "Session revoked");
         }
-        if (stored.getExpiresAt().isBefore(Instant.now())) throw ApiException.unauthorized("session_expired", "Session expired");
-        stored.revoke();
+        if (stored.getExpiresAt().isBefore(now)) throw ApiException.unauthorized("session_expired", "Session expired");
+        stored.rotate(now);
         return issue(stored.getUserId());
     }
 

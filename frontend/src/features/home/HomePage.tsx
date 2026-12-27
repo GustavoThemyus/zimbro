@@ -148,9 +148,11 @@ export function HomePage() {
         </styled.div>
       </Card>}
 
-      <WaterCard />
-
-      <HomeGoalsStrip />
+      {/* computers: water beside the goals (the goals take the whole row when there's no water card) */}
+      <div className="home-pair">
+        <WaterCard />
+        <HomeGoalsStrip />
+      </div>
 
       <AiWeeklyCard />
 

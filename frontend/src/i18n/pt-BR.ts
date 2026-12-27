@@ -63,6 +63,12 @@ const ptBR = {
     push: { title: 'Lembrete do fechamento', help: 'Receba uma notificação quando o fechamento do dia abrir.', on: 'Ativado neste dispositivo', enable: 'Ativar notificações', disable: 'Desativar', unsupported: 'Este navegador não suporta notificações push.', unavailable: 'As notificações não estão configuradas no servidor.', denied: 'Notificações bloqueadas no navegador. Libere nas permissões do site.' },
   },
   picture: { label: 'Imagem', add: 'Enviar foto', empty: 'Escolha uma imagem pronta ou envie a sua', prevThemes: 'Temas anteriores', nextThemes: 'Próximos temas', ready: 'Imagens prontas', credit: 'Foto de', themes: { all: 'Todas', superacao: 'Superação', jiujitsu: 'Jiu-jitsu', saude: 'Academia e saúde', dinheiro: 'Dinheiro', desenvolvimento: 'Desenvolvimento pessoal', carreira: 'Carreira', estudo: 'Estudo', casamento: 'Casamento', casa: 'Casa', carro: 'Carro', classico: 'Carros clássicos', notebook: 'Notebook', viagem: 'Viagem', igreja: 'Igreja' }, change: 'Trocar foto', remove: 'Remover', focus: 'Parte que aparece', drag: 'Arraste para ajustar', working: 'Preparando a foto…', error: 'Não deu para usar essa foto. Tente outra em JPEG, PNG ou WebP.' },
+  water: {
+    title: 'Água', goal: 'Meta {{amount}}', goalEdit: 'Mudar a meta de água', of: 'de {{amount}}', left: 'Faltam {{amount}}', reached: 'Meta do dia batida.',
+    streak_one: '{{count}} dia seguido', streak_other: '{{count}} dias seguidos', other: 'Outro', undo: 'Desfazer', undoLabel: 'Desfazer o último registro de {{amount}}',
+    done: 'Hidratado!', goalTitle: 'Meta de água', goalHelp: 'Quanto quer beber por dia. Bater a meta rende um pouco de tokens e XP de rotina.',
+    goalCustom: 'Outra meta (litros)', otherTitle: 'Registrar água', otherLabel: 'Quantidade (ml)', add: 'Registrar',
+  },
   goals: {
     over: {
       past: '{{pct}}% além da meta', paid: 'bônus +{{tokens}} tokens, +{{xp}} XP',
@@ -105,7 +111,7 @@ const ptBR = {
     newAccount: 'Nova conta', editAccount: 'Conta', accountName: 'Nome', accountKind: 'Tipo', currency: 'Moeda', initialBalance: 'Saldo inicial', accountsEmpty: 'Nenhuma conta ainda.',
     currencyLocked: 'A moeda não muda depois que a conta tem lançamentos.', archive: 'Arquivar', unarchive: 'Desarquivar', archived: 'arquivada',
     kinds: { CHECKING: 'Conta corrente', WALLET: 'Carteira', SAVINGS: 'Poupança', INVESTMENT: 'Investimento', CRYPTO: 'Cripto' },
-    newGoal: 'Nova meta', editGoal: 'Meta', goalName: 'Nome', target: 'Valor da meta', deadline: 'Prazo (opcional)', goalsEmpty: 'Nenhuma meta ainda.', contribute: 'Guardar', contributeAmount: 'Quanto guardar?',
+    withdraw: 'Retirar', withdrawAmount: 'Quanto retirar', withdrawAll: 'Retirar tudo', withdrawTooMuch: 'Mais do que está guardado.', withdrawReopens: 'Se ficar abaixo do valor da meta, ela volta a ficar em aberto e o prêmio de conclusão é devolvido.', savedNow: 'Guardado agora: {{amount}}', editShort: 'Editar', editGoalNamed: 'Editar a meta {{name}}', newGoal: 'Nova meta', editGoal: 'Meta', goalName: 'Nome', target: 'Valor da meta', deadline: 'Prazo (opcional)', goalsEmpty: 'Nenhuma meta ainda.', contribute: 'Guardar', contributeAmount: 'Quanto guardar?',
     reached: 'Meta concluída', saved: 'guardado',
     recurrences: 'Recorrentes', newRecurrence: 'Nova recorrência', frequency: 'Frequência', weekly: 'Semanal', monthly: 'Mensal', startOn: 'Começa em', next: 'Próxima', recurrencesEmpty: 'Nada recorrente ainda.',
     recurrenceHelp: 'Os lançamentos são criados sozinhos na data. Os automáticos não geram tokens.',
@@ -413,6 +419,7 @@ const ptBR = {
     auto: 'Voltar ao automático', ai: 'Identificar com IA', saved: 'Músculos salvos',
   },
   activity: {
+    water: 'Meta de água batida', overshoot: 'Bônus por passar da meta',
     undone: 'Desfeito: {{what}}',
     other: 'Atividade no app', closing: 'Fechamento do dia: {{topic}}', closingPending: 'Fechamento pendente: {{topic}}',
     finance: { log: 'Lançamento registrado', streak_one: 'Sequência de {{count}} dia no Financeiro', streak_other: 'Sequência de {{count}} dias no Financeiro', budget: 'Orçamento do mês cumprido',

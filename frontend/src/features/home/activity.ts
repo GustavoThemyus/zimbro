@@ -14,6 +14,8 @@ export function reasonLabel(reason: string, t: TFunction): string {
   if (kind === 'closing' && code) return t('activity.closing', { topic: t(`closing.topics.${code}`, { defaultValue: code }) })
   if (kind === 'closing-pending' && code) return t('activity.closingPending', { topic: t(`closing.topics.${code}`, { defaultValue: code }) })
 
+  if (reason === 'water.goal') return t('activity.water')
+  if (reason === 'goals.overshoot' || reason === 'finance.goal.overshoot') return t('activity.overshoot')
   const [module, what, extra] = reason.split('.')
   if (!['finance', 'routine', 'training', 'goals'].includes(module)) return t('activity.other')
   const n = Number(extra)

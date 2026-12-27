@@ -65,6 +65,12 @@ const en: typeof ptBR = {
     push: { title: 'Reminder at closing time', help: 'Get a notification when the daily closing opens.', on: 'Enabled on this device', enable: 'Enable notifications', disable: 'Disable', unsupported: 'This browser does not support push notifications.', unavailable: 'Notifications are not configured on the server.', denied: 'Notifications are blocked in the browser. Allow them in site permissions.' },
   },
   picture: { label: 'Picture', add: 'Upload a photo', empty: 'Pick a ready-made picture or upload yours', prevThemes: 'Previous themes', nextThemes: 'Next themes', ready: 'Ready-made pictures', credit: 'Photo by', themes: { all: 'All', superacao: 'Grit', jiujitsu: 'Jiu-jitsu', saude: 'Gym and health', dinheiro: 'Money', desenvolvimento: 'Personal growth', carreira: 'Career', estudo: 'Study', casamento: 'Wedding', casa: 'Home', carro: 'Car', classico: 'Classic cars', notebook: 'Laptop', viagem: 'Travel', igreja: 'Church' }, change: 'Change photo', remove: 'Remove', focus: 'Part that shows', drag: 'Drag to adjust', working: 'Preparing the photo…', error: 'That photo could not be used. Try another JPEG, PNG or WebP.' },
+  water: {
+    title: 'Water', goal: 'Goal {{amount}}', goalEdit: 'Change the water goal', of: 'of {{amount}}', left: '{{amount}} to go', reached: "Today's goal reached.",
+    streak_one: '{{count}} day in a row', streak_other: '{{count}} days in a row', other: 'Other', undo: 'Undo', undoLabel: 'Undo the last {{amount}}',
+    done: 'Hydrated!', goalTitle: 'Water goal', goalHelp: 'How much you want to drink a day. Reaching it pays a few tokens and routine XP.',
+    goalCustom: 'Another goal (litres)', otherTitle: 'Log water', otherLabel: 'Amount (ml)', add: 'Log',
+  },
   goals: {
     over: {
       past: '{{pct}}% past the goal', paid: 'bonus +{{tokens}} tokens, +{{xp}} XP',
@@ -107,7 +113,7 @@ const en: typeof ptBR = {
     newAccount: 'New account', editAccount: 'Account', accountName: 'Name', accountKind: 'Type', currency: 'Currency', initialBalance: 'Initial balance', accountsEmpty: 'No accounts yet.',
     currencyLocked: 'The currency cannot change once the account has entries.', archive: 'Archive', unarchive: 'Unarchive', archived: 'archived',
     kinds: { CHECKING: 'Checking', WALLET: 'Wallet', SAVINGS: 'Savings', INVESTMENT: 'Investment', CRYPTO: 'Crypto' },
-    newGoal: 'New goal', editGoal: 'Goal', goalName: 'Name', target: 'Target amount', deadline: 'Deadline (optional)', goalsEmpty: 'No goals yet.', contribute: 'Save', contributeAmount: 'How much to save?',
+    withdraw: 'Take out', withdrawAmount: 'How much to take out', withdrawAll: 'Take out all', withdrawTooMuch: 'More than is saved.', withdrawReopens: 'Below the target the goal opens again and its completion reward goes back.', savedNow: 'Saved now: {{amount}}', editShort: 'Edit', editGoalNamed: 'Edit the goal {{name}}', newGoal: 'New goal', editGoal: 'Goal', goalName: 'Name', target: 'Target amount', deadline: 'Deadline (optional)', goalsEmpty: 'No goals yet.', contribute: 'Save', contributeAmount: 'How much to save?',
     reached: 'Goal reached', saved: 'saved',
     recurrences: 'Recurring', newRecurrence: 'New recurring entry', frequency: 'Frequency', weekly: 'Weekly', monthly: 'Monthly', startOn: 'Starts on', next: 'Next', recurrencesEmpty: 'Nothing recurring yet.',
     recurrenceHelp: 'Entries are created on their own on the date. Automatic ones give no tokens.',
@@ -415,6 +421,7 @@ const en: typeof ptBR = {
     auto: 'Back to automatic', ai: 'Identify with AI', saved: 'Muscles saved',
   },
   activity: {
+    water: 'Water goal reached', overshoot: 'Bonus for going past a goal',
     undone: 'Undone: {{what}}',
     other: 'App activity', closing: 'Day closing: {{topic}}', closingPending: 'Pending closing: {{topic}}',
     finance: { log: 'Entry logged', streak_one: '{{count}}-day streak in Finance', streak_other: '{{count}}-day streak in Finance', budget: 'Monthly budget kept',

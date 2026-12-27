@@ -16,6 +16,7 @@ import { mask, useHideValues } from '../../lib/hideValues'
 import { useCountUp } from '../../lib/useCountUp'
 import { useShop } from '../../lib/progress'
 import { BalanceRadarCard } from '../stats/StatCards'
+import { WaterCard } from './WaterCard'
 import { useSections } from '../settings/SettingsPage'
 import { AiWeeklyCard } from '../ai/ai'
 import { HomeGoalsStrip } from '../goals/HomeGoalsStrip'
@@ -142,6 +143,8 @@ export function HomePage() {
           )}
         </styled.div>
       </Card>}
+
+      <WaterCard />
 
       <HomeGoalsStrip />
 

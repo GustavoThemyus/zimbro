@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Flag, PiggyBank, Plus, Trash } from '@phosphor-icons/react'
+import { ArrowCircleUp, Flag, PencilSimple, PiggyBank, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { CardGrid } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
@@ -108,18 +108,21 @@ export function GoalsTab({ primary, onReward }: { primary: string; onReward: (r:
   const [hidden] = useHideValues()
   const [editing, setEditing] = useState<FinGoal | 'new' | null>(null)
   const [saving, setSaving] = useState<FinGoal | null>(null)
+  const [dir, setDir] = useState<'in' | 'out'>('in')
   const [amount, setAmount] = useState('')
   const [error, setError] = useState<string | null>(null)
   const loc = i18n.language
 
-  const contribute = async () => {
+  const move = async () => {
     const v = parseMoney(amount)
     if (!saving || v === null || v <= 0) return setError(t('finance.invalidAmount'))
+    if (dir === 'out' && v > saving.saved) return setError(t('finance.withdrawTooMuch'))
     try {
-      const r = await api<{ reward: FinReward; completed: boolean }>(`/api/finance/goals/${saving.id}/contribute`, { method: 'POST', json: { amount: v } })
+      const r = await api<{ reward: FinReward; completed: boolean }>(`/api/finance/goals/${saving.id}/${dir === 'in' ? 'contribute' : 'withdraw'}`, { method: 'POST', json: { amount: v } })
       await refresh(); onReward(r.reward, r.completed ? t('finance.goalDone') : undefined); setSaving(null); setAmount(''); setError(null)
     } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) }
   }
+  const open = (g: FinGoal, d: 'in' | 'out') => { setSaving(g); setDir(d); setAmount(''); setError(null) }
 
   return (
     <styled.div display="flex" flexDirection="column" gap="3">
@@ -128,9 +131,11 @@ export function GoalsTab({ primary, onReward }: { primary: string; onReward: (r:
         {(data ?? []).map((g) => (
           <GoalCard key={g.id} goal={g} onEdit={() => setEditing(g)}>
             <ProgressBar label={g.name} value={Math.min(100, (g.saved / g.target) * 100)} over={g.target > 0 ? g.saved / g.target : undefined} />
-            <styled.div mt="2" display="flex" justifyContent="space-between" alignItems="center" gap="3">
-              <Muted fontSize="13px">{mask(hidden, `${formatMoney(g.saved, g.currency, loc)} ${t('finance.of')} ${formatMoney(g.target, g.currency, loc)}`)}</Muted>
-              <Button size="sm" variant="outline" icon={<PiggyBank size={20} weight="light" aria-hidden />} onClick={() => { setSaving(g); setAmount(''); setError(null) }}>{t('finance.contribute')}</Button>
+            <Muted fontSize="13px" mt="2">{mask(hidden, `${formatMoney(g.saved, g.currency, loc)} ${t('finance.of')} ${formatMoney(g.target, g.currency, loc)}`)}</Muted>
+            <styled.div mt="2" display="flex" flexWrap="wrap" alignItems="center" gap="2">
+              <Button size="sm" variant="outline" icon={<PiggyBank size={18} weight="light" aria-hidden />} onClick={() => open(g, 'in')}>{t('finance.contribute')}</Button>
+              <Button size="sm" variant="outline" icon={<ArrowCircleUp size={18} weight="light" aria-hidden />} disabled={g.saved <= 0} onClick={() => open(g, 'out')}>{t('finance.withdraw')}</Button>
+              <Button size="sm" variant="ghost" ml="auto" icon={<PencilSimple size={18} weight="light" aria-hidden />} onClick={() => setEditing(g)} aria-label={t('finance.editGoalNamed', { name: g.name })}>{t('finance.editShort')}</Button>
             </styled.div>
             {!hidden && <styled.div mt="2"><PaceLine pace={financePace(g, localToday())} amount={(v, per) => t(`goals.pace.${per}`, { value: formatMoney(v, g.currency, loc) })} /></styled.div>}
             {g.saved >= g.target && <styled.div mt="2"><OvershootLine current={g.saved} target={g.target} deadline={g.deadline} tokens={g.bonusTokens} xp={g.bonusXp} today={localToday()} /></styled.div>}
@@ -142,11 +147,16 @@ export function GoalsTab({ primary, onReward }: { primary: string; onReward: (r:
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('finance.newGoal') : t('finance.editGoal')}>
         {editing !== null && <GoalForm goal={editing === 'new' ? null : editing} primary={primary} onDone={() => setEditing(null)} />}
       </Sheet>
-      <Sheet open={saving !== null} onClose={() => setSaving(null)} title={saving?.name ?? ''}>
+      <Sheet open={saving !== null} onClose={() => setSaving(null)} title={saving ? `${dir === 'in' ? t('finance.contribute') : t('finance.withdraw')}: ${saving.name}` : ''}>
         <styled.div display="flex" flexDirection="column" gap="4">
-          <Field label={`${t('finance.contributeAmount')} (${saving?.currency ?? ''})`}><Input inputMode="decimal" autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0,00" /></Field>
+          {saving && <Muted fontSize="13px">{t('finance.savedNow', { amount: formatMoney(saving.saved, saving.currency, loc) })}</Muted>}
+          <Field label={`${dir === 'in' ? t('finance.contributeAmount') : t('finance.withdrawAmount')} (${saving?.currency ?? ''})`}
+            hint={dir === 'out' && saving?.completedOn ? t('finance.withdrawReopens') : undefined}>
+            <Input inputMode="decimal" autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0,00" />
+          </Field>
+          {dir === 'out' && saving && saving.saved > 0 && <Button variant="ghost" size="sm" alignSelf="flex-start" onClick={() => setAmount(String(saving.saved).replace('.', ','))}>{t('finance.withdrawAll')}</Button>}
           {error && <Muted role="alert" color="negative">{error}</Muted>}
-          <Button variant="solid" onClick={contribute}>{t('finance.contribute')}</Button>
+          <Button variant="solid" onClick={move}>{dir === 'in' ? t('finance.contribute') : t('finance.withdraw')}</Button>
         </styled.div>
       </Sheet>
     </styled.div>

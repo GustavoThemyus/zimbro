@@ -386,6 +386,32 @@ public class FinanceService {
         return new ContributeResult(g, new Reward(tokens, xp), completed);
     }
 
+    /**
+     * Takes money out of a goal (never more than is saved). Dropping below the target reopens a reached goal and gives back
+     * its completion reward; going past it again pays it again. The bonus for going past follows the new amount.
+     */
+    @Transactional
+    public ContributeResult withdraw(UUID userId, UUID goalId, BigDecimal amount, Instant now) {
+        owns("finance_goals", goalId, userId);
+        positive(amount);
+        LocalDate today = today(s(userId), now);
+        Goal g = goals(userId).stream().filter((x) -> x.id().equals(goalId)).findFirst().orElseThrow();
+        if (money(amount).compareTo(g.saved()) > 0) throw ApiException.badRequest("too_much", "More than is saved");
+        jdbc.update("update finance_goals set saved = saved - ? where id = ?", money(amount), goalId);
+        g = goals(userId).stream().filter((x) -> x.id().equals(goalId)).findFirst().orElseThrow();
+        int tokens = 0, xp = 0;
+        if (g.completedOn() != null && !FinanceRules.goalReached(g.saved(), g.target())) {
+            jdbc.update("update finance_goals set completed_on = null where id = ?", goalId);
+            var r = gamification.revoke(userId, Module.FINANCE, app.zimbro.gamification.GamificationMath.tokensFor(Module.FINANCE, 20),
+                app.zimbro.gamification.GamificationMath.tokensFor(Module.FINANCE, 60), "finance.goal.completed", today);
+            tokens += r.tokens(); xp += r.xp();
+        }
+        g = goals(userId).stream().filter((x) -> x.id().equals(goalId)).findFirst().orElseThrow();
+        var b = overshootOf(userId, g, today);
+        if (b.tokens() != 0 || b.xp() != 0) { tokens += b.tokens(); xp += b.xp(); g = goals(userId).stream().filter((x) -> x.id().equals(goalId)).findFirst().orElseThrow(); }
+        return new ContributeResult(g, new Reward(tokens, xp), false);
+    }
+
     /** Saved past the target before the deadline: a bonus in proportion to how far past (see OvershootBonus). */
     private app.zimbro.goals.OvershootBonus.Paid overshootOf(UUID userId, Goal g, LocalDate today) {
         return overshoot.settle(userId, app.zimbro.goals.OvershootBonus.FINANCE, g.id(), g.saved(), g.target(),

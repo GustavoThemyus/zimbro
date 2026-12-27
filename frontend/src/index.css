@@ -181,19 +181,17 @@ html.light { --edge: color-mix(in srgb, var(--accent) 55%, transparent); --edge-
    Home uses the user's accent; module pages use the module colour (--hero-color set on the card). */
 .edge-hero {
   --hero-c: var(--hero-color, var(--accent));
-  background-image: linear-gradient(color-mix(in srgb, var(--hero-c) 3.5%, transparent), color-mix(in srgb, var(--hero-c) 3.5%, transparent)) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hero-c) 32%, transparent);
 }
 html.light .edge-hero {
-  background-image: linear-gradient(color-mix(in srgb, var(--hero-c) 9%, transparent), color-mix(in srgb, var(--hero-c) 9%, transparent)) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hero-c) 32%, transparent);
 }
 .edge-hero.edge-hot:hover, .edge-hero.edge-hot:focus-visible { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); }
 
-/* cards: frosted a little over the background art */
-.card-glass { -webkit-backdrop-filter: blur(10px) saturate(115%); backdrop-filter: blur(10px) saturate(115%); }
+/* cards: frosted a little over the background art; every translucent card (also the board columns and small tiles) shares the same blur */
+.card-glass, .board-col, .pr-card, .rd-card, .shop-card { -webkit-backdrop-filter: blur(8px) saturate(115%); backdrop-filter: blur(8px) saturate(115%); }
 @media (prefers-reduced-transparency: reduce) {
-  .glass, .glass-bar, .glass-tab, .card-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass, .glass-bar, .glass-tab, .card-glass, .board-col, .pr-card, .rd-card, .shop-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass-bar { background: var(--canvas); }
   .glass-tab { background: var(--colors-gray-3); }
 }
@@ -491,7 +489,7 @@ html.light .mcell { color: #fff; }
 /* ---------- goal picture: 16:9 strip at the top of the card, a vignette fading into it, the title over the vignette ---------- */
 .goal-card-pic { overflow: hidden; position: relative; }
 .goal-strip { position: relative; aspect-ratio: 64 / 27; overflow: hidden; background: var(--colors-surface\.panel); }
-.goal-card-pic > .goal-strip { margin: calc(-1 * var(--spacing-4)) calc(-1 * var(--spacing-4)) 0; }
+.goal-card-pic > .goal-strip { aspect-ratio: 3 / 1; margin: calc(-1 * var(--spacing-4)) calc(-1 * var(--spacing-4)) 0; }
 @media (min-width: 768px) { .goal-card-pic > .goal-strip { margin: calc(-1 * var(--spacing-6)) calc(-1 * var(--spacing-6)) 0; } }
 .goal-strip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
 .goal-strip-vignette { position: absolute; inset: 0; pointer-events: none;
@@ -833,3 +831,21 @@ html.light .rarity-tag[data-rarity="LEGENDARY"] { color: #8f6312; }
 .sync-toast-title { font-size: 14px; font-weight: 600; }
 .sync-toast-sub { font-size: 12px; color: var(--colors-muted); margin-top: 2px; }
 @media (min-width: 768px) { .sync-toast { bottom: 24px; } }
+
+/* Agenda: month grid; the chosen day is a filled accent tile, today a ring, a dot marks days with something on */
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px 6px; }
+.cal-head { text-align: center; font-size: 12px; font-weight: 600; color: var(--colors-muted); padding-bottom: 6px; text-transform: uppercase; }
+.cal-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; aspect-ratio: 1 / 0.74; min-height: 44px;
+  border: 0; border-radius: 14px; background: transparent; color: var(--colors-gray-12); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer;
+  transition: background-color .15s var(--ease-out), color .15s var(--ease-out), box-shadow .15s var(--ease-out); }
+.cal-day:hover { background: color-mix(in srgb, var(--colors-gray-12) 6%, transparent); }
+.cal-day:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
+.cal-day[data-today] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
+.cal-day[data-selected] { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 100%, #fff 14%), var(--accent)); color: #101010; box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--accent) 70%, transparent); }
+.cal-dot { width: 4px; height: 4px; border-radius: 50%; background: transparent; }
+.cal-dot[data-kind="open"] { background: var(--accent); }
+.cal-dot[data-kind="done"] { background: var(--colors-muted); }
+.cal-day[data-selected]:hover { filter: brightness(1.05); }
+html.light .cal-day[data-selected] { color: #fff; }
+.cal-day[data-selected] .cal-dot[data-kind] { background: currentColor; }
+.cal-free:focus-visible { outline: 1px solid var(--focus); border-radius: 12px; }

@@ -175,7 +175,7 @@ public class AppointmentService {
     public static String payload(Due d) {
         boolean en = "en".equals(d.language());
         String body = (d.time() == null ? "" : d.time() + " · ") + d.title();
-        return "{\"title\":" + json(en ? "Appointment" : "Compromisso") + ",\"body\":" + json(body) + ",\"url\":\"/rotina?aba=compromissos\"}";
+        return "{\"title\":" + json(en ? "Calendar" : "Agenda") + ",\"body\":" + json(body) + ",\"url\":\"/rotina?aba=agenda\"}";
     }
     private static String json(String s) {
         StringBuilder b = new StringBuilder("\"");

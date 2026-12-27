@@ -122,10 +122,13 @@ const en: typeof ptBR = {
     shift: { label: 'Part of the day', any: 'Any time', MORNING: 'Morning', AFTERNOON: 'Afternoon', NIGHT: 'Night', now: 'now' },
     reorder: { start: 'Reorder', done: 'Done', help: 'Drag by the handle or use the arrows.', up: 'Move {{name}} up', down: 'Move {{name}} down', handle: 'Drag {{name}}', saveError: 'Could not save the order. Try again.' },
     takenBack: 'Undone: −{{tokens}} tokens, −{{xp}} XP',
-    tabs: { today: 'Today', tasks: 'Tasks', appointments: 'Appointments', prayer: 'Prayer', reading: 'Reading', week: 'Week' },
+    tabs: { today: 'Today', tasks: 'Tasks', appointments: 'Calendar', prayer: 'Prayer', reading: 'Reading', week: 'Week' },
     appt: {
-      noneFinished: 'Finished ones show up here.', 
-      now: 'Today and overdue', upcoming: 'Coming up', finished: 'Done', todayCard: "Today's appointments", seeAll: 'See all',
+      noneFinished: 'Finished ones show up here.', prevMonth: 'Previous month', nextMonth: 'Next month', hasItems: 'has appointments',
+      freeDay: 'Free day', freeHint: 'Nothing scheduled. Tap to add something on this day.', addOnDay: 'Add on this day',
+      todoMonth_one: 'To do · {{count}} this month', todoMonth_other: 'To do · {{count}} this month', finishedCount_one: 'Done · {{count}}', finishedCount_other: 'Done · {{count}}',
+
+      now: 'Today and overdue', upcoming: 'Coming up', finished: 'Done', todayCard: "Today's calendar", seeAll: 'See all',
       nothingToday: 'Nothing scheduled for today.', empty: 'Add appointments, meetings, payments: things that happen on a set day.',
       new: 'New appointment', edit: 'Appointment', title: 'What it is', description: 'Description', date: 'Date', startsOn: 'Starting on', time: 'Time (optional)',
       repeat: 'Repeat until done', repeatOn: 'Days of the week', repeatHint: 'Shows on these days until you mark it done.', pickDays: 'Pick at least one day.',

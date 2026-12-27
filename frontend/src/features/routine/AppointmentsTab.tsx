@@ -1,13 +1,14 @@
-import { Bell, CalendarBlank, CalendarCheck, Clock, MapPin, Plus, Repeat, Trash } from '@phosphor-icons/react'
+import { Bell, CalendarBlank, CalendarCheck, CaretLeft, CaretRight, CheckCircle, Clock, ListChecks, MapPin, Plus, Repeat, Trash } from '@phosphor-icons/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { TwoCol } from '../../components/layout/TwoCol'
 import { ListSkeleton } from '../../components/skeletons'
-import { Badge, Button, ButtonRow, Card, CheckBall, Chip, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, Sheet, Toggle } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, CheckBall, Chip, EmptyState, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, Sheet, Toggle } from '../../components/ui'
+import { optimistic, tempId } from '../../lib/optimistic'
 import { useConfirm } from '../../components/ui/Confirm'
-import { api, ApiError } from '../../lib/api'
+import { api } from '../../lib/api'
 import type { FinReward, TaskPriority } from '../../lib/types'
 import { WEEKDAY_KEYS } from './common'
 
@@ -73,44 +74,165 @@ function useDone(onReward: (r: FinReward) => void) {
   }
 }
 
+const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+const weekdayIdx = (iso: string) => (new Date(`${iso}T12:00:00`).getDay() + 6) % 7
+
+/** Whether an appointment shows on a day: done ones on the day they were done; repeating ones on their weekdays from today on; the rest on their date. */
+function occursOn(a: Appointment, iso: string, todayIso: string): boolean {
+  if (a.doneOn) return iso === a.doneOn
+  if (a.repeatWeekdays) return a.repeatWeekdays[weekdayIdx(iso)] === '1' && iso >= a.startOn && iso >= todayIso
+  return iso === a.startOn
+}
+
+/** Month grid, Monday first; each day carries a dot when something is on it. */
+function MonthCalendar({ month, setMonth, selected, onPick, todayIso, mark }: {
+  month: Date; setMonth: (d: Date) => void; selected: string; onPick: (iso: string) => void; todayIso: string; mark: (iso: string) => 'open' | 'done' | null
+}) {
+  const { t, i18n } = useTranslation()
+  const lng = i18n.language
+  const first = new Date(month.getFullYear(), month.getMonth(), 1)
+  const lead = (first.getDay() + 6) % 7
+  const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
+  const cells: (string | null)[] = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => isoOf(new Date(month.getFullYear(), month.getMonth(), i + 1)))]
+  // weekday initials from a known Monday (5 Jan 2026)
+  const heads = Array.from({ length: 7 }, (_, i) => new Date(2026, 0, 5 + i).toLocaleDateString(lng, { weekday: 'narrow' }))
+  const title = first.toLocaleDateString(lng, { month: 'long', year: 'numeric' })
+  return (
+    <Card>
+      <styled.div display="flex" alignItems="center" justifyContent="space-between" mb="3">
+        <Eyebrow>{cap(title)}</Eyebrow>
+        <styled.div display="flex" gap="1">
+          <Button variant="ghost" size="sm" aria-label={t('routine.appt.prevMonth')} icon={<CaretLeft size={18} weight="light" aria-hidden />} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} />
+          <Button variant="ghost" size="sm" aria-label={t('routine.appt.nextMonth')} icon={<CaretRight size={18} weight="light" aria-hidden />} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} />
+        </styled.div>
+      </styled.div>
+      <div className="cal-grid" role="grid" aria-label={title}>
+        {heads.map((h, i) => <span key={`h${i}`} className="cal-head" aria-hidden>{h}</span>)}
+        {cells.map((iso, i) => {
+          if (!iso) return <span key={`e${i}`} />
+          const m = mark(iso)
+          const label = new Date(`${iso}T12:00:00`).toLocaleDateString(lng, { weekday: 'long', day: 'numeric', month: 'long' })
+          return (
+            <button key={iso} type="button" className="cal-day" data-selected={iso === selected || undefined} data-today={iso === todayIso || undefined}
+              aria-pressed={iso === selected} aria-label={m ? `${label}, ${t('routine.appt.hasItems')}` : label} onClick={() => onPick(iso)}>
+              {Number(iso.slice(8))}
+              <span className="cal-dot" data-kind={m ?? undefined} aria-hidden />
+            </button>
+          )
+        })}
+      </div>
+    </Card>
+  )
+}
+
 export function AppointmentsTab({ onReward }: { onReward: (r: FinReward) => void }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { data } = useAppointments()
   const [editing, setEditing] = useState<Appointment | 'new' | null>(null)
+  const todayIso = isoOf(new Date())
+  const [selected, setSelected] = useState(todayIso)
+  const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1) })
+  const [panel, setPanel] = useState<'todo' | 'done' | null>(null)
+  const dayRef = useRef<HTMLDivElement>(null)
+  const [newOn, setNewOn] = useState<string | null>(null)
   const done = useDone(onReward)
   if (!data) return <ListSkeleton rows={4} />
+  const lng = i18n.language
   const open = data.filter((a) => !a.doneOn)
   const now = open.filter((a) => a.overdue || a.today)
   const later = open.filter((a) => !a.overdue && !a.today)
   const finished = data.filter((a) => a.doneOn)
   const list = (items: Appointment[], canDo = true) => items.map((a, i) => <Row key={a.id} a={a} first={i === 0} onOpen={() => setEditing(a)} onDone={canDo ? () => void done(a) : undefined} />)
+
+  const mark = (iso: string) => {
+    const on = data.filter((a) => occursOn(a, iso, todayIso))
+    return on.some((a) => !a.doneOn) ? 'open' as const : on.length ? 'done' as const : null
+  }
+  const onDay = data.filter((a) => occursOn(a, selected, todayIso)).sort((x, y) => Number(!!x.doneOn) - Number(!!y.doneOn) || (x.time ?? '99').localeCompare(y.time ?? '99'))
+  // what comes after the chosen day: the next date of each open appointment
+  const nextOf = (a: Appointment) => {
+    for (let k = 1; k <= 60; k++) { const d = new Date(`${selected}T12:00:00`); d.setDate(d.getDate() + k); const iso = isoOf(d); if (occursOn(a, iso, todayIso)) return iso }
+    return null
+  }
+  const upcoming = open.map((a) => ({ a, on: nextOf(a) })).filter((x): x is { a: Appointment; on: string } => !!x.on).sort((x, y) => x.on.localeCompare(y.on) || (x.a.time ?? '99').localeCompare(y.a.time ?? '99')).slice(0, 4)
+  // the month's to-do: open appointments with a date in the month shown (overdue ones count in the current month)
+  const ym = isoOf(month).slice(0, 7)
+  const monthTodo = open.filter((a) => (a.overdue && ym === todayIso.slice(0, 7)) || Array.from({ length: 31 }, (_, i) => `${ym}-${String(i + 1).padStart(2, '0')}`).some((iso) => occursOn(a, iso, todayIso))).length
+  const dayTitle = new Date(`${selected}T12:00:00`).toLocaleDateString(lng, { weekday: 'long', day: 'numeric', month: 'long' })
+  const pick = (iso: string) => {
+    setSelected(iso)
+    // on the phone the day sits under the calendar: bring it into view
+    if (window.matchMedia('(max-width: 1023px)').matches) requestAnimationFrame(() => dayRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }))
+  }
   return (
     <>
       <TwoCol
         main={
-          <styled.div display="flex" flexDirection="column" gap="4">
-            <Card>
-              <styled.div display="flex" alignItems="center" justifyContent="space-between" mb="1">
-                <Eyebrow>{t('routine.appt.now')}</Eyebrow>
-                {now.length > 0 && <Badge tone="muted">{now.length}</Badge>}
-              </styled.div>
-              {now.length === 0 ? <Muted fontSize="13px" py="2">{t('routine.appt.nothingToday')}</Muted> : list(now)}
-            </Card>
-            <Card>
-              <Eyebrow mb="1">{t('routine.appt.upcoming')}</Eyebrow>
-              {later.length === 0
-                ? <EmptyState icon={CalendarCheck}>{t('routine.appt.empty')}</EmptyState>
-                : list(later)}
-            </Card>
-            <Button variant="outline" icon={<Plus size={20} weight="light" aria-hidden />} onClick={() => setEditing('new')} alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }}>
-              {t('routine.appt.new')}
-            </Button>
+          <styled.div display="flex" flexDirection="column" gap={{ base: '3', lg: '4' }}>
+            <MonthCalendar month={month} setMonth={setMonth} selected={selected} onPick={pick} todayIso={todayIso} mark={mark} />
+            <styled.div display="flex" gap="2" flexWrap="wrap">
+              <Button variant={panel === 'todo' ? 'solid' : 'outline'} aria-expanded={panel === 'todo'} onClick={() => setPanel(panel === 'todo' ? null : 'todo')}
+                icon={<ListChecks size={20} weight="light" aria-hidden />}>
+                {t('routine.appt.todoMonth', { count: monthTodo })}
+              </Button>
+              <Button variant={panel === 'done' ? 'solid' : 'outline'} aria-expanded={panel === 'done'} onClick={() => setPanel(panel === 'done' ? null : 'done')}
+                icon={<CheckCircle size={20} weight="light" aria-hidden />}>
+                {t('routine.appt.finishedCount', { count: finished.length })}
+              </Button>
+              <Button variant="outline" icon={<Plus size={20} weight="light" aria-hidden />} onClick={() => { setNewOn(null); setEditing('new') }}>{t('routine.appt.new')}</Button>
+            </styled.div>
+            {panel === 'todo' && (
+              <Card>
+                <Eyebrow mb="1">{t('routine.appt.now')}</Eyebrow>
+                {now.length === 0 ? <Muted fontSize="13px" py="2">{t('routine.appt.nothingToday')}</Muted> : list(now)}
+                <Eyebrow mt="4" mb="1">{t('routine.appt.upcoming')}</Eyebrow>
+                {later.length === 0 ? <EmptyState icon={CalendarCheck}>{t('routine.appt.empty')}</EmptyState> : list(later)}
+              </Card>
+            )}
+            {panel === 'done' && (
+              <Card><Eyebrow mb="1">{t('routine.appt.finished')}</Eyebrow>{finished.length ? list(finished, false) : <Muted fontSize="13px" py="2">{t('routine.appt.noneFinished')}</Muted>}</Card>
+            )}
           </styled.div>
         }
-        aside={<Card><Eyebrow mb="1">{t('routine.appt.finished')}</Eyebrow>{finished.length ? list(finished, false) : <Muted fontSize="13px" py="2">{t('routine.appt.noneFinished')}</Muted>}</Card>}
+        aside={
+          <div ref={dayRef}>
+            <Card>
+              <Eyebrow mb="2">{selected === todayIso ? `${t('routine.appt.today')}, ${dayTitle}` : cap(dayTitle)}</Eyebrow>
+              {onDay.length === 0 ? (
+                <styled.button type="button" onClick={() => { setNewOn(selected); setEditing('new') }} className="cal-free"
+                  display="flex" alignItems="center" gap="3" w="full" textAlign="left" bg="transparent" borderWidth="0" p="0" py="2" cursor="pointer" color="inherit">
+                  <IconRing icon={CalendarBlank} size={44} />
+                  <styled.span display="flex" flexDirection="column">
+                    <styled.span fontSize="15px" fontWeight="600">{t('routine.appt.freeDay')}</styled.span>
+                    <Muted fontSize="13px">{t('routine.appt.freeHint')}</Muted>
+                  </styled.span>
+                </styled.button>
+              ) : (
+                <>
+                  {list(onDay.filter((a) => !a.doneOn))}
+                  {list(onDay.filter((a) => a.doneOn), false)}
+                  <Button variant="ghost" size="sm" mt="1" icon={<Plus size={18} weight="light" aria-hidden />} onClick={() => { setNewOn(selected); setEditing('new') }}>{t('routine.appt.addOnDay')}</Button>
+                </>
+              )}
+              {upcoming.length > 0 && (
+                <>
+                  <Eyebrow mt="4" mb="1">{t('routine.appt.upcoming')}</Eyebrow>
+                  {upcoming.map(({ a, on }, i) => (
+                    <styled.button key={a.id} type="button" onClick={() => pick(on)} display="flex" flexDirection="column" alignItems="flex-start" w="full" textAlign="left"
+                      bg="transparent" borderWidth="0" px="0" py="2.5" cursor="pointer" color="inherit" style={i ? { borderTop: '1px solid var(--colors-hairline)' } : undefined}>
+                      <styled.span fontSize="14px" fontWeight="500">{a.title}</styled.span>
+                      <Muted fontSize="12px">{new Date(`${on}T12:00:00`).toLocaleDateString(lng, { weekday: 'long', day: 'numeric', month: 'short' })}{a.time ? ` · ${a.time.slice(0, 5)}` : ''}</Muted>
+                    </styled.button>
+                  ))}
+                </>
+              )}
+            </Card>
+          </div>
+        }
       />
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('routine.appt.new') : t('routine.appt.edit')}>
-        {editing !== null && <AppointmentForm a={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />}
+        {editing !== null && <AppointmentForm a={editing === 'new' ? null : editing} day={newOn} onDone={() => setEditing(null)} />}
       </Sheet>
     </>
   )
@@ -134,7 +256,7 @@ export function TodayAppointments({ onReward, onOpenAll }: { onReward: (r: FinRe
   )
 }
 
-function AppointmentForm({ a, onDone }: { a: Appointment | null; onDone: () => void }) {
+function AppointmentForm({ a, day, onDone }: { a: Appointment | null; day?: string | null; onDone: () => void }) {
   const { t } = useTranslation()
   const qc = useQueryClient()
   const confirm = useConfirm()
@@ -142,7 +264,7 @@ function AppointmentForm({ a, onDone }: { a: Appointment | null; onDone: () => v
   const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
   const [title, setTitle] = useState(a?.title ?? '')
   const [description, setDescription] = useState(a?.description ?? '')
-  const [startOn, setStartOn] = useState(a?.startOn ?? iso)
+  const [startOn, setStartOn] = useState(a?.startOn ?? day ?? iso)
   const [time, setTime] = useState(a?.time?.slice(0, 5) ?? '')
   const [priority, setPriority] = useState<TaskPriority>(a?.priority ?? 'NORMAL')
   const [repeat, setRepeat] = useState(!!a?.repeatWeekdays)
@@ -160,14 +282,15 @@ function AppointmentForm({ a, onDone }: { a: Appointment | null; onDone: () => v
   async function save() {
     if (!title.trim()) return setError(t('routine.nameRequired'))
     if (repeat && weekdays === '0000000') return setError(t('routine.appt.pickDays'))
-    try {
-      await api(a ? `/api/routine/appointments/${a.id}` : '/api/routine/appointments', { method: a ? 'PUT' : 'POST', json: {
-        title: title.trim(), description, notes, location, priority, startOn, time: time || null,
-        repeatWeekdays: repeat ? weekdays : null, remindMinutes: remind === '' ? null : Number(remind),
-      } })
-      void qc.invalidateQueries({ queryKey: KEY })
-      onDone()
-    } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) }
+    // instant: the sheet closes and the appointment shows in the calendar at once; the server confirms in the background
+    const body = { title: title.trim(), description, notes, location, priority, startOn, time: time || null,
+      repeatWeekdays: repeat ? weekdays : null, remindMinutes: remind === '' ? null : Number(remind) }
+    const todayIso = isoOf(new Date())
+    const shown: Appointment = { ...(a ?? { id: tempId(), doneOn: null }), ...body, nextOn: null, today: startOn === todayIso, overdue: !repeat && startOn < todayIso } as Appointment
+    onDone()
+    await optimistic(qc, [{ key: KEY, apply: (o) => a ? (o as Appointment[]).map((x) => (x.id === a.id ? shown : x)) : [...(o as Appointment[]), shown] }],
+      () => api(a ? `/api/routine/appointments/${a.id}` : '/api/routine/appointments', { method: a ? 'PUT' : 'POST', json: body }))
+    void qc.invalidateQueries({ queryKey: KEY })
   }
   async function remove() {
     if (!a || !(await confirm(t('routine.appt.deleteConfirm')))) return

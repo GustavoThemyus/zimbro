@@ -47,7 +47,7 @@ export function MorePage() {
         </Card>
       ))}
       </CardGrid>
-      <styled.button type="button" onClick={() => void logout()} className="edge edge-hot" alignSelf={{ lg: 'flex-start' }} minW={{ lg: '280px' }} display="flex" alignItems="center" gap="3" minH="60px" px="4"
+      <styled.button type="button" onClick={() => void logout()} className="edge edge-hot card-glass" alignSelf={{ lg: 'flex-start' }} minW={{ lg: '280px' }} display="flex" alignItems="center" gap="3" minH="60px" px="4"
         borderRadius="card" bg="surface.card" borderWidth="0" cursor="pointer" color="negative" fontSize="15px" textAlign="left">
         <SignOut size={20} weight="light" aria-hidden />{t('settings.logout')}
       </styled.button>

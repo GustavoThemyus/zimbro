@@ -120,10 +120,13 @@ const ptBR = {
     shift: { label: 'Turno', any: 'Qualquer hora', MORNING: 'Manhã', AFTERNOON: 'Tarde', NIGHT: 'Noite', now: 'agora' },
     reorder: { start: 'Reordenar', done: 'Concluir', help: 'Arraste pela alça ou use as setas.', up: 'Subir {{name}}', down: 'Descer {{name}}', handle: 'Arrastar {{name}}', saveError: 'Não deu para salvar a ordem. Tente de novo.' },
     takenBack: 'Desfeito: −{{tokens}} tokens, −{{xp}} XP',
-    tabs: { today: 'Hoje', tasks: 'Tarefas', appointments: 'Compromissos', prayer: 'Oração', reading: 'Leitura', week: 'Semana' },
+    tabs: { today: 'Hoje', tasks: 'Tarefas', appointments: 'Agenda', prayer: 'Oração', reading: 'Leitura', week: 'Semana' },
     appt: {
-      noneFinished: 'Os concluídos aparecem aqui.', 
-      now: 'Hoje e atrasados', upcoming: 'Próximos', finished: 'Concluídos', todayCard: 'Compromissos de hoje', seeAll: 'Ver todos',
+      noneFinished: 'Os concluídos aparecem aqui.', prevMonth: 'Mês anterior', nextMonth: 'Próximo mês', hasItems: 'tem compromisso',
+      freeDay: 'Dia livre', freeHint: 'Nada marcado. Toque para marcar algo neste dia.', addOnDay: 'Marcar neste dia',
+      todoMonth_one: 'A fazer · {{count}} no mês', todoMonth_other: 'A fazer · {{count}} no mês', finishedCount_one: 'Concluídos · {{count}}', finishedCount_other: 'Concluídos · {{count}}',
+
+      now: 'Hoje e atrasados', upcoming: 'Próximos', finished: 'Concluídos', todayCard: 'Agenda de hoje', seeAll: 'Ver todos',
       nothingToday: 'Nada marcado para hoje.', empty: 'Marque consultas, reuniões, pagamentos: o que tem dia certo para acontecer.',
       new: 'Novo compromisso', edit: 'Compromisso', title: 'O que é', description: 'Descrição', date: 'Data', startsOn: 'A partir de', time: 'Horário (opcional)',
       repeat: 'Repetir até concluir', repeatOn: 'Dias da semana', repeatHint: 'Aparece nesses dias até você marcar como feito.', pickDays: 'Escolha ao menos um dia.',

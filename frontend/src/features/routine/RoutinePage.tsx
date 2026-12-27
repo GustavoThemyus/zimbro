@@ -16,14 +16,15 @@ import { ReadingTab } from '../reading/ReadingTab'
 import { useSearchParams } from 'react-router-dom'
 
 type Tab = 'today' | 'tasks' | 'appointments' | 'prayer' | 'reading' | 'week'
-// the tab also lives in the address (?aba=compromissos), so reminders can open it
-const SLUG: Record<Tab, string> = { today: 'hoje', tasks: 'tarefas', appointments: 'compromissos', prayer: 'oracao', reading: 'leitura', week: 'semana' }
+// the tab also lives in the address (?aba=agenda), so reminders can open it; old links with ?aba=compromissos still land there
+const SLUG: Record<Tab, string> = { today: 'hoje', tasks: 'tarefas', appointments: 'agenda', prayer: 'oracao', reading: 'leitura', week: 'semana' }
 
 export function RoutinePage() {
   const { t } = useTranslation()
   const { data } = useQuery({ queryKey: ['gamification'], queryFn: () => api<Gamification>('/api/gamification') })
   const [params, setParams] = useSearchParams()
-  const tab = ((Object.keys(SLUG) as Tab[]).find((k) => SLUG[k] === params.get('aba')) ?? 'today')
+  const aba = params.get('aba') === 'compromissos' ? 'agenda' : params.get('aba')
+  const tab = ((Object.keys(SLUG) as Tab[]).find((k) => SLUG[k] === aba) ?? 'today')
   const setTab = (v: Tab) => setParams(v === 'today' ? {} : { aba: SLUG[v] }, { replace: true })
   const [note, setNote] = useState<string | null>(null)
   const level = data?.routine

@@ -79,7 +79,7 @@ function EarnedTile({ a }: { a: AchievementItem }) {
   const [name] = t(`progress.ach.${a.code}`, { returnObjects: true }) as unknown as [string]
   const color = MODULE_COLOR[a.module]
   return (
-    <styled.li className="edge" bg="surface.card" borderRadius="card" p="3" display="flex" flexDirection="column" alignItems="center" gap="2" textAlign="center">
+    <styled.li className="edge card-glass" bg="surface.card" borderRadius="card" p="3" display="flex" flexDirection="column" alignItems="center" gap="2" textAlign="center">
       <span className="icon-glow icon-glow-strong" style={{ '--glow': color } as React.CSSProperties}>
         <IconRing icon={MODULE_ICON[a.module]} size={44} color={color} />
       </span>

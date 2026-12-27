@@ -129,11 +129,29 @@ export interface ClosingMonthQuestion { id: string; topic: 'ROUTINE' | 'FINANCE'
 export interface ClosingMonth { month: string; today: string; questions: ClosingMonthQuestion[] }
 
 /* ---------- finance ---------- */
-export type AccountKind = 'CHECKING' | 'WALLET' | 'SAVINGS' | 'INVESTMENT' | 'CRYPTO'
+/** PREPAID: the hidden balance of a prepaid card (shown inside the card, not as an account). */
+export type AccountKind = 'CHECKING' | 'WALLET' | 'SAVINGS' | 'INVESTMENT' | 'CRYPTO' | 'PREPAID'
 export type EntryKind = 'EXPENSE' | 'INCOME'
 export interface FinAccount { id: string; name: string; kind: AccountKind; currency: string; initialBalance: number; balance: number; archived: boolean }
 export interface FinCategory { id: string; name: string; kind: EntryKind; icon: string; color: string; monthlyLimit: number | null; limitCurrency: string | null }
-export interface FinTx { id: string; accountId: string; categoryId: string | null; kind: EntryKind; amount: number; currency: string; date: string; note: string }
+/** TRANSFER: a prepaid top-up (toAccountId set) or an invoice payment; it moves money but isn't income or spending. */
+export interface FinTx {
+  id: string; accountId: string; categoryId: string | null; kind: EntryKind | 'TRANSFER'; amount: number; currency: string; date: string; note: string
+  cardId?: string | null; toAccountId?: string | null; onCredit?: boolean; invoiceId?: string | null
+  installmentGroup?: string | null; installmentNo?: number | null; installmentCount?: number | null; purchasedOn?: string | null; monthOverride?: string | null
+}
+export type CardKind = 'CREDIT' | 'DEBIT' | 'PREPAID'
+/** closed: the period is over; closesOn is the day after it ends. */
+export interface FinInvoice { id: string; cardId: string; start: string; end: string; closesOn: string; dueOn: string; paidOn: string | null; total: number; closed: boolean }
+export interface FinCard {
+  id: string; accountId: string; walletAccountId: string | null; name: string; kind: CardKind; closingDay: number | null; dueDay: number | null; limit: number | null
+  color: string; autoPay: boolean; archived: boolean; currency: string; current: FinInvoice | null; used: number | null; balance: number | null
+}
+export interface FinInvoiceDetail { invoice: FinInvoice; previousId: string | null; nextId: string | null; entries: FinTx[] }
+/** A financial month: named after the month it starts in. */
+export interface FinPeriod { label: string; start: string; end: string }
+export type MonthMode = 'CALENDAR' | 'CLOSING' | 'DUE' | 'CUSTOM'
+export interface FinMonthRule { mode: MonthMode; day: number; cardId: string | null; next: { from: string; mode: MonthMode; day: number; cardId: string | null } | null; preview: FinPeriod[] }
 export interface FinGoal { id: string; name: string; currency: string; target: number; saved: number; deadline: string | null; completedOn: string | null; image: string | null; imageFocus: number; imageVersion: number; createdOn: string; habits: LinkedHabit[]; bonusTokens: number; bonusXp: number }
 /** Personal and professional goals (/api/goals). */
 export type GoalArea = 'PERSONAL' | 'PROFESSIONAL'
@@ -151,7 +169,7 @@ export interface FinRecurrence { id: string; accountId: string; categoryId: stri
 export interface FinBudgetLine { categoryId: string; name: string; icon: string; limit: number; currency: string; spent: number }
 export interface FinSummary {
   today: string; month: string; primaryCurrency: string; totalBalance: number; monthIncome: number; monthExpense: number; streak: number
-  ratesMissing: boolean; accounts: FinAccount[]; budgets: FinBudgetLine[]; goals: FinGoal[]; spending: FinSlice[]
+  ratesMissing: boolean; accounts: FinAccount[]; budgets: FinBudgetLine[]; goals: FinGoal[]; spending: FinSlice[]; period?: FinPeriod
 }
 export interface FinSlice { categoryId: string | null; name: string; icon: string; color: string; amount: number }
 export interface FinReward { tokens: number; xp: number }

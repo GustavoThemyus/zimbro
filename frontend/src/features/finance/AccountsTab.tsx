@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Archive, Bank, Plus } from '@phosphor-icons/react'
+import { Archive, Bank, CreditCard, Plus } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { CardGrid } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
-import { CURRENCIES, type AccountKind, type FinAccount } from '../../lib/types'
+import { CURRENCIES, type AccountKind, type FinAccount, type FinCard } from '../../lib/types'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
 import { Badge, Button, ButtonRow, Card, Field, IconSelect, Input, Muted, NativeSelect, Sheet, EmptyState } from '../../components/ui'
-import { parseMoney, useAccounts, useRefresh } from './common'
+import { parseMoney, useAccounts, useCards, useRefresh } from './common'
+import { CardForm, CardRow, InvoiceView, PrepaidView } from './Cards'
 
 const KINDS: AccountKind[] = ['CHECKING', 'WALLET', 'SAVINGS', 'INVESTMENT', 'CRYPTO']
 
@@ -64,19 +65,28 @@ export function AccountForm({ acc, onDone }: { acc: FinAccount | null; onDone: (
   )
 }
 
+type CardSheet = { mode: 'new'; accountId: string } | { mode: 'edit'; card: FinCard } | { mode: 'view'; card: FinCard }
+
 export function AccountsTab() {
   const { t, i18n } = useTranslation()
   const { data } = useAccounts()
+  const cards = useCards()
   const [hidden] = useHideValues()
   const [editing, setEditing] = useState<FinAccount | 'new' | null>(null)
+  const [sheet, setSheet] = useState<CardSheet | null>(null)
+  const accounts = data ?? []
+  const openCard = (c: FinCard) => setSheet(c.kind === 'DEBIT' || c.archived ? { mode: 'edit', card: c } : { mode: 'view', card: c })
+  const cardTitle = !sheet ? '' : sheet.mode === 'new' ? t('finance.cards.new') : sheet.mode === 'edit' ? t('finance.cards.edit') : sheet.card.name
   return (
     <styled.div display="flex" flexDirection="column" gap="3">
-      {(data ?? []).length === 0 && <EmptyState icon={Bank}>{t('finance.accountsEmpty')}</EmptyState>}
+      {accounts.length === 0 && <EmptyState icon={Bank}>{t('finance.accountsEmpty')}</EmptyState>}
       <CardGrid>
-        {(data ?? []).map((a) => (
-          <styled.button key={a.id} type="button" onClick={() => setEditing(a)} textAlign="left" bg="transparent" borderWidth="0" p="0" cursor="pointer" color="inherit" opacity={a.archived ? 0.55 : 1}>
-            <Card>
-              <styled.div display="flex" alignItems="center" gap="3">
+        {accounts.map((a) => {
+          const mine = (cards.data ?? []).filter((c) => c.accountId === a.id)
+          return (
+            <Card key={a.id} className="account-card" style={{ opacity: a.archived ? 0.55 : 1 }}>
+              <styled.button type="button" onClick={() => setEditing(a)} display="flex" alignItems="center" gap="3" w="full" textAlign="left" bg="transparent" borderWidth="0" p="0" cursor="pointer" color="inherit"
+                aria-label={`${t('finance.editAccount')}: ${a.name}`} _focusVisible={{ outline: '1px solid var(--focus)' }}>
                 <CurrencyIcon code={a.currency} size={36} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <styled.p fontSize="15px">{a.name}</styled.p>
@@ -86,14 +96,28 @@ export function AccountsTab() {
                   <styled.p fontSize="15px" color={a.balance < 0 ? 'negative' : 'gray.default'}>{mask(hidden, formatMoney(a.balance, a.currency, i18n.language))}</styled.p>
                   {a.archived && <Badge>{t('finance.archived')}</Badge>}
                 </styled.div>
-              </styled.div>
+              </styled.button>
+              {mine.length > 0 && (
+                <styled.div display="flex" flexDirection="column" gap="4" mt="4" pt="4" borderTopWidth="1px" borderColor="hairline">
+                  {mine.map((c) => <CardRow key={c.id} card={c} onOpen={() => openCard(c)} />)}
+                </styled.div>
+              )}
+              {!a.archived && (
+                <Button mt="3" size="sm" variant="ghost" icon={<CreditCard size={18} weight="light" aria-hidden />} onClick={() => setSheet({ mode: 'new', accountId: a.id })}>{t('finance.cards.new')}</Button>
+              )}
             </Card>
-          </styled.button>
-        ))}
+          )
+        })}
       </CardGrid>
       <Button variant="solid" alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }} icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newAccount')}</Button>
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('finance.newAccount') : t('finance.editAccount')}>
         {editing !== null && <AccountForm acc={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />}
+      </Sheet>
+      <Sheet open={sheet !== null} onClose={() => setSheet(null)} title={cardTitle}>
+        {sheet?.mode === 'new' && <CardForm card={null} accounts={accounts} accountId={sheet.accountId} onDone={() => setSheet(null)} />}
+        {sheet?.mode === 'edit' && <CardForm card={sheet.card} accounts={accounts} onDone={() => setSheet(null)} />}
+        {sheet?.mode === 'view' && sheet.card.kind === 'CREDIT' && <InvoiceView card={sheet.card} accounts={accounts} onEdit={() => setSheet({ mode: 'edit', card: sheet.card })} />}
+        {sheet?.mode === 'view' && sheet.card.kind === 'PREPAID' && <PrepaidView card={sheet.card} accounts={accounts} onEdit={() => setSheet({ mode: 'edit', card: sheet.card })} />}
       </Sheet>
     </styled.div>
   )

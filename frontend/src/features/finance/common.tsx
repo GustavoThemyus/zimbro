@@ -1,7 +1,7 @@
 import { Airplane, Baby, Briefcase, Bus, Car, Church, FilmStrip, ForkKnife, Gift, GraduationCap, Heartbeat, House, Lightning, PawPrint, PiggyBank, ShoppingCart, Tag, TShirt, WifiHigh, Wine, type Icon } from '@phosphor-icons/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
-import type { FinAccount, FinCategory, FinGoal, FinRecurrence, FinSummary, FinTx } from '../../lib/types'
+import type { FinAccount, FinCard, FinCategory, FinGoal, FinMonthRule, FinPeriod, FinRecurrence, FinSummary, FinTx } from '../../lib/types'
 
 /** "1.234,56", "1234.56" and "12,5" all work. Returns null when it is not a number. */
 export function parseMoney(s: string): number | null {
@@ -21,7 +21,28 @@ export const CATEGORY_COLORS = ['#e8a33d', '#ee6018', '#e05252', '#e0607e', '#c7
 export const iconFor = (name: string): Icon => CATEGORY_ICONS[name] ?? Tag
 
 export const useSummary = () => useQuery({ queryKey: ['fin', 'summary'], queryFn: () => api<FinSummary>('/api/finance/summary') })
-export const useAccounts = () => useQuery({ queryKey: ['fin', 'accounts'], queryFn: () => api<FinAccount[]>('/api/finance/accounts') })
+/** The user's accounts; a prepaid card's own balance account is left out (it shows inside the card). */
+export const useAccounts = () => useQuery({ queryKey: ['fin', 'accounts'], queryFn: () => api<FinAccount[]>('/api/finance/accounts'), select: (l) => l.filter((a) => a.kind !== 'PREPAID') })
+export const useCards = () => useQuery({ queryKey: ['fin', 'cards'], queryFn: () => api<FinCard[]>('/api/finance/cards') })
+export const usePeriod = (month: string) => useQuery({ queryKey: ['fin', 'month', month], queryFn: () => api<FinPeriod>(`/api/finance/month?month=${month}`), staleTime: 60_000 })
+export const useMonthRule = () => useQuery({ queryKey: ['fin', 'month-rule'], queryFn: () => api<FinMonthRule>('/api/finance/month-rule') })
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+/** "Março de 2026" for a calendar month; "Março · 5 mar – 4 abr" when the month starts on another day. */
+export function periodLabel(p: FinPeriod | undefined, month: string, lng: string): { title: string; range: string | null } {
+  const title = cap(new Intl.DateTimeFormat(lng, { month: 'long', year: 'numeric' }).format(new Date(`${month}-01T12:00:00`)))
+  if (!p) return { title, range: null }
+  const start = new Date(`${p.start}T12:00:00`), end = new Date(`${p.end}T12:00:00`)
+  const calendar = start.getDate() === 1 && new Date(end.getFullYear(), end.getMonth() + 1, 0).getDate() === end.getDate() && start.getMonth() === end.getMonth()
+  if (calendar) return { title, range: null }
+  return { title, range: shortRange(p.start, p.end, lng) }
+}
+/** "5 mar – 4 abr" */
+export function shortRange(a: string, b: string, lng: string) {
+  const f = new Intl.DateTimeFormat(lng, { day: 'numeric', month: 'short' })
+  return `${f.format(new Date(`${a}T12:00:00`)).replace('.', '')} – ${f.format(new Date(`${b}T12:00:00`)).replace('.', '')}`
+}
+export const shortDay = (d: string, lng: string) => new Intl.DateTimeFormat(lng, { day: 'numeric', month: 'short' }).format(new Date(`${d}T12:00:00`)).replace('.', '')
 export const useCategories = () => useQuery({ queryKey: ['fin', 'categories'], queryFn: () => api<FinCategory[]>('/api/finance/categories') })
 export const useGoals = () => useQuery({ queryKey: ['fin', 'goals'], queryFn: () => api<FinGoal[]>('/api/finance/goals') })
 export const useRecurrences = () => useQuery({ queryKey: ['fin', 'rec'], queryFn: () => api<FinRecurrence[]>('/api/finance/recurrences') })

@@ -925,3 +925,6 @@ html.light .water-done { color: #1f6fc4 !important; }
 .numbered-gutter, .numbered-field textarea { font: inherit; font-size: 15px; line-height: 24px; padding-block: 12px; }
 .numbered-gutter { padding-inline: 12px 6px; color: var(--colors-muted); white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; user-select: none; }
 .numbered-field textarea { padding-inline: 0 12px; min-height: calc(8 * 24px + 24px); border: 0; outline: none; background: transparent; color: inherit; resize: vertical; white-space: pre; overflow-x: auto; }
+
+/* financial month options: the chosen one gets the accent ring */
+.month-mode[data-active] { box-shadow: inset 0 0 0 1.5px var(--accent); }

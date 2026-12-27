@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowDownLeft, ArrowUpRight, CaretLeft, ChartDonut, Eye, EyeSlash, Fire, PencilSimple, Plus, Tag, Target } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { MonthLine } from './MonthRule'
 import { TwoCol } from '../../components/layout/TwoCol'
 import { FinanceTrendCard } from '../stats/StatCards'
 import { useConfirm } from '../../components/ui/Confirm'
@@ -150,6 +151,7 @@ export function SummaryTab() {
             <styled.p mt="1" fontSize="lg" fontWeight="600" color="gray.default" fontVariantNumeric="tabular-nums">{money(data.monthExpense)}</styled.p>
           </div>
         </styled.div>
+        {data.period && <styled.div mt="3"><MonthLine period={data.period} /></styled.div>}
         {data.ratesMissing && <Muted mt="4" fontSize="13px">{t('finance.ratesMissing')}</Muted>}
       </Card>
 

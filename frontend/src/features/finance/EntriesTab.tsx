@@ -2,81 +2,177 @@ import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { optimistic, tempId } from '../../lib/optimistic'
 import { useTranslation } from 'react-i18next'
-import { ArrowsClockwise, CaretLeft, CaretRight, Plus, Receipt, Repeat, Trash, UploadSimple } from '@phosphor-icons/react'
+import { ArrowsClockwise, ArrowsLeftRight, CaretLeft, CaretRight, Plus, Receipt, Repeat, Trash, UploadSimple } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { TwoCol } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
-import type { AiExpenseDraft, EntryKind, FinAccount, FinCategory, FinImportRow, FinReward, FinTx } from '../../lib/types'
+import type { AiExpenseDraft, EntryKind, FinAccount, FinCard, FinCategory, FinImportRow, FinPeriod, FinReward, FinTx } from '../../lib/types'
 import { Button, ButtonRow, Card, Field, IconRing, Input, Muted, NativeSelect, Segmented, Sheet, EmptyState } from '../../components/ui'
 import { AccountForm } from './AccountsTab'
 import { ExpenseText } from '../ai/ExpenseText'
-import { iconFor, parseMoney, shiftMonth, todayIso, useAccounts, useCategories, useRecurrences, useRefresh, useSummary, useTransactions } from './common'
+import { iconFor, parseMoney, periodLabel, shiftMonth, todayIso, useAccounts, useCards, useCategories, usePeriod, useRecurrences, useRefresh, useSummary, useTransactions } from './common'
 
-function TxForm({ tx, draft, accounts, categories, onDone, onReward }: { tx: FinTx | null; draft?: AiExpenseDraft | null; accounts: FinAccount[]; categories: FinCategory[]; onDone: () => void; onReward: (r: FinReward) => void }) {
-  const { t } = useTranslation()
+/** Is an entry shown in a month's list? Its picked month if it has one, else its date within the month's period (cached), else its calendar month. */
+function inMonth(qc: ReturnType<typeof useQueryClient>, month: string, date: string, override: string | null) {
+  if (override) return override === month
+  const p = qc.getQueryData<FinPeriod>(['fin', 'month', month])
+  return p ? date >= p.start && date <= p.end : date.startsWith(month)
+}
+
+function TxForm({ tx, draft, accounts, cards, categories, onDone, onReward }: { tx: FinTx | null; draft?: AiExpenseDraft | null; accounts: FinAccount[]; cards: FinCard[]; categories: FinCategory[]; onDone: () => void; onReward: (r: FinReward) => void }) {
+  const { t, i18n } = useTranslation()
   const qc = useQueryClient()
   const confirm = useConfirm()
   const refresh = useRefresh()
-  const [kind, setKind] = useState<EntryKind>(tx?.kind ?? draft?.kind ?? 'EXPENSE')
-  const [accountId, setAccountId] = useState(tx?.accountId ?? draft?.accountId ?? accounts.find((a) => !a.archived)?.id ?? '')
+  const group = tx?.installmentGroup ?? null
+  const [kind, setKind] = useState<EntryKind>(tx && tx.kind !== 'TRANSFER' ? tx.kind : draft?.kind ?? 'EXPENSE')
+  const firstAccount = accounts.find((a) => !a.archived)?.id ?? ''
+  const [payWith, setPayWith] = useState(tx?.cardId ? `c:${tx.cardId}` : `a:${tx?.accountId ?? draft?.accountId ?? firstAccount}`)
   const [categoryId, setCategoryId] = useState(tx?.categoryId ?? draft?.categoryId ?? '')
-  const [amount, setAmount] = useState(tx ? String(tx.amount) : draft ? String(draft.amount).replace('.', ',') : '')
-  const [date, setDate] = useState(tx?.date ?? draft?.date ?? todayIso())
+  const [amount, setAmount] = useState(tx ? String(group ? groupTotal(qc, tx) : tx.amount).replace('.', ',') : draft ? String(draft.amount).replace('.', ',') : '')
+  const [date, setDate] = useState(tx?.purchasedOn ?? tx?.date ?? draft?.date ?? todayIso())
   const [note, setNote] = useState(tx?.note ?? draft?.note ?? '')
+  const [times, setTimes] = useState(tx?.installmentCount ?? 1)
+  const [whole, setWhole] = useState(true)
+  const [override, setOverride] = useState(tx?.monthOverride ?? '')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const cats = categories.filter((c) => c.kind === kind)
-  const acc = accounts.find((a) => a.id === accountId)
+  const card = payWith.startsWith('c:') ? cards.find((c) => c.id === payWith.slice(2)) : undefined
+  const acc = card ? accounts.find((a) => a.id === card.accountId) : accounts.find((a) => a.id === payWith.slice(2))
+  const currency = card?.currency ?? acc?.currency ?? tx?.currency ?? ''
+  const credit = card?.kind === 'CREDIT' && kind === 'EXPENSE'
+  const onlyThis = !!group && !whole
+  const v = parseMoney(amount)
+  const lng = i18n.language
 
   const save = async () => {
-    const v = parseMoney(amount)
     if (v === null || v <= 0) return setError(t('finance.invalidAmount'))
     setBusy(true); setError(null)
     // instant: the sheet closes and the entry shows in the list at once; balances catch up when the server answers
-    const body = { accountId, categoryId: categoryId && cats.some((c) => c.id === categoryId) ? categoryId : null, kind, amount: v, date, note }
-    const row: FinTx = { id: tx?.id ?? tempId(), ...body, currency: acc?.currency ?? tx?.currency ?? '' }
+    const body = {
+      accountId: card ? null : payWith.slice(2), cardId: card?.id ?? null, categoryId: categoryId && cats.some((c) => c.id === categoryId) ? categoryId : null, kind, amount: v,
+      date: onlyThis ? tx!.date : date, note, installments: credit && !onlyThis ? times : 1, monthOverride: override || null, wholeGroup: group ? whole : null,
+    }
+    const shownAmount = credit && times > 1 && !onlyThis ? Math.round((v / times) * 100) / 100 : v
+    const row: FinTx = {
+      ...(tx ?? {}), id: tx?.id ?? tempId(), accountId: card?.accountId ?? payWith.slice(2), cardId: card?.id ?? null, categoryId: body.categoryId, kind, amount: shownAmount,
+      date: onlyThis ? tx!.date : date, note, currency, onCredit: card?.kind === 'CREDIT', monthOverride: override || null,
+      installmentNo: credit && times > 1 ? 1 : onlyThis ? tx!.installmentNo : null, installmentCount: credit && times > 1 ? times : onlyThis ? tx!.installmentCount : null,
+    }
     onDone()
     const r = await optimistic(qc, [{ key: ['fin', 'tx'], apply: (o, k) => {
-      const list = (o as FinTx[]).filter((x) => x.id !== row.id)
+      const list = (o as FinTx[]).filter((x) => x.id !== row.id && (!group || onlyThis || x.installmentGroup !== group))
       const [, , month, account] = k as [string, string, string, string]
-      return date.startsWith(month) && (!account || account === accountId) ? [row, ...list].sort((a, b) => b.date.localeCompare(a.date)) : list
+      return inMonth(qc, month, row.date, row.monthOverride ?? null) && (!account || account === row.accountId) ? [row, ...list].sort((a, b) => b.date.localeCompare(a.date)) : list
     } }], () => tx ? api<unknown>(`/api/finance/transactions/${tx.id}`, { method: 'PUT', json: body }) : api<{ reward: FinReward }>('/api/finance/transactions', { method: 'POST', json: body }))
     if (r && !tx) onReward((r as { reward: FinReward }).reward)
     void refresh()
   }
-  const remove = async () => {
+  const remove = async (one: boolean) => {
     if (!tx || !(await confirm(t('finance.deleteConfirm')))) return
     onDone()
-    await optimistic(qc, [{ key: ['fin', 'tx'], apply: (o) => (o as FinTx[]).filter((x) => x.id !== tx.id) }],
-      () => api(`/api/finance/transactions/${tx.id}`, { method: 'DELETE' }))
+    await optimistic(qc, [{ key: ['fin', 'tx'], apply: (o) => (o as FinTx[]).filter((x) => x.id !== tx.id && (one || !group || x.installmentGroup !== group)) }],
+      () => api(`/api/finance/transactions/${tx.id}${one ? '?only=true' : ''}`, { method: 'DELETE' }))
     void refresh()
   }
+  const usableCards = cards.filter((c) => !c.archived || c.id === tx?.cardId)
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
-      <Segmented<EntryKind> label={t('finance.kindExpense')} value={kind} onChange={(k) => { setKind(k); setCategoryId('') }}
-        options={[{ value: 'EXPENSE', label: t('finance.kindExpense') }, { value: 'INCOME', label: t('finance.kindIncome') }]} />
-      <Field label={`${t('finance.amount')}${acc ? ` (${acc.currency})` : ''}`}><Input inputMode="decimal" autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0,00" /></Field>
-      <Field label={t('finance.account')}>
-        <NativeSelect value={accountId} onChange={(e) => setAccountId((e.target as HTMLSelectElement).value)}>
-          {accounts.filter((a) => !a.archived || a.id === accountId).map((a) => <option key={a.id} value={a.id}>{a.name} · {a.currency}</option>)}
-        </NativeSelect>
-      </Field>
+      {group && (
+        <Segmented<'all' | 'one'> label={t('finance.changeWhich')} value={whole ? 'all' : 'one'} onChange={(x) => setWhole(x === 'all')}
+          options={[{ value: 'all', label: t('finance.allInstallments') }, { value: 'one', label: t('finance.thisInstallment') }]} />
+      )}
+      {!onlyThis && (
+        <Segmented<EntryKind> label={t('finance.kindExpense')} value={kind} onChange={(k) => { setKind(k); setCategoryId('') }}
+          options={[{ value: 'EXPENSE', label: t('finance.kindExpense') }, { value: 'INCOME', label: t('finance.kindIncome') }]} />
+      )}
+      <Field label={`${t('finance.amount')}${currency ? ` (${currency})` : ''}`}><Input inputMode="decimal" autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0,00" /></Field>
+      {!onlyThis && (
+        <Field label={t('finance.payWith')}>
+          <NativeSelect value={payWith} onChange={(e) => { setPayWith((e.target as HTMLSelectElement).value); setTimes(1) }}>
+            <optgroup label={t('finance.fromAccount')}>
+              {accounts.filter((a) => !a.archived || `a:${a.id}` === payWith).map((a) => <option key={a.id} value={`a:${a.id}`}>{a.name} · {a.currency}</option>)}
+            </optgroup>
+            {usableCards.length > 0 && (
+              <optgroup label={t('finance.cards.title')}>
+                {usableCards.map((c) => <option key={c.id} value={`c:${c.id}`}>{c.name} · {t(`finance.cards.kinds.${c.kind}`)}</option>)}
+              </optgroup>
+            )}
+          </NativeSelect>
+        </Field>
+      )}
+      {credit && !onlyThis && (
+        <Field label={t('finance.installments')} hint={times > 1 ? t('finance.installmentsHint') : undefined}>
+          <NativeSelect value={String(times)} onChange={(e) => setTimes(Number((e.target as HTMLSelectElement).value))}>
+            {Array.from({ length: 24 }, (_, k) => k + 1).map((n) => (
+              <option key={n} value={n}>{n === 1 ? t('finance.oneTime') : t('finance.times', { n, amount: v && v > 0 ? formatMoney(v / n, currency || 'BRL', lng) : '…' })}</option>
+            ))}
+          </NativeSelect>
+        </Field>
+      )}
       <Field label={t('finance.category')}>
         <NativeSelect value={categoryId} onChange={(e) => setCategoryId((e.target as HTMLSelectElement).value)}>
           <option value="">{t('finance.noCategory')}</option>
           {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </NativeSelect>
       </Field>
-      <Field label={t('finance.date')}><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
+      {!onlyThis && <Field label={credit && times > 1 ? t('finance.purchaseDate') : t('finance.date')}><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>}
       <Field label={t('finance.note')}><Input value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} /></Field>
+      <Field label={t('finance.countsIn')} hint={t('finance.countsInHint')}>
+        <styled.div display="flex" gap="2" alignItems="center">
+          <Input type="month" value={override} onChange={(e) => setOverride(e.target.value)} aria-label={t('finance.countsIn')} placeholder={t('finance.countsInAuto')} />
+          {override && <Button size="sm" variant="ghost" onClick={() => setOverride('')}>{t('finance.countsInClear')}</Button>}
+        </styled.div>
+        {!override && <Muted fontSize="12px" mt="1">{t('finance.countsInAuto')}</Muted>}
+      </Field>
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <ButtonRow>
         <Button variant="solid" onClick={save} disabled={busy}>{t('finance.save')}</Button>
-        {tx && <Button variant="outline" icon={<Trash size={20} weight="light" aria-hidden />} onClick={remove}>{t('finance.delete')}</Button>}
+        {tx && !group && <Button variant="outline" icon={<Trash size={20} weight="light" aria-hidden />} onClick={() => void remove(false)}>{t('finance.delete')}</Button>}
       </ButtonRow>
+      {tx && group && (
+        <ButtonRow>
+          <Button variant="outline" icon={<Trash size={20} weight="light" aria-hidden />} onClick={() => void remove(false)}>{t('finance.deleteAll', { n: tx.installmentCount })}</Button>
+          <Button variant="ghost" onClick={() => void remove(true)}>{t('finance.deleteOne')}</Button>
+        </ButtonRow>
+      )}
+    </styled.div>
+  )
+}
+
+/** What the whole purchase cost: the installments in the cache, or this one times the count. */
+function groupTotal(qc: ReturnType<typeof useQueryClient>, tx: FinTx) {
+  const seen = new Map<string, number>()
+  for (const [, list] of qc.getQueriesData<FinTx[]>({ queryKey: ['fin', 'tx'] })) for (const x of list ?? []) if (x.installmentGroup === tx.installmentGroup) seen.set(x.id, x.amount)
+  return seen.size === tx.installmentCount ? Math.round([...seen.values()].reduce((a, b) => a + b, 0) * 100) / 100 : Math.round(tx.amount * (tx.installmentCount ?? 1) * 100) / 100
+}
+
+/** An invoice payment or a prepaid top-up: shown, and undone by deleting it. */
+function TransferView({ tx, label, onDone }: { tx: FinTx; label: string; onDone: () => void }) {
+  const { t, i18n } = useTranslation()
+  const qc = useQueryClient()
+  const confirm = useConfirm()
+  const refresh = useRefresh()
+  const [hidden] = useHideValues()
+  const remove = async () => {
+    if (!(await confirm(t('finance.deleteConfirm')))) return
+    onDone()
+    await optimistic(qc, [{ key: ['fin', 'tx'], apply: (o) => (o as FinTx[]).filter((x) => x.id !== tx.id) }], () => api(`/api/finance/transactions/${tx.id}`, { method: 'DELETE' }))
+    void refresh()
+  }
+  return (
+    <styled.div display="flex" flexDirection="column" gap="4">
+      <Card>
+        <styled.p fontSize="15px">{label}</styled.p>
+        <styled.p fontSize="22px" fontWeight="600" fontVariantNumeric="tabular-nums">{mask(hidden, formatMoney(tx.amount, tx.currency, i18n.language))}</styled.p>
+        <Muted fontSize="12px">{tx.date}</Muted>
+      </Card>
+      <Muted fontSize="13px">{t('finance.cards.transferHint')}</Muted>
+      <Button variant="outline" icon={<Trash size={20} weight="light" aria-hidden />} onClick={remove}>{t('finance.delete')}</Button>
     </styled.div>
   )
 }
@@ -230,6 +326,7 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
   const { t, i18n } = useTranslation()
   const summary = useSummary()
   const accounts = useAccounts()
+  const cardsQ = useCards()
   const categories = useCategories()
   const [month, setMonth] = useState<string | null>(null)
   const [accountId, setAccountId] = useState('')
@@ -241,10 +338,14 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
   const [hidden] = useHideValues()
   const m = month ?? summary.data?.month ?? todayIso().slice(0, 7)
   const tx = useTransactions(m, accountId)
+  const period = usePeriod(m)
   const accs = accounts.data ?? []
+  const cards = cardsQ.data ?? []
   const cats = categories.data ?? []
-  const rawLabel = new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric' }).format(new Date(`${m}-01T12:00:00`))
-  const label = rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1)
+  const { title: label, range } = periodLabel(period.data, m, i18n.language)
+  const cardOf = (x: FinTx) => cards.find((c) => c.id === x.cardId)
+  const transferLabel = (x: FinTx) => x.toAccountId ? t('finance.cards.topUpEntry', { card: cardOf(x)?.name ?? '' }) : t('finance.cards.payment', { card: cardOf(x)?.name ?? '' })
+  const monthName = (ym: string) => new Intl.DateTimeFormat(i18n.language, { month: 'short', year: 'numeric' }).format(new Date(`${ym}-01T12:00:00`)).replace('.', '')
 
   if (accounts.data && accs.filter((a) => !a.archived).length === 0) {
     return (
@@ -260,7 +361,10 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
     <TwoCol asideFirst main={<>
       <styled.div display="flex" alignItems="center" justifyContent="space-between">
         <styled.button type="button" aria-label={t('finance.prevMonth')} onClick={() => setMonth(shiftMonth(m, -1))} bg="transparent" borderWidth="0" cursor="pointer" color="muted" p="3"><CaretLeft size={20} weight="light" aria-hidden /></styled.button>
-        <styled.span fontSize="sm">{label}</styled.span>
+        <styled.div textAlign="center">
+          <styled.p fontSize="sm">{label}</styled.p>
+          {range && <Muted fontSize="12px">{range}</Muted>}
+        </styled.div>
         <styled.button type="button" aria-label={t('finance.nextMonth')} onClick={() => setMonth(shiftMonth(m, 1))} bg="transparent" borderWidth="0" cursor="pointer" color="muted" p="3"><CaretRight size={20} weight="light" aria-hidden /></styled.button>
       </styled.div>
       <NativeSelect value={accountId} onChange={(e) => setAccountId((e.target as HTMLSelectElement).value)} aria-label={t('finance.account')}>
@@ -271,15 +375,20 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
         {(tx.data ?? []).length === 0 && <EmptyState icon={Receipt}>{t('finance.entriesEmpty')}</EmptyState>}
         {(tx.data ?? []).map((x) => {
           const c = cats.find((k) => k.id === x.categoryId)
-          const I = iconFor(c?.icon ?? 'tag')
+          const transfer = x.kind === 'TRANSFER'
+          const I = transfer ? ArrowsLeftRight : iconFor(c?.icon ?? 'tag')
+          const card = cardOf(x)
+          const meta = [x.date, !transfer && x.note && c ? c.name : null, !transfer && card ? card.name : null,
+            x.installmentCount ? t('finance.installmentOf', { n: x.installmentNo, total: x.installmentCount }) : null,
+            x.monthOverride ? t('finance.monthMoved', { month: monthName(x.monthOverride) }) : null].filter(Boolean).join(' · ')
           return (
             <styled.button key={x.id} type="button" onClick={() => setEditing(x)} display="flex" alignItems="center" gap="3" w="full" minH="56px" px="2" borderRadius="control" bg="transparent" borderWidth="0" cursor="pointer" color="gray.12" textAlign="left">
-              <IconRing icon={I} size={36} color={c?.color} />
+              <IconRing icon={I} size={36} color={transfer ? undefined : c?.color} />
               <styled.div flex="1" minW="0">
-                <styled.p fontSize="sm" truncate>{x.note || c?.name || t('finance.noCategory')}</styled.p>
-                <Muted fontSize="12px">{x.date}{x.note && c ? ` · ${c.name}` : ''}</Muted>
+                <styled.p fontSize="sm" truncate>{transfer ? transferLabel(x) : x.note || c?.name || t('finance.noCategory')}</styled.p>
+                <Muted fontSize="12px">{meta}</Muted>
               </styled.div>
-              <styled.span fontSize="sm" color={x.kind === 'INCOME' ? 'positive' : 'gray.default'}>{mask(hidden, `${x.kind === 'INCOME' ? '+' : '−'}${formatMoney(x.amount, x.currency, i18n.language)}`)}</styled.span>
+              <styled.span fontSize="sm" color={x.kind === 'INCOME' ? 'positive' : transfer ? 'muted' : 'gray.default'}>{mask(hidden, `${x.kind === 'INCOME' ? '+' : transfer ? '' : '−'}${formatMoney(x.amount, x.currency, i18n.language)}`)}</styled.span>
             </styled.button>
           )
         })}
@@ -293,7 +402,9 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
       </ButtonRow>
     </>} />
       <Sheet open={editing !== null} onClose={() => { setEditing(null); setDraft(null) }} title={editing === 'new' ? t('finance.addEntry') : t('finance.editEntry')}>
-        {editing !== null && <TxForm tx={editing === 'new' ? null : editing} draft={editing === 'new' ? draft : null} accounts={accs} categories={cats} onDone={() => { setEditing(null); setDraft(null) }} onReward={onReward} />}
+        {editing !== null && (editing !== 'new' && editing.kind === 'TRANSFER'
+          ? <TransferView tx={editing} label={transferLabel(editing)} onDone={() => setEditing(null)} />
+          : <TxForm tx={editing === 'new' ? null : editing} draft={editing === 'new' ? draft : null} accounts={accs} cards={cards} categories={cats} onDone={() => { setEditing(null); setDraft(null) }} onReward={onReward} />)}
       </Sheet>
       <RecurrenceSheet open={recOpen} onClose={() => setRecOpen(false)} accounts={accs} categories={cats} />
       <ImportSheet open={impOpen} onClose={() => setImpOpen(false)} accounts={accs} categories={cats} />

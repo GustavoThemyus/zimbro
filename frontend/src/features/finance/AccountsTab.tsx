@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Archive, Bank, CreditCard, Plus } from '@phosphor-icons/react'
+import { Archive, Bank, Plus } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { SoonBadge } from '../../components/SoonBadge'
 import { NavHint } from '../../components/NavHint'
@@ -141,7 +141,7 @@ export function AccountsTab() {
                 </styled.div>
               )}
               {!a.archived && (
-                <Button mt="3" size="sm" variant="ghost" icon={<CreditCard size={18} weight="light" aria-hidden />} onClick={() => setSheet({ mode: 'new', accountId: a.id })}>{t('finance.cards.new')}</Button>
+                <Button mt="3" size="sm" variant="ghost" w="full" justifyContent="flex-start" icon={<Plus size={18} weight="bold" aria-hidden />} onClick={() => setSheet({ mode: 'new', accountId: a.id })}>{t('finance.cards.new')}</Button>
               )}
             </Card>
           )

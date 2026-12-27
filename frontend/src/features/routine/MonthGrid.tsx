@@ -11,8 +11,9 @@ import { useMedia } from '../../lib/useMedia'
 import { habitIcon, useRefresh } from './common'
 import { leadingBlanks, linePoints, weekSpans } from './gridMath'
 
-const MIN_COL = 26 // desktop: narrowest day column; columns widen to fill the card
-const NAME = 232 // desktop: habit column (name, streak, month bar, trend)
+const MIN_COL = 20 // desktop: narrowest day column before the grid scrolls; columns widen to fill the card
+const NAME = 232 // desktop: habit column (name, streak, month bar, trend) when there is room
+const NAME_MIN = 176 // it gives up width first, so the whole month fits without scrolling
 const BAND = 64 // height of the day line
 
 /** One habit on one day: check-green ball with a tick when done, dashed for a wildcard or an excused day, hollow when due. */
@@ -86,14 +87,17 @@ export function MonthGrid({ onReward }: { onReward: (r: FinReward) => void }) {
     const el = scroller.current
     if (!el || !data || !wide) return
     const i = data.days.findIndex((d) => d.day === data.today)
-    if (i >= 0) el.scrollLeft = Math.max(0, NAME + i * MIN_COL - el.clientWidth / 2)
-  }, [data, wide])
+    if (i >= 0 && el.scrollWidth > el.clientWidth) el.scrollLeft = Math.max(0, el.scrollWidth * (i / data.days.length) - el.clientWidth / 2)
+  }, [data, wide, boxW])
 
   if (!data) return <Card><Skeleton h="320px" radius="12px" /></Card>
 
   const ym = data.month
   const n = data.days.length
-  const COL = Math.max(MIN_COL, Math.floor((boxW - NAME) / n))
+  // the habit column shrinks first, then the day columns, so the month fits the card; only past that it scrolls
+  const nameW = Math.max(NAME_MIN, Math.min(NAME, boxW - n * 26))
+  const COL = Math.max(MIN_COL, Math.floor((boxW - nameW) / n))
+  const dot = COL >= 26 ? 20 : 16
   const shift = (k: number) => { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + k, 1); setMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`) }
   const isCurrent = ym === data.today.slice(0, 7)
   const todayIdx = data.days.findIndex((d) => d.day === data.today)
@@ -164,9 +168,9 @@ export function MonthGrid({ onReward }: { onReward: (r: FinReward) => void }) {
       <Card>
         {head}
         <div ref={box}><div ref={scroller} className="mgrid-scroll">
-          <table className="mgrid" style={{ width: NAME + n * COL }}>
+          <table className="mgrid" style={{ width: nameW + n * COL }}>
             <caption className="sr-only">{t('routine.grid.caption', { month: title })}</caption>
-            <colgroup><col style={{ width: NAME }} />{data.days.map((d) => <col key={d.day} style={{ width: COL }} />)}</colgroup>
+            <colgroup><col style={{ width: nameW }} />{data.days.map((d) => <col key={d.day} style={{ width: COL }} />)}</colgroup>
             <thead>
               <tr>
                 <th scope="col" rowSpan={2} className="mgrid-name mgrid-corner"><Muted fontSize="12px">{t('routine.grid.habit')}</Muted></th>
@@ -204,7 +208,7 @@ export function MonthGrid({ onReward }: { onReward: (r: FinReward) => void }) {
                   </th>
                   {h.cells.map((c, i) => (
                     <td key={i} data-today={i === todayIdx || undefined}>
-                      <Cell c={c} label={cellLabel(h, i)} editable={data.days[i].editable} onToggle={() => void toggle(h, i)} />
+                      <Cell c={c} size={dot} label={cellLabel(h, i)} editable={data.days[i].editable} onToggle={() => void toggle(h, i)} />
                     </td>
                   ))}
                 </tr>

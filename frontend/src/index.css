@@ -503,7 +503,7 @@ html.light .mcell { color: #fff; }
 .mcell[data-c="MISSED"] { border: 1.5px solid var(--hair-strong); }
 .mcell[data-c="OPEN"] { border: 1.5px solid color-mix(in srgb, var(--colors-gray-12) 45%, transparent); }
 .mcell[data-c="OFF"] { transform: scale(.22); background: var(--hair-strong); }
-.mcell-btn { display: grid; place-items: center; width: 100%; min-width: 26px; height: 38px; background: transparent; border: 0; padding: 0; cursor: pointer; border-radius: 8px; }
+.mcell-btn { display: grid; place-items: center; width: 100%; min-width: 0; height: 38px; background: transparent; border: 0; padding: 0; cursor: pointer; border-radius: 8px; }
 .mcell-btn:focus-visible { outline: 1px solid var(--focus); }
 @media (hover: hover) { .mcell-btn:hover .mcell { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); } }
 .mcell-wrap { display: grid; place-items: center; width: 100%; height: 38px; }

@@ -203,6 +203,7 @@ export function HomePage() {
               {fx.data.stale && <Muted fontSize="13px" mt="2">{t('home.ratesStale')}</Muted>}
             </styled.div>
           ) : <Muted>{t('home.ratesEmpty')}</Muted>}
+          <styled.div mt="2" display="flex"><NavHint to="/mais/moedas">{t('hints.currencies')}</NavHint></styled.div>
         </Card>
 
         <Card>

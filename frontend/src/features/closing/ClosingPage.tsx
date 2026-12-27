@@ -54,11 +54,14 @@ export function ClosingPage() {
     onError: () => setError(true),
   })
 
-  const advance = async () => {
+  // the next topic shows at once: the answered one leaves the cached queue, the rest refreshes behind it
+  const advance = () => {
+    if (current) {
+      const { day, topic } = current
+      qc.setQueryData<typeof pending.data>(['closing-pending'], (old) => old?.map((d) => d.day === day.day ? { ...d, topics: d.topics.filter((x) => x.topic !== topic.topic) } : d).filter((d) => d.topics.length > 0))
+    }
     setResult(null); setAnswers({})
-    await qc.invalidateQueries({ queryKey: ['closing-pending'] })
-    await qc.invalidateQueries({ queryKey: ['gamification'] })
-    await qc.invalidateQueries({ queryKey: ['closing', 'month'] })
+    void Promise.all([qc.invalidateQueries({ queryKey: ['closing-pending'] }), qc.invalidateQueries({ queryKey: ['gamification'] }), qc.invalidateQueries({ queryKey: ['closing', 'month'] })])
   }
 
   if (pending.isPending) return <ClosingSkeleton />
@@ -76,7 +79,7 @@ export function ClosingPage() {
           <styled.p color={result.rewarded ? 'positive' : 'muted'}>
             {result.rewarded ? t('closing.earned', { tokens: result.tokens, xp: result.xp }) : t('closing.saved')}
           </styled.p>
-          <Button mt="5" variant="solid" onClick={() => void advance()}>
+          <Button mt="5" variant="solid" onClick={advance}>
             {t('closing.next')} <ArrowRight size={16} weight="light" aria-hidden />
           </Button>
         </Card>

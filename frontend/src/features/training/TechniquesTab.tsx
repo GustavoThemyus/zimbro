@@ -8,6 +8,7 @@ import { RadarChart } from '../../components/charts/Charts'
 import { ListSkeleton } from '../../components/skeletons'
 import { useConfirm } from '../../components/ui/Confirm'
 import { api, ApiError } from '../../lib/api'
+import { optimistic, without } from '../../lib/optimistic'
 import type { TechPosition, Technique } from '../../lib/types'
 import { Badge, Button, ButtonRow, Card, Chip, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, Sheet } from '../../components/ui'
 
@@ -67,8 +68,8 @@ function TechniqueForm({ tech, onDone }: { tech: Technique | null; onDone: () =>
   }
   async function remove() {
     if (!tech || !(await confirm(t('training.tech.deleteConfirm')))) return
-    await api(`/api/training/techniques/${tech.id}`, { method: 'DELETE' })
-    void qc.invalidateQueries({ queryKey: KEY }); onDone()
+    onDone()
+    if (await optimistic(qc, [without(KEY, tech.id)], () => api(`/api/training/techniques/${tech.id}`, { method: 'DELETE' }).then(() => true))) void qc.invalidateQueries({ queryKey: KEY })
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">

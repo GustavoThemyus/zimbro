@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Archive, Bank, Plus } from '@phosphor-icons/react'
@@ -7,6 +8,7 @@ import { NavHint } from '../../components/NavHint'
 import { CardGrid } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ApiError, api } from '../../lib/api'
+import { optimistic, patchById, without } from '../../lib/optimistic'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import { CURRENCIES, type AccountKind, type FinAccount, type FinCard } from '../../lib/types'
@@ -23,6 +25,7 @@ export function AccountForm({ acc, onDone }: { acc: FinAccount | null; onDone: (
   const { t } = useTranslation()
   const confirm = useConfirm()
   const refresh = useRefresh()
+  const qc = useQueryClient()
   const [name, setName] = useState(acc?.name ?? '')
   // '' = not chosen yet (new account), 'other' = free name
   const [inst, setInst] = useState<string>(acc ? acc.institution ?? 'other' : '')
@@ -37,9 +40,17 @@ export function AccountForm({ acc, onDone }: { acc: FinAccount | null; onDone: (
     if (kind !== 'WALLET' && !inst) return setError(t('finance.pickInstitution'))
     if (!name.trim()) return setError(t('finance.nameRequired'))
     if (init === null) return setError(t('finance.invalidAmount'))
-    setBusy(true); setError(null)
+    setError(null)
+    const account = { name: name.trim(), kind, currency, initialBalance: init, institution: kind === 'WALLET' || inst === 'other' ? null : inst }
+    // an edit in the same currency shows at once (a new starting balance moves the balance by the same amount)
+    if (acc && acc.currency === currency) {
+      onDone()
+      const patch = patchById<FinAccount>(['fin'], acc.id, (a) => ({ ...account, archived: archived ?? a.archived, balance: a.balance + init - a.initialBalance }))
+      if (await optimistic(qc, [patch], () => api(`/api/finance/accounts/${acc.id}`, { method: 'PUT', json: { account, archived } }).then(() => true))) void refresh()
+      return
+    }
+    setBusy(true)
     try {
-      const account = { name: name.trim(), kind, currency, initialBalance: init, institution: kind === 'WALLET' || inst === 'other' ? null : inst }
       if (acc) await api(`/api/finance/accounts/${acc.id}`, { method: 'PUT', json: { account, archived } })
       else await api('/api/finance/accounts', { method: 'POST', json: account })
       onDone(); void refresh()
@@ -47,7 +58,8 @@ export function AccountForm({ acc, onDone }: { acc: FinAccount | null; onDone: (
   }
   const remove = async () => {
     if (!acc || !(await confirm(t('finance.deleteConfirm')))) return
-    await api(`/api/finance/accounts/${acc.id}`, { method: 'DELETE' }); onDone(); void refresh()
+    onDone()
+    if (await optimistic(qc, [without(['fin'], acc.id)], () => api(`/api/finance/accounts/${acc.id}`, { method: 'DELETE' }).then(() => true))) void refresh()
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">

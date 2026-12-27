@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Trash } from '@phosphor-icons/react'
@@ -6,6 +7,7 @@ import { Button, ButtonRow, ChoiceGroup, Field, Input, Muted } from '../../compo
 import { useConfirm } from '../../components/ui/Confirm'
 import { GoalPictureField, type PictureDraft } from '../../components/goal-picture'
 import { ApiError, api } from '../../lib/api'
+import { optimistic, without } from '../../lib/optimistic'
 import type { GoalArea, GoalChange, GoalMode, LifeGoal } from '../../lib/types'
 import { lifePicture, useGoalsRefresh } from './common'
 import { formatNumber } from './goalMath'
@@ -22,6 +24,7 @@ export function GoalSheet({ goal, onDone, onChange }: { goal: LifeGoal | null; o
   const { t, i18n } = useTranslation()
   const confirm = useConfirm()
   const refresh = useGoalsRefresh()
+  const qc = useQueryClient()
   const [area, setArea] = useState<GoalArea>(goal?.area ?? 'PERSONAL')
   const [mode, setMode] = useState<GoalMode>(goal?.mode ?? 'STEPS')
   const [name, setName] = useState(goal?.name ?? '')
@@ -65,7 +68,8 @@ export function GoalSheet({ goal, onDone, onChange }: { goal: LifeGoal | null; o
 
   const remove = async () => {
     if (!goal || !(await confirm(t('goals.deleteConfirm')))) return
-    try { await api(`/api/goals/${goal.id}`, { method: 'DELETE' }); await refresh(); onDone() } catch (e) { fail(e) }
+    onDone()
+    if (await optimistic(qc, [without(['goals'], goal.id)], () => api(`/api/goals/${goal.id}`, { method: 'DELETE' }).then(() => true))) void refresh()
   }
 
 

@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CaretDown, CaretUp, Plus, X } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
-import { Button, CheckBall, Input, Muted } from '../../components/ui'
+import { Button, CheckBall, Input } from '../../components/ui'
+import { useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
-import type { GoalChange, LifeGoal } from '../../lib/types'
-import { useGoalsRefresh } from './common'
+import { optimistic, tempId } from '../../lib/optimistic'
+import type { GoalChange, LifeGoal, LifeGoalStep } from '../../lib/types'
+import { goalPatch, tickStep, useGoalsRefresh } from './common'
 
 const iconBtn = { type: 'button' as const, className: 'step-btn' }
 
@@ -67,28 +69,26 @@ export function DraftSteps({ steps, onChange }: { steps: string[]; onChange: (s:
 
 /** Steps of a saved goal: every change goes to the server at once, and ticks report their reward. */
 export function LiveSteps({ goal, onChange }: { goal: LifeGoal; onChange: (c: GoalChange | null) => void }) {
-  const { t } = useTranslation()
   const refresh = useGoalsRefresh()
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const run = async (f: () => Promise<GoalChange | LifeGoal>) => {
-    setBusy(true); setError(null)
-    try { const r = await f(); onChange('reward' in r ? r : null); await refresh() } catch { setError(t('common.error')) } finally { setBusy(false) }
+  const qc = useQueryClient()
+  // each change shows at once; a failure puts the steps back and the app-wide notice says so
+  const run = async (change: (st: LifeGoalStep[]) => LifeGoalStep[], f: () => Promise<GoalChange | LifeGoal>) => {
+    const r = await optimistic(qc, [goalPatch(goal.id, (g) => ({ steps: change(g.steps) }))], f)
+    if (r) { onChange('reward' in r ? r : null); await refresh() }
   }
   const s = goal.steps
   return (
-    <styled.div display="flex" flexDirection="column" gap="2" aria-busy={busy}>
+    <styled.div display="flex" flexDirection="column" gap="2">
       <styled.ul display="flex" flexDirection="column" gap="2" p="0" m="0">
         {s.map((x, i) => (
           <Row key={x.id} title={x.title} done={!!x.doneOn} first={i === 0} last={i === s.length - 1}
-            onTick={() => run(() => api<GoalChange>(`/api/goals/steps/${x.id}/check`, { method: 'POST', json: { done: !x.doneOn } }))}
-            onRename={(v) => run(() => api<LifeGoal>(`/api/goals/steps/${x.id}`, { method: 'PUT', json: { title: v } }))}
-            onMove={(d) => run(() => api<LifeGoal>(`/api/goals/${goal.id}/steps/order`, { method: 'PUT', json: { ids: move(s.map((y) => y.id), i, d) } }))}
-            onRemove={() => run(() => api<GoalChange>(`/api/goals/steps/${x.id}`, { method: 'DELETE' }))} />
+            onTick={() => run((st) => tickStep(st, x.id, !x.doneOn), () => api<GoalChange>(`/api/goals/steps/${x.id}/check`, { method: 'POST', json: { done: !x.doneOn } }))}
+            onRename={(v) => run((st) => st.map((y) => (y.id === x.id ? { ...y, title: v } : y)), () => api<LifeGoal>(`/api/goals/steps/${x.id}`, { method: 'PUT', json: { title: v } }))}
+            onMove={(d) => run((st) => move(st, i, d), () => api<LifeGoal>(`/api/goals/${goal.id}/steps/order`, { method: 'PUT', json: { ids: move(s.map((y) => y.id), i, d) } }))}
+            onRemove={() => run((st) => st.filter((y) => y.id !== x.id), () => api<GoalChange>(`/api/goals/steps/${x.id}`, { method: 'DELETE' }))} />
         ))}
       </styled.ul>
-      <AddStep disabled={busy || s.length >= 30} onAdd={(v) => run(() => api<GoalChange>(`/api/goals/${goal.id}/steps`, { method: 'POST', json: { title: v } }))} />
-      {error && <Muted role="alert" color="negative" fontSize="13px">{error}</Muted>}
+      <AddStep disabled={s.length >= 30} onAdd={(v) => run((st) => [...st, { id: tempId(), title: v, position: st.length, doneOn: null }], () => api<GoalChange>(`/api/goals/${goal.id}/steps`, { method: 'POST', json: { title: v } }))} />
     </styled.div>
   )
 }

@@ -5,6 +5,7 @@ import { styled } from 'styled-system/jsx'
 import { CardGrid } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ApiError, api } from '../../lib/api'
+import { optimistic, patchById, without } from '../../lib/optimistic'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import { CURRENCIES, type FinGoal, type FinReward } from '../../lib/types'
@@ -46,7 +47,8 @@ function GoalForm({ goal, primary, onDone }: { goal: FinGoal | null; primary: st
   }
   const remove = async () => {
     if (!goal || !(await confirm(t('finance.deleteConfirm')))) return
-    await api(`/api/finance/goals/${goal.id}`, { method: 'DELETE' }); onDone(); void refresh()
+    onDone()
+    if (await optimistic(qc, [without(['fin'], goal.id)], () => api(`/api/finance/goals/${goal.id}`, { method: 'DELETE' }).then(() => true))) void refresh()
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
@@ -105,6 +107,7 @@ export function GoalsTab({ primary, onReward }: { primary: string; onReward: (r:
   const { t, i18n } = useTranslation()
   const { data } = useGoals()
   const refresh = useRefresh()
+  const qc = useQueryClient()
   const [hidden] = useHideValues()
   const [editing, setEditing] = useState<FinGoal | 'new' | null>(null)
   const [saving, setSaving] = useState<FinGoal | null>(null)
@@ -117,10 +120,12 @@ export function GoalsTab({ primary, onReward }: { primary: string; onReward: (r:
     const v = parseMoney(amount)
     if (!saving || v === null || v <= 0) return setError(t('finance.invalidAmount'))
     if (dir === 'out' && v > saving.saved) return setError(t('finance.withdrawTooMuch'))
-    try {
-      const r = await api<{ reward: FinReward; completed: boolean }>(`/api/finance/goals/${saving.id}/${dir === 'in' ? 'contribute' : 'withdraw'}`, { method: 'POST', json: { amount: v } })
-      await refresh(); onReward(r.reward, r.completed ? t('finance.goalDone') : undefined); setSaving(null); setAmount(''); setError(null)
-    } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) }
+    // the bar moves and the sheet closes at once; the reward (and a reached goal) comes with the answer
+    const id = saving.id, d = dir
+    setSaving(null); setAmount(''); setError(null)
+    const r = await optimistic(qc, [patchById<FinGoal>(['fin'], id, (g) => ({ saved: Math.max(0, g.saved + (d === 'in' ? v : -v)) }))],
+      () => api<{ reward: FinReward; completed: boolean }>(`/api/finance/goals/${id}/${d === 'in' ? 'contribute' : 'withdraw'}`, { method: 'POST', json: { amount: v } }))
+    if (r) { onReward(r.reward, r.completed ? t('finance.goalDone') : undefined); void refresh() }
   }
   const open = (g: FinGoal, d: 'in' | 'out') => { setSaving(g); setDir(d); setAmount(''); setError(null) }
 

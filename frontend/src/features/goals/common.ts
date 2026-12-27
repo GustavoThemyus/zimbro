@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
-import type { Habit, LifeGoal } from '../../lib/types'
+import type { Habit, LifeGoal, LifeGoalStep } from '../../lib/types'
+import type { Patch } from '../../lib/optimistic'
 import type { SavedPicture } from '../../components/goal-picture'
 
 export const useLifeGoals = () => useQuery({ queryKey: ['goals'], queryFn: () => api<LifeGoal[]>('/api/goals') })
@@ -14,3 +15,10 @@ export function useGoalsRefresh() {
 
 /** Where a life goal's own picture lives in the API. */
 export const lifePicture = (g: LifeGoal): SavedPicture => ({ image: g.image, imageVersion: g.imageVersion, path: `/api/goals/${g.id}/image` })
+
+/** One life goal changed in the cached list, for instant ticks and edits; the server's answer replaces it right after. */
+export const goalPatch = (id: string, f: (g: LifeGoal) => Partial<LifeGoal>): Patch => ({
+  key: ['goals'], apply: (old) => (old as LifeGoal[]).map((g) => (g.id === id ? { ...g, ...f(g) } : g)),
+})
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+export const tickStep = (steps: LifeGoalStep[], sid: string, done: boolean) => steps.map((x) => (x.id === sid ? { ...x, doneOn: done ? today() : null } : x))

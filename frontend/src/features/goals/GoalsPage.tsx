@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { Flag, Plus } from '@phosphor-icons/react'
@@ -8,9 +8,10 @@ import { ModuleHeader } from '../../components/layout/ModuleHeader'
 import { CardGrid } from '../../components/layout/TwoCol'
 import { Badge, Button, EmptyState, Segmented, Sheet, SkeletonRows, Card } from '../../components/ui'
 import { api } from '../../lib/api'
-import type { Gamification, GoalChange } from '../../lib/types'
+import { optimistic } from '../../lib/optimistic'
+import type { Gamification, GoalChange, LifeGoal } from '../../lib/types'
 import { useGoals } from '../finance/common'
-import { useGoalsRefresh, useLifeGoals } from './common'
+import { goalPatch, tickStep, useGoalsRefresh, useLifeGoals } from './common'
 import { FinanceGoalCard, LifeGoalCard } from './GoalCard'
 import { GoalSheet } from './GoalSheet'
 import { orderGoals } from './goalMath'
@@ -27,7 +28,7 @@ export function GoalsPage() {
   const refresh = useGoalsRefresh()
   const [params, setParams] = useSearchParams()
   const [filter, setFilter] = useState<Filter>('all')
-  const [busy, setBusy] = useState<string | null>(null)
+  const qc = useQueryClient()
   const { note, show } = useRewardNote()
   // the sheet follows the address (?meta=<id> or ?meta=nova), so Home can open a goal or a new one directly
   const open = params.get('meta')
@@ -37,9 +38,10 @@ export function GoalsPage() {
   const list = useMemo(() => orderGoals(life.data ?? [], fin.data ?? []).filter((x) =>
     filter === 'all' || (filter === 'FINANCE' ? x.kind === 'finance' : x.kind === 'life' && x.goal.area === filter)), [life.data, fin.data, filter])
 
-  const act = async (id: string, f: () => Promise<GoalChange>) => {
-    setBusy(id)
-    try { show(await f()); await refresh() } finally { setBusy(null) }
+  // the card changes in the same frame; the server's answer (reward, reached) follows
+  const act = async (id: string, change: (g: LifeGoal) => Partial<LifeGoal>, f: () => Promise<GoalChange>) => {
+    const r = await optimistic(qc, [goalPatch(id, change)], f)
+    if (r) { show(r); await refresh() }
   }
 
   return (
@@ -55,9 +57,9 @@ export function GoalsPage() {
       ) : (
         <CardGrid>
           {list.map((x) => x.kind === 'finance' ? <FinanceGoalCard key={`f-${x.goal.id}`} goal={x.goal} /> : (
-            <LifeGoalCard key={x.goal.id} goal={x.goal} busy={busy === x.goal.id} onOpen={() => setOpen(x.goal.id)}
-              onCheck={(sid, done) => act(x.goal.id, () => api<GoalChange>(`/api/goals/steps/${sid}/check`, { method: 'POST', json: { done } }))}
-              onNumber={(v) => act(x.goal.id, () => api<GoalChange>(`/api/goals/${x.goal.id}/progress`, { method: 'PUT', json: { current: v } }))} />
+            <LifeGoalCard key={x.goal.id} goal={x.goal} onOpen={() => setOpen(x.goal.id)}
+              onCheck={(sid, done) => act(x.goal.id, (g) => ({ steps: tickStep(g.steps, sid, done) }), () => api<GoalChange>(`/api/goals/steps/${sid}/check`, { method: 'POST', json: { done } }))}
+              onNumber={(v) => act(x.goal.id, () => ({ current: v }), () => api<GoalChange>(`/api/goals/${x.goal.id}/progress`, { method: 'PUT', json: { current: v } }))} />
           ))}
         </CardGrid>
       )}

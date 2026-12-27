@@ -75,14 +75,20 @@ export function LogTab({ onResult }: { onResult: (r: TrResult) => void }) {
     }
     const dur = minutes.trim() ? parseNum(minutes) : null
     if (minutes.trim() && (dur === null || dur < 1)) return setError(t('training.invalidMinutes'))
+    // the form clears at once; if the server refuses, what was typed comes back with the reason
+    const json = {
+      day, kind, routineId: kind === 'STRENGTH' && routineId ? routineId : null, name: kind === 'OTHER' ? name : (routines.find((x) => x.id === routineId)?.name ?? ''),
+      durationMin: dur, bjjType: kind === 'BJJ' ? bjj : null, notes, sets, techniqueIds: kind === 'BJJ' ? drilled : [] }
+    const typed = { rows, routineId, notes, minutes, name, drilled }
+    setRows([]); setRoutineId(''); setNotes(''); setMinutes(''); setName(''); setDrilled([])
     setBusy(true)
     try {
-      const r = await api<TrResult>('/api/training/sessions', { method: 'POST', json: {
-        day, kind, routineId: kind === 'STRENGTH' && routineId ? routineId : null, name: kind === 'OTHER' ? name : (routines.find((x) => x.id === routineId)?.name ?? ''),
-        durationMin: dur, bjjType: kind === 'BJJ' ? bjj : null, notes, sets, techniqueIds: kind === 'BJJ' ? drilled : [] } })
-      await refresh(); onResult(r)
-      setRows([]); setRoutineId(''); setNotes(''); setMinutes(''); setName(''); setDrilled([])
-    } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) } finally { setBusy(false) }
+      const r = await api<TrResult>('/api/training/sessions', { method: 'POST', json })
+      onResult(r); void refresh()
+    } catch (e) {
+      setRows(typed.rows); setRoutineId(typed.routineId); setNotes(typed.notes); setMinutes(typed.minutes); setName(typed.name); setDrilled(typed.drilled)
+      setError(e instanceof ApiError ? e.message : t('auth.errors.network'))
+    } finally { setBusy(false) }
   }
 
   return (

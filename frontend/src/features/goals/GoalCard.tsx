@@ -42,7 +42,7 @@ function Frame({ src, focus, title, meta, badge, onOpen, openLabel, icon, childr
 
 /** A personal or professional goal: next step to tick (or the number with −/+), and the habits it leans on. */
 export function LifeGoalCard({ goal: g, onOpen, onCheck, onNumber, busy }: {
-  goal: LifeGoal; onOpen: () => void; onCheck: (stepId: string, done: boolean) => void; onNumber: (value: number) => void; busy: boolean
+  goal: LifeGoal; onOpen: () => void; onCheck: (stepId: string, done: boolean) => void; onNumber: (value: number) => void; busy?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const src = useGoalPictureUrl(g.image ? lifePicture(g) : null)

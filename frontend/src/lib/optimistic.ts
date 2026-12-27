@@ -36,3 +36,24 @@ export async function optimistic<T>(qc: QueryClient, patches: Patch[], call: () 
 /** Temporary id for something created on screen before the server answers. */
 export const tempId = () => `tmp-${Math.random().toString(36).slice(2, 10)}`
 export const isTemp = (id: string) => id.startsWith('tmp-')
+
+/** Takes anything with this id out of every cached list under the key, nested lists too, for deletes that show at once. */
+export const without = (key: QueryKey, id: string): Patch => ({ key, apply: (old) => strip(old, id) })
+function strip(v: unknown, id: string): unknown {
+  if (Array.isArray(v)) return v.filter((x) => !(x && typeof x === 'object' && (x as { id?: unknown }).id === id)).map((x) => strip(x, id))
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, strip(x, id)]))
+  return v
+}
+
+/** Changes every cached copy of the item with this id under the key (lists, nested lists, summaries alike). */
+export function patchById<T extends { id: string }>(key: QueryKey, id: string, f: (x: T) => Partial<T>): Patch {
+  const walk = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(walk)
+    if (v && typeof v === 'object') {
+      const o = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]))
+      return (o as { id?: unknown }).id === id ? { ...o, ...f(o as T) } : o
+    }
+    return v
+  }
+  return { key, apply: walk }
+}

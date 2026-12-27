@@ -6,9 +6,10 @@ import { styled } from 'styled-system/jsx'
 import { SoonBadge } from '../../components/SoonBadge'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ApiError, api } from '../../lib/api'
+import { optimistic, patchById, without } from '../../lib/optimistic'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
-import type { CardKind, FinAccount, FinCard, FinInvoiceDetail } from '../../lib/types'
+import type { CardKind, FinAccount, FinCard, FinInvoice, FinInvoiceDetail } from '../../lib/types'
 import { Badge, Button, ButtonRow, Card, Chip, EmptyState, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Toggle } from '../../components/ui'
 import { CATEGORY_COLORS, iconFor, parseMoney, shortDay, shortRange, useCategories, useRefresh } from './common'
 
@@ -20,6 +21,7 @@ export function CardForm({ card, accounts, accountId, onDone }: { card: FinCard 
   const { t } = useTranslation()
   const confirm = useConfirm()
   const refresh = useRefresh()
+  const qc = useQueryClient()
   const usable = accounts.filter((a) => !a.archived || a.id === card?.accountId)
   const [kind, setKind] = useState<CardKind>(card?.kind ?? 'CREDIT')
   const [account, setAccount] = useState(card?.accountId ?? accountId ?? usable[0]?.id ?? '')
@@ -38,8 +40,15 @@ export function CardForm({ card, accounts, accountId, onDone }: { card: FinCard 
     if (kind === 'CREDIT' && (!Number.isInteger(c) || !Number.isInteger(d) || c < 1 || c > 31 || d < 1 || d > 31)) return setError(t('finance.cards.dayRange'))
     const lim = limit.trim() ? parseMoney(limit) : null
     if (limit.trim() && (lim === null || lim <= 0)) return setError(t('finance.invalidAmount'))
-    setBusy(true); setError(null)
+    setError(null)
     const body = { accountId: account, name: name.trim(), kind, closingDay: kind === 'CREDIT' ? c : null, dueDay: kind === 'CREDIT' ? d : null, limit: kind === 'CREDIT' ? lim : null, color, autoPay: kind === 'CREDIT' && autoPay }
+    // editing the same kind of card on the same account can't be refused for a reason the form must show: close at once
+    if (card && card.kind === kind && card.accountId === account) {
+      onDone()
+      if (await optimistic(qc, [patchById<FinCard>(['fin'], card.id, () => ({ name: body.name, color, autoPay: body.autoPay, closingDay: body.closingDay, dueDay: body.dueDay, limit: body.limit }))], () => api(`/api/finance/cards/${card.id}`, { method: 'PUT', json: body }).then(() => true))) void refresh()
+      return
+    }
+    setBusy(true)
     try {
       await api(card ? `/api/finance/cards/${card.id}` : '/api/finance/cards', { method: card ? 'PUT' : 'POST', json: body })
       onDone(); void refresh()
@@ -50,7 +59,8 @@ export function CardForm({ card, accounts, accountId, onDone }: { card: FinCard 
   }
   const remove = async () => {
     if (!card || !(await confirm(t('finance.cards.archiveConfirm')))) return
-    await api(`/api/finance/cards/${card.id}`, { method: 'DELETE' }); onDone(); void refresh()
+    onDone()
+    if (await optimistic(qc, [without(['fin'], card.id)], () => api(`/api/finance/cards/${card.id}`, { method: 'DELETE' }).then(() => true))) void refresh()
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
@@ -142,7 +152,6 @@ export function InvoiceView({ card, accounts, onEdit }: { card: FinCard; account
   const categories = useCategories()
   const [invoiceId, setInvoiceId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
   const lng = i18n.language
   const key = ['fin', 'invoice', card.id, invoiceId ?? 'now']
   const q = useQuery({ queryKey: key, queryFn: () => api<FinInvoiceDetail>(`/api/finance/cards/${card.id}/invoice${invoiceId ? `?invoice=${invoiceId}` : ''}`) })
@@ -152,11 +161,12 @@ export function InvoiceView({ card, accounts, onEdit }: { card: FinCard; account
 
   const act = async (pay: boolean) => {
     if (!inv) return
-    setBusy(true); setError(null)
-    try {
-      await api(`/api/finance/invoices/${inv.id}/pay`, { method: pay ? 'POST' : 'DELETE' })
-      await qc.invalidateQueries({ queryKey: ['fin', 'invoice', card.id] }); void refresh()
-    } catch (e) { setError(e instanceof ApiError && e.code === 'empty_invoice' ? t('finance.cards.nothingToPay') : e instanceof ApiError ? e.message : t('auth.errors.network')) } finally { setBusy(false) }
+    // paid / reopened shows at once (here and on the card line); balances follow from the server
+    setError(null)
+    const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const ok = await optimistic(qc, [patchById<FinInvoice>(['fin'], inv.id, () => ({ paidOn: pay ? today : null }))],
+      () => api(`/api/finance/invoices/${inv.id}/pay`, { method: pay ? 'POST' : 'DELETE' }).then(() => true))
+    if (ok) { await qc.invalidateQueries({ queryKey: ['fin', 'invoice', card.id] }); void refresh() }
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
@@ -198,8 +208,8 @@ export function InvoiceView({ card, accounts, onEdit }: { card: FinCard; account
       </styled.div>
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <ButtonRow>
-        {inv && !inv.paidOn && <Button variant="solid" disabled={busy || inv.total <= 0} onClick={() => void act(true)}>{t('finance.cards.pay')}</Button>}
-        {inv?.paidOn && <Button variant="outline" disabled={busy} onClick={() => void act(false)}>{t('finance.cards.unpay')}</Button>}
+        {inv && !inv.paidOn && <Button variant="solid" disabled={inv.total <= 0} onClick={() => void act(true)}>{t('finance.cards.pay')}</Button>}
+        {inv?.paidOn && <Button variant="outline" onClick={() => void act(false)}>{t('finance.cards.unpay')}</Button>}
         <Button variant="ghost" icon={<PencilSimple size={18} weight="light" aria-hidden />} onClick={onEdit}>{t('finance.cards.editCard')}</Button>
       </ButtonRow>
     </styled.div>
@@ -210,6 +220,7 @@ export function InvoiceView({ card, accounts, onEdit }: { card: FinCard; account
 export function PrepaidView({ card, accounts, onEdit }: { card: FinCard; accounts: FinAccount[]; onEdit: () => void }) {
   const { t, i18n } = useTranslation()
   const refresh = useRefresh()
+  const qc = useQueryClient()
   const [hidden] = useHideValues()
   const [amount, setAmount] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -219,11 +230,13 @@ export function PrepaidView({ card, accounts, onEdit }: { card: FinCard; account
   const topUp = async () => {
     const v = parseMoney(amount)
     if (v === null || v <= 0) return setError(t('finance.invalidAmount'))
-    setError(null)
-    try {
-      const c = await api<FinCard>(`/api/finance/cards/${card.id}/topup`, { method: 'POST', json: { amount: v } })
-      setBalance(c.balance ?? 0); setAmount(''); setDone(true); void refresh()
-    } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) }
+    // the balance goes up at once; the server's figure replaces it, and a failure puts it back
+    setError(null); setAmount(''); setDone(true)
+    const was = balance
+    setBalance(was + v)
+    const c = await optimistic(qc, [patchById<FinCard>(['fin'], card.id, (x) => ({ balance: (x.balance ?? 0) + v }))],
+      () => api<FinCard>(`/api/finance/cards/${card.id}/topup`, { method: 'POST', json: { amount: v } }))
+    if (c) { setBalance(c.balance ?? 0); void refresh() } else { setBalance(was); setDone(false) }
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">

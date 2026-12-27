@@ -8,6 +8,7 @@ import { ListSkeleton } from '../../components/skeletons'
 import { Badge, Button, ButtonRow, Card, CheckBall, ChoiceGroup, Eyebrow, Field, Input, Muted, ProgressBar, Sheet } from '../../components/ui'
 import { useConfirm } from '../../components/ui/Confirm'
 import { api, ApiError } from '../../lib/api'
+import { optimistic } from '../../lib/optimistic'
 import type { Book, BookChange, BookUnit, FinReward, Shelf } from '../../lib/types'
 import type { LibraryBook, LibraryTheme } from './libraryTypes'
 import { BOOKS_KEY, useBooks, useLibrary } from './useBooks'
@@ -107,6 +108,17 @@ function BookCard({ b, onOpen }: { b: Book; onOpen: () => void }) {
 }
 
 /** Hands a change back to the shelf cache and the reward line; returns the book. */
+/** The shelf with one book changed as the server will count it (done and % rounded down), for instant ticks. */
+const shelfWith = (id: string, f: (b: Book) => Partial<Book>) => (old: unknown) => {
+  const sh = old as Shelf
+  return { ...sh, books: sh.books.map((x) => {
+    if (x.id !== id) return x
+    const n = { ...x, ...f(x) }
+    const done = n.unit === 'CHAPTER' ? n.read.length : Math.min(n.page, n.total)
+    return { ...n, done, pct: Math.floor(done * 100 / n.total) }
+  }) }
+}
+
 function useApply(onReward: (r: FinReward) => void) {
   const qc = useQueryClient()
   return (c: BookChange) => {
@@ -123,17 +135,19 @@ function BookSheet({ b, lib, onReward, onEdit }: { b: Book; lib?: LibraryBook; o
   const { t } = useTranslation()
   const apply = useApply(onReward)
   const [part, setPart] = useState<number | null>(null)
-  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [justFinished, setJustFinished] = useState(false)
   const read = new Set(b.read)
 
+  const qc = useQueryClient()
   const tick = async (n: number, on: boolean) => {
-    setBusy(true); setError(null)
-    try {
-      const c = await api<BookChange>(`/api/books/${b.id}/chapters/${n}`, { method: 'POST', json: { read: on } })
-      apply(c); setJustFinished(c.finished)
-    } catch { setError(t('auth.errors.network')) } finally { setBusy(false) }
+    setError(null)
+    const patch = shelfWith(b.id, (x) => ({
+      read: on ? [...new Set([...x.read, n])].sort((p, q) => p - q) : x.read.filter((y) => y !== n),
+      readToday: Math.max(0, x.readToday + (on ? 1 : -1)),
+    }))
+    const c = await optimistic(qc, [{ key: BOOKS_KEY, apply: patch }], () => api<BookChange>(`/api/books/${b.id}/chapters/${n}`, { method: 'POST', json: { read: on } }))
+    if (c) { apply(c); setJustFinished(c.finished) }
   }
 
   if (lib && part !== null) {
@@ -159,8 +173,8 @@ function BookSheet({ b, lib, onReward, onEdit }: { b: Book; lib?: LibraryBook; o
         {error && <Muted role="alert" color="negative">{error}</Muted>}
         <ButtonRow>
           {isRead
-            ? <Button variant="outline" disabled={busy} onClick={() => tick(part, false)}>{t('reading.unmark')}</Button>
-            : <Button variant="solid" disabled={busy} onClick={() => tick(part, true)}><Check size={18} weight="bold" aria-hidden />{t('reading.markRead')}</Button>}
+            ? <Button variant="outline" onClick={() => tick(part, false)}>{t('reading.unmark')}</Button>
+            : <Button variant="solid" onClick={() => tick(part, true)}><Check size={18} weight="bold" aria-hidden />{t('reading.markRead')}</Button>}
           {part < lib.parts.length && <Button variant="ghost" onClick={() => { setPart(part + 1); setJustFinished(false) }}>{t('reading.next')}<CaretRight size={18} weight="light" aria-hidden /></Button>}
         </ButtonRow>
       </styled.div>
@@ -183,7 +197,7 @@ function BookSheet({ b, lib, onReward, onEdit }: { b: Book; lib?: LibraryBook; o
               const n = k + 1
               return (
                 <li key={n} className="rd-part">
-                  <button type="button" className="rd-part-check" disabled={busy} onClick={() => tick(n, !read.has(n))}
+                  <button type="button" className="rd-part-check" onClick={() => tick(n, !read.has(n))}
                     aria-label={read.has(n) ? t('reading.unmarkPart', { name: p.t }) : t('reading.markPart', { name: p.t })}>
                     <CheckBall checked={read.has(n)} size={24} />
                   </button>
@@ -199,7 +213,7 @@ function BookSheet({ b, lib, onReward, onEdit }: { b: Book; lib?: LibraryBook; o
           <Field group label={t('reading.chaptersLabel')} hint={t('reading.chaptersHint')}>
             <div className="rd-chapters">
               {Array.from({ length: b.total }, (_, k) => k + 1).map((n) => (
-                <button key={n} type="button" disabled={busy} aria-pressed={read.has(n)} onClick={() => tick(n, !read.has(n))}
+                <button key={n} type="button" aria-pressed={read.has(n)} onClick={() => tick(n, !read.has(n))}
                   aria-label={t('reading.chapterN', { n })}>{n}</button>
               ))}
             </div>
@@ -214,16 +228,16 @@ function BookSheet({ b, lib, onReward, onEdit }: { b: Book; lib?: LibraryBook; o
 function PageStepper({ b, onReward, onFinished }: { b: Book; onReward: (r: FinReward) => void; onFinished: (v: boolean) => void }) {
   const { t } = useTranslation()
   const apply = useApply(onReward)
+  const qc = useQueryClient()
   const [page, setPage] = useState(String(b.page))
-  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const save = async (value: number) => {
     if (!Number.isInteger(value) || value < 0 || value > b.total) return setError(t('reading.pageRange', { total: b.total }))
-    setBusy(true); setError(null)
-    try {
-      const c = await api<BookChange>(`/api/books/${b.id}/page`, { method: 'PUT', json: { page: value } })
-      const next = apply(c); setPage(String(next.page)); onFinished(c.finished)
-    } catch { setError(t('auth.errors.network')) } finally { setBusy(false) }
+    setError(null); setPage(String(value))
+    const c = await optimistic(qc, [{ key: BOOKS_KEY, apply: shelfWith(b.id, () => ({ page: value })) }],
+      () => api<BookChange>(`/api/books/${b.id}/page`, { method: 'PUT', json: { page: value } }))
+    if (!c) { setPage(String(b.page)); return }
+    const next = apply(c); setPage(String(next.page)); onFinished(c.finished)
   }
   const bump = (n: number) => save(Math.min(b.total, Number(page || 0) + n))
   return (
@@ -231,11 +245,11 @@ function PageStepper({ b, onReward, onFinished }: { b: Book; onReward: (r: FinRe
       <Field label={t('reading.pageNow')} hint={t('reading.pageHint')}>
         <styled.div display="flex" gap="2">
           <Input type="number" inputMode="numeric" min={0} max={b.total} value={page} onChange={(e) => setPage(e.target.value)} flex="1" />
-          <Button variant="solid" disabled={busy} onClick={() => save(Number(page))}>{t('finance.save')}</Button>
+          <Button variant="solid" onClick={() => save(Number(page))}>{t('finance.save')}</Button>
         </styled.div>
       </Field>
       <styled.div display="flex" gap="2" flexWrap="wrap">
-        {[5, 10, 20].map((n) => <Button key={n} variant="outline" size="sm" disabled={busy} onClick={() => bump(n)}>+{n}</Button>)}
+        {[5, 10, 20].map((n) => <Button key={n} variant="outline" size="sm" onClick={() => bump(n)}>+{n}</Button>)}
       </styled.div>
       {error && <Muted role="alert" color="negative">{error}</Muted>}
     </styled.div>
@@ -268,8 +282,10 @@ function BookForm({ book, onDone, onReward }: { book: Book | null; onDone: () =>
   }
   const remove = async () => {
     if (!book || !(await confirm(t('reading.form.deleteConfirm')))) return
-    try { await api(`/api/books/${book.id}`, { method: 'DELETE' }); await qc.invalidateQueries({ queryKey: BOOKS_KEY }); onDone() }
-    catch { setError(t('auth.errors.network')) }
+    onDone()
+    const id = book.id
+    await optimistic(qc, [{ key: BOOKS_KEY, apply: (o) => { const sh = o as Shelf; return { ...sh, books: sh.books.filter((x) => x.id !== id) } } }],
+      () => api(`/api/books/${id}`, { method: 'DELETE' }))
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ClockCounterClockwise, Fire, Minus, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
@@ -8,6 +8,7 @@ import { TrainingTrendCard } from '../stats/StatCards'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ListSkeleton, WeekSkeleton } from '../../components/skeletons'
 import { api } from '../../lib/api'
+import { optimistic, without } from '../../lib/optimistic'
 import type { Belt, TrHistory, TrSession } from '../../lib/types'
 import { Badge, Button, Card, Eyebrow, Muted, NativeSelect, EmptyState } from '../../components/ui'
 import { AiInsightCard } from '../ai/ai'
@@ -31,6 +32,7 @@ export function ProgressTab() {
   const { data } = useOverview()
   const exercises = useExercises().data ?? []
   const refresh = useRefresh()
+  const qc = useQueryClient()
   const [exId, setExId] = useState('')
   const [editMuscles, setEditMuscles] = useState(false)
   const hist = useQuery({ queryKey: ['training', 'history', exId], enabled: !!exId, queryFn: () => api<TrHistory>(`/api/training/exercises/${exId}/history`) })
@@ -40,7 +42,7 @@ export function ProgressTab() {
   const save = async (patch: Partial<typeof s>) => { await api('/api/training/settings', { method: 'PUT', json: { ...s, ...patch } }); await refresh() }
   const weekday = (d: string) => new Intl.DateTimeFormat(i18n.language, { weekday: 'short' }).format(new Date(`${d}T12:00:00`))
   const fmt = (d: string) => new Intl.DateTimeFormat(i18n.language, { day: '2-digit', month: 'short' }).format(new Date(`${d}T12:00:00`))
-  const remove = async (x: TrSession) => { if (!(await confirm(t('training.deleteSessionConfirm')))) return; await api(`/api/training/sessions/${x.id}`, { method: 'DELETE' }); void refresh() }
+  const remove = async (x: TrSession) => { if (!(await confirm(t('training.deleteSessionConfirm')))) return; if (await optimistic(qc, [without(['training'], x.id)], () => api(`/api/training/sessions/${x.id}`, { method: 'DELETE' }).then(() => true))) void refresh() }
   const label = (x: TrSession) => x.kind === 'BJJ' ? `${t('training.kinds.BJJ')}${x.bjjType ? ` · ${t(`training.bjj.${x.bjjType}`)}` : ''}` : x.kind === 'STRENGTH' ? (x.name || t('training.kinds.STRENGTH')) : (x.name || t('training.kinds.OTHER'))
 
   return (

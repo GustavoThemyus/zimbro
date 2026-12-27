@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Barbell, Plus, Trash } from '@phosphor-icons/react'
@@ -5,6 +6,7 @@ import { styled } from 'styled-system/jsx'
 import { CardGrid } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ApiError, api } from '../../lib/api'
+import { optimistic, without } from '../../lib/optimistic'
 import type { TrRoutine } from '../../lib/types'
 import { Button, ButtonRow, Card, Eyebrow, Field, Input, Muted, Sheet, EmptyState } from '../../components/ui'
 import { AiSuggest } from '../ai/Suggest'
@@ -34,6 +36,7 @@ function RoutineForm({ routine, onDone }: { routine: TrRoutine | null; onDone: (
   const { t } = useTranslation()
   const confirm = useConfirm()
   const refresh = useRefresh()
+  const qc = useQueryClient()
   const [name, setName] = useState(routine?.name ?? '')
   const [text, setText] = useState(routine?.exercises.map((e) => e.name).join('\n') ?? '')
   const [error, setError] = useState<string | null>(null)
@@ -47,7 +50,8 @@ function RoutineForm({ routine, onDone }: { routine: TrRoutine | null; onDone: (
   }
   const remove = async () => {
     if (!routine || !(await confirm(t('training.deleteRoutineConfirm')))) return
-    await api(`/api/training/routines/${routine.id}`, { method: 'DELETE' }); onDone(); void refresh()
+    onDone()
+    if (await optimistic(qc, [without(['training'], routine.id)], () => api(`/api/training/routines/${routine.id}`, { method: 'DELETE' }).then(() => true))) void refresh()
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">

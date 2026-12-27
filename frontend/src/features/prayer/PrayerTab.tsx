@@ -7,6 +7,7 @@ import { ListSkeleton } from '../../components/skeletons'
 import { Badge, Button, ButtonRow, Card, Chip, ChoiceGroup, EmptyState, Field, Input, Muted, Sheet, Textarea } from '../../components/ui'
 import { useConfirm } from '../../components/ui/Confirm'
 import { api, ApiError } from '../../lib/api'
+import { optimistic } from '../../lib/optimistic'
 import type { FinReward, Prayer, PrayerCollection, PrayerKind, PrayResult } from '../../lib/types'
 import { loadPack, type PackItem } from './packTypes'
 import { beadState, prayerLines } from './prayerMath'
@@ -110,19 +111,19 @@ function PraySheet({ p, onReward, onEdit }: { p: Prayer; onReward: (r: FinReward
   const b = beadState(count, p.beads)
   const store = (next: Prayer) => qc.setQueryData<PrayerCollection>(KEY, (c) => c && { ...c, prayers: c.prayers.map((x) => x.id === next.id ? next : x) })
 
+  // The mark flips in the same frame; the server's answer (novena day, linked habits, reward) lands right after.
   const pray = async (on: boolean) => {
-    setBusy(true); setError(null)
-    try {
-      const r = await api<PrayResult>(`/api/prayers/${p.id}/pray`, { method: 'POST', json: { on } })
-      store(r.prayer)
-      if (r.habitsDone.length > 0) {
-        setDone(r.habitsDone); onReward(r.reward)
-        void Promise.all([qc.invalidateQueries({ queryKey: ['routine', 'overview'] }), qc.invalidateQueries({ queryKey: ['gamification'] }), qc.invalidateQueries({ queryKey: ['achievements'] })])
-      }
-    } catch (e) {
-      if (e instanceof ApiError && e.code === 'novena_gap') void qc.invalidateQueries({ queryKey: KEY })
-      setError(e instanceof ApiError ? t('prayer.error') : t('auth.errors.network'))
-    } finally { setBusy(false) }
+    setError(null)
+    const mark = (c: unknown) => { const col = c as PrayerCollection; return { ...col, prayers: col.prayers.map((x) => x.id === p.id ? { ...x, prayedToday: on } : x) } }
+    let gapHit = false
+    const r = await optimistic(qc, [{ key: KEY, apply: mark }], () => api<PrayResult>(`/api/prayers/${p.id}/pray`, { method: 'POST', json: { on } })
+      .catch((e: unknown) => { gapHit = e instanceof ApiError && e.code === 'novena_gap'; throw e }))
+    if (!r) { if (gapHit) void qc.invalidateQueries({ queryKey: KEY }); return }
+    store(r.prayer)
+    if (r.habitsDone.length > 0) {
+      setDone(r.habitsDone); onReward(r.reward)
+      void Promise.all([qc.invalidateQueries({ queryKey: ['routine', 'overview'] }), qc.invalidateQueries({ queryKey: ['gamification'] }), qc.invalidateQueries({ queryKey: ['achievements'] })])
+    }
   }
   const novena = async (action: 'continue' | 'restart') => {
     setBusy(true); setError(null)
@@ -209,8 +210,11 @@ function PrayerForm({ prayer, onDone }: { prayer: Prayer | null; onDone: () => v
   }
   const remove = async () => {
     if (!prayer || !(await confirm(t('prayer.form.deleteConfirm')))) return
-    try { await api(`/api/prayers/${prayer.id}`, { method: 'DELETE' }); await qc.invalidateQueries({ queryKey: ['routine'] }); onDone() }
-    catch { setError(t('auth.errors.network')) }
+    onDone()
+    const id = prayer.id
+    const ok = await optimistic(qc, [{ key: KEY, apply: (c) => { const col = c as PrayerCollection; return { ...col, prayers: col.prayers.filter((x) => x.id !== id) } } }],
+      () => api(`/api/prayers/${id}`, { method: 'DELETE' }).then(() => true))
+    if (ok) void qc.invalidateQueries({ queryKey: ['routine'] })
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">

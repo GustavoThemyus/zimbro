@@ -189,9 +189,9 @@ html.light .edge-hero {
 .edge-hero.edge-hot:hover, .edge-hero.edge-hot:focus-visible { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); }
 
 /* cards: frosted a little over the background art; every translucent card (also the board columns and small tiles) shares the same blur */
-.card-glass, .board-col, .pr-card, .rd-card, .shop-card { -webkit-backdrop-filter: blur(8px) saturate(115%); backdrop-filter: blur(8px) saturate(115%); }
+.card-glass, .board-col, .pr-card, .rd-card, .shop-card, .habit-focus { -webkit-backdrop-filter: blur(8px) saturate(115%); backdrop-filter: blur(8px) saturate(115%); }
 @media (prefers-reduced-transparency: reduce) {
-  .glass, .glass-bar, .glass-tab, .card-glass, .board-col, .pr-card, .rd-card, .shop-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass, .glass-bar, .glass-tab, .card-glass, .board-col, .pr-card, .rd-card, .shop-card, .habit-focus { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass-bar { background: var(--canvas); }
   .glass-tab { background: var(--colors-gray-3); }
 }
@@ -316,11 +316,13 @@ html.light .check-ball[data-checked='true'] { color: #fff; }
 html.light .skeleton { background-color: rgba(16,16,16,.07); background-image: linear-gradient(90deg, transparent 0%, rgba(255,255,255,.6) 50%, transparent 100%); }
 @keyframes sheen { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 /* content replacing a skeleton fades in instead of popping */
-.fade-in { animation: fade-in var(--dur-2) var(--ease-out) both; }
+.fade-in { animation: fade-in var(--dur-2) var(--ease-out) backwards; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 /* a tab's content arrives with a short rise */
-.tab-in { animation: tab-in 150ms var(--ease-out) both; }
-@keyframes tab-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+/* tab content fades in; nothing is left on the element afterwards (fill backwards, no transform), because a lingering
+   transform or opacity on an ancestor stops the cards' frosted blur from seeing the art behind (Safari above all) */
+.tab-in { animation: tab-in 150ms var(--ease-out) backwards; }
+@keyframes tab-in { from { opacity: 0; } }
 /* progress fill: grows from zero on load, follows changes after */
 .bar-fill { transition: width var(--dur-2) var(--ease-out); box-shadow: 0 0 6px -1px color-mix(in srgb, var(--bar, transparent) 55%, transparent); }
 /* level bars (home modules, module HUD): a touch brighter */
@@ -563,7 +565,7 @@ html.light .mcell { color: #fff; }
 .goal-cover-new strong { color: var(--colors-gray-12); font-weight: 500; }
 
 /* ---- Rotina: next habit, habit covers, starter pack ---- */
-.habit-focus { position: relative; border-radius: 16px; overflow: hidden; background: var(--colors-surface\.panel); }
+.habit-focus { position: relative; border-radius: 16px; overflow: hidden; background: var(--colors-surface\.card); }
 /* covers get a thin frame in the accent, inset like a print on the card */
 .habit-focus-media { position: relative; margin: 6px 6px 0; border-radius: 12px; overflow: hidden; }
 .habit-focus-media::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
@@ -853,3 +855,7 @@ html.light .cal-day[data-selected] { color: #fff; }
 /* going past a goal: the sparkle takes the reward colour while the bonus still adds up */
 .goal-over svg { flex-shrink: 0; color: var(--colors-muted); margin-top: 1px; }
 .goal-over[data-on] svg { color: var(--warning); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--warning) 60%, transparent)); }
+
+/* the part of a goal done past its target: gold like the bonus sparkle, at the end of the bar */
+.bar-over { position: absolute; top: 0; right: 0; height: 100%; border-radius: 0 999px 999px 0; background: linear-gradient(90deg, color-mix(in srgb, var(--warning) 85%, #fff 15%), var(--warning));
+  box-shadow: 0 0 8px 0 color-mix(in srgb, var(--warning) 65%, transparent); transition: width var(--dur-2) var(--ease-out); }

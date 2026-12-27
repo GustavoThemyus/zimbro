@@ -127,7 +127,7 @@ export function GoalsTab({ primary, onReward }: { primary: string; onReward: (r:
       <CardGrid>
         {(data ?? []).map((g) => (
           <GoalCard key={g.id} goal={g} onEdit={() => setEditing(g)}>
-            <ProgressBar label={g.name} value={Math.min(100, (g.saved / g.target) * 100)} />
+            <ProgressBar label={g.name} value={Math.min(100, (g.saved / g.target) * 100)} over={g.target > 0 ? g.saved / g.target : undefined} />
             <styled.div mt="2" display="flex" justifyContent="space-between" alignItems="center" gap="3">
               <Muted fontSize="13px">{mask(hidden, `${formatMoney(g.saved, g.currency, loc)} ${t('finance.of')} ${formatMoney(g.target, g.currency, loc)}`)}</Muted>
               <Button size="sm" variant="outline" icon={<PiggyBank size={20} weight="light" aria-hidden />} onClick={() => { setSaving(g); setAmount(''); setError(null) }}>{t('finance.contribute')}</Button>

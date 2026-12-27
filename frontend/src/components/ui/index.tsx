@@ -314,15 +314,18 @@ export function Chip({ children, active, ball, mark, dotColor, ...rest }: { acti
 }
 
 /** Progress bar with ruler ticks every 10%. Colour is meaning: green = fine, amber = close to the limit, orange = over. `color` overrides with a module colour. */
-export function ProgressBar({ value, label, tone = 'positive', color, glow }: { value: number; label: string; tone?: 'positive' | 'warning' | 'negative'; color?: string; glow?: boolean }) {
+/** over: how much of the target was done (1.25 = 125%); past 1 the bar is full and its last part turns gold, in proportion (200% = half gold). */
+export function ProgressBar({ value, label, tone = 'positive', color, glow, over }: { value: number; label: string; tone?: 'positive' | 'warning' | 'negative'; color?: string; glow?: boolean; over?: number }) {
   const pct = Math.max(0, Math.min(100, value))
+  const gold = over && over > 1 ? (1 - 1 / over) * 100 : 0
   // mount at 0 and grow to the value on the next frame (200ms); later changes use the same transition
   const [grown, setGrown] = useState(false)
   useEffect(() => { const id = requestAnimationFrame(() => setGrown(true)); return () => cancelAnimationFrame(id) }, [])
   return (
-    <styled.div role="progressbar" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}
+    <styled.div role="progressbar" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={gold ? `${Math.round(over! * 100)}%` : undefined}
       className="ruler" position="relative" h="6px" borderRadius="pill" bg="gray.4" overflow="hidden">
       <styled.div className={glow ? 'bar-fill bar-glow' : 'bar-fill'} h="full" bg={color ? undefined : tone} borderRadius="pill" style={{ width: `${grown ? pct : 0}%`, '--bar': color ?? `var(--colors-${tone})`, ...(color ? { background: color } : {}) } as CSSProperties} />
+      {gold > 0 && <span className="bar-over" style={{ width: `${grown ? gold : 0}%` }} aria-hidden />}
     </styled.div>
   )
 }

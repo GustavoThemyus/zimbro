@@ -48,8 +48,11 @@ public class FinanceService {
     }
 
     /* ---------------- DTOs ---------------- */
-    public record Account(UUID id, String name, String kind, String currency, BigDecimal initialBalance, BigDecimal balance, boolean archived) {}
-    public record AccountInput(String name, String kind, String currency, BigDecimal initialBalance) {}
+    public record Account(UUID id, String name, String kind, String currency, BigDecimal initialBalance, BigDecimal balance, boolean archived, String institution) {}
+    public record AccountInput(String name, String kind, String currency, BigDecimal initialBalance, String institution) {}
+    /** Banks and payment institutions the app has a logo or mark for (the list lives in the frontend's institutions.ts too). */
+    static final Set<String> INSTITUTIONS = Set.of("nubank", "c6", "itau", "bradesco", "santander", "inter", "bb", "caixa", "btg", "neon",
+        "revolut", "wise", "nomad", "arq", "etherfi", "binance", "mercadopago", "picpay", "paypal");
     public record Category(UUID id, String name, String kind, String icon, String color, BigDecimal monthlyLimit, String limitCurrency) {}
     public record CategoryInput(String name, String kind, String icon, String color, BigDecimal monthlyLimit, String limitCurrency) {}
     /**
@@ -120,7 +123,7 @@ public class FinanceService {
 
     /* ---------------- accounts ---------------- */
     private static final String ACCOUNT_SQL = """
-        select a.id, a.name, a.kind, a.currency, a.initial_balance, a.archived,
+        select a.id, a.name, a.kind, a.currency, a.initial_balance, a.archived, a.institution,
                a.initial_balance + coalesce((select sum(case when t.kind = 'INCOME' then t.amount when t.on_credit then 0 else -t.amount end)
                                              from finance_transactions t where t.account_id = a.id), 0)
                                  + coalesce((select sum(t.amount) from finance_transactions t where t.to_account_id = a.id), 0) as balance
@@ -130,7 +133,7 @@ public class FinanceService {
     public List<Account> accounts(UUID userId) {
         return jdbc.query(ACCOUNT_SQL + " order by a.archived, a.position, a.created_at",
             (rs, i) -> new Account((UUID) rs.getObject("id"), rs.getString("name"), rs.getString("kind"), rs.getString("currency"),
-                rs.getBigDecimal("initial_balance"), rs.getBigDecimal("balance"), rs.getBoolean("archived")), userId);
+                rs.getBigDecimal("initial_balance"), rs.getBigDecimal("balance"), rs.getBoolean("archived"), rs.getString("institution")), userId);
     }
 
     @Transactional
@@ -138,8 +141,8 @@ public class FinanceService {
         if (!KINDS.contains(in.kind())) throw ApiException.badRequest("validation", "Invalid kind");
         BigDecimal init = in.initialBalance() == null ? BigDecimal.ZERO : in.initialBalance();
         if (init.precision() - init.scale() > 15) throw ApiException.badRequest("validation", "Amount too large");
-        UUID id = jdbc.queryForObject("insert into finance_accounts (user_id, name, kind, currency, initial_balance, position) values (?,?,?,?,?, (select coalesce(max(position),0)+1 from finance_accounts where user_id = ?)) returning id",
-            UUID.class, userId, name(in.name(), 80), in.kind(), cur(in.currency()), money(init), userId);
+        UUID id = jdbc.queryForObject("insert into finance_accounts (user_id, name, kind, currency, initial_balance, institution, position) values (?,?,?,?,?,?, (select coalesce(max(position),0)+1 from finance_accounts where user_id = ?)) returning id",
+            UUID.class, userId, name(in.name(), 80), in.kind(), cur(in.currency()), money(init), institution(in.institution()), userId);
         return accounts(userId).stream().filter((a) -> a.id().equals(id)).findFirst().orElseThrow();
     }
 
@@ -152,9 +155,16 @@ public class FinanceService {
         Integer used = jdbc.queryForObject("select count(*) from finance_transactions where account_id = ?", Integer.class, id);
         String currentCur = jdbc.queryForObject("select currency from finance_accounts where id = ?", String.class, id);
         String newCur = used != null && used > 0 ? currentCur : cur(in.currency());
-        jdbc.update("update finance_accounts set name = ?, kind = ?, currency = ?, initial_balance = ?, archived = coalesce(?, archived) where id = ?",
-            name(in.name(), 80), in.kind(), newCur, money(init), archived, id);
+        jdbc.update("update finance_accounts set name = ?, kind = ?, currency = ?, initial_balance = ?, institution = ?, archived = coalesce(?, archived) where id = ?",
+            name(in.name(), 80), in.kind(), newCur, money(init), institution(in.institution()), archived, id);
         return accounts(userId).stream().filter((a) -> a.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    /** Null or blank is "other"; anything else must be on the list. */
+    private static String institution(String v) {
+        if (v == null || v.isBlank()) return null;
+        if (!INSTITUTIONS.contains(v)) throw ApiException.badRequest("validation", "Invalid institution");
+        return v;
     }
 
     @Transactional

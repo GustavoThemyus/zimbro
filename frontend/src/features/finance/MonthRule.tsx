@@ -5,6 +5,7 @@ import { styled } from 'styled-system/jsx'
 import { ApiError, api } from '../../lib/api'
 import type { FinMonthRule, FinPeriod, MonthMode } from '../../lib/types'
 import { Link } from 'react-router-dom'
+import { ArrowUpRight } from '@phosphor-icons/react'
 import { Button, Field, Input, Muted, NativeSelect } from '../../components/ui'
 import { periodLabel, shiftMonth, shortRange, useCards, useMonthRule } from './common'
 
@@ -110,7 +111,7 @@ export function MonthLine({ period }: { period: FinPeriod }) {
   return (
     <styled.p fontSize="12px" color="muted">
       {l.range ? t('finance.monthRule.current', { range: l.range }) : l.title}
-      {' · '}<Link to="/mais/mes-financeiro" style={{ color: 'var(--accent)' }}>{t('finance.monthRule.change')}</Link>
+      {' · '}<Link to="/mais/mes-financeiro" className="nav-hint" style={{ display: 'inline-flex', minHeight: 0, padding: 0 }}>{t('finance.monthRule.change')}<ArrowUpRight size={14} weight="bold" aria-hidden /></Link>
     </styled.p>
   )
 }

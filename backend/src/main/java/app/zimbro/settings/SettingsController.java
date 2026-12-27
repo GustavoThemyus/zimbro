@@ -28,13 +28,13 @@ public class SettingsController {
     public record SettingsDto(String theme, String language, String timezone, String dayStartTime, String closingTime,
                               String primaryCurrency, List<String> visibleCurrencies, String accent, String appIcon,
                               boolean aiFinance, boolean aiRoutine, boolean aiTraining, boolean aiClosing, boolean onboarded,
-                              String workArea, String background, boolean backgroundOn, String palette) {
+                              String workArea, String background, boolean backgroundOn, String palette, boolean themePure) {
         public static SettingsDto from(UserSettings s) {
             return new SettingsDto(s.getTheme(), s.getLanguage(), s.getTimezone(),
                     s.getDayStartTime().toString(), s.getClosingTime().toString(),
                     s.getPrimaryCurrency(), Arrays.asList(s.getVisibleCurrencies().split(",")), s.getAccent(), s.getAppIcon(),
                     s.isAiFinance(), s.isAiRoutine(), s.isAiTraining(), s.isAiClosing(), s.isOnboarded(),
-                    s.getWorkArea(), s.getBackground(), s.isBackgroundOn(), s.getPalette());
+                    s.getWorkArea(), s.getBackground(), s.isBackgroundOn(), s.getPalette(), s.isThemePure());
         }
     }
 
@@ -43,7 +43,7 @@ public class SettingsController {
                                  @NotBlank String primaryCurrency, List<String> visibleCurrencies,
                                  @NotBlank String accent, @NotBlank String appIcon,
                                  boolean aiFinance, boolean aiRoutine, boolean aiTraining, boolean aiClosing,
-                                 boolean onboarded) {}
+                                 boolean onboarded, Boolean themePure) {}
 
     public record ProfileUpdate(@NotBlank @Size(max = 80) String displayName) {}
 
@@ -69,6 +69,7 @@ public class SettingsController {
         UserSettings s = load(CurrentUser.id(jwt));
         s.apply(in.theme(), in.language(), in.timezone(), dayStart, closing, in.primaryCurrency(), csv,
                 in.accent(), in.appIcon(), in.aiFinance(), in.aiRoutine(), in.aiTraining(), in.aiClosing(), in.onboarded());
+        if (in.themePure() != null) s.setThemePure(in.themePure());
         return SettingsDto.from(settings.save(s));
     }
 

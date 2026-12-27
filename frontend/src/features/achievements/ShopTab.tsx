@@ -11,7 +11,8 @@ import { api } from '../../lib/api'
 import { useShop } from '../../lib/progress'
 import { EXTRA_ACCENTS, WORK_AREAS, type ShopItem, type ShopKind, type ShopState, type WorkArea } from '../../lib/types'
 import { ItemPreview } from '../look/ItemPreview'
-import { KINDS, useWear, type Wear } from './shopShared'
+import { KINDS, useKindFilter, useWear, type Wear } from './shopShared'
+import { KindFilter } from './KindFilter'
 import { useLook } from '../look/useLook'
 import { PurchaseSpotlight } from './PurchaseSpotlight'
 import { burst } from '../progression/effects'
@@ -28,10 +29,12 @@ const TITLE_ICONS: Record<string, Icon> = {
 export function ShopTab() {
   const { data } = useShop()
   const { set, wear } = useWear()
+  const { cat, setCat, kinds } = useKindFilter()
   if (!data) return <ListSkeleton rows={6} end="value" />
   return (
     <styled.div display="flex" flexDirection="column" gap="8">
-      {KINDS.map((k) => <ShopSection key={k} kind={k} items={data.items.filter((i) => i.kind === k)} state={data} onBought={set} wear={wear} idPrefix="shop" />)}
+      <KindFilter cat={cat} onChange={setCat} available={KINDS.filter((k) => data.items.some((i) => i.kind === k))} />
+      {kinds.map((k) => <ShopSection key={k} kind={k} items={data.items.filter((i) => i.kind === k)} state={data} onBought={set} wear={wear} idPrefix="shop" />)}
     </styled.div>
   )
 }

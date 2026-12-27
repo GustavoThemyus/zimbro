@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { CaretRight, Flag, Plus } from '@phosphor-icons/react'
+import { Flag, Plus } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { NavHint } from '../../components/NavHint'
 import { Card, Eyebrow } from '../../components/ui'
 import { GoalStrip, useGoalPictureUrl } from '../../components/goal-picture'
 import { ScrollRow } from '../../components/layout/ScrollRow'
@@ -42,7 +43,7 @@ export function HomeGoalsStrip() {
     <Card>
       <styled.div display="flex" alignItems="baseline" justifyContent="space-between" gap="3" mb="4">
         <Eyebrow dash>{t('goals.strip')}</Eyebrow>
-        {items.length > 0 && <Link to="/metas" style={{ fontSize: 13, color: 'var(--accent)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>{t('goals.seeAll')}<CaretRight size={12} weight="bold" aria-hidden /></Link>}
+        {items.length > 0 && <NavHint to="/metas">{t('hints.goals')}</NavHint>}
       </styled.div>
       {items.length === 0 ? (
         <Link to="/metas?meta=nova" className="goal-cover goal-cover-new edge-dashed">

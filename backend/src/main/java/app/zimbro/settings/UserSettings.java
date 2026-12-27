@@ -10,6 +10,7 @@ import java.util.UUID;
 public class UserSettings {
     @Id @Column(name = "user_id") private UUID userId;
     private String theme = "system";
+    @Column(name = "theme_pure") private boolean themePure = false;
     private String language = "pt-BR";
     private String timezone = "America/Sao_Paulo";
     @Column(name = "day_start_time") private LocalTime dayStartTime = LocalTime.MIDNIGHT;
@@ -35,6 +36,8 @@ public class UserSettings {
 
     public UUID getUserId() { return userId; }
     public String getTheme() { return theme; }
+    public boolean isThemePure() { return themePure; }
+    public void setThemePure(boolean v) { this.themePure = v; }
     public String getLanguage() { return language; }
     public String getTimezone() { return timezone; }
     public LocalTime getDayStartTime() { return dayStartTime; }

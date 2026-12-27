@@ -37,13 +37,13 @@ function syncThemeColor() {
   if (canvas) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas)
 }
 
-function applyTheme(theme: Settings['theme']) {
-  const dark = theme === 'dark' || theme === 'black' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+function applyTheme(theme: Settings['theme'], pure: boolean) {
+  const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
   const root = document.documentElement
   root.classList.toggle('dark', dark)
   root.classList.toggle('light', !dark)
-  // the variants ride on top of dark/light (black, white, lilac)
-  if (theme === 'black' || theme === 'white' || theme === 'lilac') root.dataset.theme = theme
+  // "Tom puro" rides on top: near-black in dark, pure white in light
+  if (pure) root.dataset.theme = dark ? 'black' : 'white'
   else delete root.dataset.theme
   syncThemeColor()
 }
@@ -93,6 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // theme + language follow the saved settings (and are remembered locally to avoid a flash on next load)
   const theme = me?.settings.theme
+  const themePure = me?.settings.themePure
   const language = me?.settings.language
   const accent = me?.settings.accent
   const appIcon = me?.settings.appIcon
@@ -115,14 +116,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [appIcon])
   useEffect(() => {
     const t = theme ?? ((localStorage.getItem('zimbro.theme') as Settings['theme'] | null) ?? 'system')
-    applyTheme(t)
+    const pure = themePure ?? localStorage.getItem('zimbro.pure') === '1'
+    applyTheme(t, pure)
     if (theme) localStorage.setItem('zimbro.theme', theme)
+    if (themePure !== undefined) localStorage.setItem('zimbro.pure', themePure ? '1' : '0')
     if (t !== 'system') return
     const mq = matchMedia('(prefers-color-scheme: dark)')
-    const on = () => applyTheme('system')
+    const on = () => applyTheme('system', pure)
     mq.addEventListener('change', on)
     return () => mq.removeEventListener('change', on)
-  }, [theme])
+  }, [theme, themePure])
   useEffect(() => {
     if (!language) return
     void i18n.changeLanguage(language)

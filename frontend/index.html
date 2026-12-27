@@ -18,10 +18,13 @@
       try {
         var d = document.documentElement, ls = localStorage;
         var t = ls.getItem('zimbro.theme') || 'system';
-        var dark = t === 'dark' || t === 'black' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        // older saved values: black/white were the pure tones, lilac is now a shop palette
+        var pure = ls.getItem('zimbro.pure') === '1' || t === 'black' || t === 'white';
+        if (t === 'black') t = 'dark'; else if (t === 'white' || t === 'lilac') t = 'light';
+        var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         d.classList.add(dark ? 'dark' : 'light');
-        if (t === 'black' || t === 'white' || t === 'lilac') d.dataset.theme = t;
-        var tc = { black: '#030303', white: '#ffffff', lilac: '#f8f0f8' }[t] || (dark ? '#101010' : '#f6f4f2');
+        if (pure) d.dataset.theme = dark ? 'black' : 'white';
+        var tc = pure ? (dark ? '#030303' : '#ffffff') : (dark ? '#101010' : '#f6f4f2');
         document.querySelector('meta[name=theme-color]').setAttribute('content', tc);
         d.dataset.accent = ls.getItem('zimbro.accent') || 'orange';
         var pl = ls.getItem('zimbro.palette'); if (pl) d.dataset.palette = pl;

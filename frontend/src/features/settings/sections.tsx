@@ -1,6 +1,7 @@
 import { Translate } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
+import { NavHint } from '../../components/NavHint'
 import { useAuth } from '../../app/AuthContext'
 import { ACCENTS, CURRENCIES, EXTRA_ACCENTS, WORK_AREAS, type AppIcon, type Language, type Theme, type WorkArea } from '../../lib/types'
 import { useLook } from '../look/useLook'
@@ -16,9 +17,6 @@ const THEME_OPTIONS: { value: Theme; swatch: string }[] = [
   { value: 'system', swatch: 'linear-gradient(135deg, #f6f4f2 50%, #101010 50%)' },
   { value: 'light', swatch: 'radial-gradient(circle at 30% 30%, #f3d9c9, #f6f4f2 70%)' },
   { value: 'dark', swatch: 'radial-gradient(circle at 30% 30%, #4a2a18, #101010 70%)' },
-  { value: 'white', swatch: '#ffffff' },
-  { value: 'black', swatch: '#030303' },
-  { value: 'lilac', swatch: 'radial-gradient(circle at 30% 30%, #d9a8e2, #f8f0f8 75%)' },
 ]
 
 export function AppearanceSection() {
@@ -43,6 +41,11 @@ export function AppearanceSection() {
             </Chip>
           ))}
         </styled.div>
+        <styled.div mt="3">
+          <Toggle label={t('settings.themePure')} checked={s.themePure} onChange={(v) => void saveSettings({ themePure: v })} />
+          <Muted fontSize="12px" mt="1" px="4">{t('settings.themePureHint')}</Muted>
+        </styled.div>
+        <NavHint to="/conquistas?aba=loja&cat=PALETTE">{t('hints.palettes')}</NavHint>
       </Field>
       <Field group label={t('settings.language')}>
         <Segmented<Language> label={t('settings.language')} value={s.language} onChange={(language) => void saveSettings({ language })}
@@ -60,8 +63,8 @@ export function AppearanceSection() {
               {t(`settings.accentNames.${a.value}`)}
             </Chip>
           ) : (
-            // not bought yet: shows the colour and a lock, and opens the shop
-            <Chip key={a.value} mark={false} onClick={() => navigate('/conquistas?aba=loja')} aria-label={`${t(`settings.accentNames.${a.value}`)}: ${t('progress.tabs.shop')}`}>
+            // not bought yet: shows the colour and a lock, and opens the shop on the accents
+            <Chip key={a.value} mark={false} onClick={() => navigate('/conquistas?aba=loja&cat=ACCENT')} aria-label={`${t(`settings.accentNames.${a.value}`)}: ${t('progress.tabs.shop')}`}>
               <styled.span display="inline-flex" alignItems="center" gap="2" opacity=".75">
                 <span aria-hidden style={{ width: 12, height: 12, borderRadius: 999, background: a.dark }} />
                 {t(`settings.accentNames.${a.value}`)}
@@ -70,6 +73,7 @@ export function AppearanceSection() {
             </Chip>
           ))}
         </styled.div>
+        <NavHint to="/conquistas?aba=loja&cat=ACCENT">{t('hints.accents')}</NavHint>
       </Field>
       <Field label={t('look.area')} hint={t('look.areaHint')}>
         <NativeSelect value={look.area ?? ''} aria-label={t('look.area')} onChange={(e) => void save({ area: (e.target.value || null) as WorkArea | null })}>

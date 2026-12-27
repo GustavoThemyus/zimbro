@@ -26,6 +26,14 @@ export const PALETTES: Record<string, Palette> = {
     dark: { canvas: '#0a1520', card: 'rgba(22,42,62,.62)', panel: '#1d3349', floating: '#1d3349', text: '#e3ebf2', muted: '#8497a8' },
     light: { canvas: '#e0eaf4', card: '#ffffff', panel: '#d1deec', floating: '#ffffff', text: '#131c25', muted: '#55657a' },
   },
+  sienna: {
+    dark: { canvas: '#1c120b', card: 'rgba(56,36,22,.62)', panel: '#3d2818', floating: '#3d2818', text: '#f1e6dc', muted: '#a68e7a' },
+    light: { canvas: '#f1e2d2', card: '#fffaf4', panel: '#e7d2bd', floating: '#fffaf4', text: '#2a1c12', muted: '#735e4c' },
+  },
+  amethyst: {
+    dark: { canvas: '#170f1a', card: 'rgba(46,30,52,.62)', panel: '#33223a', floating: '#33223a', text: '#f0e6f2', muted: '#a08ca6' },
+    light: { canvas: '#f8f0f8', card: '#fffaff', panel: '#f1e4f2', floating: '#fffaff', text: '#24152a', muted: '#6e5a74' },
+  },
   porphyry: {
     dark: { canvas: '#1d0c12', card: 'rgba(54,22,32,.62)', panel: '#3e1c27', floating: '#3e1c27', text: '#f1e4e6', muted: '#a38a90' },
     light: { canvas: '#f2e2e3', card: '#fffafa', panel: '#e8d0d2', floating: '#fffafa', text: '#271518', muted: '#735a5e' },

@@ -1,9 +1,9 @@
-/** black: near-black dark with a barely-there glow; white: its light twin; lilac: soft pink-lilac (light). */
-export type Theme = 'light' | 'dark' | 'system' | 'black' | 'white' | 'lilac'
+/** With themePure on, dark turns near-black and light pure white (also when following the system). */
+export type Theme = 'light' | 'dark' | 'system'
 export type Language = 'pt-BR' | 'en'
 export type BaseAccent = 'orange' | 'green' | 'amber' | 'clay'
 /** The four free accents plus the five sold in the shop. */
-export type Accent = BaseAccent | 'hoplite' | 'purple' | 'olive' | 'marble' | 'bronze'
+export type Accent = BaseAccent | 'hoplite' | 'purple' | 'olive' | 'marble' | 'bronze' | 'pompeii' | 'patina'
 export type AppIcon = 'light' | 'dark'
 export const ACCENTS: { value: BaseAccent; dark: string; light: string }[] = [
   { value: 'orange', dark: '#ee6018', light: '#c94f0e' },
@@ -18,6 +18,8 @@ export const EXTRA_ACCENTS: { value: Accent; dark: string; light: string }[] = [
   { value: 'olive', dark: '#b4b86a', light: '#5f6324' },
   { value: 'marble', dark: '#d8d2ca', light: '#5c5650' },
   { value: 'bronze', dark: '#c99a5b', light: '#8a5a1c' },
+  { value: 'pompeii', dark: '#e0605a', light: '#b3322c' },
+  { value: 'patina', dark: '#5fb8a8', light: '#25786a' },
 ]
 
 export interface Settings {
@@ -40,6 +42,7 @@ export interface Settings {
   background: string | null
   backgroundOn: boolean
   palette: string | null
+  themePure: boolean
 }
 
 export const WORK_AREAS = ['TECH', 'HEALTH', 'LAW', 'EDUCATION', 'ENGINEERING', 'FINANCE', 'BUSINESS', 'ARTS', 'SCIENCE', 'AGRO',
@@ -132,7 +135,7 @@ export interface ClosingMonth { month: string; today: string; questions: Closing
 /** PREPAID: the hidden balance of a prepaid card (shown inside the card, not as an account). */
 export type AccountKind = 'CHECKING' | 'WALLET' | 'SAVINGS' | 'INVESTMENT' | 'CRYPTO' | 'PREPAID'
 export type EntryKind = 'EXPENSE' | 'INCOME'
-export interface FinAccount { id: string; name: string; kind: AccountKind; currency: string; initialBalance: number; balance: number; archived: boolean }
+export interface FinAccount { id: string; name: string; kind: AccountKind; currency: string; initialBalance: number; balance: number; archived: boolean; institution: string | null }
 export interface FinCategory { id: string; name: string; kind: EntryKind; icon: string; color: string; monthlyLimit: number | null; limitCurrency: string | null }
 /** TRANSFER: a prepaid top-up (toAccountId set) or an invoice payment; it moves money but isn't income or spending. */
 export interface FinTx {

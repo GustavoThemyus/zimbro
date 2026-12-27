@@ -24,6 +24,10 @@ html.dark[data-accent='marble'] { --accent: #d8d2ca; }
 html.light[data-accent='marble'] { --accent: #5c5650; }
 html.dark[data-accent='bronze'] { --accent: #c99a5b; }
 html.light[data-accent='bronze'] { --accent: #8a5a1c; }
+html.dark[data-accent='pompeii'] { --accent: #e0605a; }
+html.light[data-accent='pompeii'] { --accent: #b3322c; }
+html.dark[data-accent='patina'] { --accent: #5fb8a8; }
+html.light[data-accent='patina'] { --accent: #25786a; }
 
 /* theme-dependent glass parameters */
 html.dark {
@@ -63,13 +67,6 @@ html.light[data-theme='white'] {
   --canvas: #ffffff; --bg-a: 5%; --bg-b: 3%;
   --colors-surface\.card: rgba(250, 250, 250, 0.9); --colors-surface\.panel: #f4f4f4; --colors-surface\.void: #ffffff;
 }
-/* Lilás: soft pink-lilac ground with a lilac glow; the accent turns lilac too */
-html.light[data-theme='lilac'] {
-  --canvas: #f8f0f8; --bg-tint: #c98fd6; --bg-a: 30%; --bg-b: 22%;
-  --colors-surface\.card: rgba(255, 250, 255, 0.78); --colors-surface\.panel: #f1e4f2; --colors-surface\.floating: #fffaff; --colors-surface\.void: #f8f0f8;
-  --tab-bg: rgba(122, 60, 130, 0.08);
-}
-html.light[data-theme='lilac'], html.light[data-theme='lilac'][data-accent] { --accent: #9b4fa6; }
 
 /* motion: short, only in answer to an action or while loading */
 :root { --dur-1: 120ms; --dur-2: 200ms; /* bars and charts fill in as long as the finance evolution line draws */ --dur-open: 700ms; --ease-out: cubic-bezier(.2, .8, .2, 1); }
@@ -928,3 +925,16 @@ html.light .water-done { color: #1f6fc4 !important; }
 
 /* financial month options: the chosen one gets the accent ring */
 .month-mode[data-active] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+/* bank and institution marks: brand colour disc, logo (mask) or short name */
+.bank-mark { display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 999px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.bank-mark-logo { width: 56%; height: 56%; mask-size: contain; -webkit-mask-size: contain; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; mask-position: center; -webkit-mask-position: center; }
+.bank-tile[aria-checked='true'] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+/* "Ver … ↗": a quiet link to where a card leads; tall enough to tap, the arrow nudges on hover */
+.nav-hint { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 6px 2px; font-size: 13px; color: var(--accent); text-decoration: none; }
+.nav-hint:hover { text-decoration: underline; text-underline-offset: 3px; }
+.nav-hint svg { transition: transform var(--dur-1) var(--ease-out); }
+.nav-hint:hover svg { transform: translate(1px, -1px); }
+.nav-hint:focus-visible { outline: 1px solid var(--focus); border-radius: 4px; }
+@media (pointer: coarse) { .nav-hint { min-height: 44px; } }

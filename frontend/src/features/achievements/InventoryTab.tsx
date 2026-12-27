@@ -1,23 +1,25 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
 import { Backpack } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { NavHint } from '../../components/NavHint'
 import { ListSkeleton } from '../../components/skeletons'
-import { Button, EmptyState, Muted } from '../../components/ui'
+import { EmptyState, Muted } from '../../components/ui'
 import { useShop } from '../../lib/progress'
 import { ShopSection } from './ShopTab'
-import { KINDS, useWear } from './shopShared'
+import { KINDS, useKindFilter, useWear } from './shopShared'
+import { KindFilter } from './KindFilter'
 
 /** What the user already owns, grouped like the shop, ready to put on or take off. */
 export function InventoryTab() {
   const { t } = useTranslation()
   const { data } = useShop()
   const { set, wear } = useWear()
+  const { cat, setCat, kinds } = useKindFilter()
   if (!data) return <ListSkeleton rows={4} end="value" />
   const owned = data.items.filter((i) => i.owned)
   if (owned.length === 0) {
     return (
-      <EmptyState icon={Backpack} action={<Link to="/conquistas?aba=loja"><Button variant="outline">{t('progress.inventory.toShop')}</Button></Link>}>
+      <EmptyState icon={Backpack} action={<NavHint to="/conquistas?aba=loja">{t('hints.shop')}</NavHint>}>
         {t('progress.inventory.empty')}
       </EmptyState>
     )
@@ -25,7 +27,8 @@ export function InventoryTab() {
   return (
     <styled.div display="flex" flexDirection="column" gap="6">
       <Muted fontSize="13px">{t('progress.inventory.count', { count: owned.length })}</Muted>
-      {KINDS.map((k) => <ShopSection key={k} kind={k} items={owned.filter((i) => i.kind === k)} state={data} onBought={set} wear={wear} idPrefix="inv" />)}
+      <KindFilter cat={cat} onChange={setCat} available={KINDS.filter((k) => owned.some((i) => i.kind === k))} />
+      {kinds.map((k) => <ShopSection key={k} kind={k} items={owned.filter((i) => i.kind === k)} state={data} onBought={set} wear={wear} idPrefix="inv" />)}
     </styled.div>
   )
 }

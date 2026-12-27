@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
+import { NavHint } from '../../components/NavHint'
 import { UserAvatar } from '../../components/UserAvatar'
 import { useAuth } from '../../app/AuthContext'
 import { api } from '../../lib/api'
@@ -123,7 +124,10 @@ export function HomePage() {
           </Link>
         </styled.div>
         <styled.div mt="5" mb="2"><ProgressBar color="var(--accent)" label={t('home.level')} value={lvl ? (lvl.xpIntoLevel / lvl.xpForNext) * 100 : 0} /></styled.div>
-        <styled.p fontSize="13px" color="muted" fontVariantNumeric="tabular-nums">{t('home.toNext', { xp: toNext })}</styled.p>
+        <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3" flexWrap="wrap">
+          <styled.p fontSize="13px" color="muted" fontVariantNumeric="tabular-nums">{t('home.toNext', { xp: toNext })}</styled.p>
+          <NavHint to="/conquistas">{t('hints.achievements')}</NavHint>
+        </styled.div>
 
         <styled.div mt="5" pt="4" borderTopWidth="1px" borderStyle="dashed" borderColor="hairlineStrong"
           display="flex" alignItems="center" justifyContent="space-between" gap="3" flexWrap="wrap">

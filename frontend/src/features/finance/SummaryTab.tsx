@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowDownLeft, ArrowUpRight, CaretLeft, ChartDonut, Eye, EyeSlash, Fire, PencilSimple, Plus, Tag, Target } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { NavHint } from '../../components/NavHint'
 import { MonthLine } from './MonthRule'
 import { TwoCol } from '../../components/layout/TwoCol'
 import { FinanceTrendCard } from '../stats/StatCards'
@@ -151,7 +152,10 @@ export function SummaryTab() {
             <styled.p mt="1" fontSize="lg" fontWeight="600" color="gray.default" fontVariantNumeric="tabular-nums">{money(data.monthExpense)}</styled.p>
           </div>
         </styled.div>
-        {data.period && <styled.div mt="3"><MonthLine period={data.period} /></styled.div>}
+        <styled.div mt="3" display="flex" alignItems="center" justifyContent="space-between" gap="3" flexWrap="wrap">
+          {data.period ? <MonthLine period={data.period} /> : <span />}
+          <NavHint to="/financeiro?aba=contas">{t('hints.accounts')}</NavHint>
+        </styled.div>
         {data.ratesMissing && <Muted mt="4" fontSize="13px">{t('finance.ratesMissing')}</Muted>}
       </Card>
 
@@ -161,6 +165,7 @@ export function SummaryTab() {
           <Donut slices={data.spending.map((s) => ({ key: s.categoryId ?? 'none', label: s.name || t('finance.noCategory'), color: s.color, value: s.amount }))}
             total={hidden ? '••••' : formatMoney(data.monthExpense, data.primaryCurrency, loc)} format={(v) => (hidden ? '••••' : formatMoney(v, data.primaryCurrency, loc))} />
         )}
+        <styled.div mt="3" display="flex"><NavHint to="/financeiro?aba=lancamentos">{t('hints.entries')}</NavHint></styled.div>
       </Card>
     </>} aside={<>
       <FinanceTrendCard currency={data.primaryCurrency} />

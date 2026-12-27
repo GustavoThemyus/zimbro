@@ -203,4 +203,15 @@ class CardIntegrationTest {
         // months that followed it keep working: back to the calendar from next month on, nothing before moves
         assertEquals("2025-03-05", ok("GET", "/api/finance/month?month=2025-03", null).path("start").asText());
     }
+
+    @Test @Order(8)
+    void anAccountCanNameItsBank() throws Exception {
+        var a = ok("POST", "/api/finance/accounts", "{\"name\":\"Nubank\",\"kind\":\"CHECKING\",\"currency\":\"BRL\",\"institution\":\"nubank\"}");
+        assertEquals("nubank", a.path("institution").asText());
+        String id = a.path("id").asText();
+        // "other": a free name and no institution
+        var b = ok("PUT", "/api/finance/accounts/" + id, "{\"account\":{\"name\":\"Cofre\",\"kind\":\"CHECKING\",\"currency\":\"BRL\",\"institution\":null}}");
+        assertTrue(b.path("institution").isNull());
+        assertEquals(400, status("POST", "/api/finance/accounts", "{\"name\":\"X\",\"kind\":\"CHECKING\",\"currency\":\"BRL\",\"institution\":\"banco-falso\"}"));
+    }
 }

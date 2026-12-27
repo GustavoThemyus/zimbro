@@ -53,6 +53,7 @@ export function CardForm({ card, accounts, accountId, onDone }: { card: FinCard 
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
+      <Field label={t('finance.cards.name')} hint={t('finance.cards.nameHint')}><Input value={name} autoFocus={!card} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder={t(`finance.cards.namePlaceholder.${kind}`)} /></Field>
       <Field group label={t('finance.cards.kind')} hint={t(`finance.cards.kindHelp.${kind}`)}>
         <styled.div role="radiogroup" aria-label={t('finance.cards.kind')} display="flex" flexWrap="wrap" gap="2">
           {KINDS.map((k) => (
@@ -60,7 +61,6 @@ export function CardForm({ card, accounts, accountId, onDone }: { card: FinCard 
           ))}
         </styled.div>
       </Field>
-      <Field label={t('finance.cards.name')}><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder={t(`finance.cards.kinds.${kind}`)} /></Field>
       <Field label={t('finance.cards.account')}>
         <NativeSelect value={account} onChange={(e) => setAccount((e.target as HTMLSelectElement).value)}>
           {usable.map((a) => <option key={a.id} value={a.id}>{a.name} · {a.currency}</option>)}

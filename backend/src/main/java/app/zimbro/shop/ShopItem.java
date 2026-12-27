@@ -38,6 +38,8 @@ public enum ShopItem {
     ACCENT_OLIVE(Kind.ACCENT, Rarity.RARE, -1, null, 0),
     ACCENT_MARBLE(Kind.ACCENT, Rarity.RARE, -1, null, 0),
     ACCENT_BRONZE(Kind.ACCENT, Rarity.EPIC, -1, null, 0),
+    ACCENT_POMPEII(Kind.ACCENT, Rarity.RARE, -1, null, 0),
+    ACCENT_PATINA(Kind.ACCENT, Rarity.RARE, -1, null, 0),
     // effects
     EFFECT_CONFETTI(Kind.EFFECT, Rarity.RARE, -1, null, 0),
     EFFECT_LAURELS(Kind.EFFECT, Rarity.EPIC, 6, null, 0),
@@ -67,6 +69,8 @@ public enum ShopItem {
     PALETTE_PARCHMENT(Kind.PALETTE, Rarity.RARE, -1, null, 0),
     PALETTE_FOREST(Kind.PALETTE, Rarity.EPIC, -1, null, 0),
     PALETTE_DEEP_SEA(Kind.PALETTE, Rarity.EPIC, -1, null, 0),
+    PALETTE_SIENNA(Kind.PALETTE, Rarity.RARE, -1, null, 0),
+    PALETTE_AMETHYST(Kind.PALETTE, Rarity.EPIC, -1, null, 0),
     PALETTE_PORPHYRY(Kind.PALETTE, Rarity.LEGENDARY, 8, null, 0);
 
     public enum Kind { TITLE, FRAME, ACCENT, EFFECT, BACKGROUND, PALETTE }

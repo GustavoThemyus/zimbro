@@ -141,7 +141,10 @@ export function AccountsTab() {
                 </styled.div>
               )}
               {!a.archived && (
-                <Button mt="3" size="sm" variant="ghost" w="full" justifyContent="flex-start" icon={<Plus size={18} weight="bold" aria-hidden />} onClick={() => setSheet({ mode: 'new', accountId: a.id })}>{t('finance.cards.new')}</Button>
+                <styled.button type="button" className="edge-row" mt="3" w="full" minH="44px" px="3" display="flex" alignItems="center" gap="2" borderRadius="control" bg="transparent" borderWidth="0"
+                  color="accent" fontSize="14px" cursor="pointer" onClick={() => setSheet({ mode: 'new', accountId: a.id })}>
+                  <Plus size={18} weight="bold" aria-hidden />{t('finance.cards.new')}
+                </styled.button>
               )}
             </Card>
           )

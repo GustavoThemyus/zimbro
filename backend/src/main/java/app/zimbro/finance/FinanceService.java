@@ -39,10 +39,11 @@ public class FinanceService {
 
     private final app.zimbro.goals.OvershootBonus overshoot;
     private final FinancialMonth months;
+    private final CardService cards;
 
     public FinanceService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, FxService fx, GoalPictureStore pictures,
-                          RoutineService routine, app.zimbro.goals.OvershootBonus overshoot, FinancialMonth months) {
-        this.routine = routine; this.overshoot = overshoot; this.months = months;
+                          RoutineService routine, app.zimbro.goals.OvershootBonus overshoot, FinancialMonth months, CardService cards) {
+        this.routine = routine; this.overshoot = overshoot; this.months = months; this.cards = cards;
         this.jdbc = jdbc; this.settings = settings; this.gamification = gamification; this.fx = fx; this.pictures = pictures;
     }
 
@@ -284,28 +285,110 @@ public class FinanceService {
         LocalDate day = date(in.date(), "date");
         UserSettings us = s(userId);
         if (day.isAfter(today(us, now).plusDays(1))) throw ApiException.badRequest("validation", "Date is in the future");
-        checkRefs(userId, in.accountId(), in.categoryId(), in.kind());
-        UUID id = jdbc.queryForObject("insert into finance_transactions (user_id, account_id, category_id, kind, amount, occurred_on, note) values (?,?,?,?,?,?,?) returning id",
-            UUID.class, userId, in.accountId(), in.categoryId(), in.kind(), money(in.amount()), Date.valueOf(day), in.note() == null ? "" : in.note().trim().substring(0, Math.min(200, in.note().trim().length())));
+        List<UUID> ids = insertEntry(userId, in, day, null);
         Reward r = rewardEntry(userId, today(us, now));
-        Tx t = jdbc.query(TX_SQL + " and t.id = ?", (rs, i) -> tx(rs), userId, id).get(0);
+        Tx t = jdbc.query(TX_SQL + " and t.id = ?", (rs, i) -> tx(rs), userId, ids.get(0)).get(0);
         return new TxResult(t, r);
     }
 
+    private static String monthOverride(String m) {
+        if (m == null || m.isBlank()) return null;
+        try { return YearMonth.parse(m.trim()).toString(); } catch (Exception e) { throw ApiException.badRequest("validation", "Invalid month"); }
+    }
+
+    private static String note(String n) { return n == null ? "" : n.trim().substring(0, Math.min(200, n.trim().length())); }
+
+    /**
+     * Records an entry: paid from an account, or with a card (debit: off its account; prepaid: off the card's balance; credit: into the
+     * invoice its date falls in). In N installments (credit only) it becomes N rows a month apart, one per invoice; the cents left over
+     * go on the first. group: the installment group to reuse when one is re-made after an edit.
+     */
+    private List<UUID> insertEntry(UUID userId, TxInput in, LocalDate day, UUID group) {
+        String override = monthOverride(in.monthOverride());
+        UUID account = in.accountId(), cardId = null;
+        boolean credit = false;
+        if (in.cardId() != null) {
+            CardService.Route rt = cards.route(userId, in.cardId());
+            account = rt.accountId(); credit = rt.onCredit(); cardId = rt.cardId();
+        }
+        checkRefs(userId, account, in.categoryId(), in.kind());
+        int n = in.installments() == null ? 1 : in.installments();
+        if (n < 1 || n > 48) throw ApiException.badRequest("validation", "Installments from 1 to 48");
+        if (n > 1 && !(credit && "EXPENSE".equals(in.kind()))) throw ApiException.badRequest("validation", "Installments are for credit card purchases");
+        BigDecimal total = money(in.amount());
+        List<UUID> ids = new ArrayList<>();
+        if (n == 1) {
+            ids.add(jdbc.queryForObject("insert into finance_transactions (user_id, account_id, category_id, kind, amount, occurred_on, note, card_id, on_credit, invoice_id, month_override)"
+                    + " values (?,?,?,?,?,?,?,?,?,?,?) returning id", UUID.class, userId, account, in.categoryId(), in.kind(), total, Date.valueOf(day), note(in.note()),
+                cardId, credit, credit ? cards.invoiceFor(userId, cardId, day) : null, override));
+            return ids;
+        }
+        UUID g = group != null ? group : UUID.randomUUID();
+        BigDecimal part = total.divide(BigDecimal.valueOf(n), 2, RoundingMode.DOWN);
+        BigDecimal first = total.subtract(part.multiply(BigDecimal.valueOf(n - 1)));
+        for (int k = 1; k <= n; k++) {
+            LocalDate d = day.plusMonths(k - 1);
+            String mo = override == null ? null : YearMonth.parse(override).plusMonths(k - 1).toString();
+            ids.add(jdbc.queryForObject("insert into finance_transactions (user_id, account_id, category_id, kind, amount, occurred_on, note, card_id, on_credit, invoice_id, month_override,"
+                    + " installment_group, installment_no, installment_count, purchased_on) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) returning id", UUID.class,
+                userId, account, in.categoryId(), in.kind(), money(k == 1 ? first : part), Date.valueOf(d), note(in.note()), cardId, true,
+                cards.invoiceFor(userId, cardId, d), mo, g, k, n, Date.valueOf(day)));
+        }
+        return ids;
+    }
+
+    /**
+     * Edits an entry. Installments: by default the whole purchase is re-made from the new values (date = the purchase date), so every
+     * installment follows; with wholeGroup=false only this installment's amount, category, note and month change. Transfers (top-ups,
+     * invoice payments) aren't edited: they are taken back by deleting them.
+     */
     @Transactional
     public Tx updateTx(UUID userId, UUID id, TxInput in) {
         owns("finance_transactions", id, userId);
         kind2(in.kind()); positive(in.amount());
-        checkRefs(userId, in.accountId(), in.categoryId(), in.kind());
-        jdbc.update("update finance_transactions set account_id = ?, category_id = ?, kind = ?, amount = ?, occurred_on = ?, note = ? where id = ?",
-            in.accountId(), in.categoryId(), in.kind(), money(in.amount()), Date.valueOf(date(in.date(), "date")), in.note() == null ? "" : in.note().trim(), id);
+        var cur = jdbc.query("select kind, installment_group from finance_transactions where id = ?", (rs, i) -> new Object[]{rs.getString(1), rs.getObject(2)}, id).get(0);
+        if ("TRANSFER".equals(cur[0])) throw ApiException.badRequest("transfer", "Transfers can't be edited; delete them instead");
+        UUID group = (UUID) cur[1];
+        LocalDate day = date(in.date(), "date");
+        if (group != null && Boolean.FALSE.equals(in.wholeGroup())) {
+            UUID cat = in.categoryId();
+            if (cat != null) checkRefs(userId, jdbc.queryForObject("select account_id from finance_transactions where id = ?", UUID.class, id), cat, in.kind());
+            jdbc.update("update finance_transactions set category_id = ?, amount = ?, note = ?, month_override = ? where id = ?", cat, money(in.amount()), note(in.note()), monthOverride(in.monthOverride()), id);
+            return jdbc.query(TX_SQL + " and t.id = ?", (rs, i) -> tx(rs), userId, id).get(0);
+        }
+        boolean remake = group != null || (in.installments() != null && in.installments() > 1);
+        if (remake) {
+            if (group != null) jdbc.update("delete from finance_transactions where installment_group = ? and user_id = ?", group, userId);
+            else jdbc.update("delete from finance_transactions where id = ?", id);
+            List<UUID> ids = insertEntry(userId, in, day, group);
+            return jdbc.query(TX_SQL + " and t.id = ?", (rs, i) -> tx(rs), userId, ids.get(0)).get(0);
+        }
+        UUID account = in.accountId(), cardId = null;
+        boolean credit = false;
+        if (in.cardId() != null) {
+            CardService.Route rt = cards.route(userId, in.cardId());
+            account = rt.accountId(); credit = rt.onCredit(); cardId = rt.cardId();
+        }
+        checkRefs(userId, account, in.categoryId(), in.kind());
+        jdbc.update("update finance_transactions set account_id = ?, category_id = ?, kind = ?, amount = ?, occurred_on = ?, note = ?, card_id = ?, on_credit = ?, invoice_id = ?, month_override = ? where id = ?",
+            account, in.categoryId(), in.kind(), money(in.amount()), Date.valueOf(day), note(in.note()), cardId, credit,
+            credit ? cards.invoiceFor(userId, cardId, day) : null, monthOverride(in.monthOverride()), id);
         return jdbc.query(TX_SQL + " and t.id = ?", (rs, i) -> tx(rs), userId, id).get(0);
     }
 
+    /** Deletes an entry; an installment takes the whole purchase with it unless onlyThis. Deleting an invoice payment reopens the invoice. */
     @Transactional
-    public void deleteTx(UUID userId, UUID id) {
+    public void deleteTx(UUID userId, UUID id, boolean onlyThis) {
         owns("finance_transactions", id, userId);
-        jdbc.update("delete from finance_transactions where id = ?", id);
+        UUID group = jdbc.queryForObject("select installment_group from finance_transactions where id = ?", UUID.class, id);
+        cards.paymentDeleted(id);
+        if (group != null && !onlyThis) jdbc.update("delete from finance_transactions where installment_group = ? and user_id = ?", group, userId);
+        else jdbc.update("delete from finance_transactions where id = ?", id);
+    }
+
+    /** A credit card invoice's entries, newest first. */
+    public List<Tx> invoiceEntries(UUID userId, UUID invoiceId) {
+        return jdbc.query(TX_SQL + " and t.invoice_id = ? order by t.occurred_on desc, t.created_at desc", (rs, i) -> tx(rs), userId, invoiceId);
     }
 
     /* ---------------- rewards (finance pays the most, see GamificationMath) ---------------- */
@@ -509,6 +592,7 @@ public class FinanceService {
             }
             jdbc.update("update finance_recurrences set next_on = ? where id = ?", Date.valueOf(next), r[0]);
         }
+        cards.autoPay(userId, today);
         return created;
     }
 

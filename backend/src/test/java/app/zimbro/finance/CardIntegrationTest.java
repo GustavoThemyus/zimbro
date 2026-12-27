@@ -1,0 +1,206 @@
+package app.zimbro.finance;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.math.BigDecimal;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpRequest.BodyPublishers;
+import java.net.http.HttpResponse;
+import java.net.http.HttpResponse.BodyHandlers;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/** Cards, invoices, installments and the financial month, end to end. */
+@Testcontainers
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+class CardIntegrationTest {
+
+    @Container @ServiceConnection
+    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine");
+
+    @LocalServerPort int port;
+    @Autowired JdbcTemplate jdbc;
+    static final HttpClient http = HttpClient.newHttpClient();
+    static final ObjectMapper JSON = new ObjectMapper();
+    static String access, other, account, card, today;
+
+    HttpResponse<String> send(String method, String path, String body, String token) throws Exception {
+        var b = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+            .method(method, body == null ? BodyPublishers.noBody() : BodyPublishers.ofString(body)).header("Content-Type", "application/json");
+        if (token != null) b.header("Authorization", "Bearer " + token);
+        return http.send(b.build(), BodyHandlers.ofString());
+    }
+    JsonNode ok(String method, String path, String body) throws Exception {
+        var r = send(method, path, body, access);
+        assertTrue(r.statusCode() < 300, method + " " + path + " -> " + r.statusCode() + " " + r.body());
+        return r.body().isEmpty() ? null : JSON.readTree(r.body());
+    }
+    int status(String method, String path, String body) throws Exception { return send(method, path, body, access).statusCode(); }
+    String register(String email) throws Exception {
+        var r = send("POST", "/api/auth/register", "{\"email\":\"" + email + "\",\"password\":\"senha-forte-1\",\"displayName\":\"G\",\"language\":\"pt-BR\"}", null);
+        assertEquals(200, r.statusCode(), r.body());
+        return JSON.readTree(r.body()).path("accessToken").asText();
+    }
+    BigDecimal balance(String accountId) throws Exception {
+        for (JsonNode a : ok("GET", "/api/finance/accounts", null)) if (a.path("id").asText().equals(accountId)) return a.path("balance").decimalValue();
+        throw new AssertionError("no account " + accountId);
+    }
+    JsonNode cardNode(String id) throws Exception {
+        for (JsonNode c : ok("GET", "/api/finance/cards", null)) if (c.path("id").asText().equals(id)) return c;
+        throw new AssertionError("no card " + id);
+    }
+    JsonNode buy(String body) throws Exception { return ok("POST", "/api/finance/transactions", body).path("tx"); }
+    String tx(String date, String amount, String extra) {
+        return "{\"kind\":\"EXPENSE\",\"amount\":" + amount + ",\"date\":\"" + date + "\",\"note\":\"x\",\"cardId\":\"" + card + "\"" + extra + "}";
+    }
+    long entriesIn(String month) throws Exception { return ok("GET", "/api/finance/transactions?month=" + month, null).size(); }
+
+    @Test @Order(1)
+    void aCreditPurchaseWaitsForTheInvoiceAndCountsOnce() throws Exception {
+        access = register("cards@example.com");
+        other = register("cards-other@example.com");
+        account = ok("POST", "/api/finance/accounts", "{\"name\":\"Banco\",\"kind\":\"CHECKING\",\"currency\":\"BRL\",\"initialBalance\":1000}").path("id").asText();
+        assertEquals(400, status("POST", "/api/finance/cards", "{\"accountId\":\"" + account + "\",\"name\":\"Crédito\",\"kind\":\"CREDIT\",\"closingDay\":40,\"dueDay\":12}"));
+        card = ok("POST", "/api/finance/cards", "{\"accountId\":\"" + account + "\",\"name\":\"Crédito\",\"kind\":\"CREDIT\",\"closingDay\":5,\"dueDay\":12,\"limit\":5000}").path("id").asText();
+        today = ok("GET", "/api/finance/summary", null).path("today").asText();
+
+        // 3 April with closing on the 5th: the invoice from 5 Mar to 4 Apr, due 12 Apr
+        JsonNode t = buy(tx("2025-04-03", "300", ""));
+        assertTrue(t.path("onCredit").asBoolean());
+        JsonNode inv = ok("GET", "/api/finance/cards/" + card + "/invoice?invoice=" + t.path("invoiceId").asText(), null).path("invoice");
+        assertEquals("2025-03-05", inv.path("start").asText());
+        assertEquals("2025-04-04", inv.path("end").asText());
+        assertEquals("2025-04-12", inv.path("dueOn").asText());
+        assertEquals(0, new BigDecimal("300").compareTo(inv.path("total").decimalValue()));
+        // the bank balance waits for the payment
+        assertEquals(0, new BigDecimal("1000").compareTo(balance(account)));
+        assertEquals(0, new BigDecimal("300").compareTo(cardNode(card).path("used").decimalValue()));
+
+        ok("POST", "/api/finance/invoices/" + inv.path("id").asText() + "/pay", null);
+        assertEquals(0, new BigDecimal("700").compareTo(balance(account)));
+        assertEquals(409, status("POST", "/api/finance/invoices/" + inv.path("id").asText() + "/pay", null));
+        // a purchase dated inside a paid invoice goes into the next one
+        JsonNode late = buy(tx("2025-04-01", "10", ""));
+        assertNotEquals(inv.path("id").asText(), late.path("invoiceId").asText());
+        ok("DELETE", "/api/finance/transactions/" + late.path("id").asText(), null);
+
+        // a purchase today, paid today: this month's spending counts it once (the payment is a transfer, not spending)
+        JsonNode now = buy(tx(today, "50", ""));
+        ok("POST", "/api/finance/invoices/" + now.path("invoiceId").asText() + "/pay", null);
+        assertEquals(0, new BigDecimal("50").compareTo(ok("GET", "/api/finance/summary", null).path("monthExpense").decimalValue()));
+        assertEquals(0, new BigDecimal("650").compareTo(balance(account)));
+        // reopening gives the money back
+        ok("DELETE", "/api/finance/invoices/" + now.path("invoiceId").asText() + "/pay", null);
+        assertEquals(0, new BigDecimal("700").compareTo(balance(account)));
+    }
+
+    @Test @Order(2)
+    void monthsFollowTheClosingDayAndAnEntryCanCountInAnotherMonth() throws Exception {
+        // history as if months had followed the closing day since January 2025
+        jdbc.update("insert into finance_month_rules (user_id, effective_from, mode, start_day, card_id) values ((select id from users where email = 'cards@example.com'), '2025-01', 'CLOSING', 5, ?::uuid)", card);
+        JsonNode march = ok("GET", "/api/finance/month?month=2025-03", null);
+        assertEquals("2025-03-05", march.path("start").asText());
+        assertEquals("2025-04-04", march.path("end").asText());
+        assertEquals(1, entriesIn("2025-03")); // the purchase of 3 April
+        assertEquals(0, entriesIn("2025-04"));
+
+        JsonNode moved = buy(tx("2025-04-20", "40", ",\"monthOverride\":\"2025-02\""));
+        assertEquals("2025-02", moved.path("monthOverride").asText());
+        assertEquals(1, entriesIn("2025-02"));
+        assertEquals(0, entriesIn("2025-04"));
+        assertEquals(400, status("POST", "/api/finance/transactions", tx("2025-04-20", "40", ",\"monthOverride\":\"2025-13\"")));
+        ok("DELETE", "/api/finance/transactions/" + moved.path("id").asText(), null);
+    }
+
+    @Test @Order(3)
+    void installmentsFallInConsecutiveInvoicesAndMoveTogether() throws Exception {
+        JsonNode first = buy(tx("2025-06-10", "100", ",\"installments\":3"));
+        String group = first.path("installmentGroup").asText();
+        var rows = jdbc.queryForList("select amount, invoice_id, installment_no from finance_transactions where installment_group = ?::uuid order by installment_no", group);
+        assertEquals(3, rows.size());
+        assertEquals(0, new BigDecimal("33.34").compareTo((BigDecimal) rows.get(0).get("amount")));
+        assertEquals(0, new BigDecimal("33.33").compareTo((BigDecimal) rows.get(2).get("amount")));
+        assertEquals(3, rows.stream().map((r) -> r.get("invoice_id")).distinct().count());
+        assertEquals(400, status("POST", "/api/finance/transactions", "{\"kind\":\"EXPENSE\",\"amount\":100,\"date\":\"2025-06-10\",\"accountId\":\"" + account + "\",\"installments\":3}"));
+
+        // editing the purchase re-makes every installment
+        ok("PUT", "/api/finance/transactions/" + first.path("id").asText(), tx("2025-06-10", "90", ",\"installments\":3"));
+        rows = jdbc.queryForList("select amount from finance_transactions where installment_group = ?::uuid", group);
+        assertEquals(3, rows.size());
+        rows.forEach((r) -> assertEquals(0, new BigDecimal("30").compareTo((BigDecimal) r.get("amount"))));
+        String one = jdbc.queryForObject("select id::text from finance_transactions where installment_group = ?::uuid and installment_no = 2", String.class, group);
+        ok("DELETE", "/api/finance/transactions/" + one + "?only=true", null);
+        assertEquals(2, jdbc.queryForObject("select count(*) from finance_transactions where installment_group = ?::uuid", Integer.class, group));
+        String rest = jdbc.queryForObject("select id::text from finance_transactions where installment_group = ?::uuid and installment_no = 1", String.class, group);
+        ok("DELETE", "/api/finance/transactions/" + rest, null);
+        assertEquals(0, jdbc.queryForObject("select count(*) from finance_transactions where installment_group = ?::uuid", Integer.class, group));
+    }
+
+    @Test @Order(4)
+    void newClosingDayKeepsPastInvoicesAndMonthsAsTheyWere() throws Exception {
+        var before = jdbc.queryForList("select id, period_start, period_end, due_on from finance_invoices where card_id = ?::uuid and period_end < ?::date order by period_start", card, today);
+        assertFalse(before.isEmpty());
+        ok("PUT", "/api/finance/cards/" + card, "{\"accountId\":\"" + account + "\",\"name\":\"Crédito\",\"kind\":\"CREDIT\",\"closingDay\":10,\"dueDay\":17}");
+        var after = jdbc.queryForList("select id, period_start, period_end, due_on from finance_invoices where card_id = ?::uuid and period_end < ?::date order by period_start", card, today);
+        assertEquals(before, after);
+        // months followed this card: the 2025 months keep their cut, the new day starts next month
+        assertEquals("2025-03-05", ok("GET", "/api/finance/month?month=2025-03", null).path("start").asText());
+        JsonNode setting = ok("GET", "/api/finance/month-rule", null);
+        assertEquals("CLOSING", setting.path("mode").asText());
+        assertEquals(10, setting.path("day").asInt());
+    }
+
+    @Test @Order(5)
+    void monthRuleNeedsACreditCardForCardModes() throws Exception {
+        assertEquals(400, status("PUT", "/api/finance/month-rule", "{\"mode\":\"CLOSING\"}"));
+        assertEquals(400, status("PUT", "/api/finance/month-rule", "{\"mode\":\"CUSTOM\",\"startDay\":0}"));
+        JsonNode s = ok("PUT", "/api/finance/month-rule", "{\"mode\":\"CUSTOM\",\"startDay\":5}");
+        assertEquals("CUSTOM", s.path("mode").asText());
+        assertEquals(3, s.path("preview").size());
+        assertEquals(5, java.time.LocalDate.parse(s.path("preview").get(1).path("start").asText()).getDayOfMonth());
+    }
+
+    @Test @Order(6)
+    void prepaidHasItsOwnBalance() throws Exception {
+        String pre = ok("POST", "/api/finance/cards", "{\"accountId\":\"" + account + "\",\"name\":\"Pré\",\"kind\":\"PREPAID\"}").path("id").asText();
+        BigDecimal bank = balance(account);
+        ok("POST", "/api/finance/cards/" + pre + "/topup", "{\"amount\":200}");
+        assertEquals(0, bank.subtract(new BigDecimal("200")).compareTo(balance(account)));
+        assertEquals(0, new BigDecimal("200").compareTo(cardNode(pre).path("balance").decimalValue()));
+        ok("POST", "/api/finance/transactions", "{\"kind\":\"EXPENSE\",\"amount\":50,\"date\":\"" + today + "\",\"cardId\":\"" + pre + "\"}");
+        assertEquals(0, new BigDecimal("150").compareTo(cardNode(pre).path("balance").decimalValue()));
+        assertEquals(0, bank.subtract(new BigDecimal("200")).compareTo(balance(account)));
+        assertEquals(400, status("POST", "/api/finance/cards/" + card + "/topup", "{\"amount\":10}"));
+    }
+
+    @Test @Order(7)
+    void aCardWithEntriesIsArchivedAndOthersCantTouchIt() throws Exception {
+        String inv = jdbc.queryForObject("select id::text from finance_invoices where card_id = ?::uuid limit 1", String.class, card);
+        assertEquals(404, send("GET", "/api/finance/cards/" + card + "/invoice", null, other).statusCode());
+        assertEquals(404, send("POST", "/api/finance/invoices/" + inv + "/pay", null, other).statusCode());
+        assertEquals(404, send("PUT", "/api/finance/cards/" + card, "{\"accountId\":\"" + account + "\",\"name\":\"X\",\"kind\":\"DEBIT\"}", other).statusCode());
+        assertEquals(409, status("PUT", "/api/finance/cards/" + card, "{\"accountId\":\"" + account + "\",\"name\":\"Crédito\",\"kind\":\"DEBIT\"}"));
+        int entries = jdbc.queryForObject("select count(*) from finance_transactions where card_id = ?::uuid", Integer.class, card);
+        ok("DELETE", "/api/finance/cards/" + card, null);
+        assertTrue(cardNode(card).path("archived").asBoolean());
+        assertEquals(entries, jdbc.queryForObject("select count(*) from finance_transactions where card_id = ?::uuid", Integer.class, card));
+        // months that followed it keep working: back to the calendar from next month on, nothing before moves
+        assertEquals("2025-03-05", ok("GET", "/api/finance/month?month=2025-03", null).path("start").asText());
+    }
+}

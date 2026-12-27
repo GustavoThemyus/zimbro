@@ -44,7 +44,7 @@ public class FinanceController {
     }
     @PostMapping("/transactions") @ResponseStatus(HttpStatus.CREATED) public TxResult createTx(@AuthenticationPrincipal Jwt j, @RequestBody TxInput in) { return svc.createTx(CurrentUser.id(j), in, Instant.now()); }
     @PutMapping("/transactions/{id}") public Tx updateTx(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody TxInput in) { return svc.updateTx(CurrentUser.id(j), id, in); }
-    @DeleteMapping("/transactions/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteTx(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { svc.deleteTx(CurrentUser.id(j), id); }
+    @DeleteMapping("/transactions/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteTx(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestParam(defaultValue = "false") boolean only) { svc.deleteTx(CurrentUser.id(j), id, only); }
 
     @GetMapping("/goals") public List<Goal> goals(@AuthenticationPrincipal Jwt j) { return svc.goals(CurrentUser.id(j)); }
     @PostMapping("/goals") @ResponseStatus(HttpStatus.CREATED) public Goal createGoal(@AuthenticationPrincipal Jwt j, @RequestBody GoalInput in) { return svc.createGoal(CurrentUser.id(j), in); }

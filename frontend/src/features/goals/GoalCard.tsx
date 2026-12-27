@@ -28,7 +28,7 @@ function Frame({ src, focus, title, meta, badge, onOpen, openLabel, icon, childr
     return (
       <Card className="goal-card-pic">
         <GoalStrip src={src} focus={focus} top={badge}>{head}</GoalStrip>
-        <styled.div mt="3" display="flex" flexDirection="column" gap="3">{children}</styled.div>
+        <styled.div mt="2.5" display="flex" flexDirection="column" gap="2.5">{children}</styled.div>
       </Card>
     )
   }

@@ -454,10 +454,11 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
       <Portal>
         <Dialog.Backdrop className={cx(c.backdrop, css({ bg: 'blackAlpha.700' }))} />
         <Dialog.Positioner className={cx(c.positioner, css({ alignItems: { base: 'flex-end', md: 'center' }, p: { base: '0', md: '4' } }))}>
-          <Dialog.Content className={cx(c.content, 'edge-sheet', css({
+          {/* a frame that doesn't scroll (its edge drawn above everything), the title on top, then the part that scrolls */}
+          <Dialog.Content className={cx(c.content, 'edge-sheet', 'sheet-frame', css({
             borderWidth: '0',
             borderRadius: { base: '20px 20px 0 0', md: '20px' }, width: 'full', maxW: { base: 'full', md: '440px' },
-            maxH: '92dvh', overflowY: 'auto', p: '5', pb: 'calc(20px + env(safe-area-inset-bottom))',
+            maxH: '92dvh', p: '0',
           }))}>
             {/* the title stays at the top while the sheet scrolls, with an X to close it */}
             <div className="sheet-head">
@@ -466,7 +467,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
                 <X size={20} weight="bold" aria-hidden />
               </Dialog.CloseTrigger>
             </div>
-            <div ref={body}>{children}</div>
+            <div ref={body} className="sheet-body">{children}</div>
           </Dialog.Content>
         </Dialog.Positioner>
       </Portal>

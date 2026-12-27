@@ -1044,9 +1044,11 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
 .goal-shell .goal-strip img, .goal-shell .goal-strip-vignette { -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%); mask-image: linear-gradient(to bottom, #000 45%, transparent 100%); }
 .goal-shell .goal-card-pic .goal-strip-vignette { background: linear-gradient(to bottom, transparent 35%, color-mix(in srgb, var(--canvas) 55%, transparent) 100%); }
 
-/* Sheets: title and close button pinned to the top while the content scrolls under them */
-.sheet-head { position: sticky; top: calc(-1 * var(--spacing-5)); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  margin: calc(-1 * var(--spacing-5)) calc(-1 * var(--spacing-5)) var(--spacing-4); padding: var(--spacing-5) var(--spacing-5) var(--spacing-3); background: var(--canvas); }
+/* Sheets: a frame that never scrolls, whose edge is drawn on top (the scrollbar and the title can't cover it), the title fixed above the scrolling part */
+.sheet-frame { display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.sheet-frame::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--hair); pointer-events: none; z-index: 10; }
+.sheet-head { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: var(--spacing-5) var(--spacing-5) var(--spacing-3); }
+.sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--spacing-1) var(--spacing-5) calc(20px + env(safe-area-inset-bottom)); }
 .sheet-close { flex-shrink: 0; width: 40px; height: 40px; margin-right: -8px; border-radius: 999px; display: grid; place-items: center; cursor: pointer;
   background: transparent; border: 0; color: var(--colors-muted); transition: color .15s ease, background-color .15s ease, box-shadow .18s ease; }
 .sheet-close:hover { color: var(--colors-gray-12); background: color-mix(in srgb, var(--colors-gray-12) 7%, transparent); }

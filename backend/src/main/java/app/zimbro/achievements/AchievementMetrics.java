@@ -17,9 +17,24 @@ public class AchievementMetrics {
 
     public AchievementMetrics(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
-    private long n(String sql, Object... args) {
-        Long v = jdbc.queryForObject(sql, Long.class, args);
-        return v == null ? 0 : v;
+    /** Counting metrics are collected and run together as one query with one scalar subquery each (one round trip, not 25). */
+    private final ThreadLocal<List<Object[]>> pending = new ThreadLocal<>();
+    private void later(Map<String, Long> m, String key, String sql, Object... args) { pending.get().add(new Object[] { key, sql, args }); }
+    private void flush(Map<String, Long> m) {
+        List<Object[]> list = pending.get();
+        if (list.isEmpty()) return;
+        StringBuilder q = new StringBuilder("select ");
+        List<Object> args = new ArrayList<>();
+        for (int i = 0; i < list.size(); i++) {
+            if (i > 0) q.append(", ");
+            q.append('(').append((String) list.get(i)[1]).append(") as c").append(i);
+            args.addAll(Arrays.asList((Object[]) list.get(i)[2]));
+        }
+        Map<String, Object> row = jdbc.queryForMap(q.toString(), args.toArray());
+        for (int i = 0; i < list.size(); i++) {
+            Object v = row.get("c" + i);
+            m.put((String) list.get(i)[0], v == null ? 0L : ((Number) v).longValue());
+        }
     }
     private List<LocalDate> days(String sql, Object... args) {
         return jdbc.query(sql, (rs, i) -> rs.getDate(1).toLocalDate(), args);
@@ -30,22 +45,26 @@ public class AchievementMetrics {
         var s = jdbc.queryForMap("select timezone, day_start_time, primary_currency from user_settings where user_id = ?", u);
         LocalDate today = DayCalendar.today(Instant.now(), ZoneId.of((String) s.get("timezone")), ((java.sql.Time) s.get("day_start_time")).toLocalTime());
         String primary = (String) s.get("primary_currency");
-        routine(u, today, m);
-        finance(u, today, primary, m);
-        training(u, m);
-        closing(u, m);
-        general(u, p, m);
+        pending.set(new ArrayList<>());
+        try {
+            routine(u, today, m);
+            finance(u, today, primary, m);
+            training(u, m);
+            closing(u, m);
+            general(u, p, m);
+            flush(m);
+        } finally { pending.remove(); }
         return m;
     }
 
     private record H(UUID id, String frequency, String weekdays, LocalDate createdOn, boolean archived) {}
 
     private void routine(UUID u, LocalDate today, Map<String, Long> m) {
-        m.put("habit_done", n("select count(*) from routine_habit_logs where user_id = ? and status = 'DONE'", u));
-        m.put("tasks_done", n("select count(*) from routine_tasks where user_id = ? and done_on is not null", u));
-        m.put("tasks_on_time", n("select count(*) from routine_tasks where user_id = ? and done_on is not null and due_on is not null and done_on <= due_on", u));
-        m.put("habit_max_done", n("select coalesce(max(c), 0) from (select count(*) c from routine_habit_logs where user_id = ? and status = 'DONE' group by habit_id) x", u));
-        m.put("habits_same_day", n("select coalesce(max(c), 0) from (select count(distinct habit_id) c from routine_habit_logs where user_id = ? and status = 'DONE' group by day) x", u));
+        later(m, "habit_done", "select count(*) from routine_habit_logs where user_id = ? and status = 'DONE'", u);
+        later(m, "tasks_done", "select count(*) from routine_tasks where user_id = ? and done_on is not null", u);
+        later(m, "tasks_on_time", "select count(*) from routine_tasks where user_id = ? and done_on is not null and due_on is not null and done_on <= due_on", u);
+        later(m, "habit_max_done", "select coalesce(max(c), 0) from (select count(*) c from routine_habit_logs where user_id = ? and status = 'DONE' group by habit_id) x", u);
+        later(m, "habits_same_day", "select coalesce(max(c), 0) from (select count(distinct habit_id) c from routine_habit_logs where user_id = ? and status = 'DONE' group by day) x", u);
 
         List<H> habits = jdbc.query("select id, frequency, weekdays, created_on, archived from routine_habits where user_id = ?",
                 (rs, i) -> new H(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3), rs.getDate(4).toLocalDate(), rs.getBoolean(5)), u);
@@ -99,24 +118,24 @@ public class AchievementMetrics {
     }
 
     private void finance(UUID u, LocalDate today, String primary, Map<String, Long> m) {
-        m.put("tx_count", n("select count(*) from finance_transactions where user_id = ?", u));
+        later(m, "tx_count", "select count(*) from finance_transactions where user_id = ?", u);
         m.put("tx_streak_best", (long) AchievementRules.longestRun(days("select distinct occurred_on from finance_transactions where user_id = ?", u)));
-        m.put("goals_done", n("select count(*) from finance_goals where user_id = ? and completed_on is not null", u));
-        m.put("contributions", n("select count(*) from finance_goal_contributions where user_id = ?", u));
-        m.put("imported", n("select count(*) from finance_transactions where user_id = ? and import_hash is not null", u));
-        m.put("limited_categories", n("select count(*) from finance_categories where user_id = ? and monthly_limit is not null and not archived", u));
+        later(m, "goals_done", "select count(*) from finance_goals where user_id = ? and completed_on is not null", u);
+        later(m, "contributions", "select count(*) from finance_goal_contributions where user_id = ?", u);
+        later(m, "imported", "select count(*) from finance_transactions where user_id = ? and import_hash is not null", u);
+        later(m, "limited_categories", "select count(*) from finance_categories where user_id = ? and monthly_limit is not null and not archived", u);
         Date firstOfMonth = Date.valueOf(today.withDayOfMonth(1));
         // months in the primary currency where income beat expenses (ended months only)
-        m.put("blue_months", n("""
+        later(m, "blue_months", """
                 select count(*) from (
                   select date_trunc('month', t.occurred_on) mo,
                          sum(case when t.kind = 'INCOME' then t.amount else 0 end) inc,
                          sum(case when t.kind = 'EXPENSE' then t.amount else 0 end) exp
                   from finance_transactions t join finance_accounts a on a.id = t.account_id
                   where t.user_id = ? and a.currency = ? and t.occurred_on < ?
-                  group by 1) x where inc > exp""", u, primary, firstOfMonth));
+                  group by 1) x where inc > exp""", u, primary, firstOfMonth);
         // ended months with spending where every limited category stayed within its limit (same-currency accounts)
-        m.put("budget_months", n("""
+        later(m, "budget_months", """
                 with lim as (select id, monthly_limit, limit_currency from finance_categories
                              where user_id = ? and monthly_limit is not null and not archived),
                      months as (select distinct date_trunc('month', occurred_on) mo from finance_transactions
@@ -126,19 +145,19 @@ public class AchievementMetrics {
                                where t.user_id = ? and t.kind = 'EXPENSE' and a.currency = lim.limit_currency group by 1, 2)
                 select count(*) from months mo where exists (select 1 from lim)
                   and not exists (select 1 from spent sp join lim on lim.id = sp.category_id where sp.mo = mo.mo and sp.s > lim.monthly_limit)""",
-                u, u, firstOfMonth, u));
+                u, u, firstOfMonth, u);
     }
 
     private void training(UUID u, Map<String, Long> m) {
-        m.put("sessions", n("select count(*) from training_sessions where user_id = ?", u));
-        m.put("strength", n("select count(*) from training_sessions where user_id = ? and kind = 'STRENGTH'", u));
-        m.put("bjj", n("select count(*) from training_sessions where user_id = ? and kind = 'BJJ'", u));
-        m.put("minutes", n("select coalesce(sum(duration_min), 0) from training_sessions where user_id = ?", u));
-        m.put("sets", n("select count(*) from training_sets st join training_sessions se on se.id = st.session_id where se.user_id = ?", u));
-        m.put("bjj_weeks", n("select count(*) from (select date_trunc('week', day) w from training_sessions where user_id = ? and kind = 'BJJ' group by 1 having count(*) >= 2) x", u));
-        m.put("weeks_met", n("""
+        later(m, "sessions", "select count(*) from training_sessions where user_id = ?", u);
+        later(m, "strength", "select count(*) from training_sessions where user_id = ? and kind = 'STRENGTH'", u);
+        later(m, "bjj", "select count(*) from training_sessions where user_id = ? and kind = 'BJJ'", u);
+        later(m, "minutes", "select coalesce(sum(duration_min), 0) from training_sessions where user_id = ?", u);
+        later(m, "sets", "select count(*) from training_sets st join training_sessions se on se.id = st.session_id where se.user_id = ?", u);
+        later(m, "bjj_weeks", "select count(*) from (select date_trunc('week', day) w from training_sessions where user_id = ? and kind = 'BJJ' group by 1 having count(*) >= 2) x", u);
+        later(m, "weeks_met", """
                 select count(*) from (select date_trunc('week', day) w, count(distinct day) d from training_sessions where user_id = ? group by 1) x
-                where x.d >= coalesce((select weekly_goal from training_settings where user_id = ?), 3)""", u, u));
+                where x.d >= coalesce((select weekly_goal from training_settings where user_id = ?), 3)""", u, u);
         String belt = jdbc.query("select belt from training_settings where user_id = ?", (rs, i) -> rs.getString(1), u).stream().findFirst().orElse("WHITE");
         m.put("belt", (long) AchievementRules.beltIndex(belt));
     }
@@ -147,11 +166,11 @@ public class AchievementMetrics {
         List<LocalDate> closed = days("select distinct day from daily_closings where user_id = ?", u);
         m.put("closed_days", (long) closed.size());
         m.put("closing_streak_best", (long) AchievementRules.longestRun(closed));
-        m.put("positive_answers", n("select count(*) from closing_answers where user_id = ? and positive", u));
-        m.put("full_closings", n("""
+        later(m, "positive_answers", "select count(*) from closing_answers where user_id = ? and positive", u);
+        later(m, "full_closings", """
                 select count(*) from (select day from daily_closings where user_id = ? group by day
-                  having count(distinct topic) >= greatest(1, (select count(distinct topic) from closing_questions where user_id = ? and active))) x""", u, u));
-        m.put("caught_up", n("select count(*) from daily_closings where user_id = ? and (closed_at at time zone 'UTC')::date = day + 1", u));
+                  having count(distinct topic) >= greatest(1, (select count(distinct topic) from closing_questions where user_id = ? and active))) x""", u, u);
+        later(m, "caught_up", "select count(*) from daily_closings where user_id = ? and (closed_at at time zone 'UTC')::date = day + 1", u);
     }
 
     private void general(UUID u, GamificationProfile p, Map<String, Long> m) {
@@ -160,7 +179,7 @@ public class AchievementMetrics {
         m.put("rank", (long) GamificationMath.rankIndex(level));
         m.put("min_module_level", (long) Math.min(GamificationMath.levelOf(p.getXpFinance()).level(),
                 Math.min(GamificationMath.levelOf(p.getXpRoutine()).level(), GamificationMath.levelOf(p.getXpTraining() + p.getXpBjj()).level())));
-        m.put("tokens_earned", n("select coalesce(sum(tokens), 0) from gamification_events where user_id = ? and kind = 'AWARD' and reason not like 'achievement:%'", u));
-        m.put("active_days", n("select count(distinct occurred_on) from gamification_events where user_id = ? and reason not like 'achievement:%'", u));
+        later(m, "tokens_earned", "select coalesce(sum(tokens), 0) from gamification_events where user_id = ? and kind = 'AWARD' and reason not like 'achievement:%'", u);
+        later(m, "active_days", "select count(distinct occurred_on) from gamification_events where user_id = ? and reason not like 'achievement:%'", u);
     }
 }

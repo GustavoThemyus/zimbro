@@ -426,11 +426,18 @@ public class FinanceService {
     }
 
     /* ---------------- summary, budgets ---------------- */
-    private BigDecimal spentInMonth(UUID userId, UUID categoryId, YearMonth ym, String targetCur, Map<String, BigDecimal> rates, boolean[] missing) {
+    /** The month's expenses by category, in one query (amount and account currency). */
+    private Map<UUID, List<Object[]>> expensesByCategory(UUID userId, YearMonth ym) {
+        Map<UUID, List<Object[]>> m = new HashMap<>();
+        jdbc.query("select t.category_id, t.amount, a.currency from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? and t.category_id is not null and t.kind = 'EXPENSE' and t.occurred_on between ? and ?",
+            rs -> { m.computeIfAbsent((UUID) rs.getObject(1), (k) -> new ArrayList<>()).add(new Object[]{rs.getBigDecimal(2), rs.getString(3)}); },
+            userId, Date.valueOf(ym.atDay(1)), Date.valueOf(ym.atEndOfMonth()));
+        return m;
+    }
+
+    private BigDecimal spentInMonth(Map<UUID, List<Object[]>> byCategory, UUID categoryId, String targetCur, Map<String, BigDecimal> rates, boolean[] missing) {
         BigDecimal total = BigDecimal.ZERO;
-        var rows = jdbc.query("select t.amount, a.currency from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? and t.category_id = ? and t.kind = 'EXPENSE' and t.occurred_on between ? and ?",
-            (rs, i) -> new Object[]{rs.getBigDecimal(1), rs.getString(2)}, userId, categoryId, Date.valueOf(ym.atDay(1)), Date.valueOf(ym.atEndOfMonth()));
-        for (Object[] r : rows) {
+        for (Object[] r : byCategory.getOrDefault(categoryId, List.of())) {
             BigDecimal c = conv((BigDecimal) r[0], (String) r[1], targetCur, rates);
             if (c == null) missing[0] = true; else total = total.add(c);
         }
@@ -526,9 +533,10 @@ public class FinanceService {
         });
         spending.sort((x, y) -> y.amount().compareTo(x.amount()));
         List<BudgetLine> budgets = new ArrayList<>();
+        Map<UUID, List<Object[]>> monthSpend = expensesByCategory(userId, ym);
         for (Category c : categories(userId)) {
             if (c.monthlyLimit() == null) continue;
-            budgets.add(new BudgetLine(c.id(), c.name(), c.icon(), c.monthlyLimit(), c.limitCurrency(), spentInMonth(userId, c.id(), ym, c.limitCurrency(), rates, missing)));
+            budgets.add(new BudgetLine(c.id(), c.name(), c.icon(), c.monthlyLimit(), c.limitCurrency(), spentInMonth(monthSpend, c.id(), c.limitCurrency(), rates, missing)));
         }
         return new Summary(today.toString(), ym.toString(), primary, total.setScale(2, RoundingMode.HALF_EVEN), income.setScale(2, RoundingMode.HALF_EVEN),
             expense.setScale(2, RoundingMode.HALF_EVEN), streak(userId, today), missing[0], accounts, budgets, goals(userId), spending);
@@ -540,13 +548,16 @@ public class FinanceService {
         YearMonth prev = YearMonth.from(today).minusMonths(1);
         Map<String, BigDecimal> rates = rates();
         int rewarded = 0;
+        Integer had = jdbc.queryForObject("select count(*) from finance_transactions where user_id = ? and occurred_on between ? and ?", Integer.class,
+            userId, Date.valueOf(prev.atDay(1)), Date.valueOf(prev.atEndOfMonth()));
+        if (had == null || had == 0) return 0;
+        Set<UUID> paid = new HashSet<>(jdbc.queryForList("select category_id from finance_budget_reward where user_id = ? and month = ?", UUID.class, userId, prev.toString()));
+        Map<UUID, List<Object[]>> prevSpend = null;
         for (Category c : categories(userId)) {
-            if (c.monthlyLimit() == null) continue;
-            Integer had = jdbc.queryForObject("select count(*) from finance_transactions where user_id = ? and occurred_on between ? and ?", Integer.class,
-                userId, Date.valueOf(prev.atDay(1)), Date.valueOf(prev.atEndOfMonth()));
-            if (had == null || had == 0) continue;
+            if (c.monthlyLimit() == null || paid.contains(c.id())) continue;
+            if (prevSpend == null) prevSpend = expensesByCategory(userId, prev);
             boolean[] missing = {false};
-            BigDecimal spent = spentInMonth(userId, c.id(), prev, c.limitCurrency(), rates, missing);
+            BigDecimal spent = spentInMonth(prevSpend, c.id(), c.limitCurrency(), rates, missing);
             if (missing[0] || !FinanceRules.withinBudget(spent, c.monthlyLimit())) continue;
             int ins = jdbc.update("insert into finance_budget_reward (user_id, category_id, month) values (?,?,?) on conflict do nothing", userId, c.id(), prev.toString());
             if (ins == 0) continue;

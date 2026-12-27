@@ -297,6 +297,7 @@ const en: typeof ptBR = {
       r10: 'Brigadier General', r11: 'Major General', r12: 'General', r13: 'Marshal',
       r14: 'Hoplite', r15: 'Discobolus', r16: 'Olympic Champion', r17: 'Strategos', r18: 'Titan', r19: 'Sky-Bearer', r20: 'Atlas',
     },
+  sync: { failed: 'Could not save. The change was undone.', generic: 'Check the connection and try again.' },
   deleteAccount: {
     open: 'Delete account', title: 'Delete your account',
     body: 'All your habits, entries, goals, workouts, prayers, closings, items and achievements will be erased. This cannot be undone.',

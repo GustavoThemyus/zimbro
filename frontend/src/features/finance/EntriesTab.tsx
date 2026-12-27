@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { optimistic, tempId } from '../../lib/optimistic'
 import { useTranslation } from 'react-i18next'
 import { ArrowsClockwise, CaretLeft, CaretRight, Plus, Receipt, Repeat, Trash, UploadSimple } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
@@ -15,6 +17,7 @@ import { iconFor, parseMoney, shiftMonth, todayIso, useAccounts, useCategories, 
 
 function TxForm({ tx, draft, accounts, categories, onDone, onReward }: { tx: FinTx | null; draft?: AiExpenseDraft | null; accounts: FinAccount[]; categories: FinCategory[]; onDone: () => void; onReward: (r: FinReward) => void }) {
   const { t } = useTranslation()
+  const qc = useQueryClient()
   const confirm = useConfirm()
   const refresh = useRefresh()
   const [kind, setKind] = useState<EntryKind>(tx?.kind ?? draft?.kind ?? 'EXPENSE')
@@ -32,16 +35,24 @@ function TxForm({ tx, draft, accounts, categories, onDone, onReward }: { tx: Fin
     const v = parseMoney(amount)
     if (v === null || v <= 0) return setError(t('finance.invalidAmount'))
     setBusy(true); setError(null)
-    try {
-      const body = { accountId, categoryId: categoryId && cats.some((c) => c.id === categoryId) ? categoryId : null, kind, amount: v, date, note }
-      if (tx) await api(`/api/finance/transactions/${tx.id}`, { method: 'PUT', json: body })
-      else { const r = await api<{ reward: FinReward }>('/api/finance/transactions', { method: 'POST', json: body }); onReward(r.reward) }
-      onDone(); void refresh()
-    } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) } finally { setBusy(false) }
+    // instant: the sheet closes and the entry shows in the list at once; balances catch up when the server answers
+    const body = { accountId, categoryId: categoryId && cats.some((c) => c.id === categoryId) ? categoryId : null, kind, amount: v, date, note }
+    const row: FinTx = { id: tx?.id ?? tempId(), ...body, currency: acc?.currency ?? tx?.currency ?? '' }
+    onDone()
+    const r = await optimistic(qc, [{ key: ['fin', 'tx'], apply: (o, k) => {
+      const list = (o as FinTx[]).filter((x) => x.id !== row.id)
+      const [, , month, account] = k as [string, string, string, string]
+      return date.startsWith(month) && (!account || account === accountId) ? [row, ...list].sort((a, b) => b.date.localeCompare(a.date)) : list
+    } }], () => tx ? api<unknown>(`/api/finance/transactions/${tx.id}`, { method: 'PUT', json: body }) : api<{ reward: FinReward }>('/api/finance/transactions', { method: 'POST', json: body }))
+    if (r && !tx) onReward((r as { reward: FinReward }).reward)
+    void refresh()
   }
   const remove = async () => {
     if (!tx || !(await confirm(t('finance.deleteConfirm')))) return
-    await api(`/api/finance/transactions/${tx.id}`, { method: 'DELETE' }); onDone(); void refresh()
+    onDone()
+    await optimistic(qc, [{ key: ['fin', 'tx'], apply: (o) => (o as FinTx[]).filter((x) => x.id !== tx.id) }],
+      () => api(`/api/finance/transactions/${tx.id}`, { method: 'DELETE' }))
+    void refresh()
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">

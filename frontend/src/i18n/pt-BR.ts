@@ -295,6 +295,7 @@ const ptBR = {
       r10: 'General de Brigada', r11: 'General de Divisão', r12: 'General de Exército', r13: 'Marechal',
       r14: 'Hoplita', r15: 'Discóbolo', r16: 'Campeão Olímpico', r17: 'Estratego', r18: 'Titã', r19: 'Portador do Céu', r20: 'Atlas',
     },
+  sync: { failed: 'Não deu para salvar. A mudança foi desfeita.', generic: 'Confira a conexão e tente de novo.' },
   deleteAccount: {
     open: 'Excluir conta', title: 'Excluir sua conta',
     body: 'Todos os seus hábitos, lançamentos, metas, treinos, orações, fechamentos, itens e conquistas serão apagados. Não dá para desfazer.',

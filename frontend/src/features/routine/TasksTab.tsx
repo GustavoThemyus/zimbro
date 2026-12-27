@@ -1,3 +1,4 @@
+import { optimistic, tempId } from '../../lib/optimistic'
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -6,7 +7,7 @@ import { styled } from 'styled-system/jsx'
 import { TwoCol } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ListSkeleton } from '../../components/skeletons'
-import { ApiError, api } from '../../lib/api'
+import { api } from '../../lib/api'
 import type { FinReward, RoutineOverview, RoutineTask, TaskPriority } from '../../lib/types'
 import { Badge, Button, ButtonRow, Card, Eyebrow, Field, Input, Muted, NativeSelect, Segmented, Sheet, CheckBall, EmptyState } from '../../components/ui'
 import { WEEKDAY_KEYS, useOverview, useRefresh } from './common'
@@ -24,10 +25,15 @@ function TaskForm({ task, onDone }: { task: RoutineTask | null; onDone: () => vo
   const [error, setError] = useState<string | null>(null)
   const save = async () => {
     if (!title.trim()) return setError(t('routine.nameRequired'))
-    try {
-      await api(task ? `/api/routine/tasks/${task.id}` : '/api/routine/tasks', { method: task ? 'PUT' : 'POST', json: { title: title.trim(), notes, priority, dueOn: dueOn || null } })
-      onDone(); void refresh()
-    } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) }
+    // instant: the sheet closes and the task shows at once; the server confirms in the background
+    const body = { title: title.trim(), notes, priority, dueOn: dueOn || null }
+    const draft: RoutineTask = task ? { ...task, ...body } : { id: tempId(), ...body, doneOn: null, overdue: false, startedOn: null }
+    onDone()
+    await optimistic(qc, [{ key: ['routine', 'overview'], apply: (o) => {
+      const ov = o as RoutineOverview
+      return { ...ov, tasks: task ? ov.tasks.map((x) => (x.id === task.id ? draft : x)) : [draft, ...ov.tasks] }
+    } }], () => api(task ? `/api/routine/tasks/${task.id}` : '/api/routine/tasks', { method: task ? 'PUT' : 'POST', json: body }))
+    void refresh()
   }
   const remove = async () => {
     if (!task || !(await confirm(t('routine.deleteTaskConfirm')))) return

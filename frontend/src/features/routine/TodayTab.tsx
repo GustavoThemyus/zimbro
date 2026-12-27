@@ -1,3 +1,4 @@
+import { optimistic, tempId } from '../../lib/optimistic'
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -63,11 +64,17 @@ function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void 
   const save = async () => {
     if (!name.trim()) return setError(t('routine.nameRequired'))
     if (frequency === 'WEEKDAYS' && !weekdays.includes('1')) return setError(t('routine.pickDay'))
-    try {
-      const body = { name: name.trim(), icon, color, frequency, weekdays, timesPerWeek: times, shift: shift === 'ANY' ? null : shift, image: image ?? '', challenge, prayerIds, prayerRule }
-      await api(habit ? `/api/routine/habits/${habit.id}` : '/api/routine/habits', { method: habit ? 'PUT' : 'POST', json: body })
-      onDone(); void refresh()
-    } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) }
+    // instant: the sheet closes and the habit shows (or changes) in the list at once; the server confirms in the background
+    const body = { name: name.trim(), icon, color, frequency, weekdays, timesPerWeek: times, shift: shift === 'ANY' ? null : shift, image: image ?? '', challenge, prayerIds, prayerRule }
+    const shown: Habit = { ...(habit ?? { id: tempId(), archived: false }), ...body, image: image || null }
+    onDone()
+    await optimistic(qc, [{ key: ['routine', 'overview'], apply: (o) => {
+      const ov = o as RoutineOverview
+      if (habit) return { ...ov, habits: ov.habits.map((h) => (h.habit.id === habit.id ? { ...h, habit: shown } : h)) }
+      const scheduledToday = frequency !== 'WEEKDAYS' || weekdays[(new Date().getDay() + 6) % 7] === '1'
+      return { ...ov, habits: [...ov.habits, { habit: shown, scheduledToday, status: null, streak: 0, weekCount: 0, weekTarget: frequency === 'TIMES_PER_WEEK' ? times : 7, doneTotal: 0 }] }
+    } }], () => api(habit ? `/api/routine/habits/${habit.id}` : '/api/routine/habits', { method: habit ? 'PUT' : 'POST', json: body }))
+    void refresh()
   }
   const remove = async () => {
     if (!habit || !(await confirm(t('routine.deleteHabitConfirm')))) return

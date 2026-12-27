@@ -25,9 +25,11 @@ public class RoutineService {
     private final UserSettingsRepository settings;
     private final GamificationService gamification;
     private final AchievementService achievements;
+    private final app.zimbro.achievements.AchievementJobs achievementJobs;
 
-    public RoutineService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, AchievementService achievements) {
-        this.achievements = achievements;
+    public RoutineService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, AchievementService achievements,
+                          app.zimbro.achievements.AchievementJobs achievementJobs) {
+        this.achievements = achievements; this.achievementJobs = achievementJobs;
         this.jdbc = jdbc; this.settings = settings; this.gamification = gamification;
     }
 
@@ -253,6 +255,7 @@ public class RoutineService {
 
     /** Achievement tiers reached in the last two days that the numbers no longer support are taken back too. */
     public Reward undoAchievements(UUID userId, LocalDate today) {
+        if (achievementJobs.async()) { achievementJobs.revokeLostSoon(userId, today); return new Reward(0, 0); }
         var r = achievements.revokeLost(userId, today);
         return new Reward(r.tokens(), r.xp());
     }
@@ -291,6 +294,13 @@ public class RoutineService {
     private Map<LocalDate, String> logsOf(UUID habitId, LocalDate from, LocalDate to) {
         Map<LocalDate, String> m = new HashMap<>();
         jdbc.query("select day, status from routine_habit_logs where habit_id = ? and day between ? and ?", rs -> { m.put(rs.getDate(1).toLocalDate(), rs.getString(2)); }, habitId, Date.valueOf(from), Date.valueOf(to));
+        return m;
+    }
+    /** Every habit's log in one query (instead of one per habit). */
+    private Map<UUID, Map<LocalDate, String>> logsOfAll(UUID userId, LocalDate from, LocalDate to) {
+        Map<UUID, Map<LocalDate, String>> m = new HashMap<>();
+        jdbc.query("select habit_id, day, status from routine_habit_logs where user_id = ? and day between ? and ?",
+            rs -> { m.computeIfAbsent((UUID) rs.getObject(1), (k) -> new HashMap<>()).put(rs.getDate(2).toLocalDate(), rs.getString(3)); }, userId, Date.valueOf(from), Date.valueOf(to));
         return m;
     }
     private Set<LocalDate> excusedOf(UUID userId, LocalDate from, LocalDate to) {
@@ -428,11 +438,12 @@ public class RoutineService {
         int[] due = new int[n], met = new int[n];
         LocalDate prevFirst = first.minusMonths(1);
         Set<LocalDate> excusedAll = excusedOf(userId, today.minusDays(800).isBefore(prevFirst) ? today.minusDays(800) : prevFirst, today.isAfter(last) ? today : last);
+        LocalDate monthFrom = today.minusDays(800).isBefore(prevFirst) ? today.minusDays(800) : prevFirst;
+        Map<UUID, Map<LocalDate, String>> allLogs = logsOfAll(userId, monthFrom, today.isAfter(last) ? today : last);
         for (Habit h : habits(userId)) {
             if (h.archived()) continue;
             LocalDate born = created.get(h.id());
-            LocalDate from = today.minusDays(800).isBefore(prevFirst) ? today.minusDays(800) : prevFirst;
-            Map<LocalDate, String> logs = logsOf(h.id(), from, today.isAfter(last) ? today : last);
+            Map<LocalDate, String> logs = allLogs.getOrDefault(h.id(), Map.of());
             List<String> cells = new ArrayList<>(n);
             for (int i = 0; i < n; i++) {
                 LocalDate d = first.plusDays(i);
@@ -472,10 +483,11 @@ public class RoutineService {
         Map<UUID, Habit> byId = new HashMap<>();
         for (Habit h : habits(userId)) byId.put(h.id(), h);
         List<HabitSummary> out = new ArrayList<>();
+        Map<UUID, Map<LocalDate, String>> allLogs = logsOfAll(userId, from, today);
         for (UUID id : ids) {
             Habit h = byId.get(id); HabitRow r = rows.get(id);
             if (h == null || r == null) continue;
-            Map<LocalDate, String> logs = logsOf(id, from, today);
+            Map<LocalDate, String> logs = allLogs.getOrDefault(id, Map.of());
             int streak = RoutineRules.streak(r.frequency(), r.weekdays(), r.times(), logs, excused, today, r.created());
             int[] score = RoutineRules.monthScore(r.frequency(), r.weekdays(), r.times(), r.created(), logs, excused, first, today, today);
             out.add(new HabitSummary(id, h.name(), h.icon(), h.color(), streak, pctOf(score)));
@@ -498,8 +510,9 @@ public class RoutineService {
 
         List<HabitToday> list = new ArrayList<>();
         Map<UUID, Map<LocalDate, String>> logs = new HashMap<>();
+        Map<UUID, Map<LocalDate, String>> allLogs = logsOfAll(userId, today.minusDays(800), today);
         for (Habit h : all) {
-            Map<LocalDate, String> l = logsOf(h.id(), today.minusDays(800), today);
+            Map<LocalDate, String> l = allLogs.getOrDefault(h.id(), new HashMap<>());
             logs.put(h.id(), l);
             int weekCount = 0;
             for (int k = 0; k < 7; k++) { String st = l.get(monday.plusDays(k)); if ("DONE".equals(st) || "SKIP".equals(st) || excused.contains(monday.plusDays(k))) weekCount++; }

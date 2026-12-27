@@ -187,6 +187,16 @@
 					</execution>
 				</executions>
 			</plugin>
+			<plugin>
+				<!-- tests check rewards taken back in the same response: run the achievement jobs inline there -->
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<systemPropertyVariables>
+						<zimbro.achievements.async>false</zimbro.achievements.async>
+					</systemPropertyVariables>
+				</configuration>
+			</plugin>
 		</plugins>
 	</build>
 

@@ -234,8 +234,20 @@ public class TrainingService {
 
     @Transactional(readOnly = true)
     public List<Session> sessions(UUID userId, int limit) {
-        var ids = jdbc.query("select id from training_sessions where user_id = ? order by day desc, created_at desc limit ?", (rs, i) -> (UUID) rs.getObject(1), userId, Math.max(1, Math.min(100, limit)));
-        return ids.stream().map((i) -> session(userId, i)).toList();
+        // two queries for the whole list (sessions, then all their sets), not two per session
+        List<Object[]> rows = jdbc.query("select * from training_sessions where user_id = ? order by day desc, created_at desc limit ?", (rs, i) -> new Object[] {
+            (UUID) rs.getObject("id"), rs.getDate("day").toString(), rs.getString("kind"), (UUID) rs.getObject("routine_id"), rs.getString("name"),
+            (Integer) rs.getObject("duration_min"), rs.getString("bjj_type"), rs.getString("notes"), rs.getString("source") }, userId, Math.max(1, Math.min(100, limit)));
+        if (rows.isEmpty()) return List.of();
+        Map<UUID, List<SetView>> sets = new HashMap<>();
+        UUID[] ids = rows.stream().map((r) -> (UUID) r[0]).toArray(UUID[]::new);
+        jdbc.query((con) -> {
+            var ps = con.prepareStatement("select st.session_id, e.name, st.set_no, st.reps, st.weight from training_sets st join training_exercises e on e.id = st.exercise_id where st.session_id = any(?) order by e.name, st.set_no");
+            ps.setArray(1, con.createArrayOf("uuid", ids));
+            return ps;
+        }, (rs) -> { sets.computeIfAbsent((UUID) rs.getObject(1), (k) -> new ArrayList<>()).add(new SetView(rs.getString(2), rs.getInt(3), rs.getInt(4), rs.getBigDecimal(5))); });
+        return rows.stream().map((r) -> new Session((UUID) r[0], (String) r[1], (String) r[2], (UUID) r[3], (String) r[4], (Integer) r[5], (String) r[6], (String) r[7], (String) r[8],
+            sets.getOrDefault((UUID) r[0], List.of()))).toList();
     }
 
     @Transactional

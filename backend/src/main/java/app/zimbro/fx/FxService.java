@@ -47,8 +47,21 @@ public class FxService {
     public record RateDto(String code, String kind, BigDecimal usdPerUnit, Instant fetchedAt) {}
     public record Rates(boolean stale, List<RateDto> rates) {}
 
+    /** The last answer, reused for a minute: one screen asks for rates several times and they change every few hours. */
+    private volatile Rates memo;
+    private volatile Instant memoAt = Instant.EPOCH;
+    static final Duration MEMO = Duration.ofSeconds(60);
+
     /** Returns cached rates; refreshes first if older than 6h. Falls back to last known rates on failure. */
     public Rates rates() {
+        Rates m = memo;
+        if (m != null && Duration.between(memoAt, Instant.now()).compareTo(MEMO) < 0) return m;
+        Rates r = load();
+        memo = r; memoAt = Instant.now();
+        return r;
+    }
+
+    private Rates load() {
         List<FxRate> all = repo.findAll();
         Map<String, Instant> fetched = new HashMap<>();
         all.forEach((r) -> fetched.put(r.getCode(), r.getFetchedAt()));
@@ -67,6 +80,7 @@ public class FxService {
     }
 
     public synchronized void refresh() {
+        memo = null;
         Instant now = Instant.now();
         Map<String, BigDecimal> fresh = new HashMap<>();
         fresh.put("USD", BigDecimal.ONE);

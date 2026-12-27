@@ -43,7 +43,7 @@ export function HomeGoalsStrip() {
   const go = (i: number) => { setIndex(((i % n) + n) % n); setTick((x) => x + 1) }
 
   const header = (
-    <styled.div display="flex" alignItems="baseline" justifyContent="space-between" gap="3" mb="3">
+    <styled.div className="goal-shell-head" display="flex" alignItems="baseline" justifyContent="space-between" gap="3">
       <Eyebrow dash>{t('goals.strip')}</Eyebrow>
       <styled.div display="flex" alignItems="center" gap="3">
         <styled.span role="status" aria-live="polite" className="reward-note">{note && <Badge tone={note.taken ? undefined : 'positive'}>{note.text}</Badge>}</styled.span>
@@ -55,7 +55,7 @@ export function HomeGoalsStrip() {
   if (n === 0) {
     return (
       <Card>
-        {header}
+        <styled.div mb="3">{header}</styled.div>
         <Link to="/metas?meta=nova" className="goal-cover goal-cover-new edge-dashed">
           <Plus size={24} weight="light" aria-hidden />
           <span><strong>{t('goals.empty')}</strong><br /><span className="goal-cover-sub">{t('goals.emptyHelp')}</span></span>
@@ -65,7 +65,8 @@ export function HomeGoalsStrip() {
   }
 
   return (
-    <section aria-roledescription={t('goals.carousel')} aria-label={t('goals.strip')}
+    // one card holds it all (title, the goal, the dots), stretched to the water card's height beside it
+    <Card className="goal-shell" p="0" aria-roledescription={t('goals.carousel')} aria-label={t('goals.strip')} role="region"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false) }}>
       {header}
@@ -103,6 +104,6 @@ export function HomeGoalsStrip() {
           ))}
         </div>
       )}
-    </section>
+    </Card>
   )
 }

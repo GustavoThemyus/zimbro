@@ -114,7 +114,7 @@ export function WaterCard() {
     <Card className="water-card">
       {/* head: the name and the day's goal across the top */}
       <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="2">
-        <Eyebrow>{t('water.title')}</Eyebrow>
+        <Eyebrow dash>{t('water.title')}</Eyebrow>
         <Button variant="ghost" size="sm" icon={<Target size={16} weight="light" aria-hidden />} onClick={() => { setGoalInput(String(data.goalMl / 1000).replace('.', ',')); setGoalOpen(true) }}
           aria-label={t('water.goalEdit')}>{t('water.goal', { amount: amount(data.goalMl) })}</Button>
       </styled.div>

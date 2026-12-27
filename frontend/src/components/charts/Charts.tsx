@@ -133,7 +133,7 @@ export function BarChart({ labels, tipLabels, series, values, format = String, t
                 const v = values[k]?.[i] ?? 0
                 const top = Math.min(y(v), zero), hgt = Math.max(v === 0 ? 0 : 1.5, Math.abs(zero - y(v)))
                 return <rect key={s.key} x={cx(i) - groupW / 2 + k * (barW + gap)} y={top} width={barW} height={hgt} rx={Math.min(4, barW / 2)} fill={s.color}
-                  className="chart-bar" style={{ transformOrigin: `0 ${zero}px`, animationDelay: `${Math.min(i * 12, 300)}ms`, opacity: hover === null || hover === i ? 1 : 0.55 }} />
+                  className="chart-bar" style={{ transformOrigin: `0 ${zero}px`, animationDelay: `${Math.min(i * 12, 300)}ms`, animationDuration: `calc(var(--dur-open) - ${Math.min(i * 12, 300)}ms)`, opacity: hover === null || hover === i ? 1 : 0.55 }} />
               })}
               {shows(i, labels.length, step) && <text x={cx(i)} y={height - 6} textAnchor="middle" className="chart-axis" aria-hidden>{l}</text>}
             </g>

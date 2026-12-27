@@ -320,7 +320,7 @@ export function ProgressBar({ value, label, tone = 'positive', color, glow, over
   const gold = over && over > 1 ? (1 - 1 / over) * 100 : 0
   // ten blocks for the target; going past adds blocks in proportion (200% = 20), so each one gets narrower
   const blocks = gold ? Math.min(60, Math.round(10 * over!)) : 10
-  // mount at 0 and grow to the value on the next frame (200ms); later changes use the same transition
+  // mount at 0 and grow to the value on the next frame (--dur-open, like the charts); later changes use the same transition
   const [grown, setGrown] = useState(false)
   useEffect(() => { const id = requestAnimationFrame(() => setGrown(true)); return () => cancelAnimationFrame(id) }, [])
   return (

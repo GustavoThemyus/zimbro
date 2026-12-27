@@ -52,7 +52,7 @@ html.light {
 }
 
 /* motion: short, only in answer to an action or while loading */
-:root { --dur-1: 120ms; --dur-2: 200ms; --ease-out: cubic-bezier(.2, .8, .2, 1); }
+:root { --dur-1: 120ms; --dur-2: 200ms; /* every opening animation (tab, bars, charts) takes as long as the finance evolution line */ --dur-open: 700ms; --ease-out: cubic-bezier(.2, .8, .2, 1); }
 
 html, body, #root { min-height: 100%; }
 a, button, [role='radio'], [role='button'] { -webkit-tap-highlight-color: transparent; }
@@ -316,15 +316,15 @@ html.light .check-ball[data-checked='true'] { color: #fff; }
 html.light .skeleton { background-color: rgba(16,16,16,.07); background-image: linear-gradient(90deg, transparent 0%, rgba(255,255,255,.6) 50%, transparent 100%); }
 @keyframes sheen { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 /* content replacing a skeleton fades in instead of popping */
-.fade-in { animation: fade-in var(--dur-2) var(--ease-out) backwards; }
+.fade-in { animation: fade-in var(--dur-open) var(--ease-out) backwards; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 /* a tab's content arrives with a short rise */
 /* tab content fades in; nothing is left on the element afterwards (fill backwards, no transform), because a lingering
    transform or opacity on an ancestor stops the cards' frosted blur from seeing the art behind (Safari above all) */
-.tab-in { animation: tab-in 150ms var(--ease-out) backwards; }
+.tab-in { animation: tab-in var(--dur-open) var(--ease-out) backwards; }
 @keyframes tab-in { from { opacity: 0; } }
 /* progress fill: grows from zero on load, follows changes after */
-.bar-fill { transition: width var(--dur-2) var(--ease-out); box-shadow: 0 0 6px -1px color-mix(in srgb, var(--bar, transparent) 55%, transparent); }
+.bar-fill { transition: width var(--dur-open) var(--ease-out); box-shadow: 0 0 6px -1px color-mix(in srgb, var(--bar, transparent) 55%, transparent); }
 /* level bars (home modules, module HUD): a touch brighter */
 .bar-glow { box-shadow: 0 0 9px 0 color-mix(in srgb, var(--bar, transparent) 70%, transparent); filter: brightness(1.08); }
 /* press feedback on anything button-like */
@@ -386,14 +386,14 @@ html.dark .btn-danger { color: #1a0808 !important; }
 .chart-axis { fill: var(--colors-muted); font-size: 11px; font-family: var(--fonts-body); font-variant-numeric: tabular-nums; }
 .chart-label { fill: var(--colors-gray-11); font-size: 12px; font-weight: 500; font-family: var(--fonts-body); }
 .chart-label-on { fill: var(--colors-gray-12); }
-.chart-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: chart-draw 700ms var(--ease-out) forwards; }
-.chart-area { opacity: 0; animation: chart-fade 500ms 250ms var(--ease-out) forwards; }
-.chart-dot { opacity: 0; animation: chart-fade 200ms 650ms forwards; }
-.chart-bar { transform: scaleY(0); animation: chart-grow 420ms var(--ease-out) forwards; transition: opacity var(--dur-1); }
+.chart-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: chart-draw var(--dur-open) var(--ease-out) forwards; }
+.chart-area { opacity: 0; animation: chart-fade calc(var(--dur-open) - 250ms) 250ms var(--ease-out) forwards; }
+.chart-dot { opacity: 0; animation: chart-fade 200ms calc(var(--dur-open) - 200ms) forwards; }
+.chart-bar { transform: scaleY(0); animation: chart-grow var(--dur-open) var(--ease-out) forwards; transition: opacity var(--dur-1); }
 /* a refetch of the same period glides the line to its new shape instead of jumping */
 .chart-line, .chart-area { transition: d .45s var(--ease-out); }
 .chart-wait { opacity: .55; transition: opacity .2s ease; }
-.chart-radar { transform: scale(.6); opacity: 0; animation: chart-pop 420ms var(--ease-out) forwards; }
+.chart-radar { transform: scale(.6); opacity: 0; animation: chart-pop var(--dur-open) var(--ease-out) forwards; }
 .chart-key { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
 .chart-tip { position: absolute; top: -6px; transform: translate(-50%, -100%); pointer-events: none; z-index: 2; display: flex; flex-direction: column; gap: 2px;
   padding: 6px 10px; border-radius: 10px; font-size: 12px; white-space: nowrap; color: var(--colors-gray-12);
@@ -462,7 +462,7 @@ html.light {
 .mgrid-corner { vertical-align: bottom; padding-bottom: 8px !important; }
 .mgrid-habit th.mgrid-name { padding-top: 8px !important; padding-bottom: 8px !important; }
 .mbar { flex: 1; height: 6px; border-radius: 999px; background: var(--hair-strong); overflow: hidden; display: block; min-width: 24px; }
-.mbar > span { display: block; height: 100%; border-radius: inherit; background: var(--check); box-shadow: 0 0 8px color-mix(in srgb, var(--check) 45%, transparent); transition: width var(--dur-2) var(--ease-out); }
+.mbar > span { display: block; height: 100%; border-radius: inherit; background: var(--check); box-shadow: 0 0 8px color-mix(in srgb, var(--check) 45%, transparent); transition: width var(--dur-open) var(--ease-out); }
 .mbar-thin { height: 3px; }
 .streak-pill { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--warning); background: color-mix(in srgb, var(--warning) 14%, transparent); white-space: nowrap; flex-shrink: 0; }
 /* phone: a small month calendar per habit */
@@ -858,4 +858,4 @@ html.light .cal-day[data-selected] { color: #fff; }
 
 /* the part of a goal done past its target: gold like the bonus sparkle, at the end of the bar */
 .bar-over { position: absolute; top: 0; right: 0; height: 100%; border-radius: 0 999px 999px 0; background: linear-gradient(90deg, color-mix(in srgb, var(--warning) 85%, #fff 15%), var(--warning));
-  box-shadow: 0 0 8px 0 color-mix(in srgb, var(--warning) 65%, transparent); transition: width var(--dur-2) var(--ease-out); }
+  box-shadow: 0 0 8px 0 color-mix(in srgb, var(--warning) 65%, transparent); transition: width var(--dur-open) var(--ease-out); }

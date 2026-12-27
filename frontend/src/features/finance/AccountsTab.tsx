@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Archive, Bank, CreditCard, Plus } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { SoonBadge } from '../../components/SoonBadge'
 import { NavHint } from '../../components/NavHint'
 import { CardGrid } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
@@ -16,7 +17,7 @@ import { CardForm, CardRow, InvoiceView, PrepaidView } from './Cards'
 import { BankMark } from '../../components/BankMark'
 import { INSTITUTIONS, institutionOf } from './institutions'
 
-const KINDS: AccountKind[] = ['CHECKING', 'WALLET', 'SAVINGS', 'INVESTMENT', 'CRYPTO']
+const KINDS: AccountKind[] = ['CHECKING', 'SALARY', 'WALLET', 'SAVINGS', 'INVESTMENT', 'CRYPTO']
 
 export function AccountForm({ acc, onDone }: { acc: FinAccount | null; onDone: () => void }) {
   const { t } = useTranslation()
@@ -50,7 +51,7 @@ export function AccountForm({ acc, onDone }: { acc: FinAccount | null; onDone: (
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
-      <Field label={t('finance.accountKind')}>
+      <Field label={t('finance.accountKind')} hint={kind === 'SALARY' ? t('finance.salaryHint') : undefined}>
         <NativeSelect value={kind} onChange={(e) => setKind((e.target as HTMLSelectElement).value as AccountKind)}>
           {KINDS.map((k) => <option key={k} value={k}>{t(`finance.kinds.${k}`)}</option>)}
         </NativeSelect>
@@ -73,6 +74,7 @@ export function AccountForm({ acc, onDone }: { acc: FinAccount | null; onDone: (
               <styled.span fontSize="11px">{t('finance.otherInstitution')}</styled.span>
             </styled.button>
           </styled.div>
+          <styled.div mt="2"><SoonBadge label={t('finance.openFinance.connect')} /></styled.div>
         </Field>
       )}
       {(kind === 'WALLET' || inst) && (
@@ -146,7 +148,10 @@ export function AccountsTab() {
         })}
       </CardGrid>
       <Button variant="solid" alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }} icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newAccount')}</Button>
-      <NavHint to="/mais/moedas">{t('hints.currencies')}</NavHint>
+      <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3" flexWrap="wrap">
+        <NavHint to="/mais/moedas">{t('hints.currencies')}</NavHint>
+        <SoonBadge />
+      </styled.div>
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('finance.newAccount') : t('finance.editAccount')}>
         {editing !== null && <AccountForm acc={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />}
       </Sheet>

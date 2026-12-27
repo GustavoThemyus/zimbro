@@ -26,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class FinanceService {
-    static final Set<String> KINDS = Set.of("CHECKING", "WALLET", "SAVINGS", "INVESTMENT", "CRYPTO");
+    static final Set<String> KINDS = Set.of("CHECKING", "SALARY", "WALLET", "SAVINGS", "INVESTMENT", "CRYPTO");
     static final int MAX_RECURRENCE_CATCH_UP = 62;
 
     private final JdbcTemplate jdbc;

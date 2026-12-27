@@ -4,6 +4,7 @@ import { optimistic, tempId } from '../../lib/optimistic'
 import { useTranslation } from 'react-i18next'
 import { ArrowsClockwise, ArrowsLeftRight, CaretLeft, CaretRight, Plus, Receipt, Repeat, Trash, UploadSimple } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { SoonBadge } from '../../components/SoonBadge'
 import { TwoCol } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ApiError, api } from '../../lib/api'
@@ -29,8 +30,12 @@ function TxForm({ tx, draft, accounts, cards, categories, onDone, onReward }: { 
   const refresh = useRefresh()
   const group = tx?.installmentGroup ?? null
   const [kind, setKind] = useState<EntryKind>(tx && tx.kind !== 'TRANSFER' ? tx.kind : draft?.kind ?? 'EXPENSE')
-  const firstAccount = accounts.find((a) => !a.archived)?.id ?? ''
-  const [payWith, setPayWith] = useState(tx?.cardId ? `c:${tx.cardId}` : `a:${tx?.accountId ?? draft?.accountId ?? firstAccount}`)
+  // income lands in the salary account when there is one; spending starts from the first other account
+  const salary = accounts.find((a) => !a.archived && a.kind === 'SALARY')?.id
+  const firstAccount = accounts.find((a) => !a.archived && a.kind !== 'SALARY')?.id ?? accounts.find((a) => !a.archived)?.id ?? ''
+  const defaultFor = (k: EntryKind) => `a:${k === 'INCOME' && salary ? salary : firstAccount}`
+  const [payWith, setPayWith] = useState(tx?.cardId ? `c:${tx.cardId}` : tx?.accountId || draft?.accountId ? `a:${tx?.accountId ?? draft?.accountId}` : defaultFor(draft?.kind ?? 'EXPENSE'))
+  const [payTouched, setPayTouched] = useState(!!tx || !!draft?.accountId)
   const [categoryId, setCategoryId] = useState(tx?.categoryId ?? draft?.categoryId ?? '')
   const [amount, setAmount] = useState(tx ? String(group ? groupTotal(qc, tx) : tx.amount).replace('.', ',') : draft ? String(draft.amount).replace('.', ',') : '')
   const [date, setDate] = useState(tx?.purchasedOn ?? tx?.date ?? draft?.date ?? todayIso())
@@ -87,13 +92,13 @@ function TxForm({ tx, draft, accounts, cards, categories, onDone, onReward }: { 
           options={[{ value: 'all', label: t('finance.allInstallments') }, { value: 'one', label: t('finance.thisInstallment') }]} />
       )}
       {!onlyThis && (
-        <Segmented<EntryKind> label={t('finance.kindExpense')} value={kind} onChange={(k) => { setKind(k); setCategoryId('') }}
+        <Segmented<EntryKind> label={t('finance.kindExpense')} value={kind} onChange={(k) => { setKind(k); setCategoryId(''); if (!payTouched) { setPayWith(defaultFor(k)); setTimes(1) } }}
           options={[{ value: 'EXPENSE', label: t('finance.kindExpense') }, { value: 'INCOME', label: t('finance.kindIncome') }]} />
       )}
       <Field label={`${t('finance.amount')}${currency ? ` (${currency})` : ''}`}><Input inputMode="decimal" autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0,00" /></Field>
       {!onlyThis && (
-        <Field label={t('finance.payWith')}>
-          <NativeSelect value={payWith} onChange={(e) => { setPayWith((e.target as HTMLSelectElement).value); setTimes(1) }}>
+        <Field label={kind === 'INCOME' ? t('finance.receiveIn') : t('finance.payWith')}>
+          <NativeSelect value={payWith} onChange={(e) => { setPayWith((e.target as HTMLSelectElement).value); setPayTouched(true); setTimes(1) }}>
             <optgroup label={t('finance.fromAccount')}>
               {accounts.filter((a) => !a.archived || `a:${a.id}` === payWith).map((a) => <option key={a.id} value={`a:${a.id}`}>{a.name} · {a.currency}</option>)}
             </optgroup>
@@ -282,6 +287,7 @@ function ImportSheet({ open, onClose, accounts, categories }: { open: boolean; o
     <Sheet open={open} onClose={() => { setRows(null); setDone(null); onClose() }} title={t('finance.import')}>
       <styled.div display="flex" flexDirection="column" gap="4">
         <Muted fontSize="13px">{t('finance.importHelp')}</Muted>
+        <SoonBadge label={t('finance.openFinance.connect')} />
         <Field label={t('finance.importInto')}>
           <NativeSelect value={accountId} onChange={(e) => { setAccountId((e.target as HTMLSelectElement).value); setRows(null) }}>
             {accounts.filter((a) => !a.archived).map((a) => <option key={a.id} value={a.id}>{a.name} · {a.currency}</option>)}
@@ -400,6 +406,7 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
         <Button variant="outline" icon={<UploadSimple size={20} weight="light" aria-hidden />} onClick={() => setImpOpen(true)}>{t('finance.import')}</Button>
         <Button variant="outline" icon={<ArrowsClockwise size={20} weight="light" aria-hidden />} onClick={() => setRecOpen(true)}>{t('finance.recurrences')}</Button>
       </ButtonRow>
+      <SoonBadge />
     </>} />
       <Sheet open={editing !== null} onClose={() => { setEditing(null); setDraft(null) }} title={editing === 'new' ? t('finance.addEntry') : t('finance.editEntry')}>
         {editing !== null && (editing !== 'new' && editing.kind === 'TRANSFER'

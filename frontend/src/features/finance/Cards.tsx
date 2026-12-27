@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { CaretLeft, CaretRight, CreditCard, PencilSimple, Receipt, Wallet } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { SoonBadge } from '../../components/SoonBadge'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
@@ -165,6 +166,7 @@ export function InvoiceView({ card, accounts, onEdit }: { card: FinCard; account
         <styled.div textAlign="center">
           <styled.p fontSize="15px" fontWeight="600">{inv ? t('finance.cards.due', { date: shortDay(inv.dueOn, lng) }).replace(/^./, (x) => x.toUpperCase()) : ' '}</styled.p>
           {inv && <Muted fontSize="12px">{t('finance.cards.period', { range: shortRange(inv.start, inv.end, lng) })}</Muted>}
+          <styled.div mt="1.5" display="flex" justifyContent="center"><SoonBadge label={t('finance.openFinance.invoice')} /></styled.div>
         </styled.div>
         <styled.button type="button" aria-label={t('finance.cards.next')} disabled={!q.data?.nextId} onClick={() => setInvoiceId(q.data!.nextId)}
           bg="transparent" borderWidth="0" cursor="pointer" color="muted" p="3" _disabled={{ opacity: 0.3, cursor: 'default' }}><CaretRight size={20} weight="light" aria-hidden /></styled.button>

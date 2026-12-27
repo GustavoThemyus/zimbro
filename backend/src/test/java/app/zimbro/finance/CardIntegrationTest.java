@@ -214,4 +214,11 @@ class CardIntegrationTest {
         assertTrue(b.path("institution").isNull());
         assertEquals(400, status("POST", "/api/finance/accounts", "{\"name\":\"X\",\"kind\":\"CHECKING\",\"currency\":\"BRL\",\"institution\":\"banco-falso\"}"));
     }
+
+    @Test @Order(9)
+    void aSalaryAccountIsAKindOfAccount() throws Exception {
+        var a = ok("POST", "/api/finance/accounts", "{\"name\":\"Salário\",\"kind\":\"SALARY\",\"currency\":\"BRL\",\"institution\":\"itau\"}");
+        assertEquals("SALARY", a.path("kind").asText());
+        assertEquals(400, status("POST", "/api/finance/accounts", "{\"name\":\"X\",\"kind\":\"PAYCHECK\",\"currency\":\"BRL\"}"));
+    }
 }

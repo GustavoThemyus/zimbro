@@ -133,7 +133,7 @@ export interface ClosingMonth { month: string; today: string; questions: Closing
 
 /* ---------- finance ---------- */
 /** PREPAID: the hidden balance of a prepaid card (shown inside the card, not as an account). */
-export type AccountKind = 'CHECKING' | 'WALLET' | 'SAVINGS' | 'INVESTMENT' | 'CRYPTO' | 'PREPAID'
+export type AccountKind = 'CHECKING' | 'SALARY' | 'WALLET' | 'SAVINGS' | 'INVESTMENT' | 'CRYPTO' | 'PREPAID'
 export type EntryKind = 'EXPENSE' | 'INCOME'
 export interface FinAccount { id: string; name: string; kind: AccountKind; currency: string; initialBalance: number; balance: number; archived: boolean; institution: string | null }
 export interface FinCategory { id: string; name: string; kind: EntryKind; icon: string; color: string; monthlyLimit: number | null; limitCurrency: string | null }

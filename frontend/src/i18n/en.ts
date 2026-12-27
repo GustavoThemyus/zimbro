@@ -110,9 +110,10 @@ const en: typeof ptBR = {
     addEntry: 'New entry', editEntry: 'Entry', amount: 'Amount', account: 'Account', category: 'Category', noCategory: 'No category', date: 'Date', note: 'Note (optional)',
     entriesEmpty: 'No entries this month.', noAccountYet: 'Create an account first to log entries.', createAccount: 'Create account',
     prevMonth: 'Previous month', nextMonth: 'Next month', allAccounts: 'All accounts',
-    newAccount: 'New account', editAccount: 'Account', institution: 'Bank or institution', otherInstitution: 'Other', pickInstitution: 'Pick the bank or tap Other.', accountNameHint: 'Starts with the bank’s name. You can change it, e.g. "Nubank business".', accountName: 'Name', accountKind: 'Type', currency: 'Currency', initialBalance: 'Initial balance', accountsEmpty: 'No accounts yet.',
+    newAccount: 'New account', receiveIn: 'Received in', salaryHint: 'Only receives your pay. Then you move it or pay from it. New income starts with it picked.', editAccount: 'Account', institution: 'Bank or institution', otherInstitution: 'Other', pickInstitution: 'Pick the bank or tap Other.', accountNameHint: 'Starts with the bank’s name. You can change it, e.g. "Nubank business".', accountName: 'Name', accountKind: 'Type', currency: 'Currency', initialBalance: 'Initial balance', accountsEmpty: 'No accounts yet.',
     currencyLocked: 'The currency cannot change once the account has entries.', archive: 'Archive', unarchive: 'Unarchive', archived: 'archived',
-    kinds: { CHECKING: 'Checking', WALLET: 'Wallet', SAVINGS: 'Savings', INVESTMENT: 'Investment', CRYPTO: 'Crypto', PREPAID: 'Prepaid' },
+    kinds: { CHECKING: 'Checking', SALARY: 'Salary account', WALLET: 'Wallet', SAVINGS: 'Savings', INVESTMENT: 'Investment', CRYPTO: 'Crypto', PREPAID: 'Prepaid' },
+    openFinance: { soon: 'Open Finance · coming soon', connect: 'Connect bank · coming soon', invoice: 'Automatic invoice · coming soon', help: 'Coming soon: connect your bank through Open Finance to bring in balances and entries by itself.' },
     cards: {
       title: 'Cards', new: 'New card', edit: 'Edit card', newOn: 'New card on this account', name: 'Card name', nameHint: 'How it shows on the account, the invoice and in "Pay with".', namePlaceholder: { CREDIT: 'E.g. Nubank Ultravioleta', DEBIT: 'E.g. Itaú debit', PREPAID: 'E.g. Meal card' }, kind: 'Type', account: 'Linked account',
       kinds: { CREDIT: 'Credit', DEBIT: 'Debit', PREPAID: 'Prepaid' },

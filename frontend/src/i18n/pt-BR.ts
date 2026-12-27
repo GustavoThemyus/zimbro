@@ -108,9 +108,10 @@ const ptBR = {
     addEntry: 'Novo lançamento', editEntry: 'Lançamento', amount: 'Valor', account: 'Conta', category: 'Categoria', noCategory: 'Sem categoria', date: 'Data', note: 'Nota (opcional)',
     entriesEmpty: 'Nenhum lançamento neste mês.', noAccountYet: 'Crie uma conta primeiro para registrar lançamentos.', createAccount: 'Criar conta',
     prevMonth: 'Mês anterior', nextMonth: 'Próximo mês', allAccounts: 'Todas as contas',
-    newAccount: 'Nova conta', editAccount: 'Conta', institution: 'Banco ou instituição', otherInstitution: 'Outro', pickInstitution: 'Escolha o banco ou toque em Outro.', accountNameHint: 'Já vem com o nome do banco. Pode mudar, por exemplo para "Nubank PJ".', accountName: 'Nome', accountKind: 'Tipo', currency: 'Moeda', initialBalance: 'Saldo inicial', accountsEmpty: 'Nenhuma conta ainda.',
+    newAccount: 'Nova conta', receiveIn: 'Recebe em', salaryHint: 'Só recebe o salário. Depois você transfere ou paga a partir dela. As receitas novas já vêm com ela escolhida.', editAccount: 'Conta', institution: 'Banco ou instituição', otherInstitution: 'Outro', pickInstitution: 'Escolha o banco ou toque em Outro.', accountNameHint: 'Já vem com o nome do banco. Pode mudar, por exemplo para "Nubank PJ".', accountName: 'Nome', accountKind: 'Tipo', currency: 'Moeda', initialBalance: 'Saldo inicial', accountsEmpty: 'Nenhuma conta ainda.',
     currencyLocked: 'A moeda não muda depois que a conta tem lançamentos.', archive: 'Arquivar', unarchive: 'Desarquivar', archived: 'arquivada',
-    kinds: { CHECKING: 'Conta corrente', WALLET: 'Carteira', SAVINGS: 'Poupança', INVESTMENT: 'Investimento', CRYPTO: 'Cripto', PREPAID: 'Pré-pago' },
+    kinds: { CHECKING: 'Conta corrente', SALARY: 'Conta salário', WALLET: 'Carteira', SAVINGS: 'Poupança', INVESTMENT: 'Investimento', CRYPTO: 'Cripto', PREPAID: 'Pré-pago' },
+    openFinance: { soon: 'Open Finance · em breve', connect: 'Conectar banco · em breve', invoice: 'Fatura automática · em breve', help: 'Em breve: conectar o banco pelo Open Finance para trazer saldos e lançamentos sozinho.' },
     cards: {
       title: 'Cartões', new: 'Novo cartão', edit: 'Editar cartão', newOn: 'Novo cartão nesta conta', name: 'Nome do cartão', nameHint: 'É como ele aparece na conta, na fatura e em "Pagar com".', namePlaceholder: { CREDIT: 'Ex.: Nubank Ultravioleta', DEBIT: 'Ex.: Débito do Itaú', PREPAID: 'Ex.: Vale-refeição' }, kind: 'Tipo', account: 'Conta vinculada',
       kinds: { CREDIT: 'Crédito', DEBIT: 'Débito', PREPAID: 'Pré-pago' },

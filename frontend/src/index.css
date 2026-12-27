@@ -938,3 +938,6 @@ html.light .water-done { color: #1f6fc4 !important; }
 .nav-hint:hover svg { transform: translate(1px, -1px); }
 .nav-hint:focus-visible { outline: 1px solid var(--focus); border-radius: 4px; }
 @media (pointer: coarse) { .nav-hint { min-height: 44px; } }
+
+/* "Open Finance · em breve": present but out of the way, never in the accent colour */
+.soon-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--colors-hairline); color: var(--colors-muted); font-size: 11px; line-height: 1.5; white-space: nowrap; width: fit-content; opacity: .85; }

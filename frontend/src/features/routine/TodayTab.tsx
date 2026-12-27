@@ -242,7 +242,9 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
       <styled.div key={h.habit.id} className={cover ? 'habit-row habit-card-cover' : 'habit-row'} data-done={done || undefined}
         display="flex" alignItems="center" gap="3" minH="60px" py="2">
         {cover ? <img className="habit-card-img" src={readyPictureUrl(cover.key)} alt="" loading="lazy" decoding="async" /> : pictureByKey(h.habit.image) ? <img className="habit-thumb" src={readyPictureUrl(h.habit.image!)} alt="" loading="lazy" decoding="async" /> : <IconRing icon={I} size={40} color={h.habit.color} />}
-        <styled.button type="button" onClick={() => setEditing(h.habit)} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" minW="0" p="0" minH="44px"
+        {/* the habit itself marks it done (tap again to undo); editing has its own pencil button */}
+        <styled.button type="button" onClick={() => check(h, done ? 'NONE' : 'DONE')} aria-pressed={done} title={done ? t('routine.undo') : t('routine.markDone')}
+          bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" minW="0" p="0" minH="44px"
           display="flex" flexDirection="column" justifyContent="center">
           <styled.p className="habit-card-name" fontSize={cover ? '17px' : '15px'} fontWeight={cover ? '600' : undefined} textDecoration={done ? 'line-through' : 'none'} color={done || skipped ? 'muted' : 'inherit'} style={onPhoto} lineClamp="2" overflowWrap="anywhere">{h.habit.name}</styled.p>
           {(

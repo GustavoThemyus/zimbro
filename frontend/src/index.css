@@ -959,3 +959,26 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
 
 /* "Open Finance · em breve": present but out of the way, never in the accent colour */
 .soon-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--colors-hairline); color: var(--colors-muted); font-size: 11px; line-height: 1.5; white-space: nowrap; width: fit-content; opacity: .85; }
+
+/* Home goals carousel: every slide in one grid cell (the box keeps the tallest card's height), the current one fades in from the side */
+.goal-carousel { position: relative; }
+.goal-carousel-track { display: grid; }
+.goal-slide { grid-area: 1 / 1; min-width: 0; transition: opacity 0.35s ease, transform 0.35s ease; }
+.goal-slide > * { height: 100%; }
+.goal-slide[data-pos='before'] { opacity: 0; transform: translateX(-24px); pointer-events: none; }
+.goal-slide[data-pos='after'] { opacity: 0; transform: translateX(24px); pointer-events: none; }
+.goal-carousel-arrow {
+  position: absolute; top: 50%; z-index: 2; width: 36px; height: 36px; border-radius: 999px; display: grid; place-items: center; cursor: pointer;
+  color: var(--colors-gray-12); background: color-mix(in oklab, var(--canvas, #101010) 78%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border: 1px solid var(--hair); transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.goal-carousel-arrow[data-side='prev'] { left: 0; transform: translate(-40%, -50%); }
+.goal-carousel-arrow[data-side='next'] { right: 0; transform: translate(40%, -50%); }
+.goal-carousel-arrow:hover { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent); }
+.goal-carousel-arrow:focus-visible { outline: 1px solid var(--focus); outline-offset: 2px; }
+.goal-dots { display: flex; justify-content: center; gap: 4px; margin-top: 10px; }
+.goal-dot { width: 24px; height: 24px; display: grid; place-items: center; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.goal-dot::before { content: ''; width: 7px; height: 7px; border-radius: 999px; background: var(--colors-gray-7); transition: width 0.25s ease, background 0.25s ease; }
+.goal-dot[aria-current='true']::before { width: 18px; background: var(--accent); }
+.goal-dot:focus-visible { outline: 1px solid var(--focus); border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { .goal-slide, .goal-dot::before { transition: none; } .goal-slide[data-pos] { transform: none; } }

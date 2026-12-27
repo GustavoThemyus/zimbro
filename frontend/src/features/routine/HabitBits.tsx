@@ -58,7 +58,7 @@ export function FocusHabit({ h, wildcardsLeft, onDone, onSkip, onOpen }: {
       <div className="habit-focus-body">
         <styled.div display="flex" alignItems="center" gap="3">
           {!cover && <IconRing icon={I} size={40} color={h.habit.color} />}
-          <styled.button type="button" onClick={onOpen} bg="transparent" borderWidth="0" p="0" cursor="pointer" color="inherit" textAlign="left" minW="0" flex="1"
+          <styled.button type="button" onClick={onDone} title={t('routine.markDone')} bg="transparent" borderWidth="0" p="0" cursor="pointer" color="inherit" textAlign="left" minW="0" flex="1"
             _focusVisible={{ outline: '1px solid var(--focus)' }}>
             <styled.span display="block" fontSize="12px" color="muted">{t('routine.focus.next')}</styled.span>
             <styled.span display="block" fontSize="18px" fontWeight="600" letterSpacing="-0.01em" lineClamp="2">{h.habit.name}</styled.span>

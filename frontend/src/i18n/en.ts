@@ -98,7 +98,7 @@ const en: typeof ptBR = {
     },
     reached: 'Goal reached', reopened: 'Goal reopened', done: 'Reached',
     empty: 'Create your first goal', emptyHelp: 'Pick a photo, break it into steps and follow it here and on Home.', emptyFilter: 'No goals here yet.',
-    strip: 'Your goals', prev: 'Previous goals', next: 'Next goals', seeAll: 'See all', openFinance: 'Open in Finance', open: 'Open goal {{name}}',
+    strip: 'Your goals', prev: 'Previous goals', next: 'Next goals', carousel: 'carousel', slide: 'goal', slideOf: 'Goal {{n}} of {{total}}', prevOne: 'Previous goal', nextOne: 'Next goal', seeAll: 'See all', openFinance: 'Open in Finance', open: 'Open goal {{name}}',
   },
   finance: {
     tabs: { summary: 'Summary', entries: 'Entries', accounts: 'Accounts', goals: 'Goals' },

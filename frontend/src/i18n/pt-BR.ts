@@ -96,7 +96,7 @@ const ptBR = {
     },
     reached: 'Meta concluída', reopened: 'Meta reaberta', done: 'Concluída',
     empty: 'Crie sua primeira meta', emptyHelp: 'Escolha uma foto, quebre em etapas e acompanhe aqui e no Início.', emptyFilter: 'Nenhuma meta aqui ainda.',
-    strip: 'Suas metas', prev: 'Metas anteriores', next: 'Próximas metas', seeAll: 'Ver todas', openFinance: 'Abrir no Financeiro', open: 'Abrir meta {{name}}',
+    strip: 'Suas metas', prev: 'Metas anteriores', next: 'Próximas metas', carousel: 'carrossel', slide: 'meta', slideOf: 'Meta {{n}} de {{total}}', prevOne: 'Meta anterior', nextOne: 'Próxima meta', seeAll: 'Ver todas', openFinance: 'Abrir no Financeiro', open: 'Abrir meta {{name}}',
   },
   finance: {
     tabs: { summary: 'Resumo', entries: 'Lançamentos', accounts: 'Contas', goals: 'Metas' },

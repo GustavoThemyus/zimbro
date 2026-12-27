@@ -40,7 +40,7 @@ export default defineConfig({
         colors: {
           // surfaces (Factory: canvas / carbon lift / bone card)
           'surface.void': { value: { _light: '{colors.gray.1}', _dark: '#101010' } },
-          'surface.card': { value: { _light: '#ffffff', _dark: 'rgba(29,26,24,0.5)' } },
+          'surface.card': { value: { _light: 'rgba(255,255,255,0.86)', _dark: 'rgba(29,26,24,0.6)' } },
           'surface.panel': { value: { _light: '{colors.gray.2}', _dark: '{colors.gray.3}' } },
           'surface.floating': { value: { _light: '#ffffff', _dark: '{colors.gray.3}' } },
           // the single "light card on dark ground" per screen; inverts in light mode

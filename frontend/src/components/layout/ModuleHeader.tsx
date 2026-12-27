@@ -25,7 +25,7 @@ export function ModuleHeader({ icon, name, tagline, color, iconColor, level }: {
           <styled.span fontSize="13px" color="gray.12" fontWeight="600">{t('home.level')} {level?.level ?? 1}</styled.span>
           <styled.span fontSize="12px" color="muted">{t('home.toNext', { xp: level ? level.xpForNext - level.xpIntoLevel : 100 })}</styled.span>
         </styled.div>
-        <ProgressBar color={color} label={`${name}: ${t('home.level')}`} value={pct} />
+        <ProgressBar glow color={color} label={`${name}: ${t('home.level')}`} value={pct} />
       </styled.div>
     </styled.header>
   )

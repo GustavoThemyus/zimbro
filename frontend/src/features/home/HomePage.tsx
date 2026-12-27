@@ -162,7 +162,7 @@ export function HomePage() {
                       <styled.p fontSize="15px" fontWeight="500" truncate>{t(`modules.${key}.name`)}</styled.p>
                       <styled.p fontSize="13px" color="muted" flexShrink="0" fontVariantNumeric="tabular-nums">{t('home.level')} {l?.level ?? 1}</styled.p>
                     </styled.div>
-                    <styled.div mt="2"><ProgressBar color={color} label={t(`modules.${key}.name`)} value={l ? (l.xpIntoLevel / l.xpForNext) * 100 : 0} /></styled.div>
+                    <styled.div mt="2"><ProgressBar glow color={color} label={t(`modules.${key}.name`)} value={l ? (l.xpIntoLevel / l.xpForNext) * 100 : 0} /></styled.div>
                   </styled.div>
                   <CaretRight size={16} weight="light" aria-hidden style={{ color: 'var(--colors-muted)' }} />
                 </styled.div>

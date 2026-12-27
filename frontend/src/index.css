@@ -190,8 +190,10 @@ html.light .edge-hero {
 }
 .edge-hero.edge-hot:hover, .edge-hero.edge-hot:focus-visible { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); }
 
+/* cards: frosted a little over the background art */
+.card-glass { -webkit-backdrop-filter: blur(10px) saturate(115%); backdrop-filter: blur(10px) saturate(115%); }
 @media (prefers-reduced-transparency: reduce) {
-  .glass, .glass-bar, .glass-tab { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass, .glass-bar, .glass-tab, .card-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass-bar { background: var(--canvas); }
   .glass-tab { background: var(--colors-gray-3); }
 }
@@ -323,6 +325,8 @@ html.light .skeleton { background-color: rgba(16,16,16,.07); background-image: l
 @keyframes tab-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 /* progress fill: grows from zero on load, follows changes after */
 .bar-fill { transition: width var(--dur-2) var(--ease-out); box-shadow: 0 0 6px -1px color-mix(in srgb, var(--bar, transparent) 55%, transparent); }
+/* level bars (home modules, module HUD): a touch brighter */
+.bar-glow { box-shadow: 0 0 9px 0 color-mix(in srgb, var(--bar, transparent) 70%, transparent); filter: brightness(1.08); }
 /* press feedback on anything button-like */
 button:not(:disabled):active, [role='button']:active { transition: transform var(--dur-1) var(--ease-out); }
 .btn-solid:active:not(:disabled), .edge-chip:active:not(:disabled), .icon-ghost:active:not(:disabled) { transform: scale(.97); }
@@ -707,7 +711,10 @@ html.light .mcell { color: #fff; }
 }
 
 /* Segmented control: scrolls sideways without a bar when its options do not fit */
-.seg-track { scrollbar-width: none; overscroll-behavior-x: contain; }
+.seg-track { scrollbar-width: none; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 4px; }
+/* two pages only: one swipe goes all the way to the last option, one swipe back returns to the first */
+.seg-track > [role='radio']:first-of-type { scroll-snap-align: start; scroll-snap-stop: always; }
+.seg-track > [role='radio']:last-of-type { scroll-snap-align: end; scroll-snap-stop: always; }
 .seg-track::-webkit-scrollbar { display: none; }
 
 /* ---------- Reading (Rotina > Leitura) ---------- */

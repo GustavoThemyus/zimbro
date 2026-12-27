@@ -213,7 +213,7 @@ const HERO_COLOR = { finance: 'var(--check)', routine: 'var(--mod-routine)', tra
 export function Card({ children, hero, hot, dashed, density = 'regular', className, style, ...rest }: { hero?: boolean | keyof typeof HERO_COLOR; hot?: boolean; dashed?: boolean; density?: keyof typeof CARD_PAD } & ComponentProps<typeof styled.div>) {
   const heroStyle = typeof hero === 'string' ? { '--hero-color': HERO_COLOR[hero], ...style } as CSSProperties : style
   return (
-    <styled.div className={cx(dashed ? 'edge-dashed' : 'edge', hot && 'edge-hot', hero && 'edge-hero', className)} bg="surface.card"
+    <styled.div className={cx('card-glass', dashed ? 'edge-dashed' : 'edge', hot && 'edge-hot', hero && 'edge-hero', className)} bg="surface.card"
       borderWidth="0" borderRadius="card" p={CARD_PAD[density]} style={heroStyle} {...rest}>
       {children}
     </styled.div>
@@ -314,7 +314,7 @@ export function Chip({ children, active, ball, mark, dotColor, ...rest }: { acti
 }
 
 /** Progress bar with ruler ticks every 10%. Colour is meaning: green = fine, amber = close to the limit, orange = over. `color` overrides with a module colour. */
-export function ProgressBar({ value, label, tone = 'positive', color }: { value: number; label: string; tone?: 'positive' | 'warning' | 'negative'; color?: string }) {
+export function ProgressBar({ value, label, tone = 'positive', color, glow }: { value: number; label: string; tone?: 'positive' | 'warning' | 'negative'; color?: string; glow?: boolean }) {
   const pct = Math.max(0, Math.min(100, value))
   // mount at 0 and grow to the value on the next frame (200ms); later changes use the same transition
   const [grown, setGrown] = useState(false)
@@ -322,7 +322,7 @@ export function ProgressBar({ value, label, tone = 'positive', color }: { value:
   return (
     <styled.div role="progressbar" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}
       className="ruler" position="relative" h="6px" borderRadius="pill" bg="gray.4" overflow="hidden">
-      <styled.div className="bar-fill" h="full" bg={color ? undefined : tone} borderRadius="pill" style={{ width: `${grown ? pct : 0}%`, '--bar': color ?? `var(--colors-${tone})`, ...(color ? { background: color } : {}) } as CSSProperties} />
+      <styled.div className={glow ? 'bar-fill bar-glow' : 'bar-fill'} h="full" bg={color ? undefined : tone} borderRadius="pill" style={{ width: `${grown ? pct : 0}%`, '--bar': color ?? `var(--colors-${tone})`, ...(color ? { background: color } : {}) } as CSSProperties} />
     </styled.div>
   )
 }
@@ -392,8 +392,9 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
     const measure = () => {
       const b = el.querySelectorAll<HTMLElement>('[role="radio"]')[idx]
       if (b) setBox({ x: b.offsetLeft, w: b.offsetWidth })
-      // when the options do not fit (phones), the row scrolls sideways: keep the chosen one in view, centred
-      if (b && el.scrollWidth > el.clientWidth) el.scrollTo({ left: b.offsetLeft - (el.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' })
+      // when the options do not fit (phones), the row pages sideways like the iOS Notes toolbar: it rests either at the
+      // start or at the end. Show the page that holds the chosen option.
+      if (b && el.scrollWidth > el.clientWidth) el.scrollTo({ left: b.offsetLeft + b.offsetWidth > el.clientWidth ? el.scrollWidth : 0, behavior: 'smooth' })
     }
     measure()
     const ro = new ResizeObserver(measure)

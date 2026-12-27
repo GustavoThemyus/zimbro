@@ -123,7 +123,7 @@ function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void 
       <Field label={t('finance.icon')} group>
         <styled.div display="flex" flexWrap="wrap" gap="2">
           {Object.entries(HABIT_ICONS).map(([k, I]) => (
-            <styled.button key={k} type="button" aria-label={k} aria-pressed={icon === k} onClick={() => setIcon(k)} className="edge-chip" w="44px" h="44px" borderRadius="chip" borderWidth="0" cursor="pointer" display="grid" placeItems="center"
+            <styled.button key={k} type="button" aria-label={t(`icons.${k}`, { defaultValue: k })} aria-pressed={icon === k} onClick={() => setIcon(k)} className="edge-chip" w="44px" h="44px" borderRadius="chip" borderWidth="0" cursor="pointer" display="grid" placeItems="center"
               bg={icon === k ? 'surface.panel' : 'transparent'} color={icon === k ? 'gray.default' : 'muted'}>
               <I size={24} weight="light" aria-hidden style={{ color: icon === k ? color : undefined }} />
             </styled.button>

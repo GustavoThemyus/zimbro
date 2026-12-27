@@ -131,7 +131,7 @@ function RewardForm({ reward, onDone, confirm }: { reward: PersonalReward | null
       <Field label={t('finance.icon')} group>
         <styled.div role="radiogroup" aria-label={t('finance.icon')} display="grid" gap="2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(48px, 1fr))' }}>
           {Object.entries(REWARD_ICONS).map(([k, I]) => (
-            <styled.button key={k} type="button" role="radio" aria-checked={icon === k} aria-label={k} onClick={() => setIcon(k)} className="edge-chip"
+            <styled.button key={k} type="button" role="radio" aria-checked={icon === k} aria-label={t(`icons.${k}`, { defaultValue: k })} onClick={() => setIcon(k)} className="edge-chip"
               h="48px" display="flex" alignItems="center" justifyContent="center" borderRadius="control" borderWidth="0" cursor="pointer"
               style={{ background: icon === k ? 'color-mix(in srgb, var(--accent) 16%, transparent)' : 'transparent', color: icon === k ? 'var(--accent)' : 'var(--colors-muted)', boxShadow: icon === k ? 'inset 0 0 0 1.5px var(--accent)' : undefined }}>
               <I size={24} weight="light" aria-hidden />

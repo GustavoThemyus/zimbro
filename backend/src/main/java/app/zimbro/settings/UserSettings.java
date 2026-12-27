@@ -23,8 +23,6 @@ public class UserSettings {
     @Column(name = "ai_closing") private boolean aiClosing = false;
     @Column(name = "ai_food") private boolean aiFood = false;
     private String accent = "orange";
-    private String accent2;
-    private String accent3;
     @Column(name = "app_icon") private String appIcon = "light";
     private boolean onboarded = false;
     // the look is changed through the shop (PUT /api/shop/look); here it is only read, so the app can apply it on load
@@ -54,9 +52,6 @@ public class UserSettings {
     public boolean isAiFood() { return aiFood; }
     public void setAiFood(boolean v) { this.aiFood = v; }
     public String getAccent() { return accent; }
-    public String getAccent2() { return accent2; }
-    public String getAccent3() { return accent3; }
-    public void setAccentMix(String a2, String a3) { this.accent2 = a2; this.accent3 = a3; }
     public String getAppIcon() { return appIcon; }
     public boolean isOnboarded() { return onboarded; }
     public String getWorkArea() { return workArea; }

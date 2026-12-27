@@ -16,7 +16,7 @@ export function HomeFoodCard() {
   const target = data.target?.kcal
   const n = (v: number) => new Intl.NumberFormat(i18n.language).format(v)
   return (
-    <Card data-zone="2" className="food-card">
+    <Card className="food-card">
       <styled.div display="flex" alignItems="center" gap="4" flexWrap={{ base: 'wrap', sm: 'nowrap' }}>
         <IconRing icon={ForkKnife} size={44} color="var(--mod-food)" />
         <styled.div flex="1" minW="200px">

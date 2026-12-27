@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { NavHint } from '../../components/NavHint'
 import { useAuth } from '../../app/AuthContext'
-import { ACCENTS, type Accent, type BaseAccent, type Settings, CURRENCIES, EXTRA_ACCENTS, WORK_AREAS, type AppIcon, type Language, type Theme, type WorkArea } from '../../lib/types'
+import { ACCENTS, CURRENCIES, EXTRA_ACCENTS, WORK_AREAS, type AppIcon, type Language, type Theme, type WorkArea } from '../../lib/types'
 import { useLook } from '../look/useLook'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
 import { Chip, Segmented, Field, IconSelect, Input, Muted, NativeSelect, Toggle } from '../../components/ui'
@@ -52,12 +52,12 @@ export function AppearanceSection() {
       <Field group label={t('settings.accent')}>
         <styled.div role="radiogroup" aria-label={t('settings.accent')} display="grid" gridTemplateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' }} gap="2">
           {ACCENTS.map((a) => (
-            <Chip key={a.value} w="full" justifyContent="flex-start" mark="radio" dotColor={a.dark} role="radio" aria-checked={s.accent === a.value} active={s.accent === a.value} onClick={() => void saveSettings(pickMain(s, a.value))}>
+            <Chip key={a.value} w="full" justifyContent="flex-start" mark="radio" dotColor={a.dark} role="radio" aria-checked={s.accent === a.value} active={s.accent === a.value} onClick={() => void saveSettings({ accent: a.value })}>
               {t(`settings.accentNames.${a.value}`)}
             </Chip>
           ))}
           {EXTRA_ACCENTS.map((a) => owned(a.value) ? (
-            <Chip key={a.value} w="full" justifyContent="flex-start" mark="radio" dotColor={a.dark} role="radio" aria-checked={s.accent === a.value} active={s.accent === a.value} onClick={() => void saveSettings(pickMain(s, a.value))}>
+            <Chip key={a.value} w="full" justifyContent="flex-start" mark="radio" dotColor={a.dark} role="radio" aria-checked={s.accent === a.value} active={s.accent === a.value} onClick={() => void saveSettings({ accent: a.value })}>
               {t(`settings.accentNames.${a.value}`)}
             </Chip>
           ) : (
@@ -72,7 +72,6 @@ export function AppearanceSection() {
           ))}
         </styled.div>
         <NavHint to="/conquistas?aba=loja&cat=ACCENT">{t('hints.accents')}</NavHint>
-        <AccentMix />
       </Field>
       <Field label={t('look.area')} hint={t('look.areaHint')}>
         <NativeSelect value={look.area ?? ''} aria-label={t('look.area')} onChange={(e) => void save({ area: (e.target.value || null) as WorkArea | null })}>
@@ -148,61 +147,4 @@ export function TimeSection() {
 
 export function Hint({ children }: { children: string }) {
   return <Muted>{children}</Muted>
-}
-
-const FREE = ACCENTS.map((a) => a.value)
-/** Picking the main accent with three colours on: a shop colour turns the three off; a colour used by another area swaps places with it. */
-function pickMain(s: Settings, accent: Accent): Partial<Settings> {
-  if (!s.accent2 || !s.accent3) return { accent }
-  if (!(FREE as string[]).includes(accent)) return { accent, accent2: null, accent3: null }
-  const old = s.accent as BaseAccent
-  if (s.accent2 === accent) return { accent, accent2: old }
-  if (s.accent3 === accent) return { accent, accent3: old }
-  return { accent }
-}
-/** Three accents by area: one row per area, the four free colours in each, a colour used in another row is taken. */
-function AccentMix() {
-  const { t } = useTranslation()
-  const { me, saveSettings } = useAuth()
-  const s = me!.settings
-  const on = !!(s.accent2 && s.accent3)
-  const turnOn = (v: boolean) => {
-    if (!v) { void saveSettings({ accent2: null, accent3: null }); return }
-    // a shop colour can't be one of the three: the main one falls back to orange, the others take the next free ones
-    const main = (FREE as string[]).includes(s.accent) ? (s.accent as BaseAccent) : 'orange'
-    const rest = FREE.filter((c) => c !== main)
-    void saveSettings({ accent: main, accent2: rest[0], accent3: rest[1] })
-  }
-  const slots = [
-    { key: 'accent', label: t('settings.accentMix.main'), value: s.accent },
-    { key: 'accent2', label: t('settings.accentMix.body'), value: s.accent2 },
-    { key: 'accent3', label: t('settings.accentMix.finance'), value: s.accent3 },
-  ] as const
-  return (
-    <styled.div mt="4">
-      <Toggle label={t('settings.accentMix.toggle')} checked={on} onChange={turnOn} />
-      <Muted fontSize="12px" mt="1" px="4">{t('settings.accentMix.hint')}</Muted>
-      {on && (
-        <styled.div mt="3" display="grid" gap="3">
-          {slots.map((slot) => (
-            <styled.div key={slot.key}>
-              <styled.p id={`mix-${slot.key}`} fontSize="13px" color="muted" mb="1.5">{slot.label}</styled.p>
-              <styled.div role="radiogroup" aria-labelledby={`mix-${slot.key}`} display="grid" gridTemplateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }} gap="2">
-                {ACCENTS.map((a) => {
-                  const taken = slots.some((o) => o.key !== slot.key && o.value === a.value)
-                  const active = slot.value === a.value
-                  return (
-                    <Chip key={a.value} w="full" justifyContent="flex-start" mark="radio" dotColor={a.dark} role="radio" aria-checked={active} active={active} disabled={taken}
-                      title={taken ? t('settings.accentMix.taken') : undefined} onClick={() => { if (!taken && !active) void saveSettings({ [slot.key]: a.value }) }}>
-                      {t(`settings.accentNames.${a.value}`)}
-                    </Chip>
-                  )
-                })}
-              </styled.div>
-            </styled.div>
-          ))}
-        </styled.div>
-      )}
-    </styled.div>
-  )
 }

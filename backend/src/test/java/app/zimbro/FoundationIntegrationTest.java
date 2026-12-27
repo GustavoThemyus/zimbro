@@ -120,20 +120,6 @@ class FoundationIntegrationTest {
         var badCurrency = send("PUT", "/api/settings", body.replace("\"BTC\"", "\"DOGE\""),
                 "Authorization", "Bearer " + access, "Content-Type", "application/json");
         assertEquals(400, badCurrency.statusCode());
-
-        // three accents by area: all free and different, or both extra ones off
-        String mix = body.replace("\"onboarded\":true}", "\"onboarded\":true,\"accent2\":\"amber\",\"accent3\":\"clay\"}");
-        var mixOk = send("PUT", "/api/settings", mix, "Authorization", "Bearer " + access, "Content-Type", "application/json");
-        assertEquals(200, mixOk.statusCode(), mixOk.body());
-        assertTrue(mixOk.body().contains("\"accent2\":\"amber\"") && mixOk.body().contains("\"accent3\":\"clay\""), mixOk.body());
-        var mixRepeat = send("PUT", "/api/settings", mix.replace("\"accent3\":\"clay\"", "\"accent3\":\"green\""), "Authorization", "Bearer " + access, "Content-Type", "application/json");
-        assertEquals(400, mixRepeat.statusCode(), "a colour can't repeat");
-        var mixHalf = send("PUT", "/api/settings", mix.replace(",\"accent3\":\"clay\"", ""), "Authorization", "Bearer " + access, "Content-Type", "application/json");
-        assertEquals(400, mixHalf.statusCode(), "both extra accents or neither");
-        var mixShop = send("PUT", "/api/settings", mix.replace("\"accent2\":\"amber\"", "\"accent2\":\"purple\""), "Authorization", "Bearer " + access, "Content-Type", "application/json");
-        assertEquals(400, mixShop.statusCode(), "only the free accents");
-        var mixOff = send("PUT", "/api/settings", body, "Authorization", "Bearer " + access, "Content-Type", "application/json");
-        assertTrue(mixOff.body().contains("\"accent2\":null"), mixOff.body());
     }
 
     @Test @Order(6)

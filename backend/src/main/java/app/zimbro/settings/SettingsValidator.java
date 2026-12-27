@@ -20,12 +20,6 @@ public final class SettingsValidator {
 
     public static void theme(String v) { require(THEMES.contains(v), "theme"); }
     public static void accent(String v) { require(ACCENTS.contains(v), "accent"); }
-    /** Three accents by area: all three free and different, or the second and third both off. */
-    public static void accentMix(String main, String a2, String a3) {
-        if (a2 == null && a3 == null) return;
-        require(a2 != null && a3 != null && ACCENTS.contains(main) && ACCENTS.contains(a2) && ACCENTS.contains(a3)
-                && new java.util.HashSet<>(List.of(main, a2, a3)).size() == 3, "accentMix");
-    }
     public static void appIcon(String v) { require(APP_ICONS.contains(v), "appIcon"); }
     public static void language(String v) { require(LANGUAGES.contains(v), "language"); }
 

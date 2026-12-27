@@ -27,7 +27,6 @@
         var tc = pure ? (dark ? '#030303' : '#ffffff') : (dark ? '#101010' : '#f6f4f2');
         document.querySelector('meta[name=theme-color]').setAttribute('content', tc);
         d.dataset.accent = ls.getItem('zimbro.accent') || 'orange';
-        var mx = (ls.getItem('zimbro.accentMix') || '').split(','); if (mx.length === 2) { d.dataset.accent2 = mx[0]; d.dataset.accent3 = mx[1]; }
         var pl = ls.getItem('zimbro.palette'); if (pl) d.dataset.palette = pl;
         var ic = ls.getItem('zimbro.icon');
         if (ic === 'dark' || ic === 'light') {

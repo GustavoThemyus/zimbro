@@ -1,7 +1,7 @@
 import { ProgressionHost } from '../../features/progression/ProgressionHost'
 import { SyncErrorHost } from '../SyncErrorHost'
 import { ForkKnife, Barbell, Flag, GearSix, House, ListChecks, Medal, Moon, SidebarSimple, Storefront, Wallet, type Icon } from '@phosphor-icons/react'
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
@@ -135,18 +135,8 @@ function TopScrim() {
 
 const COLLAPSE_KEY = 'zimbro.sidebarCollapsed'
 
-/** Which of the three accents paints this page's buttons and hovers: Routine, Training and Food take the second, Finance the third. */
-export function zoneOf(pathname: string): '1' | '2' | '3' {
-  if (/^\/(rotina|treino|alimentacao)/.test(pathname)) return '2'
-  if (pathname.startsWith('/financeiro')) return '3'
-  return '1'
-}
-
 export function Shell() {
   const { me, photoUrl } = useAuth()
-  const { pathname } = useLocation()
-  // on <html>, so sheets and dialogs (rendered outside the page) take the page's colour too
-  useEffect(() => { document.documentElement.dataset.zone = zoneOf(pathname) }, [pathname])
   const shop = useShop()
   const lvl = useQuery({ queryKey: ['gamification'], queryFn: () => api<Gamification>('/api/gamification') }).data?.global.level ?? 1
   const { t } = useTranslation()

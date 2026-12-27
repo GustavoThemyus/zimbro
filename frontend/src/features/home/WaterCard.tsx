@@ -111,7 +111,7 @@ export function WaterCard() {
   const level = data.goalMl > 0 ? Math.min(1, data.totalMl / data.goalMl) : 0
   const left = Math.max(0, data.goalMl - data.totalMl)
   return (
-    <Card className="water-card" data-zone="2">
+    <Card className="water-card">
       {/* head: the name and the day's goal across the top */}
       <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="2">
         <Eyebrow dash>{t('water.title')}</Eyebrow>

@@ -29,14 +29,14 @@ public class SettingsController {
                               String primaryCurrency, List<String> visibleCurrencies, String accent, String appIcon,
                               boolean aiFinance, boolean aiRoutine, boolean aiTraining, boolean aiClosing, boolean onboarded,
                               String workArea, String background, boolean backgroundOn, String palette, boolean themePure,
-                              String accent2, String accent3, boolean aiFood) {
+                              boolean aiFood) {
         public static SettingsDto from(UserSettings s) {
             return new SettingsDto(s.getTheme(), s.getLanguage(), s.getTimezone(),
                     s.getDayStartTime().toString(), s.getClosingTime().toString(),
                     s.getPrimaryCurrency(), Arrays.asList(s.getVisibleCurrencies().split(",")), s.getAccent(), s.getAppIcon(),
                     s.isAiFinance(), s.isAiRoutine(), s.isAiTraining(), s.isAiClosing(), s.isOnboarded(),
                     s.getWorkArea(), s.getBackground(), s.isBackgroundOn(), s.getPalette(), s.isThemePure(),
-                    s.getAccent2(), s.getAccent3(), s.isAiFood());
+                    s.isAiFood());
         }
     }
 
@@ -46,7 +46,7 @@ public class SettingsController {
                                  @NotBlank String accent, @NotBlank String appIcon,
                                  boolean aiFinance, boolean aiRoutine, boolean aiTraining, boolean aiClosing,
                                  boolean onboarded, Boolean themePure,
-                                 String accent2, String accent3, Boolean aiFood) {}
+                                 Boolean aiFood) {}
 
     public record ProfileUpdate(@NotBlank @Size(max = 80) String displayName) {}
 
@@ -65,8 +65,6 @@ public class SettingsController {
         var extra = app.zimbro.shop.ShopItem.byAccent(in.accent());
         if (extra == null) SettingsValidator.accent(in.accent());
         else if (!shop.owns(CurrentUser.id(jwt), extra)) throw ApiException.badRequest("validation", "Accent not owned");
-        String a2 = blank(in.accent2()), a3 = blank(in.accent3());
-        SettingsValidator.accentMix(in.accent(), a2, a3);
         SettingsValidator.appIcon(in.appIcon());
         String csv = SettingsValidator.visibleCurrencies(in.visibleCurrencies(), in.primaryCurrency());
         LocalTime dayStart = time(in.dayStartTime());
@@ -75,7 +73,6 @@ public class SettingsController {
         s.apply(in.theme(), in.language(), in.timezone(), dayStart, closing, in.primaryCurrency(), csv,
                 in.accent(), in.appIcon(), in.aiFinance(), in.aiRoutine(), in.aiTraining(), in.aiClosing(), in.onboarded());
         if (in.themePure() != null) s.setThemePure(in.themePure());
-        s.setAccentMix(a2, a3);
         if (in.aiFood() != null) s.setAiFood(in.aiFood());
         return SettingsDto.from(settings.save(s));
     }
@@ -90,8 +87,6 @@ public class SettingsController {
     private UserSettings load(java.util.UUID id) {
         return settings.findById(id).orElseThrow(() -> ApiException.notFound("settings", "Settings not found"));
     }
-
-    private static String blank(String v) { return v == null || v.isBlank() ? null : v; }
 
     private static LocalTime time(String v) {
         try { return LocalTime.parse(v); } catch (Exception e) { throw ApiException.badRequest("validation", "Invalid time"); }

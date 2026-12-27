@@ -96,7 +96,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const themePure = me?.settings.themePure
   const language = me?.settings.language
   const accent = me?.settings.accent
-  const mix = me ? (me.settings.accent2 && me.settings.accent3 ? `${me.settings.accent2},${me.settings.accent3}` : '') : undefined
   const appIcon = me?.settings.appIcon
   const palette = me ? paletteKey(me.settings.palette) : undefined
   useEffect(() => {
@@ -110,13 +109,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     applyAccent(accent)
     localStorage.setItem('zimbro.accent', accent)
   }, [accent])
-  // three accents by area: the second and third ride on <html>, the page picks which one paints its buttons
-  useEffect(() => {
-    if (mix === undefined) return
-    const d = document.documentElement.dataset
-    if (mix) { const [a2, a3] = mix.split(','); d.accent2 = a2; d.accent3 = a3; localStorage.setItem('zimbro.accentMix', mix) }
-    else { delete d.accent2; delete d.accent3; localStorage.removeItem('zimbro.accentMix') }
-  }, [mix])
   useEffect(() => {
     if (!appIcon) return
     applyAppIcon(appIcon)

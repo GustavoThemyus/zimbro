@@ -542,8 +542,8 @@ html.light .mcell { color: #fff; }
 /* cards that open from anywhere on them (goals): the whole card lights while pointed at, the photo edge included */
 .edge-whole { cursor: pointer; }
 @media (hover: hover) {
-  .edge-host.edge-whole:hover { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); }
-  .goal-card-pic.edge-whole:hover::after { box-shadow: inset 0 0 0 1px var(--edge), inset 0 0 12px -6px var(--edge); }
+  .edge-host.edge-whole:hover:not(:has(a:hover, button:hover, input:hover)) { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); }
+  .goal-card-pic.edge-whole:hover:not(:has(a:hover, button:hover, input:hover))::after { box-shadow: inset 0 0 0 1px var(--edge), inset 0 0 12px -6px var(--edge); }
 }
 .range { width: 100%; min-height: 32px; accent-color: var(--accent); cursor: pointer; }
 /* ready-made pictures: theme chips that scroll sideways, then a grid of 16:9 thumbnails */
@@ -955,7 +955,7 @@ html.light .water-done { color: #1f6fc4 !important; }
 .bank-tile[aria-checked='true'] { box-shadow: inset 0 0 0 1.5px var(--accent); }
 
 /* "Ver … ↗": a quiet link to where a card leads; tall enough to tap, the arrow nudges on hover */
-.nav-hint { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 6px 2px; font-size: 13px; color: var(--accent); text-decoration: none; }
+.nav-hint { display: inline-flex; align-items: center; gap: 4px; width: fit-content; max-width: 100%; padding: 2px 0; font-size: 13px; color: var(--accent); text-decoration: none; }
 .nav-hint:hover { text-decoration: underline; text-underline-offset: 3px; }
 button.nav-hint { background: transparent; border: 0; cursor: pointer; font-family: inherit; line-height: inherit; }
 .nav-hint svg { transition: transform var(--dur-1) var(--ease-out); }
@@ -1034,5 +1034,9 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
 .goal-shell .goal-dots { margin: 0; padding: var(--spacing-3) 0 var(--spacing-3); }
 /* the lit edge goes on the outer card while the goal is pointed at */
 .goal-shell { transition: box-shadow .18s ease; }
-@media (hover: hover) { .goal-shell:has(.goal-slide[data-pos='now'] .edge-whole:hover) { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); } }
+@media (hover: hover) { .goal-shell:has(.goal-slide[data-pos='now'] .edge-whole:hover):not(:has(.goal-slide a:hover, .goal-slide button:hover, .goal-carousel-arrow:hover)) { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); } }
 .goal-shell:has(.goal-slide[data-pos='now'] .edge-opener:focus-visible) { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); }
+
+/* goal photo inside the Home card: it melts into the card instead of ending in a hard line (the card is translucent, so no solid fade colour) */
+.goal-shell .goal-strip img, .goal-shell .goal-strip-vignette { -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%); mask-image: linear-gradient(to bottom, #000 45%, transparent 100%); }
+.goal-shell .goal-card-pic .goal-strip-vignette { background: linear-gradient(to bottom, transparent 35%, color-mix(in srgb, var(--canvas) 55%, transparent) 100%); }

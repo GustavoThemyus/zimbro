@@ -170,6 +170,7 @@ export function AppointmentsTab({ onReward }: { onReward: (r: FinReward) => void
       <TwoCol
         main={
           <styled.div display="flex" flexDirection="column" gap={{ base: '3', lg: '4' }}>
+            <Button variant="solid" alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }} icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => { setNewOn(null); setEditing('new') }}>{t('routine.appt.new')}</Button>
             <MonthCalendar month={month} setMonth={setMonth} selected={selected} onPick={pick} todayIso={todayIso} mark={mark} />
             <styled.div display="flex" gap="2" flexWrap="wrap">
               <Button variant={panel === 'todo' ? 'solid' : 'outline'} aria-expanded={panel === 'todo'} onClick={() => setPanel(panel === 'todo' ? null : 'todo')}
@@ -180,7 +181,6 @@ export function AppointmentsTab({ onReward }: { onReward: (r: FinReward) => void
                 icon={<CheckCircle size={20} weight="light" aria-hidden />}>
                 {t('routine.appt.finishedCount', { count: finished.length })}
               </Button>
-              <Button variant="outline" icon={<Plus size={20} weight="light" aria-hidden />} onClick={() => { setNewOn(null); setEditing('new') }}>{t('routine.appt.new')}</Button>
             </styled.div>
             {panel === 'todo' && (
               <Card>

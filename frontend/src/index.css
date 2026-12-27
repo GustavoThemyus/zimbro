@@ -539,6 +539,12 @@ html.light .mcell { color: #fff; }
 .goal-card-pic::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--hair); pointer-events: none; z-index: 1; transition: box-shadow .18s ease; }
 .goal-card-pic.edge-host:has(.edge-opener:focus-visible)::after { box-shadow: inset 0 0 0 1px var(--edge); }
 @media (hover: hover) { .goal-card-pic.edge-host:has(.edge-opener:hover)::after { box-shadow: inset 0 0 0 1px var(--edge); } }
+/* cards that open from anywhere on them (goals): the whole card lights while pointed at, the photo edge included */
+.edge-whole { cursor: pointer; }
+@media (hover: hover) {
+  .edge-host.edge-whole:hover { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); }
+  .goal-card-pic.edge-whole:hover::after { box-shadow: inset 0 0 0 1px var(--edge), inset 0 0 12px -6px var(--edge); }
+}
 .range { width: 100%; min-height: 32px; accent-color: var(--accent); cursor: pointer; }
 /* ready-made pictures: theme chips that scroll sideways, then a grid of 16:9 thumbnails */
 .goal-theme { flex-shrink: 0; min-height: 36px; padding: 0 12px; border-radius: 999px; font-size: 13px; background: transparent; color: var(--colors-muted); border: 0; cursor: pointer; white-space: nowrap; }
@@ -996,3 +1002,10 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
 .goal-dot[aria-current='true']::before { width: 18px; background: var(--accent); }
 .goal-dot:focus-visible { outline: 1px solid var(--focus); border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) { .goal-slide, .goal-dot::before { transition: none; } .goal-slide[data-pos] { transform: none; } }
+
+/* Home rhythm: bands of related cards, far apart from each other, close inside */
+.home-stack { display: flex; flex-direction: column; gap: 32px; }
+.home-band { display: flex; flex-direction: column; gap: var(--spacing-4); }
+@media (min-width: 1024px) { .home-stack { gap: 44px; } .home-band, .home-pair { gap: var(--spacing-5); } }
+/* a card for reference, not action: no glass, just the hairline, so it sits back */
+.card-quiet.card-glass { background: color-mix(in srgb, var(--colors-surface\.card) 40%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }

@@ -281,7 +281,11 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
 
   return (
     <>
-    {switchRow}
+    {/* adding a habit is the first thing on the tab, beside the view switch */}
+    <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3" mb="3" flexWrap="wrap">
+      <ViewSwitch value={view} onChange={setView} />
+      <Button variant="solid" icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('routine.newHabit')}</Button>
+    </styled.div>
     <TwoCol main={
       <Card>
         <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="2" mb="3">
@@ -349,7 +353,6 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
           </Button>
         </styled.div>
       </Card>
-      <Button variant="solid" icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('routine.newHabit')}</Button>
       <AiInsightCard module="ROUTINE" />
       <AiSuggest module="ROUTINE" onSaved={() => void refresh()} />
     </>} />

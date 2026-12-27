@@ -44,6 +44,7 @@ export function GoalsPage() {
       <Segmented<Filter> label={t('goals.title')} value={filter} onChange={setFilter}
         options={(['all', 'PERSONAL', 'PROFESSIONAL', 'FINANCE'] as Filter[]).map((f) => ({ value: f, label: t(`goals.filter.${f}`) }))} />
       <styled.div role="status" aria-live="polite" className="reward-note">{note && (note.taken ? <Badge>{note.text}</Badge> : <Badge tone="positive" pulse>{note.text}</Badge>)}</styled.div>
+      {list.length > 0 && <Button variant="solid" alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }} icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setOpen('nova')}>{t('goals.new')}</Button>}
       {life.isPending || fin.isPending ? <GridSkeleton cards={4} h="220px" /> : list.length === 0 ? (
         <EmptyState icon={Flag} action={filter === 'FINANCE' ? undefined : <Button variant="solid" icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setOpen('nova')}>{t('goals.new')}</Button>}>
           {filter === 'all' ? <><strong>{t('goals.empty')}</strong><br />{t('goals.emptyHelp')}</> : t('goals.emptyFilter')}
@@ -56,7 +57,6 @@ export function GoalsPage() {
           ))}
         </CardGrid>
       )}
-      {list.length > 0 && <Button variant="solid" alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }} icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setOpen('nova')}>{t('goals.new')}</Button>}
       <Sheet open={open === 'nova' || !!editing} onClose={() => setOpen(null)} title={editing ? editing.name : t('goals.new')}>
         <GoalSheet key={editing?.id ?? 'new'} goal={editing} onDone={() => setOpen(null)} onChange={show} />
       </Sheet>

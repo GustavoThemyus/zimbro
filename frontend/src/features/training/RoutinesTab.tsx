@@ -83,6 +83,7 @@ export function RoutinesTab() {
   const refresh = useRefresh()
   return (
     <styled.div display="flex" flexDirection="column" gap="3">
+      <Button variant="solid" alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }} icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('training.newRoutine')}</Button>
       {(data ?? []).length === 0 && <EmptyState icon={Barbell}>{t('training.routinesEmpty')}</EmptyState>}
       <CardGrid>
         {(data ?? []).map((r) => (
@@ -97,7 +98,6 @@ export function RoutinesTab() {
           </Card>
         ))}
       </CardGrid>
-      <Button variant="solid" alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }} icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('training.newRoutine')}</Button>
       <AiSuggest module="TRAINING" onSaved={() => void refresh()} />
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('training.newRoutine') : t('training.editRoutine')}>
         {editing !== null && <RoutineForm routine={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />}

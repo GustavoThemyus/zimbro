@@ -130,6 +130,7 @@ export function AccountsTab() {
   return (
     <styled.div display="flex" flexDirection="column" gap="3">
       {accounts.length === 0 && <EmptyState icon={Bank}>{t('finance.accountsEmpty')}</EmptyState>}
+      <Button variant="solid" alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }} icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newAccount')}</Button>
       <CardGrid>
         {accounts.map((a) => {
           const mine = (cards.data ?? []).filter((c) => c.accountId === a.id)
@@ -162,7 +163,6 @@ export function AccountsTab() {
           )
         })}
       </CardGrid>
-      <Button variant="solid" alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }} icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newAccount')}</Button>
       <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3" flexWrap="wrap">
         <NavHint to="/mais/moedas">{t('hints.currencies')}</NavHint>
         <SoonBadge />

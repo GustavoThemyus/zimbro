@@ -68,7 +68,9 @@ export function HomePage() {
   const title = shop.data?.title ?? null
 
   return (
-    <styled.div display="flex" flexDirection="column" gap="4">
+    // three bands with room between them (now · progress · context) and tighter spacing inside each, so the eye can rest
+    <div className="home-stack">
+      <div className="home-band">
       <div>
         <styled.p fontSize="13px" color="muted" mb="2">{dateLabel ? dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1) : t('home.today')}</styled.p>
         <styled.div display="flex" alignItems="center" gap={{ base: '3', md: '4' }}>
@@ -155,8 +157,9 @@ export function HomePage() {
       </div>
 
       <AiWeeklyCard />
+      </div>
 
-      <styled.div display="grid" gridTemplateColumns={{ base: '1fr', lg: '3fr 2fr' }} gap="4" alignItems="stretch">
+      <styled.div display="grid" gridTemplateColumns={{ base: '1fr', lg: '3fr 2fr' }} gap={{ base: '4', lg: '5' }} alignItems="stretch">
       <Card display="flex" flexDirection="column">
         <Eyebrow dash mb="4">{t('home.modules')}</Eyebrow>
         {/* rows spread over the card's height when it sits beside the radar on wide screens */}
@@ -184,8 +187,9 @@ export function HomePage() {
       <BalanceRadarCard />
       </styled.div>
 
-      <styled.div display="grid" gridTemplateColumns={{ base: '1fr', lg: '1fr 1fr' }} gap="4" alignItems="start">
-        <Card>
+      {/* context: quieter cards, read after the rest */}
+      <styled.div display="grid" gridTemplateColumns={{ base: '1fr', lg: '1fr 1fr' }} gap={{ base: '4', lg: '5' }} alignItems="start">
+        <Card className="card-quiet">
           <styled.div display="flex" justifyContent="space-between" alignItems="baseline" gap="3" mb="3">
             <Eyebrow dash>{t('home.rates')}</Eyebrow>
             <styled.p fontSize="13px" color="muted">{t('home.ratesBase', { code: s.primaryCurrency })}</styled.p>
@@ -208,7 +212,7 @@ export function HomePage() {
           <styled.div mt="2" display="flex"><NavHint to="/mais/moedas">{t('hints.currencies')}</NavHint></styled.div>
         </Card>
 
-        <Card>
+        <Card className="card-quiet">
           <Eyebrow dash mb="3">{t('home.recent')}</Eyebrow>
           {g.data && g.data.recent.length > 0 ? (
             <styled.div display="flex" flexDirection="column">
@@ -228,7 +232,6 @@ export function HomePage() {
           )}
         </Card>
       </styled.div>
-    </styled.div>
+    </div>
   )
 }
-

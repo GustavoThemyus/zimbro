@@ -131,6 +131,7 @@ export function GoalsTab({ primary, onReward }: { primary: string; onReward: (r:
 
   return (
     <styled.div display="flex" flexDirection="column" gap="3">
+      <Button variant="solid" alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }} icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newGoal')}</Button>
       {(data ?? []).length === 0 && <EmptyState icon={Flag}>{t('finance.goalsEmpty')}</EmptyState>}
       <CardGrid>
         {(data ?? []).map((g) => (
@@ -150,7 +151,6 @@ export function GoalsTab({ primary, onReward }: { primary: string; onReward: (r:
           </GoalCard>
         ))}
       </CardGrid>
-      <Button variant="solid" alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }} icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newGoal')}</Button>
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('finance.newGoal') : t('finance.editGoal')}>
         {editing !== null && <GoalForm goal={editing === 'new' ? null : editing} primary={primary} onDone={() => setEditing(null)} />}
       </Sheet>

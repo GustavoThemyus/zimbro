@@ -120,6 +120,7 @@ export function TechniquesTab() {
     <>
       <TwoCol main={
         <styled.div display="flex" flexDirection="column" gap="4">
+          <Button variant="solid" alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }} icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('training.tech.new')}</Button>
           <Card>
             <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3" mb="3" flexWrap="wrap">
               <styled.div display="flex" alignItems="center" gap="2"><Eyebrow>{t('training.tech.title')}</Eyebrow>{data.length > 0 && <Badge tone="muted">{data.length}</Badge>}</styled.div>
@@ -158,7 +159,6 @@ export function TechniquesTab() {
               </styled.button>
             ))}
           </Card>
-          <Button variant="solid" alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }} icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('training.tech.new')}</Button>
         </styled.div>
       } aside={data.length > 0 ? <>
         <Card>

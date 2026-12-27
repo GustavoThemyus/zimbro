@@ -25,16 +25,18 @@ function Frame({ src, focus, title, meta, badge, onOpen, openLabel, icon, childr
       {meta && <Muted fontSize="12px">{meta}</Muted>}
     </styled.button>
   )
+  // the whole card opens the goal (its buttons and links keep their own job), so the whole card lights up on hover
+  const openFromCard = (e: React.MouseEvent) => { if (!(e.target as HTMLElement).closest('button, a, input, select, textarea, label')) onOpen() }
   if (src) {
     return (
-      <Card className="goal-card goal-card-pic edge-host">
+      <Card className="goal-card goal-card-pic edge-host edge-whole" onClick={openFromCard}>
         <GoalStrip src={src} focus={focus} top={badge}>{head}</GoalStrip>
         <div className="goal-body">{children}</div>
       </Card>
     )
   }
   return (
-    <Card className="goal-card edge-host">
+    <Card className="goal-card edge-host edge-whole" onClick={openFromCard}>
       <styled.div display="flex" alignItems="center" gap="3"><IconRing icon={icon} size={40} />{head}{badge}</styled.div>
       <div className="goal-body">{children}</div>
     </Card>

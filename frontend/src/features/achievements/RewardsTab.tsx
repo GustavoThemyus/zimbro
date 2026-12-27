@@ -63,15 +63,15 @@ export function RewardsTab() {
       <TwoCol
         main={
           <styled.div display="flex" flexDirection="column" gap="4">
+            <Button variant="outline" icon={<Plus size={20} weight="light" aria-hidden />} onClick={() => setEditing('new')} alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }}>
+              {t('progress.rewards.new')}
+            </Button>
             <Card>
               {active.length === 0
                 ? <EmptyState icon={Gift}>{t('progress.rewards.empty')}</EmptyState>
                 : active.map(row)}
               {error && <Muted role="alert" color="negative" mt="2">{error}</Muted>}
             </Card>
-            <Button variant="outline" icon={<Plus size={20} weight="light" aria-hidden />} onClick={() => setEditing('new')} alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }}>
-              {t('progress.rewards.new')}
-            </Button>
             {archived.length > 0 && (
               <Card>
                 <Eyebrow dash mb="1">{t('progress.rewards.archived')}</Eyebrow>

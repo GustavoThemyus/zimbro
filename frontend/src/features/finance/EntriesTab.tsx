@@ -400,8 +400,8 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
         })}
       </Card>
     </>} aside={<>
-      <ExpenseText onDraft={(d) => { setDraft(d); setEditing('new') }} />
       <Button variant="solid" icon={<Plus size={20} weight="regular" aria-hidden />} onClick={() => { setDraft(null); setEditing('new') }}>{t('finance.addEntry')}</Button>
+      <ExpenseText onDraft={(d) => { setDraft(d); setEditing('new') }} />
       <ButtonRow>
         <Button variant="outline" icon={<UploadSimple size={20} weight="light" aria-hidden />} onClick={() => setImpOpen(true)}>{t('finance.import')}</Button>
         <Button variant="outline" icon={<ArrowsClockwise size={20} weight="light" aria-hidden />} onClick={() => setRecOpen(true)}>{t('finance.recurrences')}</Button>

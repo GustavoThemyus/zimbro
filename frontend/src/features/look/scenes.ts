@@ -67,7 +67,7 @@ export const SCENES: Record<string, Piece[]> = {
     { src: '/bg/edu-owl.webp', ratio: 0.8136, x: 76, y: 55, xm: 56, ym: 62, w: 1.02 },
   ],
   BG_CREATION: [
-    { src: '/bg/creation-hands.webp', ratio: 3.2641, x: 52, y: 60, xm: 50, ym: 62, w: 1.5 },
+    { src: '/bg/creation-hands.webp', ratio: 3.9539, x: 52, y: 60, xm: 50, ym: 62, w: 1.5 },
   ],
   BG_ATLAS: [{ src: figure(ATLAS_PATH, ATLAS_T), ratio: 0.6875, x: 74, y: 56, xm: 58, ym: 62, w: 1.05 }],
   BG_DISCOBOLUS: [{ src: figure(DISC_PATH, DISC_T), ratio: 0.6875, x: 74, y: 56, xm: 58, ym: 62, w: 1.05 }],
@@ -81,7 +81,7 @@ export const ART_CREDITS: Record<string, { title: string; author: string; licenc
   'biz-galleon': { title: "Galleon (PSF).png", author: "Pearson Scott Foresman", licence: "Public domain", page: "https://commons.wikimedia.org/wiki/File:Galleon_(PSF).png" },
   'classic-apollo': { title: "Apollo (PSF).png", author: "Pearson Scott Foresman", licence: "Public domain", page: "https://commons.wikimedia.org/wiki/File:Apollo_(PSF).png" },
   'classic-athene': { title: "Athene (PSF).png", author: "Pearson Scott Foresman", licence: "Public domain", page: "https://commons.wikimedia.org/wiki/File:Athene_(PSF).png" },
-  'creation-hands': { title: "The Creation of Adam (detail of the hands)", author: "Michelangelo", licence: "Public domain", page: "https://commons.wikimedia.org/wiki/File:Creation_of_Adam_(Michelangelo)_Detail.jpg" },
+  'creation-hands': { title: "The Creation of Adam (detail of the hands)", author: "Michelangelo", licence: "Public domain", page: "https://commons.wikimedia.org/wiki/File:Michelangelo_-_Creation_of_Adam.jpg" },
   'edu-globe': { title: "Globe (PSF).png", author: "Pearson Scott Foresman", licence: "Public domain", page: "https://commons.wikimedia.org/wiki/File:Globe_(PSF).png" },
   'edu-owl': { title: "Owl (PSF).png", author: "Pearson Scott Foresman", licence: "Public domain", page: "https://commons.wikimedia.org/wiki/File:Owl_(PSF).png" },
   'eng-bridge': { title: "Suspension bridge (PSF).png", author: "Pearson Scott Foresman", licence: "Public domain", page: "https://commons.wikimedia.org/wiki/File:Suspension_bridge_(PSF).png" },

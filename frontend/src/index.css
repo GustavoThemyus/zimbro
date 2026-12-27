@@ -542,8 +542,8 @@ html.light .mcell { color: #fff; }
 /* cards that open from anywhere on them (goals): the whole card lights while pointed at, the photo edge included */
 .edge-whole { cursor: pointer; }
 @media (hover: hover) {
-  .edge-host.edge-whole:hover:not(:has(a:hover, button:hover, input:hover)) { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); }
-  .goal-card-pic.edge-whole:hover:not(:has(a:hover, button:hover, input:hover))::after { box-shadow: inset 0 0 0 1px var(--edge), inset 0 0 12px -6px var(--edge); }
+  .edge-host.edge-whole:hover:not(:has(a:hover, button:not(.edge-opener):hover, input:hover)) { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); }
+  .goal-card-pic.edge-whole:hover:not(:has(a:hover, button:not(.edge-opener):hover, input:hover))::after { box-shadow: inset 0 0 0 1px var(--edge), inset 0 0 12px -6px var(--edge); }
 }
 .range { width: 100%; min-height: 32px; accent-color: var(--accent); cursor: pointer; }
 /* ready-made pictures: theme chips that scroll sideways, then a grid of 16:9 thumbnails */
@@ -1026,16 +1026,19 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
 @media (min-width: 768px) { .goal-shell .goal-shell-head { padding: var(--spacing-5) var(--spacing-6) var(--spacing-3); } }
 .goal-shell .goal-carousel { flex: 1; display: flex; flex-direction: column; }
 .goal-shell .goal-carousel-track { flex: 1; }
-.goal-shell .goal-card.card-glass { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; padding-block: 0; }
-.goal-shell .goal-card.edge-whole:hover { box-shadow: none; }
+.goal-shell .goal-card.card-glass { background: transparent; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; padding-block: 0; }
 .goal-shell .goal-card-pic::after { display: none; }
 .goal-shell .goal-card-pic > .goal-strip { margin-top: 0; }
 .goal-shell .goal-card:not(.goal-card-pic) { padding-top: var(--spacing-1); }
 .goal-shell .goal-dots { margin: 0; padding: var(--spacing-3) 0 var(--spacing-3); }
-/* the lit edge goes on the outer card while the goal is pointed at */
-.goal-shell { transition: box-shadow .18s ease; }
-@media (hover: hover) { .goal-shell:has(.goal-slide[data-pos='now'] .edge-whole:hover):not(:has(.goal-slide a:hover, .goal-slide button:hover, .goal-carousel-arrow:hover)) { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); } }
-.goal-shell:has(.goal-slide[data-pos='now'] .edge-opener:focus-visible) { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); }
+/* the lit edge belongs to the outer card only, drawn on a layer above the photo so it runs unbroken down the sides */
+.goal-shell { position: relative; transition: box-shadow .18s ease; }
+.goal-shell::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3; box-shadow: inset 0 0 0 1px var(--hair); transition: box-shadow .18s ease; }
+@media (hover: hover) {
+  .goal-shell:has(.goal-slide[data-pos='now'] .edge-whole:hover):not(:has(.goal-slide a:hover, .goal-slide button:not(.edge-opener):hover, .goal-carousel-arrow:hover)) { box-shadow: 0 0 14px -6px var(--edge-glow); }
+  .goal-shell:has(.goal-slide[data-pos='now'] .edge-whole:hover):not(:has(.goal-slide a:hover, .goal-slide button:not(.edge-opener):hover, .goal-carousel-arrow:hover))::after { box-shadow: inset 0 0 0 1px var(--edge); }
+}
+.goal-shell:has(.goal-slide[data-pos='now'] .edge-opener:focus-visible)::after { box-shadow: inset 0 0 0 1px var(--edge); }
 
 /* goal photo inside the Home card: it melts into the card instead of ending in a hard line (the card is translucent, so no solid fade colour) */
 .goal-shell .goal-strip img, .goal-shell .goal-strip-vignette { -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%); mask-image: linear-gradient(to bottom, #000 45%, transparent 100%); }

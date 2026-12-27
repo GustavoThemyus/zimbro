@@ -991,7 +991,7 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
 .home-pair { display: grid; gap: var(--spacing-4); align-items: stretch; }
 .home-pair > section { min-width: 0; }
 @media (min-width: 1024px) {
-  .home-pair:has(> .water-card) { grid-template-columns: 11fr 9fr; }
+  .home-pair:has(> .water-card) { grid-template-columns: 2fr 3fr; }
 }
 .goal-carousel-arrow:hover { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent); }
 .goal-carousel-arrow:focus-visible { outline: 1px solid var(--focus); outline-offset: 2px; }

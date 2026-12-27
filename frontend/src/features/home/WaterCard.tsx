@@ -135,18 +135,17 @@ export function WaterCard() {
         </styled.div>
       </styled.div>
 
-      <DayRuler entries={data.entries} amount={amount} />
+      <DayRuler entries={data.entries} amount={amount} undo={data.entries.some((e) => !e.habitId) ? (
+        <Button size="sm" variant="ghost" flexShrink="0" icon={<ArrowCounterClockwise size={16} weight="light" aria-hidden />} onClick={() => void undo()}
+          aria-label={t('water.undoLabel', { amount: amount(data.entries.filter((e) => !e.habitId).at(-1)!.ml) })}>{t('water.undo')}</Button>
+      ) : null} />
 
-      {/* foot: logging first, undo set apart on the other side */}
+      {/* foot: the log buttons, anchored at the bottom */}
       <styled.div className="water-actions" display="flex" flexWrap="wrap" alignItems="center" gap="2">
         {QUICK.map((ml) => (
           <Button key={ml} size="sm" variant="outline" icon={<Drop size={16} weight="fill" aria-hidden style={{ color: '#4a9be0' }} />} onClick={() => void add(ml)}>+{amount(ml)}</Button>
         ))}
         <Button size="sm" variant="outline" icon={<Plus size={16} weight="light" aria-hidden />} onClick={() => { setCustom(''); setCustomOpen(true) }}>{t('water.other')}</Button>
-        {data.entries.some((e) => !e.habitId) && (
-          <Button size="sm" variant="ghost" ml="auto" icon={<ArrowCounterClockwise size={16} weight="light" aria-hidden />} onClick={() => void undo()}
-            aria-label={t('water.undoLabel', { amount: amount(data.entries.filter((e) => !e.habitId).at(-1)!.ml) })}>{t('water.undo')}</Button>
-        )}
       </styled.div>
       {celebrating && <p className="water-burst-text" role="status">{t('water.done')}</p>}
 
@@ -182,7 +181,7 @@ const hourOf = (d: Date) => d.getHours() + d.getMinutes() / 60
  * The day's sips on a line across the whole day: a drop at each glass's time (bigger for more water) and a mark for now,
  * so the rhythm shows at a glance (a long gap since lunch is easy to see).
  */
-function DayRuler({ entries, amount }: { entries: WaterEntry[]; amount: (ml: number) => string }) {
+function DayRuler({ entries, amount, undo }: { entries: WaterEntry[]; amount: (ml: number) => string; undo: React.ReactNode }) {
   const { t, i18n } = useTranslation()
   const now = new Date()
   const pos = (h: number) => `${(Math.min(RULER_TO, Math.max(RULER_FROM, h)) - RULER_FROM) / (RULER_TO - RULER_FROM) * 100}%`
@@ -199,7 +198,11 @@ function DayRuler({ entries, amount }: { entries: WaterEntry[]; amount: (ml: num
         })}
       </div>
       <div className="water-ruler-scale" aria-hidden>{[0, 6, 12, 18, 24].map((h) => <span key={h}>{h}h</span>)}</div>
-      <Muted fontSize="12px" mt="1">{summary}</Muted>
+      {/* the last glass and the way to take it back, side by side */}
+      <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="2" mt="1" minH="32px">
+        <Muted fontSize="12px">{summary}</Muted>
+        {undo}
+      </styled.div>
     </div>
   )
 }

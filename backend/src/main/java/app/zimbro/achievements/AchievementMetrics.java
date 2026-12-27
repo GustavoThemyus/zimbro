@@ -118,8 +118,8 @@ public class AchievementMetrics {
     }
 
     private void finance(UUID u, LocalDate today, String primary, Map<String, Long> m) {
-        later(m, "tx_count", "select count(*) from finance_transactions where user_id = ?", u);
-        m.put("tx_streak_best", (long) AchievementRules.longestRun(days("select distinct occurred_on from finance_transactions where user_id = ?", u)));
+        later(m, "tx_count", "select count(*) from finance_transactions where user_id = ? and kind <> 'TRANSFER' and coalesce(installment_no, 1) = 1", u);
+        m.put("tx_streak_best", (long) AchievementRules.longestRun(days("select distinct occurred_on from finance_transactions where user_id = ? and kind <> 'TRANSFER' and coalesce(installment_no, 1) = 1", u)));
         later(m, "goals_done", "select count(*) from finance_goals where user_id = ? and completed_on is not null", u);
         later(m, "contributions", "select count(*) from finance_goal_contributions where user_id = ?", u);
         later(m, "imported", "select count(*) from finance_transactions where user_id = ? and import_hash is not null", u);

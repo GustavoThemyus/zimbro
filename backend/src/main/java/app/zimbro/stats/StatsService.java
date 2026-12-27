@@ -87,13 +87,13 @@ public class StatsService {
         var buckets = StatsRules.buckets(p, today);
         var flow = finance.flowSince(u, buckets.get(0).start(), now);
         BigDecimal[][] sums = new BigDecimal[buckets.size()][];
-        for (int i = 0; i < sums.length; i++) sums[i] = new BigDecimal[] { BigDecimal.ZERO, BigDecimal.ZERO };
+        for (int i = 0; i < sums.length; i++) sums[i] = new BigDecimal[] { BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO };
         BigDecimal after = BigDecimal.ZERO; // net change after today (future-dated entries), so the last point is today's balance
         for (var e : flow.byDay().entrySet()) {
-            if (e.getKey().isAfter(today)) { after = after.add(e.getValue()[0]).subtract(e.getValue()[1]); continue; }
+            if (e.getKey().isAfter(today)) { after = after.add(e.getValue()[2]); continue; }
             int i = StatsRules.bucketOf(p, today, e.getKey());
             if (i < 0) continue;
-            sums[i][0] = sums[i][0].add(e.getValue()[0]); sums[i][1] = sums[i][1].add(e.getValue()[1]);
+            sums[i][0] = sums[i][0].add(e.getValue()[0]); sums[i][1] = sums[i][1].add(e.getValue()[1]); sums[i][2] = sums[i][2].add(e.getValue()[2]);
         }
         // walk back from today's total: a point's balance is the balance at the end of its last day
         List<MoneyPoint> out = new ArrayList<>();
@@ -101,7 +101,7 @@ public class StatsService {
         for (int i = buckets.size() - 1; i >= 0; i--) {
             var b = buckets.get(i);
             out.add(0, new MoneyPoint(b.start().toString(), b.end().toString(), money(sums[i][0]), money(sums[i][1]), money(end)));
-            end = end.subtract(sums[i][0]).add(sums[i][1]);
+            end = end.subtract(sums[i][2]); // what moved the balance (a credit purchase only does once its invoice is paid)
         }
         return new MoneySeries(p.name(), p.step, out);
     }
@@ -157,7 +157,7 @@ public class StatsService {
 
     public Balance balance(UUID u, Instant now) {
         LocalDate today = today(u, now), from = today.minusDays(29);
-        Integer finDays = jdbc.queryForObject("select count(distinct occurred_on) from finance_transactions where user_id = ? and occurred_on between ? and ?", Integer.class, u, Date.valueOf(from), Date.valueOf(today));
+        Integer finDays = jdbc.queryForObject("select count(distinct occurred_on) from finance_transactions where user_id = ? and kind <> 'TRANSFER' and coalesce(installment_no, 1) = 1 and occurred_on between ? and ?", Integer.class, u, Date.valueOf(from), Date.valueOf(today));
         int routine = StatsRules.pct(StatsRules.dueAndMet(habits(u, from), excused(u, from), from, today));
         Integer sessions = jdbc.queryForObject("select count(*) from training_sessions where user_id = ? and day between ? and ?", Integer.class, u, Date.valueOf(from), Date.valueOf(today));
         Integer goal = jdbc.query("select weekly_goal from training_settings where user_id = ?", (rs, i) -> rs.getInt(1), u).stream().findFirst().orElse(3);

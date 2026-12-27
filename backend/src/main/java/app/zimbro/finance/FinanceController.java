@@ -23,6 +23,9 @@ public class FinanceController {
     public record ImportPreviewBody(UUID accountId, String text) {}
     public record ImportConfirmBody(UUID accountId, List<ImportItem> items) {}
 
+    @GetMapping("/month") public MonthRules.Period month(@AuthenticationPrincipal Jwt j, @RequestParam(required = false) String month) { return svc.period(CurrentUser.id(j), month, Instant.now()); }
+    @GetMapping("/month-rule") public FinancialMonth.Setting monthRule(@AuthenticationPrincipal Jwt j) { return svc.monthSetting(CurrentUser.id(j), Instant.now()); }
+    @PutMapping("/month-rule") public FinancialMonth.Setting saveMonthRule(@AuthenticationPrincipal Jwt j, @RequestBody FinancialMonth.SettingInput in) { return svc.saveMonthSetting(CurrentUser.id(j), in, Instant.now()); }
     @GetMapping("/summary") public Summary summary(@AuthenticationPrincipal Jwt j) { return svc.summary(CurrentUser.id(j), Instant.now()); }
 
     @GetMapping("/accounts") public List<Account> accounts(@AuthenticationPrincipal Jwt j) { return svc.accounts(CurrentUser.id(j)); }

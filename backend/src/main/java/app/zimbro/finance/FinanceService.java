@@ -38,10 +38,11 @@ public class FinanceService {
     private final RoutineService routine;
 
     private final app.zimbro.goals.OvershootBonus overshoot;
+    private final FinancialMonth months;
 
     public FinanceService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, FxService fx, GoalPictureStore pictures,
-                          RoutineService routine, app.zimbro.goals.OvershootBonus overshoot) {
-        this.routine = routine; this.overshoot = overshoot;
+                          RoutineService routine, app.zimbro.goals.OvershootBonus overshoot, FinancialMonth months) {
+        this.routine = routine; this.overshoot = overshoot; this.months = months;
         this.jdbc = jdbc; this.settings = settings; this.gamification = gamification; this.fx = fx; this.pictures = pictures;
     }
 
@@ -50,8 +51,16 @@ public class FinanceService {
     public record AccountInput(String name, String kind, String currency, BigDecimal initialBalance) {}
     public record Category(UUID id, String name, String kind, String icon, String color, BigDecimal monthlyLimit, String limitCurrency) {}
     public record CategoryInput(String name, String kind, String icon, String color, BigDecimal monthlyLimit, String limitCurrency) {}
-    public record Tx(UUID id, UUID accountId, UUID categoryId, String kind, BigDecimal amount, String currency, String date, String note) {}
-    public record TxInput(UUID accountId, UUID categoryId, String kind, BigDecimal amount, String date, String note) {}
+    /**
+     * cardId: the card used (credit entries have onCredit and an invoiceId). toAccountId: where a TRANSFER goes (null for an invoice payment).
+     * installmentNo/Count: "2 of 3". monthOverride: the month (yyyy-MM) the entry counts in when the user picked one; null follows its date.
+     */
+    public record Tx(UUID id, UUID accountId, UUID categoryId, String kind, BigDecimal amount, String currency, String date, String note,
+                     UUID cardId, UUID toAccountId, boolean onCredit, UUID invoiceId, UUID installmentGroup, Integer installmentNo, Integer installmentCount,
+                     String purchasedOn, String monthOverride) {}
+    /** cardId: pay with a card (null: straight from the account). installments: 2..48 on a credit card. monthOverride: "" or null follows the date. */
+    public record TxInput(UUID accountId, UUID categoryId, String kind, BigDecimal amount, String date, String note,
+                          UUID cardId, Integer installments, String monthOverride, Boolean wholeGroup) {}
     /** image: null (none), a ready-made key or "custom"; imageVersion changes whenever the picture does, for caching. */
     public record Goal(UUID id, String name, String currency, BigDecimal target, BigDecimal saved, String deadline, String completedOn,
                        String image, int imageFocus, long imageVersion, String createdOn, List<RoutineService.HabitSummary> habits, int bonusTokens, int bonusXp) {}
@@ -65,7 +74,8 @@ public class FinanceService {
     public record BudgetLine(UUID categoryId, String name, String icon, BigDecimal limit, String currency, BigDecimal spent) {}
     public record Slice(UUID categoryId, String name, String icon, String color, BigDecimal amount) {}
     public record Summary(String today, String month, String primaryCurrency, BigDecimal totalBalance, BigDecimal monthIncome, BigDecimal monthExpense,
-                          int streak, boolean ratesMissing, List<Account> accounts, List<BudgetLine> budgets, List<Goal> goals, List<Slice> spending) {}
+                          int streak, boolean ratesMissing, List<Account> accounts, List<BudgetLine> budgets, List<Goal> goals, List<Slice> spending,
+                          MonthRules.Period period) {}
     public record ImportRow(String date, String description, BigDecimal amount, String kind, String hash, boolean duplicate) {}
     public record ImportItem(String date, String description, BigDecimal amount, String kind, String hash, UUID categoryId) {}
 
@@ -110,8 +120,9 @@ public class FinanceService {
     /* ---------------- accounts ---------------- */
     private static final String ACCOUNT_SQL = """
         select a.id, a.name, a.kind, a.currency, a.initial_balance, a.archived,
-               a.initial_balance + coalesce((select sum(case when t.kind = 'INCOME' then t.amount else -t.amount end)
-                                             from finance_transactions t where t.account_id = a.id), 0) as balance
+               a.initial_balance + coalesce((select sum(case when t.kind = 'INCOME' then t.amount when t.on_credit then 0 else -t.amount end)
+                                             from finance_transactions t where t.account_id = a.id), 0)
+                                 + coalesce((select sum(t.amount) from finance_transactions t where t.to_account_id = a.id), 0) as balance
           from finance_accounts a where a.user_id = ? """;
 
     @Transactional(readOnly = true)
@@ -205,22 +216,57 @@ public class FinanceService {
     private static String icon(String i) { return i == null || !i.matches("[a-z-]{2,30}") ? "tag" : i; }
     private static String color(String c) { return c == null || !c.matches("#[0-9a-fA-F]{6}") ? "#8a8380" : c.toLowerCase(); }
 
+    /* ---------------- financial month ---------------- */
+    /** An entry counts in the month the user picked for it, or else in the month its date falls in. */
+    static final String IN_MONTH = "(t.month_override = ? or (t.month_override is null and t.occurred_on between ? and ?))";
+    static List<Object> inMonthArgs(MonthRules.Period p) { return List.of(p.label(), Date.valueOf(p.start()), Date.valueOf(p.end())); }
+
+    public MonthRules.Period period(UUID userId, String month, Instant now) { return months.period(userId, months.label(userId, month, today(s(userId), now))); }
+
+    public FinancialMonth.Setting monthSetting(UUID userId, Instant now) { return months.setting(userId, today(s(userId), now)); }
+
+    /** Calendar (day 1), a custom day, or a credit card's closing or due day. Starts next month; past months never move. */
+    @Transactional
+    public FinancialMonth.Setting saveMonthSetting(UUID userId, FinancialMonth.SettingInput in, Instant now) {
+        LocalDate today = today(s(userId), now);
+        String mode = in.mode() == null ? "" : in.mode();
+        switch (mode) {
+            case "CALENDAR" -> months.save(userId, mode, 1, null, today);
+            case "CUSTOM" -> {
+                if (in.startDay() == null || in.startDay() < 1 || in.startDay() > 31) throw ApiException.badRequest("validation", "Pick a day from 1 to 31");
+                months.save(userId, mode, in.startDay(), null, today);
+            }
+            case "CLOSING", "DUE" -> {
+                if (in.cardId() == null) throw ApiException.badRequest("no_card", "Pick a credit card");
+                var days = jdbc.query("select closing_day, due_day from finance_cards where id = ? and user_id = ? and kind = 'CREDIT' and not archived",
+                    (rs, i) -> new int[]{rs.getInt(1), rs.getInt(2)}, in.cardId(), userId);
+                if (days.isEmpty()) throw ApiException.badRequest("no_card", "Pick a credit card");
+                months.save(userId, mode, "CLOSING".equals(mode) ? days.get(0)[0] : days.get(0)[1], in.cardId(), today);
+            }
+            default -> throw ApiException.badRequest("validation", "Invalid mode");
+        }
+        return months.setting(userId, today);
+    }
+
     /* ---------------- transactions ---------------- */
     private static Tx tx(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new Tx((UUID) rs.getObject("id"), (UUID) rs.getObject("account_id"), (UUID) rs.getObject("category_id"), rs.getString("kind"),
-            rs.getBigDecimal("amount"), rs.getString("currency"), rs.getDate("occurred_on").toString(), rs.getString("note"));
+            rs.getBigDecimal("amount"), rs.getString("currency"), rs.getDate("occurred_on").toString(), rs.getString("note"),
+            (UUID) rs.getObject("card_id"), (UUID) rs.getObject("to_account_id"), rs.getBoolean("on_credit"), (UUID) rs.getObject("invoice_id"),
+            (UUID) rs.getObject("installment_group"), (Integer) rs.getObject("installment_no"), (Integer) rs.getObject("installment_count"),
+            rs.getDate("purchased_on") == null ? null : rs.getDate("purchased_on").toString(), rs.getString("month_override") == null ? null : rs.getString("month_override").trim());
     }
-    private static final String TX_SQL = "select t.id, t.account_id, t.category_id, t.kind, t.amount, a.currency, t.occurred_on, t.note from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? ";
+    private static final String TX_SQL = "select t.id, t.account_id, t.category_id, t.kind, t.amount, a.currency, t.occurred_on, t.note, t.card_id, t.to_account_id, t.on_credit, t.invoice_id, t.installment_group, t.installment_no, t.installment_count, t.purchased_on, t.month_override from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? ";
 
     @Transactional
     public List<Tx> transactions(UUID userId, String month, UUID accountId, Instant now) {
         materializeRecurrences(userId, now);
-        YearMonth ym;
-        try { ym = month == null ? YearMonth.from(today(s(userId), now)) : YearMonth.parse(month); } catch (Exception e) { throw ApiException.badRequest("validation", "Invalid month"); }
-        List<Object> args = new ArrayList<>(List.of(userId, Date.valueOf(ym.atDay(1)), Date.valueOf(ym.atEndOfMonth())));
+        MonthRules.Period p = months.period(userId, months.label(userId, month, today(s(userId), now)));
+        List<Object> args = new ArrayList<>(List.of(userId));
+        args.addAll(inMonthArgs(p));
         String extra = "";
-        if (accountId != null) { extra = " and t.account_id = ?"; args.add(accountId); }
-        return jdbc.query(TX_SQL + " and t.occurred_on between ? and ?" + extra + " order by t.occurred_on desc, t.created_at desc limit 500", (rs, i) -> tx(rs), args.toArray());
+        if (accountId != null) { extra = " and (t.account_id = ? or t.to_account_id = ?)"; args.add(accountId); args.add(accountId); }
+        return jdbc.query(TX_SQL + " and " + IN_MONTH + extra + " order by t.occurred_on desc, t.created_at desc limit 500", (rs, i) -> tx(rs), args.toArray());
     }
 
     private void checkRefs(UUID userId, UUID accountId, UUID categoryId, String kind) {
@@ -274,7 +320,7 @@ public class FinanceService {
     }
 
     int streak(UUID userId, LocalDate today) {
-        Set<LocalDate> days = new HashSet<>(jdbc.query("select distinct occurred_on from finance_transactions where user_id = ? and occurred_on >= ? and recurrence_id is null and import_hash is null",
+        Set<LocalDate> days = new HashSet<>(jdbc.query("select distinct occurred_on from finance_transactions where user_id = ? and occurred_on >= ? and recurrence_id is null and import_hash is null and kind <> 'TRANSFER' and coalesce(installment_no, 1) = 1",
             (rs, i) -> rs.getDate("occurred_on").toLocalDate(), userId, Date.valueOf(today.minusDays(400))));
         return FinanceRules.streak(days, today);
     }
@@ -468,11 +514,11 @@ public class FinanceService {
 
     /* ---------------- summary, budgets ---------------- */
     /** The month's expenses by category, in one query (amount and account currency). */
-    private Map<UUID, List<Object[]>> expensesByCategory(UUID userId, YearMonth ym) {
+    private Map<UUID, List<Object[]>> expensesByCategory(UUID userId, MonthRules.Period p) {
         Map<UUID, List<Object[]>> m = new HashMap<>();
-        jdbc.query("select t.category_id, t.amount, a.currency from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? and t.category_id is not null and t.kind = 'EXPENSE' and t.occurred_on between ? and ?",
+        jdbc.query("select t.category_id, t.amount, a.currency from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? and t.category_id is not null and t.kind = 'EXPENSE' and " + IN_MONTH,
             rs -> { m.computeIfAbsent((UUID) rs.getObject(1), (k) -> new ArrayList<>()).add(new Object[]{rs.getBigDecimal(2), rs.getString(3)}); },
-            userId, Date.valueOf(ym.atDay(1)), Date.valueOf(ym.atEndOfMonth()));
+            userId, p.label(), Date.valueOf(p.start()), Date.valueOf(p.end()));
         return m;
     }
 
@@ -488,7 +534,10 @@ public class FinanceService {
     @Transactional
     /** One point per month (oldest first): income, expense and the balance at the end of the month, all in the primary currency. */
     public record MonthPoint(String month, BigDecimal income, BigDecimal expense, BigDecimal balance) {}
-    /** Today's total across accounts in the primary currency, and income/expense per day since `from`. */
+    /**
+     * Today's total across accounts in the primary currency and, per day since `from`: income, expense, and how the total balance moved
+     * (a credit purchase moves it only when its invoice is paid; a transfer between accounts doesn't move it; an invoice payment does).
+     */
     public record Flow(LocalDate today, BigDecimal total, Map<LocalDate, BigDecimal[]> byDay) {}
     public Flow flowSince(UUID userId, LocalDate from, Instant now) {
         UserSettings us = s(userId);
@@ -501,34 +550,66 @@ public class FinanceService {
             if (c != null) total = total.add(c);
         }
         Map<LocalDate, BigDecimal[]> by = new HashMap<>();
-        var rows = jdbc.query("select t.kind, t.amount, a.currency, t.occurred_on from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? and t.occurred_on >= ? and not a.archived",
-            (rs, i) -> new Object[]{rs.getString(1), rs.getBigDecimal(2), rs.getString(3), rs.getDate(4).toLocalDate()}, userId, Date.valueOf(from));
-        for (Object[] r : rows) {
-            BigDecimal c = conv((BigDecimal) r[1], (String) r[2], primary, rates);
-            if (c == null) continue;
-            BigDecimal[] v = by.computeIfAbsent((LocalDate) r[3], k -> new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO});
-            if ("INCOME".equals(r[0])) v[0] = v[0].add(c); else v[1] = v[1].add(c);
+        for (FlowRow r : flowRows(userId, from, null, primary, rates)) {
+            BigDecimal[] v = by.computeIfAbsent(r.day(), k -> new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO});
+            v[0] = v[0].add(r.income()); v[1] = v[1].add(r.expense()); v[2] = v[2].add(r.delta());
         }
         return new Flow(today(us, now), total, by);
     }
 
-    public List<MonthPoint> monthly(UUID userId, int months, Instant now) {
-        LocalDate today = today(s(userId), now);
-        YearMonth last = YearMonth.from(today), first = last.minusMonths(Math.max(1, Math.min(36, months)) - 1);
-        Flow f = flowSince(userId, first.atDay(1), now);
-        BigDecimal total = f.total();
+    /** One entry, in the primary currency: what it adds to income or expense, and how it moves the total balance on its day. */
+    record FlowRow(LocalDate day, String monthOverride, BigDecimal income, BigDecimal expense, BigDecimal delta) {}
+
+    /** Entries of non-archived accounts dated from `from` on (or, with `overrideFrom`, also those set to count in a month from it on). */
+    private List<FlowRow> flowRows(UUID userId, LocalDate from, String overrideFrom, String primary, Map<String, BigDecimal> rates) {
+        String sql = "select t.kind, t.amount, a.currency, t.occurred_on, t.month_override, t.on_credit, t.to_account_id from finance_transactions t join finance_accounts a on a.id = t.account_id"
+            + " where t.user_id = ? and not a.archived and (t.occurred_on >= ?" + (overrideFrom == null ? ")" : " or t.month_override >= ?)");
+        Object[] args = overrideFrom == null ? new Object[]{userId, Date.valueOf(from)} : new Object[]{userId, Date.valueOf(from), overrideFrom};
+        List<FlowRow> out = new ArrayList<>();
+        jdbc.query(sql, (RowCallbackHandler) (rs) -> {
+            BigDecimal c = conv(rs.getBigDecimal(2), rs.getString(3), primary, rates);
+            if (c == null) return;
+            String kind = rs.getString(1);
+            boolean credit = rs.getBoolean(6), toAccount = rs.getObject(7) != null;
+            BigDecimal z = BigDecimal.ZERO;
+            BigDecimal income = "INCOME".equals(kind) ? c : z, expense = "EXPENSE".equals(kind) ? c : z;
+            BigDecimal delta = "INCOME".equals(kind) ? c : "EXPENSE".equals(kind) ? (credit ? z : c.negate()) : (toAccount ? z : c.negate());
+            String mo = rs.getString(5);
+            out.add(new FlowRow(rs.getDate(4).toLocalDate(), mo == null ? null : mo.trim(), income, expense, delta));
+        }, args);
+        return out;
+    }
+
+    /** One point per financial month (oldest first). Income and expense follow the month each entry counts in; the balance is the real one at the month's end. */
+    public List<MonthPoint> monthly(UUID userId, int count, Instant now) {
+        UserSettings us = s(userId);
+        LocalDate today = today(us, now);
+        List<MonthRules.Rule> rules = months.rules(userId);
+        YearMonth last = MonthRules.labelOf(rules, today), first = last.minusMonths(Math.max(1, Math.min(36, count)) - 1);
+        String primary = us.getPrimaryCurrency();
+        Map<String, BigDecimal> rates = rates();
+        BigDecimal total = BigDecimal.ZERO;
+        for (Account a : accounts(userId)) {
+            if (a.archived()) continue;
+            BigDecimal c = conv(a.balance(), a.currency(), primary, rates);
+            if (c != null) total = total.add(c);
+        }
+        LocalDate from = MonthRules.start(rules, first);
+        List<FlowRow> rows = flowRows(userId, from, first.toString(), primary, rates);
         Map<YearMonth, BigDecimal[]> by = new HashMap<>();
-        f.byDay().forEach((d, v) -> {
-            BigDecimal[] m = by.computeIfAbsent(YearMonth.from(d), k -> new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO});
-            m[0] = m[0].add(v[0]); m[1] = m[1].add(v[1]);
-        });
-        // walk back from today's total: the balance at the end of a month is today's minus what happened after it
+        for (FlowRow r : rows) {
+            YearMonth m = r.monthOverride() != null ? YearMonth.parse(r.monthOverride()) : MonthRules.labelOf(rules, r.day());
+            BigDecimal[] v = by.computeIfAbsent(m, k -> new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO});
+            v[0] = v[0].add(r.income()); v[1] = v[1].add(r.expense());
+        }
+        // walk back from today's total (it already counts every entry): the balance at a month's end is today's minus what moved it after that day
         List<MonthPoint> out = new ArrayList<>();
-        BigDecimal end = total;
         for (YearMonth m = last; !m.isBefore(first); m = m.minusMonths(1)) {
+            LocalDate end = MonthRules.period(rules, m).end();
+            BigDecimal bal = total;
+            for (FlowRow r : rows) if (r.day().isAfter(end)) bal = bal.subtract(r.delta());
             BigDecimal[] v = by.getOrDefault(m, new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO});
-            out.add(0, new MonthPoint(m.toString(), v[0].setScale(2, RoundingMode.HALF_EVEN), v[1].setScale(2, RoundingMode.HALF_EVEN), end.setScale(2, RoundingMode.HALF_EVEN)));
-            end = end.subtract(v[0]).add(v[1]);
+            out.add(0, new MonthPoint(m.toString(), v[0].setScale(2, RoundingMode.HALF_EVEN), v[1].setScale(2, RoundingMode.HALF_EVEN), bal.setScale(2, RoundingMode.HALF_EVEN)));
         }
         return out;
     }
@@ -538,7 +619,7 @@ public class FinanceService {
         LocalDate today = today(us, now);
         materializeRecurrences(userId, now);
         settleBudgets(userId, today);
-        YearMonth ym = YearMonth.from(today);
+        MonthRules.Period period = months.period(userId, months.labelOf(userId, today));
         String primary = us.getPrimaryCurrency();
         Map<String, BigDecimal> rates = rates();
         boolean[] missing = {false};
@@ -551,16 +632,16 @@ public class FinanceService {
             if (c == null) missing[0] = true; else total = total.add(c);
         }
         BigDecimal income = BigDecimal.ZERO, expense = BigDecimal.ZERO;
-        var rows = jdbc.query("select t.kind, t.amount, a.currency from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? and t.occurred_on between ? and ?",
-            (rs, i) -> new Object[]{rs.getString(1), rs.getBigDecimal(2), rs.getString(3)}, userId, Date.valueOf(ym.atDay(1)), Date.valueOf(ym.atEndOfMonth()));
+        var rows = jdbc.query("select t.kind, t.amount, a.currency from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? and t.kind <> 'TRANSFER' and " + IN_MONTH,
+            (rs, i) -> new Object[]{rs.getString(1), rs.getBigDecimal(2), rs.getString(3)}, userId, period.label(), Date.valueOf(period.start()), Date.valueOf(period.end()));
         for (Object[] r : rows) {
             BigDecimal c = conv((BigDecimal) r[1], (String) r[2], primary, rates);
             if (c == null) { missing[0] = true; continue; }
             if ("INCOME".equals(r[0])) income = income.add(c); else expense = expense.add(c);
         }
         Map<UUID, BigDecimal> bySlice = new LinkedHashMap<>();
-        var catRows = jdbc.query("select t.category_id, t.amount, a.currency from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? and t.kind = 'EXPENSE' and t.occurred_on between ? and ?",
-            (rs, i) -> new Object[]{rs.getObject(1), rs.getBigDecimal(2), rs.getString(3)}, userId, Date.valueOf(ym.atDay(1)), Date.valueOf(ym.atEndOfMonth()));
+        var catRows = jdbc.query("select t.category_id, t.amount, a.currency from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? and t.kind = 'EXPENSE' and " + IN_MONTH,
+            (rs, i) -> new Object[]{rs.getObject(1), rs.getBigDecimal(2), rs.getString(3)}, userId, period.label(), Date.valueOf(period.start()), Date.valueOf(period.end()));
         UUID NONE = new UUID(0, 0);
         for (Object[] r : catRows) {
             BigDecimal c = conv((BigDecimal) r[1], (String) r[2], primary, rates);
@@ -574,25 +655,25 @@ public class FinanceService {
         });
         spending.sort((x, y) -> y.amount().compareTo(x.amount()));
         List<BudgetLine> budgets = new ArrayList<>();
-        Map<UUID, List<Object[]>> monthSpend = expensesByCategory(userId, ym);
+        Map<UUID, List<Object[]>> monthSpend = expensesByCategory(userId, period);
         for (Category c : categories(userId)) {
             if (c.monthlyLimit() == null) continue;
             budgets.add(new BudgetLine(c.id(), c.name(), c.icon(), c.monthlyLimit(), c.limitCurrency(), spentInMonth(monthSpend, c.id(), c.limitCurrency(), rates, missing)));
         }
-        return new Summary(today.toString(), ym.toString(), primary, total.setScale(2, RoundingMode.HALF_EVEN), income.setScale(2, RoundingMode.HALF_EVEN),
-            expense.setScale(2, RoundingMode.HALF_EVEN), streak(userId, today), missing[0], accounts, budgets, goals(userId), spending);
+        return new Summary(today.toString(), period.label(), primary, total.setScale(2, RoundingMode.HALF_EVEN), income.setScale(2, RoundingMode.HALF_EVEN),
+            expense.setScale(2, RoundingMode.HALF_EVEN), streak(userId, today), missing[0], accounts, budgets, goals(userId), spending, period);
     }
 
     /** Rewards each category that stayed under its limit in the previous month (once), only if that month had entries. */
     @Transactional
     public int settleBudgets(UUID userId, LocalDate today) {
-        YearMonth prev = YearMonth.from(today).minusMonths(1);
+        MonthRules.Period prev = months.period(userId, months.labelOf(userId, today).minusMonths(1));
         Map<String, BigDecimal> rates = rates();
         int rewarded = 0;
-        Integer had = jdbc.queryForObject("select count(*) from finance_transactions where user_id = ? and occurred_on between ? and ?", Integer.class,
-            userId, Date.valueOf(prev.atDay(1)), Date.valueOf(prev.atEndOfMonth()));
+        Integer had = jdbc.queryForObject("select count(*) from finance_transactions t where t.user_id = ? and t.kind <> 'TRANSFER' and " + IN_MONTH, Integer.class,
+            userId, prev.label(), Date.valueOf(prev.start()), Date.valueOf(prev.end()));
         if (had == null || had == 0) return 0;
-        Set<UUID> paid = new HashSet<>(jdbc.queryForList("select category_id from finance_budget_reward where user_id = ? and month = ?", UUID.class, userId, prev.toString()));
+        Set<UUID> paid = new HashSet<>(jdbc.queryForList("select category_id from finance_budget_reward where user_id = ? and month = ?", UUID.class, userId, prev.label()));
         Map<UUID, List<Object[]>> prevSpend = null;
         for (Category c : categories(userId)) {
             if (c.monthlyLimit() == null || paid.contains(c.id())) continue;
@@ -600,9 +681,9 @@ public class FinanceService {
             boolean[] missing = {false};
             BigDecimal spent = spentInMonth(prevSpend, c.id(), c.limitCurrency(), rates, missing);
             if (missing[0] || !FinanceRules.withinBudget(spent, c.monthlyLimit())) continue;
-            int ins = jdbc.update("insert into finance_budget_reward (user_id, category_id, month) values (?,?,?) on conflict do nothing", userId, c.id(), prev.toString());
+            int ins = jdbc.update("insert into finance_budget_reward (user_id, category_id, month) values (?,?,?) on conflict do nothing", userId, c.id(), prev.label());
             if (ins == 0) continue;
-            gamification.award(userId, Module.FINANCE, 4, 15, "finance.budget." + prev, today);
+            gamification.award(userId, Module.FINANCE, 4, 15, "finance.budget." + prev.label(), today);
             rewarded++;
         }
         return rewarded;
@@ -615,7 +696,7 @@ public class FinanceService {
         for (UUID userId : jdbc.queryForList("select distinct user_id from finance_transactions", UUID.class)) {
             UserSettings us = s(userId);
             LocalDate today = today(us, now);
-            LocalDate last = jdbc.queryForObject("select max(occurred_on) from finance_transactions where user_id = ?", LocalDate.class, userId);
+            LocalDate last = jdbc.queryForObject("select max(occurred_on) from finance_transactions where user_id = ? and kind <> 'TRANSFER' and coalesce(installment_no, 1) = 1", LocalDate.class, userId);
             if (last == null) continue;
             int missed = (int) DayCalendar.daysBetween(last, today) - 1; // today is still open
             if (missed <= 0) continue;

@@ -216,4 +216,40 @@ class FinanceIntegrationTest {
         assertEquals(404, bytes("GET", path, null, null, access).statusCode(), "the bytes are gone too");
         assertEquals(400, api("PUT", "/api/finance/goals/" + goal, "{\"name\":\"Viagem\",\"target\":100,\"image\":\"custom\"}").statusCode(), "custom needs an upload");
     }
+
+    @Test @Order(11)
+    void budgetRewardFollowsAChosenStartDay() throws Exception {
+        // a user whose month starts on the 20th: last month's budget is judged on 20th-to-19th, not on the calendar month
+        var r = send("POST", "/api/auth/register", "{\"email\":\"custom@example.com\",\"password\":\"senha-forte-1\",\"displayName\":\"Custom\",\"language\":\"pt-BR\"}", "Content-Type", "application/json");
+        assertEquals(200, r.statusCode(), r.body());
+        String mine = access;
+        access = first(r.body(), "\"accessToken\"\\s*:\\s*\"([^\"]*)\"");
+        try {
+            String user = "(select id from users where email = 'custom@example.com')";
+            jdbc.update("insert into finance_month_rules (user_id, effective_from, mode, start_day) values (" + user + ", '2020-01', 'CUSTOM', 20)");
+            String account = id(api("POST", "/api/finance/accounts", "{\"name\":\"Conta\",\"kind\":\"CHECKING\",\"currency\":\"BRL\"}"));
+            String kept = id(api("POST", "/api/finance/categories", "{\"name\":\"Dentro\",\"kind\":\"EXPENSE\",\"monthlyLimit\":100,\"limitCurrency\":\"BRL\"}"));
+            String blown = id(api("POST", "/api/finance/categories", "{\"name\":\"Estourou\",\"kind\":\"EXPENSE\",\"monthlyLimit\":100,\"limitCurrency\":\"BRL\"}"));
+
+            String now = first(api("GET", "/api/finance/summary", null).body(), "\"period\"\\s*:\\s*\\{\"label\"\\s*:\\s*\"([^\"]*)\"");
+            String prevLabel = java.time.YearMonth.parse(now).minusMonths(1).toString();
+            String prev = api("GET", "/api/finance/month?month=" + prevLabel, null).body();
+            var start = java.time.LocalDate.parse(first(prev, "\"start\"\\s*:\\s*\"([^\"]*)\""));
+            var end = java.time.LocalDate.parse(first(prev, "\"end\"\\s*:\\s*\"([^\"]*)\""));
+            assertEquals(20, start.getDayOfMonth(), prev);
+            assertEquals(19, end.getDayOfMonth(), prev);
+
+            String ins = "insert into finance_transactions (user_id, account_id, category_id, kind, amount, occurred_on) values (" + user + ", ?::uuid, ?::uuid, 'EXPENSE', ?, ?::date)";
+            jdbc.update(ins, account, kept, 50, start.toString());                 // under the limit, first day of that month
+            jdbc.update(ins, account, kept, 500, start.minusDays(1).toString());  // the day before belongs to the month before: doesn't count
+            jdbc.update(ins, account, blown, 150, end.toString());                // over the limit on its last day, which is already the next calendar month
+
+            String rewarded = "select category_id::text from finance_budget_reward where user_id = " + user + " and month = ?";
+            api("GET", "/api/finance/summary", null);
+            assertEquals(java.util.List.of(kept), jdbc.queryForList(rewarded, String.class, prevLabel), "only the category kept within 20th-to-19th pays");
+            api("GET", "/api/finance/summary", null);
+            assertEquals(1, jdbc.queryForList(rewarded, String.class, prevLabel).size(), "once per category and month");
+            assertNotEquals(blown, kept);
+        } finally { access = mine; }
+    }
 }

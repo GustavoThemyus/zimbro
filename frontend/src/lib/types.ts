@@ -31,6 +31,9 @@ export interface Settings {
   primaryCurrency: string
   visibleCurrencies: string[]
   accent: Accent
+  /** Three accents by area (free ones only): the second paints Routine, Training and Food, the third Finance. Both null = off. */
+  accent2: BaseAccent | null
+  accent3: BaseAccent | null
   appIcon: AppIcon
   aiFinance: boolean
   aiRoutine: boolean

@@ -29,6 +29,21 @@ html.light[data-accent='pompeii'] { --accent: #b3322c; }
 html.dark[data-accent='patina'] { --accent: #5fb8a8; }
 html.light[data-accent='patina'] { --accent: #25786a; }
 
+/* Three accents by area (optional). --act paints buttons, hovers and lit edges; bars, charts and the background keep --accent.
+   The page sets html[data-zone] from the route; a Home card can carry its own data-zone. */
+:root { --act: var(--accent); }
+html.dark[data-accent2='orange'] { --accent-2: #ee6018; } html.light[data-accent2='orange'] { --accent-2: #c94f0e; }
+html.dark[data-accent2='green'] { --accent-2: #a0ca92; } html.light[data-accent2='green'] { --accent-2: #437a36; }
+html.dark[data-accent2='amber'] { --accent-2: #d4a24c; } html.light[data-accent2='amber'] { --accent-2: #9a6b12; }
+html.dark[data-accent2='clay'] { --accent-2: #c98a7c; } html.light[data-accent2='clay'] { --accent-2: #9c5b4c; }
+html.dark[data-accent3='orange'] { --accent-3: #ee6018; } html.light[data-accent3='orange'] { --accent-3: #c94f0e; }
+html.dark[data-accent3='green'] { --accent-3: #a0ca92; } html.light[data-accent3='green'] { --accent-3: #437a36; }
+html.dark[data-accent3='amber'] { --accent-3: #d4a24c; } html.light[data-accent3='amber'] { --accent-3: #9a6b12; }
+html.dark[data-accent3='clay'] { --accent-3: #c98a7c; } html.light[data-accent3='clay'] { --accent-3: #9c5b4c; }
+html[data-accent2][data-zone='2'], html[data-accent2] [data-zone='2'] { --act: var(--accent-2); }
+html[data-accent3][data-zone='3'], html[data-accent3] [data-zone='3'] { --act: var(--accent-3); }
+html[data-accent2] [data-zone='1'] { --act: var(--accent); }
+
 /* theme-dependent glass parameters */
 html.dark {
   --check: #34d683;
@@ -164,14 +179,14 @@ html.light .glass-bar { --rim-top: rgba(255, 255, 255, 0.44); --rim-bot: rgba(25
 html.light .glass-tab { --rim-top: rgba(255, 255, 255, 0.37); --rim-bot: rgba(255, 255, 255, 0.28); --rim-inv: rgba(0, 0, 0, 0.04); }
 
 /* selected option of a Segmented control: lit hairline in the accent colour, no glass */
-.seg-ind { background: color-mix(in srgb, var(--accent) 7%, var(--canvas)); box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); }
+.seg-ind { background: color-mix(in srgb, var(--act) 7%, var(--canvas)); box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); }
 
 /* ---------- Edges (everything except the tab pill). At rest: a hairline. On hover / press / keyboard focus the
    hairline takes the accent colour and a soft glow appears. Colour is earned by interaction, not worn all the time. ---------- */
 :root { --hair: rgba(255,255,255,0.09); --hair-strong: rgba(255,255,255,0.18); }
 html.light { --hair: rgba(16,16,16,0.10); --hair-strong: rgba(16,16,16,0.2); }
-html { --edge: color-mix(in srgb, var(--accent) 50%, transparent); --edge-glow: color-mix(in srgb, var(--accent) 6%, transparent); }
-html.light { --edge: color-mix(in srgb, var(--accent) 55%, transparent); --edge-glow: color-mix(in srgb, var(--accent) 4%, transparent); }
+html, [data-zone] { --edge: color-mix(in srgb, var(--act) 50%, transparent); --edge-glow: color-mix(in srgb, var(--act) 6%, transparent); }
+html.light, html.light [data-zone] { --edge: color-mix(in srgb, var(--act) 55%, transparent); --edge-glow: color-mix(in srgb, var(--act) 4%, transparent); }
 
 .edge, .edge-field, .edge-chip, .edge-sheet {
   box-shadow: inset 0 0 0 1px var(--hair);
@@ -182,7 +197,7 @@ html.light { --edge: color-mix(in srgb, var(--accent) 55%, transparent); --edge-
 /* list rows that open something: no box at rest (the divider separates them), lit edge on hover/press/focus */
 .edge-row { transition: box-shadow .18s ease, background-color .15s ease; }
 .edge-row:active, .edge-row:focus-visible, a:focus-visible > .edge-row { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); }
-@media (hover: hover) { .edge-row:hover { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); background: color-mix(in srgb, var(--accent) 4%, transparent); } }
+@media (hover: hover) { .edge-row:hover { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); background: color-mix(in srgb, var(--act) 4%, transparent); } }
 /* only things you can interact with light up */
 .edge-chip:active, .edge-chip:focus-visible, .edge-field:focus-within, .edge-field:focus-visible, .edge-hot:active, .edge-hot:focus-visible {
   box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow);
@@ -275,20 +290,20 @@ html.light .edge-hero {
 
 /* ---------- Buttons ---------- */
 .btn-solid {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 100%, #fff 14%), var(--accent)) !important;
-  color: #101010 !important; box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 70%, #fff 30%) inset, 0 4px 14px -12px color-mix(in srgb, var(--accent) 30%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--act) 100%, #fff 14%), var(--act)) !important;
+  color: #101010 !important; box-shadow: 0 0 0 1px color-mix(in srgb, var(--act) 70%, #fff 30%) inset, 0 4px 14px -12px color-mix(in srgb, var(--act) 30%, transparent);
   transition: filter .15s ease, box-shadow .18s ease, transform .1s ease;
 }
 html.light .btn-solid { color: #ffffff !important; }
 .btn-solid:disabled { opacity: .45; box-shadow: none; }
 .btn-solid:active:not(:disabled) { transform: scale(0.98); }
-@media (hover: hover) { .btn-solid:hover:not(:disabled) { filter: brightness(1.03); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 70%, #fff 30%) inset, 0 5px 16px -12px color-mix(in srgb, var(--accent) 38%, transparent); } }
-.btn-ghost { color: var(--accent) !important; }
+@media (hover: hover) { .btn-solid:hover:not(:disabled) { filter: brightness(1.03); box-shadow: 0 0 0 1px color-mix(in srgb, var(--act) 70%, #fff 30%) inset, 0 5px 16px -12px color-mix(in srgb, var(--act) 38%, transparent); } }
+.btn-ghost { color: var(--act) !important; }
 .btn-outline:disabled, .btn-ghost:disabled, .btn-quiet:disabled { opacity: .45; }
 .btn-quiet { color: var(--colors-fg-default); background: transparent; }
 
 /* ---------- Line details ---------- */
-.eyebrow-dash::before { content: ''; display: block; width: 16px; height: 2px; border-radius: 2px; background: var(--accent); opacity: .85; margin-bottom: 10px; }
+.eyebrow-dash::before { content: ''; display: block; width: 16px; height: 2px; border-radius: 2px; background: var(--act); opacity: .85; margin-bottom: 10px; }
 .ruler::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: repeating-linear-gradient(to right, transparent 0, transparent calc(var(--seg, 10%) - 1px), color-mix(in srgb, var(--canvas) 70%, transparent) calc(var(--seg, 10%) - 1px), color-mix(in srgb, var(--canvas) 70%, transparent) var(--seg, 10%));
@@ -318,7 +333,7 @@ html.light .check-ball[data-checked='true'] { color: #fff; }
 /* quiet icon button: no ring at rest, accent on hover/focus */
 .icon-ghost { color: var(--colors-muted); transition: color .15s ease, background-color .15s ease; }
 .icon-ghost:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
-@media (hover: hover) { .icon-ghost:hover:not(:disabled) { color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); } }
+@media (hover: hover) { .icon-ghost:hover:not(:disabled) { color: var(--act); background: color-mix(in srgb, var(--act) 8%, transparent); } }
 /* habit list: hairline between rows */
 .habit-row + .habit-row { border-top: 1px solid var(--colors-hairline); }
 /* reorder: the handle never scrolls the page; the row being dragged lifts a little */
@@ -330,7 +345,7 @@ html.light .check-ball[data-checked='true'] { color: #fff; }
 .reward-note > * { background: var(--canvas) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colors-positive) 40%, transparent), 0 8px 24px -12px rgba(0,0,0,.6); animation: rank-rise .2s ease both; }
 @media (min-width: 768px) { .reward-note { bottom: 32px; } }
 /* selected chip without a check ball (e.g. a 1–5 scale): the lit edge stays on */
-.chip-on { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow) !important; background: color-mix(in srgb, var(--accent) 7%, var(--canvas)) !important; }
+.chip-on { box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow) !important; background: color-mix(in srgb, var(--act) 7%, var(--canvas)) !important; }
 
 /* ---------- Loading and motion ---------- */
 .skeleton {
@@ -370,7 +385,7 @@ button:not(:disabled):active, [role='button']:active { transition: transform var
 html.dark .btn-danger { color: #1a0808 !important; }
 
 /* one-of-several: hairline ring at rest, filled with the accent when picked, small hole in the middle; no tick */
-.radio-dot { --dot: var(--accent); position: relative; display: inline-block; flex-shrink: 0; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--hair-strong); transition: background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out); }
+.radio-dot { --dot: var(--act); position: relative; display: inline-block; flex-shrink: 0; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--hair-strong); transition: background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out); }
 .radio-dot::after { content: ''; position: absolute; inset: 0; margin: auto; width: 36%; height: 36%; border-radius: 999px; background: var(--canvas); transform: scale(0); transition: transform 150ms var(--ease-out); }
 .radio-dot[data-tinted='true'] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--dot) 75%, transparent); }
 .radio-dot[data-checked='true'] { background: var(--dot); box-shadow: inset 0 0 0 1.5px var(--dot), 0 0 10px -4px color-mix(in srgb, var(--dot) 40%, transparent); }
@@ -392,7 +407,7 @@ html.dark .btn-danger { color: #1a0808 !important; }
 }
 /* app drop-down menu: glass list, accent-tinted highlight, caret turns when open */
 .select-menu { background: color-mix(in srgb, var(--colors-surface\.card) 88%, transparent); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); }
-.select-item[data-highlighted] { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.select-item[data-highlighted] { background: color-mix(in srgb, var(--act) 12%, transparent); }
 .select-item[data-state='checked'] { color: var(--colors-gray-12); font-weight: 500; }
 .select-item[data-disabled] { opacity: .45; }
 .select-caret { display: inline-flex; color: var(--colors-muted); transition: transform var(--dur-1) var(--ease-out); }
@@ -548,13 +563,13 @@ html.light .mcell { color: #fff; }
 .range { width: 100%; min-height: 32px; accent-color: var(--accent); cursor: pointer; }
 /* ready-made pictures: theme chips that scroll sideways, then a grid of 16:9 thumbnails */
 .goal-theme { flex-shrink: 0; min-height: 36px; padding: 0 12px; border-radius: 999px; font-size: 13px; background: transparent; color: var(--colors-muted); border: 0; cursor: pointer; white-space: nowrap; }
-.goal-theme[aria-selected="true"] { color: var(--colors-gray-12); box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.goal-theme[aria-selected="true"] { color: var(--colors-gray-12); box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); background: color-mix(in srgb, var(--act) 8%, transparent); }
 .goal-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 @media (min-width: 560px) { .goal-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .goal-thumb { position: relative; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--colors-surface\.panel); }
 .goal-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s var(--ease-out); }
 @media (hover: hover) { .goal-thumb:hover img { transform: scale(1.04); } }
-.goal-thumb[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent); }
+.goal-thumb[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--act); }
 .goal-thumb[aria-pressed="true"]::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--canvas); }
 .goal-thumb:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .goal-thumb img { transition: none; } }
@@ -640,7 +655,7 @@ html.light .mcell { color: #fff; }
 .day-pill-dot { width: 5px; height: 5px; border-radius: 999px; background: transparent; }
 .day-pill-dot[data-on] { background: var(--accent); }
 .day-pill[data-today] .day-pill-n { color: var(--accent); }
-.day-pill[aria-pressed='true'] { background: var(--colors-surface\.panel); box-shadow: inset 0 0 0 1px var(--accent); }
+.day-pill[aria-pressed='true'] { background: var(--colors-surface\.panel); box-shadow: inset 0 0 0 1px var(--act); }
 .day-pill:focus-visible { outline: 1px solid var(--focus); }
 @media (hover: hover) { .day-pill:hover { background: var(--colors-surface\.panel); } }
 
@@ -888,7 +903,7 @@ html.light .rarity-tag[data-rarity="LEGENDARY"] { color: #8f6312; }
 .cal-day:hover { background: color-mix(in srgb, var(--colors-gray-12) 6%, transparent); }
 .cal-day:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
 .cal-day[data-today] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
-.cal-day[data-selected] { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 100%, #fff 14%), var(--accent)); color: #101010; box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--accent) 70%, transparent); }
+.cal-day[data-selected] { background: linear-gradient(180deg, color-mix(in srgb, var(--act) 100%, #fff 14%), var(--act)); color: #101010; box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--act) 70%, transparent); }
 .cal-dot { width: 4px; height: 4px; border-radius: 50%; background: transparent; }
 .cal-dot[data-kind="open"] { background: var(--accent); }
 .cal-dot[data-kind="done"] { background: var(--colors-muted); }
@@ -948,15 +963,15 @@ html.light .water-done { color: #1f6fc4 !important; }
 .numbered-field textarea { padding-inline: 0 12px; min-height: calc(8 * 24px + 24px); border: 0; outline: none; background: transparent; color: inherit; resize: vertical; white-space: pre; overflow-x: auto; }
 
 /* financial month options: the chosen one gets the accent ring */
-.month-mode[data-active] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.month-mode[data-active] { box-shadow: inset 0 0 0 1.5px var(--act); }
 
 /* bank and institution marks: brand colour disc, logo (mask) or short name */
 .bank-mark { display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 999px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
 .bank-mark-logo { width: 56%; height: 56%; mask-size: contain; -webkit-mask-size: contain; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; mask-position: center; -webkit-mask-position: center; }
-.bank-tile[aria-checked='true'] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.bank-tile[aria-checked='true'] { box-shadow: inset 0 0 0 1.5px var(--act); }
 
 /* "Ver … ↗": a quiet link to where a card leads; tall enough to tap, the arrow nudges on hover */
-.nav-hint { display: inline-flex; align-items: center; gap: 4px; width: fit-content; max-width: 100%; padding: 2px 0; font-size: 13px; color: var(--accent); text-decoration: none; }
+.nav-hint { display: inline-flex; align-items: center; gap: 4px; width: fit-content; max-width: 100%; padding: 2px 0; font-size: 13px; color: var(--act); text-decoration: none; }
 .nav-hint:hover { text-decoration: underline; text-underline-offset: 3px; }
 button.nav-hint { background: transparent; border: 0; cursor: pointer; font-family: inherit; line-height: inherit; }
 .nav-hint svg { transition: transform var(--dur-1) var(--ease-out); }
@@ -994,12 +1009,12 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
 @media (min-width: 1024px) {
   .home-pair:has(> .water-card) { grid-template-columns: 2fr 3fr; }
 }
-.goal-carousel-arrow:hover { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent); }
+.goal-carousel-arrow:hover { border-color: var(--act); box-shadow: 0 0 0 3px color-mix(in oklab, var(--act) 22%, transparent); }
 .goal-carousel-arrow:focus-visible { outline: 1px solid var(--focus); outline-offset: 2px; }
 .goal-dots { display: flex; justify-content: center; gap: 4px; margin-top: 10px; }
 .goal-dot { width: 24px; height: 24px; display: grid; place-items: center; background: transparent; border: 0; padding: 0; cursor: pointer; }
 .goal-dot::before { content: ''; width: 7px; height: 7px; border-radius: 999px; background: var(--colors-gray-7); transition: width 0.25s ease, background 0.25s ease; }
-.goal-dot[aria-current='true']::before { width: 18px; background: var(--accent); }
+.goal-dot[aria-current='true']::before { width: 18px; background: var(--act); }
 .goal-dot:focus-visible { outline: 1px solid var(--focus); border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) { .goal-slide, .goal-dot::before { transition: none; } .goal-slide[data-pos] { transform: none; } }
 

@@ -167,7 +167,7 @@ export function HomePage() {
           {modules.map(({ key, to, icon, color, ...m }) => {
             const l = g.data?.[key]
             return (
-              <Link key={key} to={to} className="list-row edge-row" style={{ textDecoration: 'none', gap: 16, minHeight: 64, paddingBlock: 12 }}>
+              <Link key={key} to={to} data-zone={key === 'finance' ? '3' : '2'} className="list-row edge-row" style={{ textDecoration: 'none', gap: 16, minHeight: 64, paddingBlock: 12 }}>
                 <styled.div display="contents">
                   <IconRing icon={icon} color={'iconColor' in m ? m.iconColor : color} />
                   <styled.div flex="1" minW="0">

@@ -86,8 +86,8 @@ export function RoutinesTab() {
       {(data ?? []).length === 0 && <EmptyState icon={Barbell}>{t('training.routinesEmpty')}</EmptyState>}
       <CardGrid>
         {(data ?? []).map((r) => (
-          <Card key={r.id}>
-            <styled.button type="button" onClick={() => setEditing(r)} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" w="full" p="0" display="flex" gap="4" alignItems="flex-start">
+          <Card key={r.id} className="edge-host">
+            <styled.button type="button" onClick={() => setEditing(r)} className="edge-opener" bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" w="full" p="0" display="flex" gap="4" alignItems="flex-start">
               <styled.span flex="1" minW="0">
                 <Eyebrow mb="2">{r.name}</Eyebrow>
                 <Muted fontSize="13px">{r.exercises.map((e) => e.name).join(' · ') || t('training.noExercises')}</Muted>

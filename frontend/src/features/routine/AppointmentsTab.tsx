@@ -1,4 +1,4 @@
-import { Bell, CalendarBlank, CalendarCheck, CaretLeft, CaretRight, CheckCircle, Clock, ListChecks, MapPin, Plus, Repeat, Trash } from '@phosphor-icons/react'
+import { ArrowUpRight, Bell, CalendarBlank, CalendarCheck, CaretLeft, CaretRight, CheckCircle, Clock, ListChecks, MapPin, Plus, Repeat, Trash } from '@phosphor-icons/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -39,7 +39,7 @@ function Row({ a, onOpen, onDone, first }: { a: Appointment; onOpen: () => void;
         bg="transparent" borderWidth="0" p="0" mt="0.5" cursor={done ? 'default' : 'pointer'} display="inline-flex" minW="44px" minH="44px" alignItems="flex-start" justifyContent="center">
         <CheckBall checked={done} size={24} />
       </styled.button>
-      <styled.button type="button" onClick={onOpen} flex="1" minW="0" textAlign="left" bg="transparent" borderWidth="0" p="0" cursor="pointer" color="inherit">
+      <styled.button type="button" onClick={onOpen} className="edge-row" flex="1" minW="0" textAlign="left" bg="transparent" borderWidth="0" px="2" mx="-2" py="1.5" my="-1.5" borderRadius="control" cursor="pointer" color="inherit">
         <styled.span display="flex" alignItems="center" gap="2" flexWrap="wrap">
           <styled.span fontSize="15px" fontWeight="500" style={done ? { textDecoration: 'line-through', opacity: 0.6 } : undefined}>{a.title}</styled.span>
           {a.priority === 'HIGH' && !done && <Badge tone="negative">{t('routine.prio.HIGH')}</Badge>}
@@ -249,7 +249,7 @@ export function TodayAppointments({ onReward, onOpenAll }: { onReward: (r: FinRe
     <Card>
       <styled.div display="flex" alignItems="center" justifyContent="space-between" mb="1">
         <Eyebrow>{t('routine.appt.todayCard')}</Eyebrow>
-        <Button variant="ghost" size="sm" onClick={onOpenAll}>{t('routine.appt.seeAll')}</Button>
+        <button type="button" className="nav-hint" onClick={onOpenAll}>{t('routine.appt.seeAll')}<ArrowUpRight size={14} weight="bold" aria-hidden /></button>
       </styled.div>
       {items.map((a, i) => <Row key={a.id} a={a} first={i === 0} onOpen={onOpenAll} onDone={() => void done(a)} />)}
     </Card>

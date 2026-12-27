@@ -1,7 +1,7 @@
 import { ProgressionHost } from '../../features/progression/ProgressionHost'
 import { SyncErrorHost } from '../SyncErrorHost'
-import { Barbell, GearSix, House, ListChecks, SidebarSimple, Wallet } from '@phosphor-icons/react'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { Barbell, Flag, GearSix, House, ListChecks, Medal, Moon, SidebarSimple, Storefront, Wallet, type Icon } from '@phosphor-icons/react'
+import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
@@ -10,37 +10,68 @@ import { UserAvatar } from '../UserAvatar'
 import { RankIcon } from '../../features/progression/RankIcon'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../../lib/api'
-import type { Gamification } from '../../lib/types'
+import type { DayPending, Gamification } from '../../lib/types'
+import { useMedia } from '../../lib/useMedia'
 import { useAuth } from '../../app/AuthContext'
 import { AppBackground } from '../../features/look/AppBackground'
 import { useShop } from '../../lib/progress'
 
-const items = [
+type NavItem = { to: string; key: string; icon: Icon; group?: number }
+
+/** Mobile bottom bar: always these five. */
+const items: NavItem[] = [
   { to: '/', key: 'home', icon: House },
   { to: '/financeiro', key: 'finance', icon: Wallet },
   { to: '/rotina', key: 'routine', icon: ListChecks },
   { to: '/treino', key: 'training', icon: Barbell },
   { to: '/mais', key: 'more', icon: GearSix },
-] as const
+]
+
+/** Sidebar (tablet and up): the modules, then progress and the daily close, then settings. A hairline separates the groups. */
+const sideItems: NavItem[] = [
+  { to: '/', key: 'home', icon: House, group: 0 },
+  { to: '/financeiro', key: 'finance', icon: Wallet, group: 0 },
+  { to: '/rotina', key: 'routine', icon: ListChecks, group: 0 },
+  { to: '/treino', key: 'training', icon: Barbell, group: 0 },
+  { to: '/metas', key: 'goals', icon: Flag, group: 1 },
+  { to: '/conquistas', key: 'achievements', icon: Medal, group: 1 },
+  { to: '/conquistas?aba=loja', key: 'shop', icon: Storefront, group: 1 },
+  { to: '/fechamento', key: 'closing', icon: Moon, group: 1 },
+  { to: '/mais', key: 'more', icon: GearSix, group: 2 },
+]
 
 function activeIndex(pathname: string) {
   // achievements, shop and rewards are reached from "Mais"
   if (pathname.startsWith('/conquistas')) pathname = '/mais'
-  // the Goals page is opened from Home's strip, so Home stays lit
-  if (pathname.startsWith('/metas')) pathname = '/'
+  // the Goals page and the daily close are opened from Home, so Home stays lit
+  if (pathname.startsWith('/metas') || pathname.startsWith('/fechamento')) pathname = '/'
   const i = items.findIndex((it) => (it.to === '/' ? pathname === '/' : pathname.startsWith(it.to)))
+  return i < 0 ? 0 : i
+}
+
+/** Sidebar: each destination lights itself; the shop tab lights "Loja" and the other progress tabs light "Conquistas". */
+function sideActiveIndex(pathname: string, search: string) {
+  const key = pathname === '/' ? 'home'
+    : pathname.startsWith('/conquistas') ? (new URLSearchParams(search).get('aba') === 'loja' ? 'shop' : 'achievements')
+    : sideItems.find((it) => it.to !== '/' && !it.to.includes('?') && pathname.startsWith(it.to))?.key
+  const i = sideItems.findIndex((it) => it.key === key)
   return i < 0 ? 0 : i
 }
 
 /** One pill that slides under the active tab. It is measured, so it works for both the bottom bar and the sidebar. */
 function NavTabs({ side, collapsed }: { side?: boolean; collapsed?: boolean }) {
   const { t } = useTranslation()
-  const { pathname } = useLocation()
-  const active = activeIndex(pathname)
+  const { pathname, search } = useLocation()
+  const list = side ? sideItems : items
+  const active = side ? sideActiveIndex(pathname, search) : activeIndex(pathname)
   const box = useRef<HTMLDivElement>(null)
   const refs = useRef<(HTMLAnchorElement | null)[]>([])
   const [rect, setRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
   const [ready, setReady] = useState(false)
+  // same query and cache as Home's closing card; only fetched while the sidebar is on screen
+  const wide = useMedia('(min-width: 768px)')
+  const closing = useQuery({ queryKey: ['closing-pending'], queryFn: () => api<DayPending[]>('/api/closing/pending'), refetchInterval: 60_000, enabled: !!side && wide })
+  const pending = (closing.data ?? []).reduce((n, d) => n + d.topics.length, 0)
 
   useLayoutEffect(() => {
     const measure = () => {
@@ -61,15 +92,24 @@ function NavTabs({ side, collapsed }: { side?: boolean; collapsed?: boolean }) {
         <styled.span className="glass glass-tab" aria-hidden position="absolute" top="0" left="0" borderRadius="pill" pointerEvents="none"
           style={{ width: rect.w, height: rect.h, transform: `translate(${rect.x}px, ${rect.y}px)`, transition: ready ? 'transform .2s cubic-bezier(0.4,0,0.2,1), width .2s cubic-bezier(0.4,0,0.2,1), height .2s cubic-bezier(0.4,0,0.2,1)' : 'none' }} />
       )}
-      {items.map(({ to, key, icon: Icon }, i) => (
-        <Link key={to} to={to} ref={(el) => { refs.current[i] = el }} title={collapsed ? t(`nav.${key}`) : undefined} aria-label={collapsed ? t(`nav.${key}`) : undefined} aria-current={i === active ? 'page' : undefined} style={{ textDecoration: 'none', position: 'relative', flex: side ? undefined : 1, minWidth: 0 }}>
-          <styled.span display="flex" flexDirection={side ? 'row' : 'column'} alignItems="center" justifyContent={side && !collapsed ? 'flex-start' : 'center'}
-            gap={side ? '3' : '4px'} minH={side ? '44px' : '56px'} w="full" px={side && !collapsed ? '4' : '2'} borderRadius="pill"
-            fontSize={side ? 'sm' : '11px'} color={i === active ? 'gray.default' : 'muted'} transition="color .15s" _hover={{ color: 'gray.default' }}>
-            <Icon size={24} weight={i === active ? 'regular' : 'light'} aria-hidden />{!collapsed && t(`nav.${key}`)}
-          </styled.span>
-        </Link>
-      ))}
+      {list.map(({ to, key, icon: Icon, group }, i) => {
+        const label = t(`nav.${key}`)
+        const count = key === 'closing' && pending > 0 ? pending : 0
+        const name = count ? `${label}, ${t('closing.pending', { n: count })}` : label
+        return (
+          <Fragment key={to}>
+            {side && i > 0 && group !== list[i - 1].group && <styled.span aria-hidden display="block" h="1px" bg="hairline" my="2" mx={collapsed ? '2' : '4'} />}
+            <Link to={to} ref={(el) => { refs.current[i] = el }} title={collapsed ? name : undefined} aria-label={collapsed || count ? name : undefined} aria-current={i === active ? 'page' : undefined} style={{ textDecoration: 'none', position: 'relative', flex: side ? undefined : 1, minWidth: 0 }}>
+              <styled.span display="flex" flexDirection={side ? 'row' : 'column'} alignItems="center" justifyContent={side && !collapsed ? 'flex-start' : 'center'}
+                gap={side ? '3' : '4px'} minH={side ? '44px' : '56px'} w="full" px={side && !collapsed ? '4' : '2'} borderRadius="pill"
+                fontSize={side ? 'sm' : '11px'} color={i === active ? 'gray.default' : 'muted'} transition="color .15s" _hover={{ color: 'gray.default' }}>
+                <Icon size={24} weight={i === active ? 'regular' : 'light'} aria-hidden />{!collapsed && label}
+                {count > 0 && !collapsed && <styled.span ml="auto" fontSize="12px" color="muted" fontVariantNumeric="tabular-nums" aria-hidden>{count}</styled.span>}
+              </styled.span>
+            </Link>
+          </Fragment>
+        )
+      })}
     </styled.div>
   )
 }
@@ -111,7 +151,7 @@ export function Shell() {
         <styled.div display="flex" alignItems="center" justifyContent={collapsed ? 'center' : 'space-between'} px={collapsed ? '0' : '3'} py="1" color="gray.default" minH="44px">
           {collapsed ? <Monogram size={30} title="Zimbro" /> : <Wordmark size={30} />}
         </styled.div>
-        <styled.nav aria-label="Principal"><NavTabs side collapsed={collapsed} /></styled.nav>
+        <styled.nav aria-label="Principal" flex="1" minH="0" overflowY="auto" overflowX="hidden"><NavTabs side collapsed={collapsed} /></styled.nav>
         <styled.div mt="auto" display="flex" flexDirection="column" gap="3" alignItems={collapsed ? 'center' : 'stretch'}>
           <styled.button type="button" onClick={toggle} aria-label={collapsed ? t('nav.expand') : t('nav.collapse')} title={collapsed ? t('nav.expand') : t('nav.collapse')} aria-expanded={!collapsed}
             display="flex" alignItems="center" justifyContent={collapsed ? 'center' : 'flex-start'} gap="3" minH="44px" px={collapsed ? '0' : '4'} w={collapsed ? '44px' : 'full'}

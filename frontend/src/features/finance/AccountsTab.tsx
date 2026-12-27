@@ -134,8 +134,8 @@ export function AccountsTab() {
         {accounts.map((a) => {
           const mine = (cards.data ?? []).filter((c) => c.accountId === a.id)
           return (
-            <Card key={a.id} className="account-card" style={{ opacity: a.archived ? 0.55 : 1 }}>
-              <styled.button type="button" onClick={() => setEditing(a)} display="flex" alignItems="center" gap="3" w="full" textAlign="left" bg="transparent" borderWidth="0" p="0" cursor="pointer" color="inherit"
+            <Card key={a.id} className="account-card edge-host" style={{ opacity: a.archived ? 0.55 : 1 }}>
+              <styled.button type="button" onClick={() => setEditing(a)} className="edge-opener" display="flex" alignItems="center" gap="3" w="full" textAlign="left" bg="transparent" borderWidth="0" p="0" cursor="pointer" color="inherit"
                 aria-label={`${t('finance.editAccount')}: ${a.name}`} _focusVisible={{ outline: '1px solid var(--focus)' }}>
                 <AccountIcon acc={a} size={36} />
                 <div style={{ flex: 1, minWidth: 0 }}>

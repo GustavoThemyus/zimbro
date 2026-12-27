@@ -201,7 +201,7 @@ function BookSheet({ b, lib, onReward, onEdit }: { b: Book; lib?: LibraryBook; o
                     aria-label={read.has(n) ? t('reading.unmarkPart', { name: p.t }) : t('reading.markPart', { name: p.t })}>
                     <CheckBall checked={read.has(n)} size={24} />
                   </button>
-                  <button type="button" className="rd-part-open" onClick={() => setPart(n)}>
+                  <button type="button" className="rd-part-open edge-row" onClick={() => setPart(n)}>
                     <span>{p.t}</span>
                     <CaretRight size={16} weight="light" aria-hidden />
                   </button>

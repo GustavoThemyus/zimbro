@@ -102,7 +102,7 @@ export function CardForm({ card, accounts, accountId, onDone }: { card: FinCard 
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <ButtonRow>
         <Button variant="solid" onClick={save} disabled={busy}>{t('finance.save')}</Button>
-        {card && <Button variant="outline" onClick={remove}>{t('finance.cards.archive')}</Button>}
+        {card && <Button variant="quiet" onClick={remove}>{t('finance.cards.archive')}</Button>}
       </ButtonRow>
     </styled.div>
   )
@@ -116,7 +116,7 @@ export function CardRow({ card: c, onOpen }: { card: FinCard; onOpen: () => void
   const I = cardIcon(c.kind)
   const money = (v: number) => mask(hidden, formatMoney(v, c.currency, lng))
   return (
-    <styled.button type="button" onClick={onOpen} display="flex" flexDirection="column" gap="2" w="full" textAlign="left" bg="transparent" borderWidth="0" p="0" cursor="pointer" color="inherit"
+    <styled.button type="button" onClick={onOpen} className="edge-row" display="flex" flexDirection="column" gap="2" w="calc(100% + 16px)" m="-2" p="2" borderRadius="control" textAlign="left" bg="transparent" borderWidth="0" cursor="pointer" color="inherit"
       opacity={c.archived ? 0.55 : 1} _focusVisible={{ outline: '1px solid var(--focus)' }}>
       <styled.div display="flex" alignItems="center" gap="3" w="full">
         <IconRing icon={I} size={32} color={c.color} />
@@ -210,7 +210,7 @@ export function InvoiceView({ card, accounts, onEdit }: { card: FinCard; account
       <ButtonRow>
         {inv && !inv.paidOn && <Button variant="solid" disabled={inv.total <= 0} onClick={() => void act(true)}>{t('finance.cards.pay')}</Button>}
         {inv?.paidOn && <Button variant="outline" onClick={() => void act(false)}>{t('finance.cards.unpay')}</Button>}
-        <Button variant="ghost" icon={<PencilSimple size={18} weight="light" aria-hidden />} onClick={onEdit}>{t('finance.cards.editCard')}</Button>
+        <Button variant="quiet" icon={<PencilSimple size={18} weight="light" aria-hidden />} onClick={onEdit}>{t('finance.cards.editCard')}</Button>
       </ButtonRow>
     </styled.div>
   )
@@ -251,7 +251,7 @@ export function PrepaidView({ card, accounts, onEdit }: { card: FinCard; account
       {done && <Muted role="status" color="positive">{t('finance.cards.topUpDone')}</Muted>}
       <ButtonRow>
         <Button variant="solid" onClick={topUp}>{t('finance.cards.topUp')}</Button>
-        <Button variant="ghost" icon={<PencilSimple size={18} weight="light" aria-hidden />} onClick={onEdit}>{t('finance.cards.editCard')}</Button>
+        <Button variant="quiet" icon={<PencilSimple size={18} weight="light" aria-hidden />} onClick={onEdit}>{t('finance.cards.editCard')}</Button>
       </ButtonRow>
     </styled.div>
   )

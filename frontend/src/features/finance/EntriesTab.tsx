@@ -388,7 +388,7 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
             x.installmentCount ? t('finance.installmentOf', { n: x.installmentNo, total: x.installmentCount }) : null,
             x.monthOverride ? t('finance.monthMoved', { month: monthName(x.monthOverride) }) : null].filter(Boolean).join(' · ')
           return (
-            <styled.button key={x.id} type="button" onClick={() => setEditing(x)} display="flex" alignItems="center" gap="3" w="full" minH="56px" px="2" borderRadius="control" bg="transparent" borderWidth="0" cursor="pointer" color="gray.12" textAlign="left">
+            <styled.button key={x.id} type="button" onClick={() => setEditing(x)} className="edge-row" display="flex" alignItems="center" gap="3" w="full" minH="56px" px="2" borderRadius="control" bg="transparent" borderWidth="0" cursor="pointer" color="gray.12" textAlign="left">
               <IconRing icon={I} size={36} color={transfer ? undefined : c?.color} />
               <styled.div flex="1" minW="0">
                 <styled.p fontSize="sm" truncate>{transfer ? transferLabel(x) : x.note || c?.name || t('finance.noCategory')}</styled.p>

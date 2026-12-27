@@ -91,7 +91,7 @@ export function MuscleThumb({ exercise, onOpen, size = 26 }: { exercise: TrExerc
   if (!onOpen) return map
   return (
     <styled.button type="button" onClick={onOpen} aria-label={`${t('muscles.adjust')}: ${exercise.name}`} bg="transparent" borderWidth="0" p="1" cursor="pointer"
-      display="inline-flex" alignItems="center" justifyContent="center" minW="44px" minH="44px" borderRadius="control" className="thumb-btn">
+      display="inline-flex" alignItems="center" justifyContent="center" minW="44px" minH="44px" borderRadius="control" className="thumb-btn edge-row">
       {map}
     </styled.button>
   )

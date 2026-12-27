@@ -104,7 +104,7 @@ function CategoriesSheet({ open, onClose, primary }: { open: boolean; onClose: (
           {(cats.data ?? []).map((c) => {
             const I = iconFor(c.icon)
             return (
-              <styled.button key={c.id} type="button" onClick={() => setEditing(c)} display="flex" alignItems="center" gap="3" minH="52px" px="2" borderRadius="control" bg="transparent" borderWidth="0" cursor="pointer" color="gray.12" textAlign="left">
+              <styled.button key={c.id} type="button" onClick={() => setEditing(c)} className="edge-row" display="flex" alignItems="center" gap="3" minH="52px" px="2" borderRadius="control" bg="transparent" borderWidth="0" cursor="pointer" color="gray.12" textAlign="left">
                 <IconRing icon={I} size={36} color={c.color} />
                 <styled.span flex="1" fontSize="sm">{c.name}</styled.span>
                 <styled.span fontSize="12px" color="muted">{c.kind === 'EXPENSE' ? t('finance.kindExpense') : t('finance.kindIncome')}</styled.span>

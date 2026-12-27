@@ -141,7 +141,7 @@ export function TechniquesTab() {
               </styled.div>
             )}
             {data.length === 0 ? <EmptyState icon={Target}>{t('training.tech.empty')}</EmptyState> : list.map((x, i) => (
-              <styled.button key={x.id} type="button" onClick={() => setEditing(x)} display="flex" alignItems="center" gap="3" w="full" py="3" textAlign="left" bg="transparent" borderWidth="0" color="inherit" cursor="pointer"
+              <styled.button key={x.id} type="button" onClick={() => setEditing(x)} className="edge-row" display="flex" alignItems="center" gap="3" w="calc(100% + 24px)" mx="-3" px="3" py="3" borderRadius="control" textAlign="left" bg="transparent" borderWidth="0" color="inherit" cursor="pointer"
                 style={i ? { borderTop: '1px solid var(--colors-hairline)' } : undefined}>
                 <styled.span flex="1" minW="0">
                   <styled.span display="block" fontSize="15px" fontWeight="500" truncate>{x.name}</styled.span>
@@ -170,7 +170,7 @@ export function TechniquesTab() {
         <Card>
           <Eyebrow mb="1">{t('training.tech.review')}</Eyebrow>
           {review.length === 0 ? <Muted fontSize="13px" py="2">{t('training.tech.reviewEmpty')}</Muted> : review.map((x, i) => (
-            <styled.button key={x.id} type="button" onClick={() => setEditing(x)} display="flex" justifyContent="space-between" alignItems="center" gap="3" w="full" py="2.5" bg="transparent" borderWidth="0" color="inherit" cursor="pointer" textAlign="left"
+            <styled.button key={x.id} type="button" onClick={() => setEditing(x)} className="edge-row" display="flex" justifyContent="space-between" alignItems="center" gap="3" w="calc(100% + 24px)" mx="-3" px="3" py="2.5" borderRadius="control" bg="transparent" borderWidth="0" color="inherit" cursor="pointer" textAlign="left"
               style={i ? { borderTop: '1px solid var(--colors-hairline)' } : undefined}>
               <styled.span fontSize="14px" truncate>{x.name}</styled.span>
               <Muted fontSize="12px" flexShrink={0}>{when(x)}</Muted>

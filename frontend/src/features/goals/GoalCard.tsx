@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Flag, Minus, PiggyBank, Plus } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { Badge, Button, Card, CheckBall, IconRing, Muted, ProgressBar } from '../../components/ui'
 import { GoalStrip, useGoalPictureUrl } from '../../components/goal-picture'
+import { NavHint } from '../../components/NavHint'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import type { FinGoal, LifeGoal } from '../../lib/types'
@@ -18,7 +19,7 @@ function Frame({ src, focus, title, meta, badge, onOpen, openLabel, icon, childr
   src: string | null; focus: number; title: string; meta?: string; badge?: ReactNode; onOpen: () => void; openLabel: string; icon: React.ElementType; children: ReactNode
 }) {
   const head = (
-    <styled.button type="button" onClick={onOpen} aria-label={openLabel} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" p="0" minW="0"
+    <styled.button type="button" onClick={onOpen} aria-label={openLabel} className="edge-opener" bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" p="0" minW="0"
       _focusVisible={{ outline: '1px solid var(--focus)' }}>
       <styled.p fontSize="15px" fontWeight="600" lineClamp="2">{title}</styled.p>
       {meta && <Muted fontSize="12px">{meta}</Muted>}
@@ -26,14 +27,14 @@ function Frame({ src, focus, title, meta, badge, onOpen, openLabel, icon, childr
   )
   if (src) {
     return (
-      <Card className="goal-card goal-card-pic">
+      <Card className="goal-card goal-card-pic edge-host">
         <GoalStrip src={src} focus={focus} top={badge}>{head}</GoalStrip>
         <div className="goal-body">{children}</div>
       </Card>
     )
   }
   return (
-    <Card className="goal-card">
+    <Card className="goal-card edge-host">
       <styled.div display="flex" alignItems="center" gap="3"><IconRing icon={icon} size={40} />{head}{badge}</styled.div>
       <div className="goal-body">{children}</div>
     </Card>
@@ -103,7 +104,7 @@ export function FinanceGoalCard({ goal: g }: { goal: FinGoal }) {
       {!hidden && <PaceLine pace={financePace(g, localToday())} amount={(v, per) => t(`goals.pace.${per}`, { value: formatMoney(v, g.currency, lng) })} />}
       <OvershootLine current={g.saved} target={g.target} deadline={g.deadline} tokens={g.bonusTokens} xp={g.bonusXp} today={localToday()} />
       <HabitChips habits={g.habits} />
-      <Link to="/financeiro?aba=metas" style={{ fontSize: 13, color: 'var(--accent)', alignSelf: 'flex-start' }}>{t('goals.openFinance')}</Link>
+      <NavHint to="/financeiro?aba=metas">{t('goals.openFinance')}</NavHint>
     </Frame>
   )
 }

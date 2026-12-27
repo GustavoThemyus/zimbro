@@ -136,7 +136,7 @@ export function TasksTab({ onReward }: { onReward: (r: FinReward) => void }) {
       <styled.button type="button" role="checkbox" aria-checked={!!x.doneOn} aria-label={x.title} onClick={() => toggle(x)} bg="transparent" borderWidth="0" p="0" cursor="pointer" flexShrink="0" display="grid" placeItems="center" w="44px" h="44px">
         <CheckBall checked={!!x.doneOn} size={32} />
       </styled.button>
-      <styled.button type="button" onClick={() => setEditing(x)} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" minW="0" p="0">
+      <styled.button type="button" onClick={() => setEditing(x)} className="edge-row" bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" minW="0" px="2" mx="-2" py="1.5" my="-1.5" borderRadius="control">
         <styled.p fontSize="15px" textDecoration={x.doneOn ? 'line-through' : 'none'} color={x.doneOn ? 'muted' : 'inherit'} truncate>{x.title}</styled.p>
         {meta(x)}
       </styled.button>
@@ -147,8 +147,8 @@ export function TasksTab({ onReward }: { onReward: (r: FinReward) => void }) {
   const card = (x: RoutineTask) => {
     const i = STAGES.indexOf(stageOf(x))
     return (
-      <li key={x.id} className="board-card">
-        <styled.button type="button" onClick={() => setEditing(x)} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" p="0" w="full"
+      <li key={x.id} className="board-card edge-host">
+        <styled.button type="button" onClick={() => setEditing(x)} className="edge-opener" bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" p="0" w="full"
           _focusVisible={{ outline: '1px solid var(--focus)' }}>
           <styled.p fontSize="14px" lineClamp="3" textDecoration={x.doneOn ? 'line-through' : 'none'} color={x.doneOn ? 'muted' : 'inherit'}>{x.title}</styled.p>
           <styled.span display="flex" gap="2" alignItems="center" mt="1">{meta(x)}{x.priority === 'HIGH' && !x.doneOn && <Badge tone="negative">{t('routine.prio.HIGH')}</Badge>}</styled.span>

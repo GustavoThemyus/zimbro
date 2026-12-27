@@ -9,15 +9,18 @@ import { css, cx } from 'styled-system/css'
 import { styled } from 'styled-system/jsx'
 import { button, dialog, input, select as selectRecipe } from 'styled-system/recipes'
 
-/* ---------- Buttons: `solid` is filled with the accent (one per screen), `outline` has a hairline that lights up, `ghost` is accent text. ---------- */
+/* ---------- Buttons: `solid` is filled with the accent (one per screen), `outline` has a hairline that lights up, `ghost` is accent text,
+   `quiet` is a secondary action in normal text colour (edit, delete) that lights up like a list row (.edge-row: edge, glow, faint fill). ---------- */
 const StyledButton = styled(ark.button, button)
-export function Button({ variant, className, icon, children, ...props }: ComponentProps<typeof StyledButton> & { icon?: ReactNode }) {
+type ButtonProps = Omit<ComponentProps<typeof StyledButton>, 'variant'> & { variant?: ComponentProps<typeof StyledButton>['variant'] | 'quiet'; icon?: ReactNode }
+export function Button({ variant, className, icon, children, ...props }: ButtonProps) {
   const solid = variant === 'solid'
   const outline = variant === 'outline'
+  const quiet = variant === 'quiet'
   return (
     <StyledButton
-      variant={solid ? undefined : variant}
-      className={cx(solid && 'btn-solid', outline && 'edge-chip btn-outline', variant === 'ghost' && 'btn-ghost', className)}
+      variant={solid ? undefined : quiet ? 'ghost' : variant}
+      className={cx(solid && 'btn-solid', outline && 'edge-chip btn-outline', variant === 'ghost' && 'btn-ghost', quiet && 'edge-row btn-quiet', className)}
       borderRadius={solid ? 'pill' : 'control'} fontWeight={solid ? '500' : '400'} minH="44px" px={solid ? '6' : '4'} letterSpacing="-0.01em"
       display="inline-flex" alignItems="center" justifyContent="center" gap="2"
       {...(outline ? { borderWidth: '0', bg: 'transparent' } : solid ? { borderWidth: '0', cursor: 'pointer', position: 'relative' } : {})}

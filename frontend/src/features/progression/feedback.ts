@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 /** Every pop-up that celebrates something, each with its own sound and vibration switch. */
-export const FEEDBACK_EVENTS = ['level', 'rank', 'achievement', 'purchase', 'reward', 'goal', 'water'] as const
+export const FEEDBACK_EVENTS = ['level', 'rank', 'achievement', 'purchase', 'reward', 'goal', 'water', 'day'] as const
 export type FeedbackEvent = typeof FEEDBACK_EVENTS[number]
 export interface FeedbackPick { sound: boolean; vibration: boolean }
 export type FeedbackPrefs = Record<FeedbackEvent, FeedbackPick>
@@ -100,6 +100,7 @@ const SOUNDS: Record<FeedbackEvent, [number[], number]> = {
   reward: [[880], 0.08],
   goal: [[523.25, 659.25, 783.99, 1046.5], 0.11],
   water: [[587.33, 880], 0.1],
+  day: [[523.25, 659.25, 783.99, 987.77, 1046.5], 0.1],
 }
 const PULSES: Record<FeedbackEvent, number[]> = {
   level: [30, 40, 30],
@@ -109,6 +110,7 @@ const PULSES: Record<FeedbackEvent, number[]> = {
   reward: [20],
   goal: [40, 50, 40, 50, 100],
   water: [20, 40, 20, 40, 60],
+  day: [30, 40, 30, 40, 30, 40, 90],
 }
 
 /** Plays what this pop-up is set to: its sound, its vibration, both or neither. */

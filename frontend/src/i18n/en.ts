@@ -151,6 +151,7 @@ const en: typeof ptBR = {
     save: 'Save', delete: 'Delete', deleteConfirm: 'Delete? This cannot be undone.', invalidAmount: 'Enter an amount above zero.', nameRequired: 'Enter a name.',
   },
   routine: {
+    dayComplete: { eyebrow: 'Every habit for today', title: 'Day complete', body_one: 'You did today\'s habit.', body_other: 'You did all {{count}} habits for today.', skipped_one: 'One of them used a wildcard.', skipped_other: '{{count}} of them used a wildcard.', closeDay: 'Close the day', keep: 'Keep going' },
     view: { label: 'View', list: 'List', grid: 'Month grid' },
     grid: {
       week: 'Week {{n}}', trend: '{{delta}}% vs. last month', streak_one: '{{count}}-day streak', streak_other: '{{count}}-day streak',
@@ -364,8 +365,8 @@ const en: typeof ptBR = {
   feedback: {
     title: 'Sound and vibration', hint: 'For each celebration in the app, pick whether it plays a sound, vibrates, both or nothing. Applies to this device.',
     allOn: 'Turn all on', allOff: 'Turn all off', sound: 'Sound', vibration: 'Vibration', try: 'Try it',
-    events: { level: 'Level up', rank: 'New rank', achievement: 'New achievement', purchase: 'Shop purchase', reward: 'Tokens and XP earned', goal: 'Savings goal reached', water: 'Water goal reached' },
-    help: { level: 'The "Leveled up!" notice.', rank: 'The new rank screen, every 10 levels.', achievement: 'When an achievement or a new tier of it unlocks.', purchase: 'When you buy an item in the shop.', reward: 'The tokens and XP notice when you log entries, habits, tasks and prayers.', goal: 'When a deposit completes a Finance goal.', water: 'When the drop fills and "Hydrated!" shows.' },
+    events: { level: 'Level up', rank: 'New rank', achievement: 'New achievement', purchase: 'Shop purchase', reward: 'Tokens and XP earned', goal: 'Savings goal reached', water: 'Water goal reached', day: 'Day complete' },
+    help: { level: 'The "Leveled up!" notice.', rank: 'The new rank screen, every 10 levels.', achievement: 'When an achievement or a new tier of it unlocks.', purchase: 'When you buy an item in the shop.', reward: 'The tokens and XP notice when you log entries, habits, tasks and prayers.', goal: 'When a deposit completes a Finance goal.', water: 'When the drop fills and "Hydrated!" shows.', day: 'When every habit for the day is done.' },
     note: 'On iPhone, sound plays only after your first tap on the screen, and vibration is a light tap (iOS 18 or later). Tapping an option that is on turns it off.',
   },
   icons: { barbell: 'Barbell', bed: 'Bed', bible: 'Bible', bicycle: 'Bicycle', bills: 'Bills', book: 'Book', brain: 'Brain', briefcase: 'Briefcase', broom: 'Broom', burger: 'Burger', bus: 'Bus', car: 'Car', cart: 'Cart', 'check-circle': 'Tick', church: 'Church', clothes: 'Clothes', code: 'Code', coffee: 'Coffee', cook: 'Cooking', cross: 'Cross', dog: 'Dog', drinks: 'Drinks', drop: 'Drop', family: 'Family', film: 'Film', 'film-strip': 'Cinema', flame: 'Flame', 'fork-knife': 'Cutlery', game: 'Video game', gift: 'Gift', 'graduation-cap': 'Graduation', guitar: 'Guitar', heart: 'Heart', heartbeat: 'Heartbeat', house: 'House', 'ice-cream': 'Ice cream', internet: 'Internet', kids: 'Kids', kindness: 'Kindness', language: 'Languages', laptop: 'Laptop', leaf: 'Leaf', lotus: 'Lotus', money: 'Money', moon: 'Moon', music: 'Music', 'no-phone': 'No phone', paint: 'Painting', pencil: 'Pencil', pets: 'Pets', pill: 'Medicine', pizza: 'Pizza', plant: 'Plant', praying: 'Prayer', rosary: 'Rosary', run: 'Running', savings: 'Savings', shopping: 'Shopping', shower: 'Shower', sun: 'Sun', swim: 'Swimming', tag: 'Tag', timer: 'Timer', tooth: 'Tooth', travel: 'Travel', walk: 'Walking' },

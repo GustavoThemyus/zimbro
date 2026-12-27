@@ -22,6 +22,7 @@ import { FocusHabit, FormedMark, HabitCoverField, StarterPack, WeekCompareCard }
 import { splitToday } from './gridMath'
 import { pictureByKey, readyPictureUrl } from '../../components/goal-picture'
 import { HabitPrayers } from '../prayer/HabitPrayers'
+import { DayComplete, claimDayComplete, dayCounts } from './DayComplete'
 
 type View = 'list' | 'grid'
 const VIEW_KEY = 'zimbro.routine.view'
@@ -179,6 +180,7 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
   const [editing, setEditing] = useState<Habit | 'new' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [reordering, setReordering] = useState(false)
+  const [complete, setComplete] = useState<{ done: number; skipped: number } | null>(null)
   const [tab, setTab] = useState<'all' | 'todo' | 'done' | 'skipped'>('todo')
   const [view, setViewState] = useState<View>(() => (localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'list'))
   const setView = (v: View) => { localStorage.setItem(VIEW_KEY, v); setViewState(v) }
@@ -212,6 +214,12 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
       true,
     )
     if (r) onReward((r as RoutineCheck).reward)
+    // the last habit of the day: celebrate, once per day
+    if (r && status !== 'NONE') {
+      const now = qc.getQueryData<RoutineOverview>(key)
+      const c = now && dayCounts(now)
+      if (now && c?.complete && claimDayComplete(now.today)) setComplete({ done: c.done, skipped: c.skipped })
+    }
     // a habit linked to water logs it (or takes it back) on the home card
     if (h.habit.waterMl) void qc.invalidateQueries({ queryKey: ['water'] })
   }
@@ -281,6 +289,7 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
 
   return (
     <>
+    {complete && <DayComplete done={complete.done} skipped={complete.skipped} onClose={() => setComplete(null)} />}
     {/* adding a habit is the first thing on the tab, beside the view switch */}
     <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3" mb="3" flexWrap="wrap">
       <ViewSwitch value={view} onChange={setView} />

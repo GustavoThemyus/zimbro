@@ -688,6 +688,7 @@ html.light .mcell { color: #fff; }
 .ach-spot-what { margin-top: 8px; font-size: 14px; opacity: .78; }
 .ach-spot-when { margin-top: 4px; font-size: 12px; opacity: .55; }
 .rank-overlay:has(.ach-spot) { backdrop-filter: blur(6px); }
+.day-spot { --metal: var(--accent); }
 /* purchase: the item's own preview takes the medal's place, tinted by its rarity */
 .buy-spot { --metal: var(--colors-muted); width: min(380px, 100%); }
 .buy-spot[data-rarity="RARE"] { --metal: #5b9bd5; }

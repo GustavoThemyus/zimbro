@@ -4,7 +4,7 @@ import { useState } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
-import { ListSkeleton } from '../../components/skeletons'
+import { GridSkeleton, ListSkeleton } from '../../components/skeletons'
 import { Badge, Button, ButtonRow, Card, CheckBall, ChoiceGroup, Eyebrow, Field, Input, Muted, ProgressBar, Sheet } from '../../components/ui'
 import { useConfirm } from '../../components/ui/Confirm'
 import { api, ApiError } from '../../lib/api'
@@ -23,7 +23,7 @@ export function ReadingTab({ onReward }: { onReward: (r: FinReward) => void }) {
   const [open, setOpen] = useState<string | null>(null)
   const [editing, setEditing] = useState<Book | 'new' | null>(null)
   const [shelf, setShelf] = useState(false)
-  if (isLoading || !data) return <ListSkeleton />
+  if (isLoading || !data) return <GridSkeleton cards={4} />
   const books = data.books
   const reading = books.filter((b) => !b.finishedOn)
   const finished = books.filter((b) => b.finishedOn)

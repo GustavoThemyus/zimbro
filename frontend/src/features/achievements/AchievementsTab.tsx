@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { CardGrid } from '../../components/layout/TwoCol'
-import { ListSkeleton } from '../../components/skeletons'
+import { GridSkeleton } from '../../components/skeletons'
 import { Card, ChoiceGroup, Eyebrow, IconRing, Muted, ProgressBar } from '../../components/ui'
 import { useAchievements } from '../../lib/progress'
 import type { AchModule, AchievementItem } from '../../lib/types'
@@ -15,7 +15,7 @@ export function AchievementsTab() {
   const { t, i18n } = useTranslation()
   const { data } = useAchievements()
   const [filter, setFilter] = useState<Filter>('ALL')
-  if (!data) return <ListSkeleton rows={5} end="value" />
+  if (!data) return <GridSkeleton cards={6} h="110px" />
   const done = data.reduce((n, a) => n + a.tier, 0)
   const total = data.reduce((n, a) => n + a.thresholds.length, 0)
   const allGold = data.every((a) => a.tier === a.thresholds.length)

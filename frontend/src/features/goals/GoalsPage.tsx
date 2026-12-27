@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { Flag, Plus } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { GridSkeleton } from '../../components/skeletons'
 import { ModuleHeader } from '../../components/layout/ModuleHeader'
 import { CardGrid } from '../../components/layout/TwoCol'
-import { Badge, Button, EmptyState, Segmented, Sheet, SkeletonRows, Card } from '../../components/ui'
+import { Badge, Button, EmptyState, Segmented, Sheet } from '../../components/ui'
 import { api } from '../../lib/api'
 import { optimistic } from '../../lib/optimistic'
 import type { Gamification, GoalChange, LifeGoal } from '../../lib/types'
@@ -50,7 +51,7 @@ export function GoalsPage() {
       <Segmented<Filter> label={t('goals.title')} value={filter} onChange={setFilter}
         options={(['all', 'PERSONAL', 'PROFESSIONAL', 'FINANCE'] as Filter[]).map((f) => ({ value: f, label: t(`goals.filter.${f}`) }))} />
       <styled.div role="status" aria-live="polite" className="reward-note">{note && (note.taken ? <Badge>{note.text}</Badge> : <Badge tone="positive" pulse>{note.text}</Badge>)}</styled.div>
-      {life.isPending || fin.isPending ? <Card><SkeletonRows n={3} /></Card> : list.length === 0 ? (
+      {life.isPending || fin.isPending ? <GridSkeleton cards={4} h="220px" /> : list.length === 0 ? (
         <EmptyState icon={Flag} action={filter === 'FINANCE' ? undefined : <Button variant="solid" icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setOpen('nova')}>{t('goals.new')}</Button>}>
           {filter === 'all' ? <><strong>{t('goals.empty')}</strong><br />{t('goals.emptyHelp')}</> : t('goals.emptyFilter')}
         </EmptyState>

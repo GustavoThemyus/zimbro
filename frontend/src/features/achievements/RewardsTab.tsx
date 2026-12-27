@@ -18,7 +18,7 @@ export function RewardsTab() {
   const confirm = useConfirm()
   const [editing, setEditing] = useState<PersonalReward | 'new' | null>(null)
   const [error, setError] = useState<string | null>(null)
-  if (!data) return <ListSkeleton rows={4} end="value" />
+  if (!data) return <ListSkeleton rows={4} end="value" aside />
   const set = (s: RewardsState) => {
     qc.setQueryData(['rewards'], s)
     void qc.invalidateQueries({ queryKey: ['gamification'] })

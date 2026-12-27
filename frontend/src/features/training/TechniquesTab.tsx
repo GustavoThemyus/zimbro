@@ -108,7 +108,7 @@ export function TechniquesTab() {
     }
     return [...items].sort((a, b) => by[sort](a, b) || a.name.localeCompare(b.name))
   }, [data, filter, sort])
-  if (!data) return <ListSkeleton rows={4} />
+  if (!data) return <ListSkeleton rows={4} aside />
 
   const present = POSITIONS.filter((p) => data.some((x) => x.position === p))
   const when = (x: Technique) => { const d = daysSince(x.lastDrilledOn); return d === null ? t('training.tech.never') : d === 0 ? t('training.tech.today') : t('training.tech.daysAgo', { count: d }) }

@@ -182,7 +182,7 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
   const [tab, setTab] = useState<'all' | 'todo' | 'done' | 'skipped'>('todo')
   const [view, setViewState] = useState<View>(() => (localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'list'))
   const setView = (v: View) => { localStorage.setItem(VIEW_KEY, v); setViewState(v) }
-  if (!data) return <ListSkeleton rows={3} />
+  if (!data) return <ListSkeleton rows={3} aside />
 
   const key = ['routine', 'overview']
   /** Optimistic: the screen changes at once, the server confirms (or we roll back) afterwards. */

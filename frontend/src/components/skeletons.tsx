@@ -3,14 +3,34 @@ import { styled } from 'styled-system/jsx'
 import { Card, Loading, Skeleton, SkeletonRows } from './ui'
 
 /** Skeletons shaped like each screen, so nothing jumps when the data arrives. */
-export function ListSkeleton({ rows = 4, end = 'ball' as 'ball' | 'value' | 'none', title = true }) {
+/** `aside`: the screen is two columns on computers (3:2, like TwoCol), so a second, shorter card holds that place. */
+export function ListSkeleton({ rows = 4, end = 'ball' as 'ball' | 'value' | 'none', title = true, aside = false }) {
+  const { t } = useTranslation()
+  const list = (
+    <Card>
+      {title && <styled.div display="flex" justifyContent="space-between" alignItems="center" mb="3"><Skeleton w="140px" h="15px" /><Skeleton w="36px" h="22px" /></styled.div>}
+      <SkeletonRows n={rows} end={end} />
+    </Card>
+  )
+  if (!aside) return <Loading label={t('common.loading')}>{list}</Loading>
+  return (
+    <Loading label={t('common.loading')} display="grid" gridTemplateColumns={{ base: 'minmax(0, 1fr)', lg: 'minmax(0, 3fr) minmax(0, 2fr)' }} gap={{ base: '3', lg: '4' }} alignItems="start">
+      {list}
+      <Card><Skeleton w="120px" h="15px" /><Skeleton h="96px" radius="10px" mt="4" /></Card>
+    </Loading>
+  )
+}
+
+/** Screens made of cards side by side (prayers, books, goals, shop): two columns of card shapes on computers. */
+export function GridSkeleton({ cards = 4, h = '132px' }: { cards?: number; h?: string }) {
   const { t } = useTranslation()
   return (
-    <Loading label={t('common.loading')}>
-      <Card>
-        {title && <styled.div display="flex" justifyContent="space-between" alignItems="center" mb="3"><Skeleton w="140px" h="15px" /><Skeleton w="36px" h="22px" /></styled.div>}
-        <SkeletonRows n={rows} end={end} />
-      </Card>
+    <Loading label={t('common.loading')} display="grid" gridTemplateColumns={{ base: 'minmax(0, 1fr)', lg: 'repeat(2, minmax(0, 1fr))' }} gap={{ base: '3', lg: '4' }}>
+      {Array.from({ length: cards }, (_, i) => (
+        <Card key={i} minH={h} display="flex" flexDirection="column" gap="3">
+          <Skeleton w="55%" h="16px" /><Skeleton w="35%" h="12px" /><Skeleton h="8px" radius="999px" mt="auto" />
+        </Card>
+      ))}
     </Loading>
   )
 }
@@ -18,7 +38,7 @@ export function ListSkeleton({ rows = 4, end = 'ball' as 'ball' | 'value' | 'non
 export function BalanceSkeleton() {
   const { t } = useTranslation()
   return (
-    <Loading label={t('common.loading')} display="flex" flexDirection="column" gap="4">
+    <Loading label={t('common.loading')} display="grid" gridTemplateColumns={{ base: 'minmax(0, 1fr)', lg: 'minmax(0, 3fr) minmax(0, 2fr)' }} gap="4" alignItems="start">
       <Card>
         <Skeleton w="90px" h="13px" />
         <Skeleton w="58%" h="40px" radius="8px" mt="3" />

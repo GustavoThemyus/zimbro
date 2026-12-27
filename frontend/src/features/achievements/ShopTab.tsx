@@ -4,8 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { useAuth } from '../../app/AuthContext'
-import { ListSkeleton } from '../../components/skeletons'
-import { Badge, Button, Eyebrow, Muted, NativeSelect, Toggle } from '../../components/ui'
+import { Badge, Button, Eyebrow, Loading, Muted, NativeSelect, Skeleton, Toggle } from '../../components/ui'
 import { useConfirm } from '../../components/ui/Confirm'
 import { api } from '../../lib/api'
 import { useShop } from '../../lib/progress'
@@ -27,10 +26,11 @@ const TITLE_ICONS: Record<string, Icon> = {
 }
 
 export function ShopTab() {
+  const { t } = useTranslation()
   const { data } = useShop()
   const { set, wear } = useWear()
   const { cat, setCat, kinds } = useKindFilter()
-  if (!data) return <ListSkeleton rows={6} end="value" />
+  if (!data) return <Loading label={t('common.loading')}><div className="shop-grid">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} h="236px" radius="16px" />)}</div></Loading>
   return (
     <styled.div display="flex" flexDirection="column" gap="8">
       <KindFilter cat={cat} onChange={setCat} available={KINDS.filter((k) => data.items.some((i) => i.kind === k))} />

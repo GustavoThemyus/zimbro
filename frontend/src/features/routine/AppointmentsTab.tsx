@@ -137,7 +137,7 @@ export function AppointmentsTab({ onReward }: { onReward: (r: FinReward) => void
   const dayRef = useRef<HTMLDivElement>(null)
   const [newOn, setNewOn] = useState<string | null>(null)
   const done = useDone(onReward)
-  if (!data) return <ListSkeleton rows={4} />
+  if (!data) return <ListSkeleton rows={4} aside />
   const lng = i18n.language
   const open = data.filter((a) => !a.doneOn)
   const now = open.filter((a) => a.overdue || a.today)

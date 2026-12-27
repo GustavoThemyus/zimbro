@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
-import { ListSkeleton } from '../../components/skeletons'
+import { GridSkeleton, ListSkeleton } from '../../components/skeletons'
 import { Badge, Button, ButtonRow, Card, Chip, ChoiceGroup, EmptyState, Field, Input, Muted, Sheet, Textarea } from '../../components/ui'
 import { useConfirm } from '../../components/ui/Confirm'
 import { api, ApiError } from '../../lib/api'
@@ -24,7 +24,7 @@ export function PrayerTab({ onReward }: { onReward: (r: FinReward) => void }) {
   const [open, setOpen] = useState<string | null>(null)
   const [editing, setEditing] = useState<Prayer | 'new' | null>(null)
   const [pack, setPack] = useState(false)
-  if (isLoading || !data) return <ListSkeleton />
+  if (isLoading || !data) return <GridSkeleton cards={4} h="96px" />
   const all = data.prayers
   const shown = filter === 'ALL' ? all : all.filter((p) => p.kind === filter)
   const current = all.find((p) => p.id === open) ?? null

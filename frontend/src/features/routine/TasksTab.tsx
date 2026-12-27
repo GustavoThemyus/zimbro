@@ -103,7 +103,7 @@ export function TasksTab({ onReward }: { onReward: (r: FinReward) => void }) {
   const [day, setDay] = useState<string | null>(null)
   const [view, setViewState] = useState<TaskView>(() => (localStorage.getItem(TASK_VIEW_KEY) === 'board' ? 'board' : 'list'))
   const setView = (v: TaskView) => { localStorage.setItem(TASK_VIEW_KEY, v); setViewState(v) }
-  if (!data) return <ListSkeleton rows={4} />
+  if (!data) return <ListSkeleton rows={4} aside />
   const all = day ? data.tasks.filter((x) => x.dueOn === day) : data.tasks
   const open = all.filter((x) => !x.doneOn), done = all.filter((x) => x.doneOn)
   const fmt = (d: string) => new Intl.DateTimeFormat(i18n.language, { day: '2-digit', month: 'short' }).format(new Date(`${d}T12:00:00`))

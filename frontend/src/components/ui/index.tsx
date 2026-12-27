@@ -2,7 +2,8 @@ import { ark } from '@ark-ui/react/factory'
 import { Dialog } from '@ark-ui/react/dialog'
 import { Portal } from '@ark-ui/react/portal'
 import { Select as ArkSelect, createListCollection } from '@ark-ui/react/select'
-import { CaretDown, CaretRight, Check, Eye, EyeSlash } from '@phosphor-icons/react'
+import { CaretDown, CaretRight, Check, Eye, EyeSlash, X } from '@phosphor-icons/react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { css, cx } from 'styled-system/css'
@@ -444,8 +445,12 @@ export function ChoiceGroup<T extends string>({ value, onChange, options, label,
 /* ---------- Sheet: modal on desktop, bottom sheet on mobile. No shadow; border + scrim. ---------- */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const c = dialog()
+  const { t } = useTranslation()
+  const body = useRef<HTMLDivElement>(null)
+  // focus still lands on the first field (or control) of the content, not on the X
+  const firstField = () => body.current?.querySelector<HTMLElement>('input:not([type=hidden]):not([disabled]), textarea, select, button:not([disabled]), [tabindex]:not([tabindex="-1"])') ?? null
   return (
-    <Dialog.Root open={open} onOpenChange={(d) => { if (!d.open) onClose() }} lazyMount unmountOnExit>
+    <Dialog.Root open={open} onOpenChange={(d) => { if (!d.open) onClose() }} lazyMount unmountOnExit initialFocusEl={firstField}>
       <Portal>
         <Dialog.Backdrop className={cx(c.backdrop, css({ bg: 'blackAlpha.700' }))} />
         <Dialog.Positioner className={cx(c.positioner, css({ alignItems: { base: 'flex-end', md: 'center' }, p: { base: '0', md: '4' } }))}>
@@ -454,8 +459,14 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
             borderRadius: { base: '20px 20px 0 0', md: '20px' }, width: 'full', maxW: { base: 'full', md: '440px' },
             maxH: '92dvh', overflowY: 'auto', p: '5', pb: 'calc(20px + env(safe-area-inset-bottom))',
           }))}>
-            <Dialog.Title className={css({ fontSize: '22px', fontWeight: 600, letterSpacing: '-0.02em', mb: '4', color: 'gray.default' })}>{title}</Dialog.Title>
-            {children}
+            {/* the title stays at the top while the sheet scrolls, with an X to close it */}
+            <div className="sheet-head">
+              <Dialog.Title className={css({ fontSize: '22px', fontWeight: 600, letterSpacing: '-0.02em', color: 'gray.default', minW: '0' })}>{title}</Dialog.Title>
+              <Dialog.CloseTrigger className="sheet-close" aria-label={t('common.close')} title={t('common.close')}>
+                <X size={20} weight="bold" aria-hidden />
+              </Dialog.CloseTrigger>
+            </div>
+            <div ref={body}>{children}</div>
           </Dialog.Content>
         </Dialog.Positioner>
       </Portal>

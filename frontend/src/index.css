@@ -1043,3 +1043,12 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
 /* goal photo inside the Home card: it melts into the card instead of ending in a hard line (the card is translucent, so no solid fade colour) */
 .goal-shell .goal-strip img, .goal-shell .goal-strip-vignette { -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%); mask-image: linear-gradient(to bottom, #000 45%, transparent 100%); }
 .goal-shell .goal-card-pic .goal-strip-vignette { background: linear-gradient(to bottom, transparent 35%, color-mix(in srgb, var(--canvas) 55%, transparent) 100%); }
+
+/* Sheets: title and close button pinned to the top while the content scrolls under them */
+.sheet-head { position: sticky; top: calc(-1 * var(--spacing-5)); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: calc(-1 * var(--spacing-5)) calc(-1 * var(--spacing-5)) var(--spacing-4); padding: var(--spacing-5) var(--spacing-5) var(--spacing-3); background: var(--canvas); }
+.sheet-close { flex-shrink: 0; width: 40px; height: 40px; margin-right: -8px; border-radius: 999px; display: grid; place-items: center; cursor: pointer;
+  background: transparent; border: 0; color: var(--colors-muted); transition: color .15s ease, background-color .15s ease, box-shadow .18s ease; }
+.sheet-close:hover { color: var(--colors-gray-12); background: color-mix(in srgb, var(--colors-gray-12) 7%, transparent); }
+.sheet-close:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
+@media (pointer: coarse) { .sheet-close { width: 44px; height: 44px; } }

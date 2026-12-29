@@ -168,7 +168,7 @@ export function SummaryTab() {
             total={hidden ? '••••' : formatMoney(data.monthExpense, data.primaryCurrency, loc)} format={(v) => (hidden ? '••••' : formatMoney(v, data.primaryCurrency, loc))}
             onSelect={(s) => setSlice({ ref: { categoryId: s.key === 'none' ? null : s.key, label: s.label, color: s.color, value: s.value }, kind: 'EXPENSE' })} />
         )}
-        <styled.div mt="3" display="flex"><NavHint to="/financeiro?aba=lancamentos">{t('hints.entries')}</NavHint></styled.div>
+        <styled.div mt="3" display="flex"><NavHint to="/financeiro?aba=extrato">{t('hints.entries')}</NavHint></styled.div>
       </Card>
 
       <Card>

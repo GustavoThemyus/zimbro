@@ -24,6 +24,10 @@ public final class FinanceRules {
     /** Next occurrence after {@code from}. Monthly clamps to the last day of short months and keeps the original anchor day. */
     public static LocalDate nextOccurrence(String frequency, LocalDate from, int anchorDay) {
         if ("WEEKLY".equals(frequency)) return from.plusDays(7);
+        if ("YEARLY".equals(frequency)) {
+            LocalDate next = from.plusYears(1).withDayOfMonth(1);
+            return next.withDayOfMonth(Math.min(anchorDay, next.lengthOfMonth()));
+        }
         LocalDate first = from.withDayOfMonth(1).plusMonths(1);
         return first.withDayOfMonth(Math.min(anchorDay, first.lengthOfMonth()));
     }

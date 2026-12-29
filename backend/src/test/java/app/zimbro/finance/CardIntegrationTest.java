@@ -284,4 +284,57 @@ class CardIntegrationTest {
             assertTrue(ok("GET", "/api/finance/transactions?month=" + prev, null).toString().contains("antes"));
         } finally { access = mine; }
     }
+
+    @Test @Order(21)
+    void aSubscriptionOnTheCreditCardGoesIntoTheInvoiceAndRepeatsMonthly() throws Exception {
+        card = ok("POST", "/api/finance/cards", "{\"accountId\":\"" + account + "\",\"name\":\"Assinaturas\",\"kind\":\"CREDIT\",\"closingDay\":5,\"dueDay\":12}").path("id").asText();
+        // repeating from today's purchase: the purchase is the first charge, the next is a month later
+        JsonNode t = ok("POST", "/api/finance/transactions", "{\"kind\":\"EXPENSE\",\"amount\":39.9,\"date\":\"" + today + "\",\"note\":\"Streaming\",\"cardId\":\"" + card + "\",\"repeat\":true,\"subscription\":true}").path("tx");
+        assertTrue(t.path("onCredit").asBoolean());
+        String recId = t.path("recurrenceId").asText();
+        JsonNode rec = null;
+        for (JsonNode r : ok("GET", "/api/finance/recurrences", null)) if (r.path("id").asText().equals(recId)) rec = r;
+        assertNotNull(rec);
+        assertTrue(rec.path("subscription").asBoolean());
+        assertEquals(card, rec.path("cardId").asText());
+        assertEquals("MONTHLY", rec.path("frequency").asText());
+        var day = java.time.LocalDate.parse(today);
+        assertEquals(FinanceRules.nextOccurrence("MONTHLY", day, day.getDayOfMonth()).toString(), rec.path("nextOn").asText());
+
+        // a subscription started in the past catches up on the card, each charge in the invoice of its day
+        String start = day.minusMonths(2).toString();
+        JsonNode yearly = ok("POST", "/api/finance/recurrences", "{\"kind\":\"EXPENSE\",\"amount\":120,\"note\":\"Antivírus\",\"frequency\":\"YEARLY\",\"startOn\":\"" + start + "\",\"cardId\":\"" + card + "\",\"subscription\":true}");
+        assertEquals(java.time.LocalDate.parse(start).plusYears(1).toString(), yearly.path("nextOn").asText());
+        long charged = jdbc.queryForObject("select count(*) from finance_transactions where recurrence_id = ?::uuid and on_credit and card_id = ?::uuid and invoice_id is not null", Long.class, yearly.path("id").asText(), card);
+        assertEquals(1, charged);
+        assertEquals(400, status("POST", "/api/finance/recurrences", "{\"kind\":\"EXPENSE\",\"amount\":10,\"note\":\" \",\"frequency\":\"MONTHLY\",\"startOn\":\"" + today + "\",\"cardId\":\"" + card + "\",\"subscription\":true}"));
+        assertEquals(400, status("POST", "/api/finance/recurrences", "{\"kind\":\"EXPENSE\",\"amount\":10,\"note\":\"x\",\"frequency\":\"DAILY\",\"startOn\":\"" + today + "\",\"accountId\":\"" + account + "\"}"));
+        // repeating an installment purchase makes no sense
+        assertEquals(400, status("POST", "/api/finance/transactions", tx(today, "300", ",\"installments\":3,\"repeat\":true")));
+
+        // a new price from the next charge on
+        String next = rec.path("nextOn").asText();
+        JsonNode edited = ok("PUT", "/api/finance/recurrences/" + recId, "{\"kind\":\"EXPENSE\",\"amount\":44.9,\"note\":\"Streaming\",\"frequency\":\"MONTHLY\",\"startOn\":\"" + next + "\",\"cardId\":\"" + card + "\",\"subscription\":true}");
+        assertEquals(0, new BigDecimal("44.9").compareTo(edited.path("amount").decimalValue()));
+        assertEquals(0, new BigDecimal("39.9").compareTo(t.path("amount").decimalValue()));
+        // pausing stops the charges; resuming starts from the next date, without the missed ones
+        JsonNode paused = ok("POST", "/api/finance/recurrences/" + recId + "/active", "{\"on\":false}");
+        assertFalse(paused.path("active").asBoolean());
+        jdbc.update("update finance_recurrences set next_on = ? where id = ?::uuid", java.sql.Date.valueOf(day.minusMonths(3)), recId);
+        JsonNode back = ok("POST", "/api/finance/recurrences/" + recId + "/active", "{\"on\":true}");
+        assertTrue(back.path("active").asBoolean());
+        assertFalse(java.time.LocalDate.parse(back.path("nextOn").asText()).isBefore(day));
+        assertEquals(404, send("POST", "/api/finance/recurrences/" + recId + "/active", "{\"on\":false}", other).statusCode());
+    }
+
+    @Test @Order(22)
+    void aRideAppMarksATransportExpense() throws Exception {
+        JsonNode t = ok("POST", "/api/finance/transactions", "{\"kind\":\"EXPENSE\",\"amount\":18,\"date\":\"" + today + "\",\"accountId\":\"" + account + "\",\"ride\":\"UBER\"}").path("tx");
+        assertEquals("UBER", t.path("ride").asText());
+        JsonNode e = ok("PUT", "/api/finance/transactions/" + t.path("id").asText(), "{\"kind\":\"EXPENSE\",\"amount\":18,\"date\":\"" + today + "\",\"accountId\":\"" + account + "\",\"ride\":\"NINETY9\"}");
+        assertEquals("NINETY9", e.path("ride").asText());
+        assertEquals(400, status("POST", "/api/finance/transactions", "{\"kind\":\"EXPENSE\",\"amount\":18,\"date\":\"" + today + "\",\"accountId\":\"" + account + "\",\"ride\":\"TAXI\"}"));
+        assertEquals(400, status("POST", "/api/finance/transactions", "{\"kind\":\"INCOME\",\"amount\":18,\"date\":\"" + today + "\",\"accountId\":\"" + account + "\",\"ride\":\"UBER\"}"));
+        ok("DELETE", "/api/finance/transactions/" + t.path("id").asText(), null);
+    }
 }

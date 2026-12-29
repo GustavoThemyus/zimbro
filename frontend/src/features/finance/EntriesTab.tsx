@@ -10,12 +10,13 @@ import { useConfirm } from '../../components/ui/Confirm'
 import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
-import type { AiExpenseDraft, EntryKind, FinAccount, FinCard, FinCategory, FinImportRow, FinPeriod, FinReward, FinTx } from '../../lib/types'
-import { Button, ButtonRow, Card, Field, Input, Muted, NativeSelect, Segmented, Sheet, EmptyState } from '../../components/ui'
+import type { AiExpenseDraft, EntryKind, RecurrenceFrequency, FinAccount, FinCard, FinCategory, FinImportRow, FinPeriod, FinReward, FinTx } from '../../lib/types'
+import { Button, ButtonRow, Card, Chip, Field, Input, Muted, NativeSelect, Segmented, Sheet, EmptyState, Toggle } from '../../components/ui'
+import { RIDES, isTransport } from './subscriptions'
 import { AccountForm } from './AccountsTab'
 import { ExpenseText } from '../ai/ExpenseText'
 import { TxDetail, TxRow } from './TxBits'
-import { parseMoney, periodLabel, shiftMonth, todayIso, useAccounts, useCards, useCategories, usePeriod, useRecurrences, useRefresh, useSummary, useTransactions } from './common'
+import { parseMoney, shortDay, periodLabel, shiftMonth, todayIso, useAccounts, useCards, useCategories, usePeriod, useRecurrences, useRefresh, useSummary, useTransactions } from './common'
 
 /** Is an entry shown in a month's list? Its picked month if it has one, else its date within the month's period (cached), else its calendar month. */
 function inMonth(qc: ReturnType<typeof useQueryClient>, month: string, date: string, override: string | null) {
@@ -44,6 +45,9 @@ function TxForm({ tx, draft, accounts, cards, categories, onDone, onReward }: { 
   const [times, setTimes] = useState(tx?.installmentCount ?? 1)
   const [whole, setWhole] = useState(true)
   const [override, setOverride] = useState(tx?.monthOverride ?? '')
+  const [ride, setRide] = useState<FinTx['ride']>(tx?.ride ?? null)
+  const [repeat, setRepeat] = useState(false)
+  const [subscription, setSubscription] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const cats = categories.filter((c) => c.kind === kind)
@@ -54,14 +58,18 @@ function TxForm({ tx, draft, accounts, cards, categories, onDone, onReward }: { 
   const onlyThis = !!group && !whole
   const v = parseMoney(amount)
   const lng = i18n.language
+  const showRide = kind === 'EXPENSE' && (isTransport(cats.find((c) => c.id === categoryId)) || !!tx?.ride)
+  const canRepeat = !tx && !(credit && times > 1)
 
   const save = async () => {
     if (v === null || v <= 0) return setError(t('finance.invalidAmount'))
+    if (repeat && subscription && !note.trim()) return setError(t('finance.subs.nameInNote'))
     setBusy(true); setError(null)
     // instant: the sheet closes and the entry shows in the list at once; balances catch up when the server answers
     const body = {
       accountId: card ? null : payWith.slice(2), cardId: card?.id ?? null, categoryId: categoryId && cats.some((c) => c.id === categoryId) ? categoryId : null, kind, amount: v,
       date: onlyThis ? tx!.date : date, note, installments: credit && !onlyThis ? times : 1, monthOverride: override || null, wholeGroup: group ? whole : null,
+      ride: kind === 'EXPENSE' && showRide ? ride : null, repeat: !tx && canRepeat && repeat, subscription: !tx && canRepeat && repeat && subscription,
     }
     const shownAmount = credit && times > 1 && !onlyThis ? Math.round((v / times) * 100) / 100 : v
     const row: FinTx = {
@@ -127,7 +135,29 @@ function TxForm({ tx, draft, accounts, cards, categories, onDone, onReward }: { 
         </NativeSelect>
       </Field>
       {!onlyThis && <Field label={credit && times > 1 ? t('finance.purchaseDate') : t('finance.date')}><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>}
-      <Field label={t('finance.note')}><Input value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} /></Field>
+      {showRide && (
+        <Field group label={t('finance.ride.label')} hint={t('finance.ride.hint')}>
+          <styled.div role="radiogroup" aria-label={t('finance.ride.label')} display="flex" flexWrap="wrap" gap="2">
+            {RIDES.map((r) => (
+              <Chip key={r.code} mark="radio" role="radio" aria-checked={ride === r.code} active={ride === r.code} onClick={() => setRide(ride === r.code ? null : r.code)}>
+                <span className="ride-chip"><img src={`/brands/${r.file}.webp`} alt="" width={18} height={18} className="ride-mark" />{r.name}</span>
+              </Chip>
+            ))}
+          </styled.div>
+        </Field>
+      )}
+      <Field label={t('finance.note')}><Input value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder={repeat && subscription ? t('finance.subs.namePlaceholder') : undefined} /></Field>
+      {canRepeat && (
+        <div>
+          <Toggle checked={repeat} onChange={setRepeat} label={t('finance.repeatMonthly', { day: Number(date.slice(8, 10)) || 1 })} />
+          {repeat && (
+            <styled.div mt="2">
+              <Toggle checked={subscription} onChange={setSubscription} label={t('finance.isSubscription')} />
+              <Muted fontSize="12px" mt="1" px="4">{t('finance.isSubscriptionHint')}</Muted>
+            </styled.div>
+          )}
+        </div>
+      )}
       <Field label={t('finance.countsIn')} hint={t('finance.countsInHint')}>
         <styled.div display="flex" gap="2" alignItems="center">
           <Input type="month" value={override} onChange={(e) => setOverride(e.target.value)} aria-label={t('finance.countsIn')} placeholder={t('finance.countsInAuto')} />
@@ -193,7 +223,7 @@ function RecurrenceSheet({ open, onClose, accounts, categories }: { open: boolea
   const [categoryId, setCategoryId] = useState('')
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
-  const [frequency, setFrequency] = useState<'WEEKLY' | 'MONTHLY'>('MONTHLY')
+  const [frequency, setFrequency] = useState<RecurrenceFrequency>('MONTHLY')
   const [startOn, setStartOn] = useState(todayIso())
   const [error, setError] = useState<string | null>(null)
   const cats = categories.filter((c) => c.kind === kind)
@@ -218,7 +248,7 @@ function RecurrenceSheet({ open, onClose, accounts, categories }: { open: boolea
             <styled.div key={r.id} display="flex" alignItems="center" gap="3" minH="48px">
               <styled.div flex="1" minW="0">
                 <styled.p fontSize="sm" truncate>{r.note || t(r.kind === 'EXPENSE' ? 'finance.kindExpense' : 'finance.kindIncome')}</styled.p>
-                <Muted fontSize="12px">{t(r.frequency === 'WEEKLY' ? 'finance.weekly' : 'finance.monthly')} · {t('finance.next')} {r.nextOn}</Muted>
+                <Muted fontSize="12px">{t(r.frequency === 'WEEKLY' ? 'finance.weekly' : r.frequency === 'YEARLY' ? 'finance.yearly' : 'finance.monthly')} · {t('finance.next')} {shortDay(r.nextOn, i18n.language)}{r.subscription ? ` · ${t('finance.subs.tag')}` : ''}</Muted>
               </styled.div>
               <styled.span fontSize="sm" color={r.kind === 'INCOME' ? 'positive' : 'gray.default'}>{mask(hidden, formatMoney(r.amount, a?.currency ?? 'BRL', i18n.language))}</styled.span>
               <styled.button type="button" aria-label={t('finance.delete')} onClick={() => void remove(r.id)} bg="transparent" borderWidth="0" cursor="pointer" color="muted" p="2"><Trash size={20} weight="light" aria-hidden /></styled.button>
@@ -242,8 +272,8 @@ function RecurrenceSheet({ open, onClose, accounts, categories }: { open: boolea
             {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </NativeSelect>
         </Field>
-        <Segmented<'WEEKLY' | 'MONTHLY'> label={t('finance.frequency')} value={frequency} onChange={setFrequency}
-          options={[{ value: 'WEEKLY', label: t('finance.weekly') }, { value: 'MONTHLY', label: t('finance.monthly') }]} />
+        <Segmented<RecurrenceFrequency> label={t('finance.frequency')} value={frequency} onChange={setFrequency}
+          options={[{ value: 'WEEKLY', label: t('finance.weekly') }, { value: 'MONTHLY', label: t('finance.monthly') }, { value: 'YEARLY', label: t('finance.yearly') }]} />
         <Field label={t('finance.startOn')}><Input type="date" value={startOn} onChange={(e) => setStartOn(e.target.value)} /></Field>
         <Field label={t('finance.note')}><Input value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} /></Field>
         {error && <Muted role="alert" color="negative">{error}</Muted>}

@@ -8,6 +8,7 @@ import type { FinAccount, FinCard, FinCategory, FinTx } from '../../lib/types'
 import { Button, IconRing, Muted } from '../../components/ui'
 import { iconFor, shortDay } from './common'
 import { CardFace } from './CardFace'
+import { rideOf } from './subscriptions'
 
 const signed = (x: FinTx, text: string) => `${x.kind === 'INCOME' ? '+' : x.kind === 'TRANSFER' ? '' : '−'}${text}`
 const monthName = (ym: string, lng: string) => new Intl.DateTimeFormat(lng, { month: 'long', year: 'numeric' }).format(new Date(`${ym}-01T12:00:00`))
@@ -25,7 +26,8 @@ export function TxRow({ tx: x, categories, cards, title, onOpen }: { tx: FinTx; 
     x.monthOverride ? t('finance.monthMoved', { month: monthName(x.monthOverride, i18n.language) }) : null].filter(Boolean).join(' · ')
   return (
     <styled.button type="button" onClick={onOpen} className="edge-row" display="flex" alignItems="center" gap="3" w="full" minH="56px" px="2" borderRadius="control" bg="transparent" borderWidth="0" cursor="pointer" color="gray.12" textAlign="left">
-      <IconRing icon={transfer ? ArrowsLeftRight : iconFor(c?.icon ?? 'tag')} size={36} color={transfer ? undefined : c?.color} />
+      {rideOf(x.ride) ? <img src={`/brands/${rideOf(x.ride)!.file}.webp`} alt={rideOf(x.ride)!.name} width={36} height={36} className="ride-mark" />
+        : <IconRing icon={transfer ? ArrowsLeftRight : iconFor(c?.icon ?? 'tag')} size={36} color={transfer ? undefined : c?.color} />}
       <styled.div flex="1" minW="0">
         <styled.p fontSize="sm" truncate>{title ?? (x.note || c?.name || t('finance.noCategory'))}</styled.p>
         <Muted fontSize="12px">{meta}</Muted>
@@ -53,11 +55,14 @@ export function TxDetail({ tx: x, accounts, cards, categories, onEdit }: { tx: F
     x.installmentCount ? { label: t('finance.detail.installment'), value: t('finance.installmentOf', { n: x.installmentNo, total: x.installmentCount }) } : null,
     x.onCredit ? { label: t('finance.detail.paidHow'), value: t('finance.detail.onInvoice') } : null,
     x.monthOverride ? { label: t('finance.countsIn'), value: monthName(x.monthOverride, lng) } : null,
+    rideOf(x.ride) ? { label: t('finance.ride.label'), value: rideOf(x.ride)!.name } : null,
+    x.recurrenceId ? { label: t('finance.detail.repeats'), value: t('finance.detail.recurring') } : null,
   ] as (Line | null)[]).filter((r): r is Line => r !== null)
   return (
     <styled.div display="flex" flexDirection="column" gap="5">
       <styled.div display="flex" flexDirection="column" alignItems="center" gap="2" textAlign="center" pt="1">
-        <IconRing icon={iconFor(c?.icon ?? 'tag')} size={48} color={c?.color} />
+        {rideOf(x.ride) ? <img src={`/brands/${rideOf(x.ride)!.file}.webp`} alt={rideOf(x.ride)!.name} width={48} height={48} className="ride-mark" />
+          : <IconRing icon={iconFor(c?.icon ?? 'tag')} size={48} color={c?.color} />}
         <styled.p fontSize="15px" color="muted">{x.note || c?.name || t('finance.noCategory')}</styled.p>
         <styled.p fontSize="32px" fontWeight="600" lineHeight="1.1" fontVariantNumeric="tabular-nums" color={x.kind === 'INCOME' ? 'positive' : 'gray.default'}>
           {mask(hidden, signed(x, formatMoney(x.amount, x.currency, lng)))}

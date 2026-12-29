@@ -10,22 +10,25 @@ import type { FinReward, Gamification } from '../../lib/types'
 import { Badge, Card, Eyebrow, Muted, Segmented } from '../../components/ui'
 import { MonthRuleSection } from './MonthRule'
 import { AccountsTab } from './AccountsTab'
+import { SubscriptionsTab } from './SubscriptionsTab'
 import { EntriesTab } from './EntriesTab'
 import { GoalsTab } from './GoalsTab'
 import { SummaryTab } from './SummaryTab'
 import { useSummary } from './common'
 import { useSearchParams } from 'react-router-dom'
 
-type Tab = 'summary' | 'entries' | 'accounts' | 'goals' | 'month'
+type Tab = 'summary' | 'entries' | 'subscriptions' | 'accounts' | 'goals' | 'month'
 // the tab also lives in the address (?aba=metas), so the Goals page can open it
-const SLUG: Record<Tab, string> = { summary: 'resumo', entries: 'lancamentos', accounts: 'contas', goals: 'metas', month: 'mes' }
+const SLUG: Record<Tab, string> = { summary: 'resumo', entries: 'extrato', subscriptions: 'assinaturas', accounts: 'contas', goals: 'metas', month: 'mes' }
+// old links keep working
+const ALIAS: Record<string, string> = { lancamentos: 'extrato' }
 
 export function FinancePage() {
   const { t } = useTranslation()
   const { data } = useQuery({ queryKey: ['gamification'], queryFn: () => api<Gamification>('/api/gamification') })
   const summary = useSummary()
   const [params, setParams] = useSearchParams()
-  const tab = (Object.keys(SLUG) as Tab[]).find((k) => SLUG[k] === params.get('aba')) ?? 'summary'
+  const tab = (Object.keys(SLUG) as Tab[]).find((k) => SLUG[k] === (ALIAS[params.get('aba') ?? ''] ?? params.get('aba'))) ?? 'summary'
   const setTab = (v: Tab) => setParams(v === 'summary' ? {} : { aba: SLUG[v] }, { replace: true })
   const [note, setNote] = useState<string | null>(null)
   const level = data?.finance
@@ -44,6 +47,7 @@ export function FinancePage() {
       <Segmented<Tab> label={t('modules.finance.name')} value={tab} onChange={setTab}
         options={[
           { value: 'summary', label: t('finance.tabs.summary') }, { value: 'entries', label: t('finance.tabs.entries') },
+          { value: 'subscriptions', label: t('finance.tabs.subscriptions') },
           { value: 'accounts', label: t('finance.tabs.accounts') }, { value: 'goals', label: t('finance.tabs.goals') },
           { value: 'month', label: t('finance.tabs.month') },
         ]} />
@@ -51,6 +55,7 @@ export function FinancePage() {
       <div key={tab} className="tab-in">
         {tab === 'summary' && <SummaryTab />}
         {tab === 'entries' && <EntriesTab onReward={(r) => onReward(r)} />}
+        {tab === 'subscriptions' && <SubscriptionsTab />}
         {tab === 'accounts' && <AccountsTab />}
         {tab === 'month' && (
           <Card>

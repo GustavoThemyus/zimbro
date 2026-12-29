@@ -1103,3 +1103,10 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
 .donut-slice[data-active] { stroke-width: 23; }
 .donut-slice[data-dim] { opacity: .4; }
 @media (prefers-reduced-motion: reduce) { .donut-slice { transition: none; } }
+
+/* a subscription's mark: its initial on its category colour */
+.service-mark { width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center; border-radius: 10px; color: #fff; font-weight: 700; font-size: 16px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+/* a ride app's mark in place of the category ring */
+.ride-mark { flex-shrink: 0; border-radius: 999px; object-fit: cover; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.ride-chip { display: inline-flex; align-items: center; gap: 8px; }

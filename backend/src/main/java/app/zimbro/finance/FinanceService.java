@@ -61,18 +61,22 @@ public class FinanceService {
      */
     public record Tx(UUID id, UUID accountId, UUID categoryId, String kind, BigDecimal amount, String currency, String date, String note,
                      UUID cardId, UUID toAccountId, boolean onCredit, UUID invoiceId, UUID installmentGroup, Integer installmentNo, Integer installmentCount,
-                     String purchasedOn, String monthOverride) {}
+                     String purchasedOn, String monthOverride, String ride, UUID recurrenceId) {}
     /** cardId: pay with a card (null: straight from the account). installments: 2..48 on a credit card. monthOverride: "" or null follows the date. */
     public record TxInput(UUID accountId, UUID categoryId, String kind, BigDecimal amount, String date, String note,
-                          UUID cardId, Integer installments, String monthOverride, Boolean wholeGroup) {}
+                          UUID cardId, Integer installments, String monthOverride, Boolean wholeGroup,
+                          String ride, Boolean repeat, Boolean subscription) {}
     /** image: null (none), a ready-made key or "custom"; imageVersion changes whenever the picture does, for caching. */
     public record Goal(UUID id, String name, String currency, BigDecimal target, BigDecimal saved, String deadline, String completedOn,
                        String image, int imageFocus, long imageVersion, String createdOn, List<RoutineService.HabitSummary> habits, int bonusTokens, int bonusXp) {}
     /** image: null keeps it, "" removes it, a ready-made key picks it, "custom" keeps the uploaded one. imageFocus: null keeps it. */
     public record GoalInput(String name, String currency, BigDecimal target, String deadline, String image, Integer imageFocus) {}
     public record GoalImage(String mime, byte[] bytes) {}
-    public record Recurrence(UUID id, UUID accountId, UUID categoryId, String kind, BigDecimal amount, String note, String frequency, String nextOn, boolean active) {}
-    public record RecurrenceInput(UUID accountId, UUID categoryId, String kind, BigDecimal amount, String note, String frequency, String startOn) {}
+    /** cardId: charged on that card (credit: into the invoice). subscription: shown on the Subscriptions tab. currency: of the account it's paid from. */
+    public record Recurrence(UUID id, UUID accountId, UUID categoryId, String kind, BigDecimal amount, String note, String frequency, String nextOn, boolean active,
+                             UUID cardId, boolean subscription, String currency) {}
+    public record RecurrenceInput(UUID accountId, UUID categoryId, String kind, BigDecimal amount, String note, String frequency, String startOn,
+                                  UUID cardId, Boolean subscription) {}
     public record Reward(int tokens, int xp) {}
     public record TxResult(Tx tx, Reward reward) {}
     public record BudgetLine(UUID categoryId, String name, String icon, BigDecimal limit, String currency, BigDecimal spent) {}
@@ -265,9 +269,17 @@ public class FinanceService {
             rs.getBigDecimal("amount"), rs.getString("currency"), rs.getDate("occurred_on").toString(), rs.getString("note"),
             (UUID) rs.getObject("card_id"), (UUID) rs.getObject("to_account_id"), rs.getBoolean("on_credit"), (UUID) rs.getObject("invoice_id"),
             (UUID) rs.getObject("installment_group"), (Integer) rs.getObject("installment_no"), (Integer) rs.getObject("installment_count"),
-            rs.getDate("purchased_on") == null ? null : rs.getDate("purchased_on").toString(), rs.getString("month_override") == null ? null : rs.getString("month_override").trim());
+            rs.getDate("purchased_on") == null ? null : rs.getDate("purchased_on").toString(), rs.getString("month_override") == null ? null : rs.getString("month_override").trim(),
+            rs.getString("ride"), (UUID) rs.getObject("recurrence_id"));
     }
-    private static final String TX_SQL = "select t.id, t.account_id, t.category_id, t.kind, t.amount, a.currency, t.occurred_on, t.note, t.card_id, t.to_account_id, t.on_credit, t.invoice_id, t.installment_group, t.installment_no, t.installment_count, t.purchased_on, t.month_override from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? ";
+
+    private static String ride(String r, String kind) {
+        if (r == null || r.isBlank()) return null;
+        if (!"UBER".equals(r) && !"NINETY9".equals(r)) throw ApiException.badRequest("validation", "Invalid ride app");
+        if (!"EXPENSE".equals(kind)) throw ApiException.badRequest("validation", "A ride app is for expenses");
+        return r;
+    }
+    private static final String TX_SQL = "select t.id, t.account_id, t.category_id, t.kind, t.amount, a.currency, t.occurred_on, t.note, t.card_id, t.to_account_id, t.on_credit, t.invoice_id, t.installment_group, t.installment_no, t.installment_count, t.purchased_on, t.month_override, t.ride, t.recurrence_id from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? ";
 
     @Transactional
     public List<Tx> transactions(UUID userId, String month, UUID accountId, Instant now) { return transactions(userId, month, accountId, null, null, now); }
@@ -305,7 +317,18 @@ public class FinanceService {
         LocalDate day = date(in.date(), "date");
         UserSettings us = s(userId);
         if (day.isAfter(today(us, now).plusDays(1))) throw ApiException.badRequest("validation", "Date is in the future");
+        boolean repeat = Boolean.TRUE.equals(in.repeat());
+        if (repeat && in.installments() != null && in.installments() > 1) throw ApiException.badRequest("validation", "An installment purchase doesn't repeat");
         List<UUID> ids = insertEntry(userId, in, day, null);
+        if (repeat) {
+            // this entry is the first one; the next comes on the same day next month
+            UUID acc = jdbc.queryForObject("select account_id from finance_transactions where id = ?", UUID.class, ids.get(0));
+            UUID rec = jdbc.queryForObject("insert into finance_recurrences (user_id, account_id, card_id, category_id, kind, amount, note, frequency, next_on, day_anchor, subscription)"
+                    + " values (?,?,?,?,?,?,?, 'MONTHLY', ?,?,?) returning id", UUID.class, userId, in.cardId() == null ? acc : jdbc.queryForObject("select account_id from finance_cards where id = ?", UUID.class, in.cardId()),
+                in.cardId(), in.categoryId(), in.kind(), money(in.amount()), note(in.note()), Date.valueOf(FinanceRules.nextOccurrence("MONTHLY", day, day.getDayOfMonth())),
+                day.getDayOfMonth(), Boolean.TRUE.equals(in.subscription()));
+            jdbc.update("update finance_transactions set recurrence_id = ? where id = ?", rec, ids.get(0));
+        }
         Reward r = rewardEntry(userId, today(us, now));
         Tx t = jdbc.query(TX_SQL + " and t.id = ?", (rs, i) -> tx(rs), userId, ids.get(0)).get(0);
         return new TxResult(t, r);
@@ -332,15 +355,16 @@ public class FinanceService {
             account = rt.accountId(); credit = rt.onCredit(); cardId = rt.cardId();
         }
         checkRefs(userId, account, in.categoryId(), in.kind());
+        String ride = ride(in.ride(), in.kind());
         int n = in.installments() == null ? 1 : in.installments();
         if (n < 1 || n > 48) throw ApiException.badRequest("validation", "Installments from 1 to 48");
         if (n > 1 && !(credit && "EXPENSE".equals(in.kind()))) throw ApiException.badRequest("validation", "Installments are for credit card purchases");
         BigDecimal total = money(in.amount());
         List<UUID> ids = new ArrayList<>();
         if (n == 1) {
-            ids.add(jdbc.queryForObject("insert into finance_transactions (user_id, account_id, category_id, kind, amount, occurred_on, note, card_id, on_credit, invoice_id, month_override)"
-                    + " values (?,?,?,?,?,?,?,?,?,?,?) returning id", UUID.class, userId, account, in.categoryId(), in.kind(), total, Date.valueOf(day), note(in.note()),
-                cardId, credit, credit ? cards.invoiceFor(userId, cardId, day) : null, override));
+            ids.add(jdbc.queryForObject("insert into finance_transactions (user_id, account_id, category_id, kind, amount, occurred_on, note, card_id, on_credit, invoice_id, month_override, ride)"
+                    + " values (?,?,?,?,?,?,?,?,?,?,?,?) returning id", UUID.class, userId, account, in.categoryId(), in.kind(), total, Date.valueOf(day), note(in.note()),
+                cardId, credit, credit ? cards.invoiceFor(userId, cardId, day) : null, override, ride));
             return ids;
         }
         UUID g = group != null ? group : UUID.randomUUID();
@@ -350,9 +374,9 @@ public class FinanceService {
             LocalDate d = day.plusMonths(k - 1);
             String mo = override == null ? null : YearMonth.parse(override).plusMonths(k - 1).toString();
             ids.add(jdbc.queryForObject("insert into finance_transactions (user_id, account_id, category_id, kind, amount, occurred_on, note, card_id, on_credit, invoice_id, month_override,"
-                    + " installment_group, installment_no, installment_count, purchased_on) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) returning id", UUID.class,
+                    + " installment_group, installment_no, installment_count, purchased_on, ride) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) returning id", UUID.class,
                 userId, account, in.categoryId(), in.kind(), money(k == 1 ? first : part), Date.valueOf(d), note(in.note()), cardId, true,
-                cards.invoiceFor(userId, cardId, d), mo, g, k, n, Date.valueOf(day)));
+                cards.invoiceFor(userId, cardId, d), mo, g, k, n, Date.valueOf(day), ride));
         }
         return ids;
     }
@@ -373,7 +397,7 @@ public class FinanceService {
         if (group != null && Boolean.FALSE.equals(in.wholeGroup())) {
             UUID cat = in.categoryId();
             if (cat != null) checkRefs(userId, jdbc.queryForObject("select account_id from finance_transactions where id = ?", UUID.class, id), cat, in.kind());
-            jdbc.update("update finance_transactions set category_id = ?, amount = ?, note = ?, month_override = ? where id = ?", cat, money(in.amount()), note(in.note()), monthOverride(in.monthOverride()), id);
+            jdbc.update("update finance_transactions set category_id = ?, amount = ?, note = ?, month_override = ?, ride = ? where id = ?", cat, money(in.amount()), note(in.note()), monthOverride(in.monthOverride()), ride(in.ride(), in.kind()), id);
             return jdbc.query(TX_SQL + " and t.id = ?", (rs, i) -> tx(rs), userId, id).get(0);
         }
         boolean remake = group != null || (in.installments() != null && in.installments() > 1);
@@ -390,9 +414,9 @@ public class FinanceService {
             account = rt.accountId(); credit = rt.onCredit(); cardId = rt.cardId();
         }
         checkRefs(userId, account, in.categoryId(), in.kind());
-        jdbc.update("update finance_transactions set account_id = ?, category_id = ?, kind = ?, amount = ?, occurred_on = ?, note = ?, card_id = ?, on_credit = ?, invoice_id = ?, month_override = ? where id = ?",
+        jdbc.update("update finance_transactions set account_id = ?, category_id = ?, kind = ?, amount = ?, occurred_on = ?, note = ?, card_id = ?, on_credit = ?, invoice_id = ?, month_override = ?, ride = ? where id = ?",
             account, in.categoryId(), in.kind(), money(in.amount()), Date.valueOf(day), note(in.note()), cardId, credit,
-            credit ? cards.invoiceFor(userId, cardId, day) : null, monthOverride(in.monthOverride()), id);
+            credit ? cards.invoiceFor(userId, cardId, day) : null, monthOverride(in.monthOverride()), ride(in.ride(), in.kind()), id);
         return jdbc.query(TX_SQL + " and t.id = ?", (rs, i) -> tx(rs), userId, id).get(0);
     }
 
@@ -570,21 +594,64 @@ public class FinanceService {
     /* ---------------- recurrences ---------------- */
     @Transactional(readOnly = true)
     public List<Recurrence> recurrences(UUID userId) {
-        return jdbc.query("select id, account_id, category_id, kind, amount, note, frequency, next_on, active from finance_recurrences where user_id = ? order by next_on",
+        return jdbc.query("select r.id, r.account_id, r.category_id, r.kind, r.amount, r.note, r.frequency, r.next_on, r.active, r.card_id, r.subscription, a.currency"
+                + " from finance_recurrences r join finance_accounts a on a.id = r.account_id where r.user_id = ? order by r.active desc, r.next_on",
             (rs, i) -> new Recurrence((UUID) rs.getObject("id"), (UUID) rs.getObject("account_id"), (UUID) rs.getObject("category_id"), rs.getString("kind"),
-                rs.getBigDecimal("amount"), rs.getString("note"), rs.getString("frequency"), rs.getDate("next_on").toString(), rs.getBoolean("active")), userId);
+                rs.getBigDecimal("amount"), rs.getString("note"), rs.getString("frequency"), rs.getDate("next_on").toString(), rs.getBoolean("active"),
+                (UUID) rs.getObject("card_id"), rs.getBoolean("subscription"), rs.getString("currency")), userId);
     }
 
     @Transactional
     public Recurrence createRecurrence(UUID userId, RecurrenceInput in, Instant now) {
         kind2(in.kind()); positive(in.amount());
-        if (!"WEEKLY".equals(in.frequency()) && !"MONTHLY".equals(in.frequency())) throw ApiException.badRequest("validation", "Invalid frequency");
-        checkRefs(userId, in.accountId(), in.categoryId(), in.kind());
+        if (!Set.of("WEEKLY", "MONTHLY", "YEARLY").contains(in.frequency())) throw ApiException.badRequest("validation", "Invalid frequency");
+        UUID account = in.accountId();
+        if (in.cardId() != null) account = cards.route(userId, in.cardId()).accountId();
+        checkRefs(userId, account, in.categoryId(), in.kind());
+        boolean sub = Boolean.TRUE.equals(in.subscription());
+        if (sub && (in.note() == null || in.note().isBlank())) throw ApiException.badRequest("validation", "A subscription needs a name");
         LocalDate start = date(in.startOn(), "start");
-        UUID id = jdbc.queryForObject("insert into finance_recurrences (user_id, account_id, category_id, kind, amount, note, frequency, next_on, day_anchor) values (?,?,?,?,?,?,?,?,?) returning id",
-            UUID.class, userId, in.accountId(), in.categoryId(), in.kind(), money(in.amount()), in.note() == null ? "" : in.note().trim(), in.frequency(), Date.valueOf(start), start.getDayOfMonth());
+        UUID id = jdbc.queryForObject("insert into finance_recurrences (user_id, account_id, card_id, category_id, kind, amount, note, frequency, next_on, day_anchor, subscription) values (?,?,?,?,?,?,?,?,?,?,?) returning id",
+            UUID.class, userId, account, in.cardId(), in.categoryId(), in.kind(), money(in.amount()), note(in.note()), in.frequency(), Date.valueOf(start), start.getDayOfMonth(), sub);
         materializeRecurrences(userId, now);
         return recurrences(userId).stream().filter((r) -> r.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    /** Edits a recurring entry from now on (entries already made stay as they were). startOn: the next charge. */
+    @Transactional
+    public Recurrence updateRecurrence(UUID userId, UUID id, RecurrenceInput in, Instant now) {
+        owns("finance_recurrences", id, userId);
+        kind2(in.kind()); positive(in.amount());
+        if (!Set.of("WEEKLY", "MONTHLY", "YEARLY").contains(in.frequency())) throw ApiException.badRequest("validation", "Invalid frequency");
+        UUID account = in.accountId();
+        if (in.cardId() != null) account = cards.route(userId, in.cardId()).accountId();
+        checkRefs(userId, account, in.categoryId(), in.kind());
+        boolean sub = Boolean.TRUE.equals(in.subscription());
+        if (sub && (in.note() == null || in.note().isBlank())) throw ApiException.badRequest("validation", "A subscription needs a name");
+        LocalDate next = date(in.startOn(), "start");
+        jdbc.update("update finance_recurrences set account_id = ?, card_id = ?, category_id = ?, kind = ?, amount = ?, note = ?, frequency = ?, next_on = ?, day_anchor = ?, subscription = ? where id = ?",
+            account, in.cardId(), in.categoryId(), in.kind(), money(in.amount()), note(in.note()), in.frequency(), Date.valueOf(next), next.getDayOfMonth(), sub, id);
+        materializeRecurrences(userId, now);
+        return recurrences(userId).stream().filter((x) -> x.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    /** Pauses or resumes; resuming never back-fills the charges missed while paused. */
+    @Transactional
+    public Recurrence setRecurrenceActive(UUID userId, UUID id, boolean on, Instant now) {
+        owns("finance_recurrences", id, userId);
+        LocalDate today = today(s(userId), now);
+        if (on) {
+            var r = jdbc.queryForList("select frequency, next_on, day_anchor from finance_recurrences where id = ? and not active", id);
+            if (!r.isEmpty()) {
+                LocalDate next = ((Date) r.get(0).get("next_on")).toLocalDate();
+                String f = (String) r.get(0).get("frequency"); int anchor = (Integer) r.get(0).get("day_anchor");
+                int guard = 0;
+                while (next.isBefore(today) && guard++ < 1000) next = FinanceRules.nextOccurrence(f, next, anchor);
+                jdbc.update("update finance_recurrences set next_on = ? where id = ?", Date.valueOf(next), id);
+            }
+        }
+        jdbc.update("update finance_recurrences set active = ? where id = ?", on, id);
+        return recurrences(userId).stream().filter((x) -> x.id().equals(id)).findFirst().orElseThrow();
     }
 
     @Transactional
@@ -599,15 +666,20 @@ public class FinanceService {
 
     private int materializeRecurrences(UUID userId, LocalDate today) {
         int created = 0;
-        var due = jdbc.query("select id, account_id, category_id, kind, amount, note, frequency, next_on, day_anchor from finance_recurrences where user_id = ? and active and next_on <= ?",
+        var due = jdbc.query("select id, account_id, category_id, kind, amount, note, frequency, next_on, day_anchor, card_id from finance_recurrences where user_id = ? and active and next_on <= ?",
             (rs, i) -> new Object[]{rs.getObject("id"), rs.getObject("account_id"), rs.getObject("category_id"), rs.getString("kind"), rs.getBigDecimal("amount"),
-                rs.getString("note"), rs.getString("frequency"), rs.getDate("next_on").toLocalDate(), rs.getInt("day_anchor")}, userId, Date.valueOf(today));
+                rs.getString("note"), rs.getString("frequency"), rs.getDate("next_on").toLocalDate(), rs.getInt("day_anchor"), rs.getObject("card_id")}, userId, Date.valueOf(today));
         for (Object[] r : due) {
             LocalDate next = (LocalDate) r[7];
             int guard = 0;
+            // on a card: the same route a purchase takes (credit into the invoice of that day, prepaid off its balance); an archived card falls back to the account
+            CardService.Route rt = null;
+            if (r[9] != null) { try { rt = cards.route(userId, (UUID) r[9]); } catch (ApiException e) { rt = null; } }
             while (!next.isAfter(today) && guard++ < MAX_RECURRENCE_CATCH_UP) {
-                jdbc.update("insert into finance_transactions (user_id, account_id, category_id, kind, amount, occurred_on, note, recurrence_id) values (?,?,?,?,?,?,?,?)",
-                    userId, r[1], r[2], r[3], r[4], Date.valueOf(next), r[5], r[0]);
+                boolean credit = rt != null && rt.onCredit() && "EXPENSE".equals(r[3]);
+                jdbc.update("insert into finance_transactions (user_id, account_id, category_id, kind, amount, occurred_on, note, recurrence_id, card_id, on_credit, invoice_id) values (?,?,?,?,?,?,?,?,?,?,?)",
+                    userId, rt == null ? r[1] : rt.accountId(), r[2], r[3], r[4], Date.valueOf(next), r[5], r[0], rt == null ? null : rt.cardId(), credit,
+                    credit ? cards.invoiceFor(userId, rt.cardId(), next) : null);
                 created++;
                 next = FinanceRules.nextOccurrence((String) r[6], next, (Integer) r[8]);
             }

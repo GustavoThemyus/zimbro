@@ -144,6 +144,8 @@ export interface FinTx {
   id: string; accountId: string; categoryId: string | null; kind: EntryKind | 'TRANSFER'; amount: number; currency: string; date: string; note: string
   cardId?: string | null; toAccountId?: string | null; onCredit?: boolean; invoiceId?: string | null
   installmentGroup?: string | null; installmentNo?: number | null; installmentCount?: number | null; purchasedOn?: string | null; monthOverride?: string | null
+  /** ride: the ride app of a transport expense. recurrenceId: made by (or started) a recurring entry. */
+  ride?: 'UBER' | 'NINETY9' | null; recurrenceId?: string | null
 }
 export type CardKind = 'CREDIT' | 'DEBIT' | 'PREPAID'
 /** closed: the period is over; closesOn is the day after it ends. */
@@ -173,7 +175,9 @@ export interface LifeGoal {
 }
 /** reached / reopened: the change made the goal reach its end, or undid that. */
 export interface GoalChange { goal: LifeGoal; reward: FinReward; reached: boolean; reopened: boolean }
-export interface FinRecurrence { id: string; accountId: string; categoryId: string | null; kind: EntryKind; amount: number; note: string; frequency: 'WEEKLY' | 'MONTHLY'; nextOn: string; active: boolean }
+export type RecurrenceFrequency = 'WEEKLY' | 'MONTHLY' | 'YEARLY'
+/** cardId: charged on a card. subscription: listed on the Subscriptions tab. currency: of the account it's paid from. */
+export interface FinRecurrence { id: string; accountId: string; categoryId: string | null; kind: EntryKind; amount: number; note: string; frequency: RecurrenceFrequency; nextOn: string; active: boolean; cardId: string | null; subscription: boolean; currency: string }
 export interface FinBudgetLine { categoryId: string; name: string; icon: string; limit: number; currency: string; spent: number }
 export interface FinSummary {
   today: string; month: string; primaryCurrency: string; totalBalance: number; monthIncome: number; monthExpense: number; streak: number

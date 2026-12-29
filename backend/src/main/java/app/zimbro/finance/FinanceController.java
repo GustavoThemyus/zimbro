@@ -67,6 +67,9 @@ public class FinanceController {
 
     @GetMapping("/recurrences") public List<Recurrence> recurrences(@AuthenticationPrincipal Jwt j) { return svc.recurrences(CurrentUser.id(j)); }
     @PostMapping("/recurrences") @ResponseStatus(HttpStatus.CREATED) public Recurrence createRecurrence(@AuthenticationPrincipal Jwt j, @RequestBody RecurrenceInput in) { return svc.createRecurrence(CurrentUser.id(j), in, Instant.now()); }
+    public record On(boolean on) {}
+    @PutMapping("/recurrences/{id}") public Recurrence updateRecurrence(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody RecurrenceInput in) { return svc.updateRecurrence(CurrentUser.id(j), id, in, Instant.now()); }
+    @PostMapping("/recurrences/{id}/active") public Recurrence setRecurrenceActive(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody On in) { return svc.setRecurrenceActive(CurrentUser.id(j), id, in.on(), Instant.now()); }
     @DeleteMapping("/recurrences/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteRecurrence(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { svc.deleteRecurrence(CurrentUser.id(j), id); }
 
     @PostMapping("/import/preview") public List<ImportRow> preview(@AuthenticationPrincipal Jwt j, @RequestBody ImportPreviewBody b) { return svc.importPreview(CurrentUser.id(j), b.accountId(), b.text()); }

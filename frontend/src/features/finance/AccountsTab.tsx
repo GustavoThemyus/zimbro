@@ -12,7 +12,7 @@ import { optimistic, patchById, without } from '../../lib/optimistic'
 import { useHideValues } from '../../lib/hideValues'
 import { CURRENCIES, type AccountKind, type FinAccount, type FinCard } from '../../lib/types'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
-import { Badge, Button, ButtonRow, Card, Field, IconSelect, Input, Muted, NativeSelect, Sheet, EmptyState } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, EditButton, EmptyState, Field, IconSelect, Input, Muted, NativeSelect, Sheet } from '../../components/ui'
 import { parseMoney, useAccounts, useCards, useRefresh } from './common'
 import { CountMoney } from '../../lib/CountMoney'
 import { CardForm, CardRow, InvoiceView, PrepaidView } from './Cards'
@@ -136,8 +136,7 @@ export function AccountsTab() {
           const mine = (cards.data ?? []).filter((c) => c.accountId === a.id)
           return (
             <Card key={a.id} className="account-card edge-host" style={{ opacity: a.archived ? 0.55 : 1 }}>
-              <styled.button type="button" onClick={() => setEditing(a)} className="edge-opener" display="flex" alignItems="center" gap="3" w="full" textAlign="left" bg="transparent" borderWidth="0" p="0" cursor="pointer" color="inherit"
-                aria-label={`${t('finance.editAccount')}: ${a.name}`} _focusVisible={{ outline: '1px solid var(--focus)' }}>
+              <styled.div display="flex" alignItems="center" gap="3" w="full">
                 <AccountIcon acc={a} size={36} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <styled.p fontSize="15px">{a.name}</styled.p>
@@ -147,7 +146,8 @@ export function AccountsTab() {
                   <styled.p fontSize="15px" color={a.balance < 0 ? 'negative' : 'gray.default'}><CountMoney value={a.balance} currency={a.currency} locale={i18n.language} hidden={hidden} /></styled.p>
                   {a.archived && <Badge>{t('finance.archived')}</Badge>}
                 </styled.div>
-              </styled.button>
+                <EditButton label={`${t('finance.editAccount')}: ${a.name}`} onClick={() => setEditing(a)} />
+              </styled.div>
               {mine.length > 0 && (
                 <styled.div display="flex" flexDirection="column" gap="4" mt="4" pt="4" borderTopWidth="1px" borderColor="hairline">
                   {mine.map((c) => <CardRow key={c.id} card={c} accounts={accounts} onOpen={() => openCard(c)} />)}

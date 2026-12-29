@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Check, Fire, Images, PencilSimpleLine, Plant, ShieldCheck, Trash } from '@phosphor-icons/react'
+import { Check, Fire, Images, Plant, ShieldCheck, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { BarChart } from '../../components/charts/Charts'
 import { PictureGallery, pictureByKey, readyPictureUrl } from '../../components/goal-picture'
-import { Badge, Button, ButtonRow, Card, Chip, Eyebrow, IconRing, Muted, Toggle } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, Chip, EditButton, Eyebrow, IconRing, Muted, Toggle } from '../../components/ui'
 import { api } from '../../lib/api'
 import type { DayCell, HabitToday } from '../../lib/types'
 import { WEEKDAY_KEYS, habitIcon } from './common'
@@ -63,7 +63,7 @@ export function FocusHabit({ h, wildcardsLeft, onDone, onSkip, onOpen }: {
             <styled.span display="block" fontSize="12px" color="muted">{t('routine.focus.next')}</styled.span>
             <styled.span display="block" fontSize="18px" fontWeight="600" letterSpacing="-0.01em" lineClamp="2">{h.habit.name}</styled.span>
           </styled.button>
-          <Button variant="outline" size="sm" onClick={onOpen} icon={<PencilSimpleLine size={16} weight="light" aria-hidden />} aria-label={`${t('routine.editHabit')}: ${h.habit.name}`}>{t('routine.edit')}</Button>
+          <EditButton label={`${t('routine.editHabit')}: ${h.habit.name}`} onClick={onOpen} />
         </styled.div>
         <styled.p display="flex" flexWrap="wrap" alignItems="center" gap="3" fontSize="12px" color="muted" fontVariantNumeric="tabular-nums">
           <span>{t(`routine.freq.${h.habit.frequency}`)}</span>

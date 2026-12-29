@@ -2,7 +2,7 @@ import { optimistic, tempId } from '../../lib/optimistic'
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ArrowsDownUp, Clock, Fire, ListBullets, Moon, PencilSimpleLine, Plus, Prohibit, ShieldCheck, SquaresFour, Sun, SunHorizon, type Icon } from '@phosphor-icons/react'
+import { ArrowsDownUp, Clock, Fire, ListBullets, Moon, Plus, Prohibit, ShieldCheck, SquaresFour, Sun, SunHorizon, type Icon } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { TwoCol } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
@@ -10,7 +10,7 @@ import { ListSkeleton } from '../../components/skeletons'
 import { ApiError, api } from '../../lib/api'
 import { CATEGORY_COLORS } from '../finance/common'
 import type { FinReward, Habit, HabitFrequency, HabitKind, HabitToday, RoutineCheck, RoutineOverview, Shift } from '../../lib/types'
-import { Badge, Button, ButtonRow, Card, Chip, ChoiceGroup, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Segmented, Sheet, CheckBall, Toggle } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, CheckBall, Chip, ChoiceGroup, EditButton, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Segmented, Sheet, Toggle } from '../../components/ui'
 import { AiInsightCard } from '../ai/ai'
 import { AiSuggest } from '../ai/Suggest'
 import { HABIT_ICONS, WEEKDAY_KEYS, habitIcon, useOverview, useRefresh } from './common'
@@ -276,10 +276,7 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
             </styled.span>
           )}
         </styled.button>
-        <styled.button type="button" aria-label={`${t('routine.editHabit')}: ${h.habit.name}`} title={t('routine.editHabit')} onClick={() => setEditing(h.habit)}
-          className="icon-ghost" w="44px" h="44px" borderRadius="pill" borderWidth="0" bg="transparent" cursor="pointer" display="grid" placeItems="center" flexShrink="0">
-          <PencilSimpleLine size={20} weight="light" aria-hidden />
-        </styled.button>
+        <EditButton label={`${t('routine.editHabit')}: ${h.habit.name}`} onClick={() => setEditing(h.habit)} />
         {!done && (
           <styled.button type="button" aria-label={skipped ? t('routine.undo') : t('routine.useWildcard')} title={skipped ? t('routine.undo') : t('routine.useWildcard')}
             onClick={() => check(h, skipped ? 'NONE' : 'SKIP')} disabled={!skipped && left <= 0}

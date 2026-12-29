@@ -2,7 +2,7 @@ import { ark } from '@ark-ui/react/factory'
 import { Dialog } from '@ark-ui/react/dialog'
 import { Portal } from '@ark-ui/react/portal'
 import { Select as ArkSelect, createListCollection } from '@ark-ui/react/select'
-import { CaretDown, CaretRight, Check, Eye, EyeSlash, X } from '@phosphor-icons/react'
+import { CaretDown, CaretRight, Check, Eye, EyeSlash, PencilSimpleLine, X } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
@@ -29,6 +29,19 @@ export function Button({ variant, className, icon, children, ...props }: ButtonP
     >
       {icon}{children}
     </StyledButton>
+  )
+}
+
+/**
+ * The one edit button: a pencil in a round ghost button (accent on hover). Items never open their editor by being tapped;
+ * this is the way in. `label` names what it edits ("Editar: Netflix"); with `text` the word shows beside the pencil.
+ */
+export function EditButton({ label, text, size = 44, onClick, className, ...rest }: { label: string; text?: string; size?: number; onClick: () => void } & Omit<ComponentProps<'button'>, 'onClick' | 'children'>) {
+  return (
+    <button type="button" aria-label={text ? undefined : label} onClick={(e) => { e.stopPropagation(); onClick() }}
+      className={cx('icon-ghost edit-btn', text && 'edit-btn-text', className)} style={text ? undefined : { width: size, height: size }} {...rest}>
+      <PencilSimpleLine size={size >= 40 ? 20 : 18} weight="light" aria-hidden />{text && <span>{text}</span>}
+    </button>
   )
 }
 

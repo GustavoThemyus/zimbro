@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
-import { CaretLeft, CaretRight, ForkKnife, PencilSimpleLine, Plus, Sparkle, Trash, UserCircle, X } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight, ForkKnife, Plus, Sparkle, Trash, UserCircle, X } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { useAuth } from '../../app/AuthContext'
 import { ModuleHeader } from '../../components/layout/ModuleHeader'
 import { ListSkeleton } from '../../components/skeletons'
-import { Button, ButtonRow, Card, ChoiceGroup, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, ProgressBar, Sheet } from '../../components/ui'
+import { Button, ButtonRow, Card, ChoiceGroup, EditButton, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, ProgressBar, Sheet } from '../../components/ui'
 import { ApiError, api } from '../../lib/api'
 import { ACTIVITIES, MEALS, type Activity, type BodyGoal, type FoodDraft, type FoodEntry, type FoodItem, type Meal, type NutritionDay } from '../../lib/types'
 import { aiError, useAiOn } from '../ai/useAi'
@@ -206,9 +206,7 @@ function SummaryCard({ data, onDay, onProfile }: { data: NutritionDay; onDay: (d
               )
             })}
           </styled.div>
-          <styled.button type="button" className="nav-hint" mt="4" bg="transparent" borderWidth="0" cursor="pointer" onClick={onProfile}>
-            <UserCircle size={14} aria-hidden /> {t('nutrition.profile.edit')}
-          </styled.button>
+          <styled.div mt="3"><EditButton label={t('nutrition.profile.edit')} text={t('nutrition.profile.edit')} onClick={onProfile} /></styled.div>
         </>
       ) : (
         <styled.div mt="4">
@@ -258,8 +256,7 @@ function MealsCard({ data }: { data: NutritionDay }) {
                   </styled.p>
                 </styled.div>
                 <styled.span fontSize="14px" fontVariantNumeric="tabular-nums" flexShrink="0">{fmt(e.kcal, i18n.language)} kcal</styled.span>
-                <styled.button type="button" className="icon-ghost" aria-label={t('nutrition.editItem', { name: e.name })} onClick={() => setEditing(e)}
-                  w="36px" h="36px" display="grid" placeItems="center" bg="transparent" borderWidth="0" borderRadius="10px" cursor="pointer" color="muted"><PencilSimpleLine size={16} aria-hidden /></styled.button>
+                <EditButton size={36} label={t('nutrition.editItem', { name: e.name })} onClick={() => setEditing(e)} />
                 <styled.button type="button" className="icon-ghost" aria-label={t('nutrition.removeItem', { name: e.name })} onClick={() => void remove(e)}
                   w="36px" h="36px" display="grid" placeItems="center" bg="transparent" borderWidth="0" borderRadius="10px" cursor="pointer" color="muted"><Trash size={16} aria-hidden /></styled.button>
               </styled.div>

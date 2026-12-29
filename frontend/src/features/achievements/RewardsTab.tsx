@@ -1,11 +1,11 @@
-import { Airplane, BookOpen, Coffee, FilmSlate, GameController, Gift, Hamburger, Heart, IceCream, MusicNotes, PencilSimple, Pizza, Plus, ShoppingBag, TShirt, Trash, type Icon } from '@phosphor-icons/react'
+import { Airplane, BookOpen, Coffee, FilmSlate, GameController, Gift, Hamburger, Heart, IceCream, MusicNotes, Pizza, Plus, ShoppingBag, TShirt, Trash, type Icon } from '@phosphor-icons/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { TwoCol } from '../../components/layout/TwoCol'
 import { ListSkeleton } from '../../components/skeletons'
-import { Button, ButtonRow, Card, EmptyState, Eyebrow, Field, Input, Muted, Sheet } from '../../components/ui'
+import { Button, ButtonRow, Card, EditButton, EmptyState, Eyebrow, Field, Input, Muted, Sheet } from '../../components/ui'
 import { useConfirm } from '../../components/ui/Confirm'
 import { api, ApiError } from '../../lib/api'
 import { useRewards } from '../../lib/progress'
@@ -45,10 +45,7 @@ export function RewardsTab() {
           <styled.p fontSize="15px" fontWeight="500" truncate>{r.name}</styled.p>
           <Muted fontSize="13px" fontVariantNumeric="tabular-nums">{r.price} {t('progress.tokens')}</Muted>
         </styled.div>
-        <styled.button type="button" aria-label={t('progress.rewards.edit')} onClick={() => setEditing(r)} className="btn-ghost"
-          w="44px" h="44px" display="flex" alignItems="center" justifyContent="center" borderRadius="pill" bg="transparent" borderWidth="0" color="muted" cursor="pointer">
-          <PencilSimple size={18} weight="light" aria-hidden />
-        </styled.button>
+        <EditButton label={`${t('progress.rewards.edit')}: ${r.name}`} onClick={() => setEditing(r)} />
         {!r.archived && (
           <Button variant="solid" onClick={() => void redeem(r)} disabled={short > 0} title={short > 0 ? t('progress.notEnough', { n: short }) : undefined}>
             {t('progress.rewards.redeem')}

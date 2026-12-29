@@ -1,10 +1,10 @@
-import { ArrowCounterClockwise, BookOpenText, Check, HandsPraying, PencilSimpleLine, Plus } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, BookOpenText, Check, HandsPraying, Plus } from '@phosphor-icons/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { GridSkeleton, ListSkeleton } from '../../components/skeletons'
-import { Badge, Button, ButtonRow, Card, Chip, ChoiceGroup, EmptyState, Field, Input, Muted, Sheet, Textarea } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, Chip, ChoiceGroup, EditButton, EmptyState, Field, Input, Muted, Sheet, Textarea } from '../../components/ui'
 import { useConfirm } from '../../components/ui/Confirm'
 import { api, ApiError } from '../../lib/api'
 import { optimistic } from '../../lib/optimistic'
@@ -178,7 +178,7 @@ function PraySheet({ p, onReward, onEdit }: { p: Prayer; onReward: (r: FinReward
         {!gap && (p.prayedToday
           ? <Button variant="outline" disabled={busy} onClick={() => pray(false)}>{t('prayer.undo')}</Button>
           : <Button variant="solid" disabled={busy} onClick={() => pray(true)}><Check size={18} weight="bold" aria-hidden />{n && !n.finishedOn ? t('prayer.prayDay', { day: n.dayNow }) : t('prayer.pray')}</Button>)}
-        <Button variant="ghost" onClick={onEdit}><PencilSimpleLine size={18} weight="light" aria-hidden />{t('prayer.edit')}</Button>
+        <EditButton label={t('prayer.edit')} text={t('prayer.edit')} onClick={onEdit} />
       </ButtonRow>
       {p.prayedToday && <Muted fontSize="12px">{p.habits.length > 0 ? t('prayer.undoHint') : t('prayer.prayedHint')}</Muted>}
     </styled.div>

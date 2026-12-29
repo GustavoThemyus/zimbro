@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Archive, ArrowSquareOut, CaretLeft, FolderSimplePlus, PencilSimpleLine, Trash } from '@phosphor-icons/react'
+import { Archive, ArrowSquareOut, CaretLeft, FolderSimplePlus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { useAuth } from '../../app/AuthContext'
 import { useConfirm } from '../../components/ui/Confirm'
-import { Badge, Button, ButtonRow, Card, Field, Input, Muted, NativeSelect, Textarea } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, EditButton, Field, Input, Muted, NativeSelect, Textarea } from '../../components/ui'
 import { api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { WORK_AREAS, type RoutineProject, type WorkArea } from '../../lib/types'
@@ -93,7 +93,7 @@ export function ProjectHeader({ p, onBack, onEdit }: { p: RoutineProject; onBack
         </styled.div>
         {p.completed && <Badge tone="positive" pill>{t('routine.projects.completed')}</Badge>}
         {p.archivedOn && <Badge pill>{t('routine.projects.archived')}</Badge>}
-        <Button variant="ghost" size="sm" px="2" aria-label={t('routine.projects.edit')} onClick={onEdit} icon={<PencilSimpleLine size={20} weight="light" aria-hidden />} />
+        <EditButton label={t('routine.projects.edit')} onClick={onEdit} />
       </styled.div>
       {(p.deadline || filled.length > 0 || p.notes) && (
         <styled.dl mt="3" pt="3" borderTopWidth="1px" borderStyle="dashed" borderColor="hairlineStrong" display="grid" gridTemplateColumns={{ base: '1fr 1fr', md: 'repeat(4, minmax(0, 1fr))' }} gap="3">

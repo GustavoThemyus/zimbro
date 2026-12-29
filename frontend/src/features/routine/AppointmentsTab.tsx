@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { TwoCol } from '../../components/layout/TwoCol'
 import { ListSkeleton } from '../../components/skeletons'
-import { Badge, Button, ButtonRow, Card, CheckBall, Chip, EmptyState, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, Sheet, Toggle } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, CheckBall, Chip, EditButton, EmptyState, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, Sheet, Toggle } from '../../components/ui'
 import { optimistic, tempId } from '../../lib/optimistic'
 import { useConfirm } from '../../components/ui/Confirm'
 import { api } from '../../lib/api'
@@ -39,7 +39,7 @@ function Row({ a, onOpen, onDone, first }: { a: Appointment; onOpen: () => void;
         bg="transparent" borderWidth="0" p="0" mt="0.5" cursor={done ? 'default' : 'pointer'} display="inline-flex" minW="44px" minH="44px" alignItems="flex-start" justifyContent="center">
         <CheckBall checked={done} size={24} />
       </styled.button>
-      <styled.button type="button" onClick={onOpen} className="edge-row" flex="1" minW="0" textAlign="left" bg="transparent" borderWidth="0" px="2" mx="-2" py="1.5" my="-1.5" borderRadius="control" cursor="pointer" color="inherit">
+      <styled.div flex="1" minW="0">
         <styled.span display="flex" alignItems="center" gap="2" flexWrap="wrap">
           <styled.span fontSize="15px" fontWeight="500" style={done ? { textDecoration: 'line-through', opacity: 0.6 } : undefined}>{a.title}</styled.span>
           {a.priority === 'HIGH' && !done && <Badge tone="negative">{t('routine.prio.HIGH')}</Badge>}
@@ -54,7 +54,8 @@ function Row({ a, onOpen, onDone, first }: { a: Appointment; onOpen: () => void;
           {a.remindMinutes !== null && !done && <Bell size={14} weight="light" aria-label={t('routine.appt.reminder')} />}
         </styled.span>
         {a.description && <Muted fontSize="13px" mt="1" lineClamp={2}>{a.description}</Muted>}
-      </styled.button>
+      </styled.div>
+      <EditButton label={`${t('common.edit')}: ${a.title}`} onClick={onOpen} />
     </styled.div>
   )
 }

@@ -1,4 +1,4 @@
-import { ChatCircleText, FloppyDisk, PencilSimple, Plus, Trash } from '@phosphor-icons/react'
+import { ChatCircleText, FloppyDisk, Plus, Trash } from '@phosphor-icons/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,7 +6,7 @@ import { styled } from 'styled-system/jsx'
 import { useConfirm } from '../../components/ui/Confirm'
 import { api } from '../../lib/api'
 import { TOPICS, type PositiveRule, type QType, type QuestionDef, type QuestionInput, type Topic } from '../../lib/types'
-import { Button, Chip, ChoiceGroup, Eyebrow, Field, Input, Muted, NativeSelect, Sheet, Toggle, EmptyState } from '../../components/ui'
+import { Button, Chip, ChoiceGroup, EditButton, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, Sheet, Toggle } from '../../components/ui'
 
 const TYPES: QType[] = ['YESNO', 'SCALE', 'NUMBER', 'TEXT', 'CHOICE']
 const rulesFor = (type: QType): PositiveRule[] =>
@@ -102,7 +102,7 @@ export function QuestionsEditor() {
               <styled.p fontSize="sm">{q.prompt}</styled.p>
               <Eyebrow mt="2">{t(`closing.editor.types.${q.type}`)}</Eyebrow>
             </div>
-            <Button size="sm" variant="ghost" aria-label={t('closing.editor.edit')} onClick={() => setEditing(q)}><PencilSimple size={20} weight="light" aria-hidden /></Button>
+            <EditButton label={`${t('closing.editor.edit')}: ${q.prompt}`} onClick={() => setEditing(q)} />
           </styled.div>
         ))}
       </styled.div>

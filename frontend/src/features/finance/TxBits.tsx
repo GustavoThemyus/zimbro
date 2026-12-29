@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowsLeftRight, PencilSimple } from '@phosphor-icons/react'
+import { ArrowsLeftRight } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import type { FinAccount, FinCard, FinCategory, FinTx } from '../../lib/types'
-import { Button, IconRing, Muted } from '../../components/ui'
+import { EditButton, IconRing, Muted } from '../../components/ui'
 import { iconFor, shortDay } from './common'
 import { CardFace } from './CardFace'
 import { rideOf } from './subscriptions'
@@ -76,7 +76,7 @@ export function TxDetail({ tx: x, accounts, cards, categories, onEdit }: { tx: F
           </styled.div>
         ))}
       </styled.dl>
-      <Button variant="outline" icon={<PencilSimple size={20} weight="light" aria-hidden />} onClick={onEdit}>{t('finance.detail.edit')}</Button>
+      <EditButton label={t('finance.detail.edit')} text={t('finance.detail.edit')} onClick={onEdit} />
     </styled.div>
   )
 }

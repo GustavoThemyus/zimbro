@@ -10,7 +10,7 @@ import { useConfirm } from '../../components/ui/Confirm'
 import { api, ApiError } from '../../lib/api'
 import { optimistic, without } from '../../lib/optimistic'
 import type { TechPosition, Technique } from '../../lib/types'
-import { Badge, Button, ButtonRow, Card, Chip, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, Sheet } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, Chip, EditButton, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, Sheet } from '../../components/ui'
 
 export const POSITIONS: TechPosition[] = ['GUARD', 'PASSING', 'SWEEP', 'SUBMISSION', 'DEFENSE', 'TAKEDOWN', 'MOUNT', 'BACK', 'OTHER']
 const KEY = ['training', 'techniques']
@@ -142,7 +142,7 @@ export function TechniquesTab() {
               </styled.div>
             )}
             {data.length === 0 ? <EmptyState icon={Target}>{t('training.tech.empty')}</EmptyState> : list.map((x, i) => (
-              <styled.button key={x.id} type="button" onClick={() => setEditing(x)} className="edge-row" display="flex" alignItems="center" gap="3" w="calc(100% + 24px)" mx="-3" px="3" py="3" borderRadius="control" textAlign="left" bg="transparent" borderWidth="0" color="inherit" cursor="pointer"
+              <styled.div key={x.id} display="flex" alignItems="center" gap="3" py="3"
                 style={i ? { borderTop: '1px solid var(--colors-hairline)' } : undefined}>
                 <styled.span flex="1" minW="0">
                   <styled.span display="block" fontSize="15px" fontWeight="500" truncate>{x.name}</styled.span>
@@ -156,7 +156,8 @@ export function TechniquesTab() {
                     <Heart size={12} weight="fill" aria-hidden style={{ color: 'var(--accent)' }} />{x.affinity}/5
                   </styled.span>
                 </styled.span>
-              </styled.button>
+                <EditButton label={`${t('common.edit')}: ${x.name}`} onClick={() => setEditing(x)} />
+              </styled.div>
             ))}
           </Card>
         </styled.div>
@@ -170,11 +171,12 @@ export function TechniquesTab() {
         <Card>
           <Eyebrow mb="1">{t('training.tech.review')}</Eyebrow>
           {review.length === 0 ? <Muted fontSize="13px" py="2">{t('training.tech.reviewEmpty')}</Muted> : review.map((x, i) => (
-            <styled.button key={x.id} type="button" onClick={() => setEditing(x)} className="edge-row" display="flex" justifyContent="space-between" alignItems="center" gap="3" w="calc(100% + 24px)" mx="-3" px="3" py="2.5" borderRadius="control" bg="transparent" borderWidth="0" color="inherit" cursor="pointer" textAlign="left"
+            <styled.div key={x.id} display="flex" alignItems="center" gap="3" py="1"
               style={i ? { borderTop: '1px solid var(--colors-hairline)' } : undefined}>
-              <styled.span fontSize="14px" truncate>{x.name}</styled.span>
+              <styled.span fontSize="14px" truncate flex="1" minW="0">{x.name}</styled.span>
               <Muted fontSize="12px" flexShrink={0}>{when(x)}</Muted>
-            </styled.button>
+              <EditButton size={40} label={`${t('common.edit')}: ${x.name}`} onClick={() => setEditing(x)} />
+            </styled.div>
           ))}
         </Card>
       </> : undefined} />

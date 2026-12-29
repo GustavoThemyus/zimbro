@@ -16,7 +16,7 @@ import { burst } from '../progression/effects'
 import { feedback } from '../progression/feedback'
 import { ProjectForm, ProjectHeader, ProjectsStrip } from './Projects'
 import { useProjects } from './projectsShared'
-import { Badge, Button, ButtonRow, Card, Eyebrow, Field, Input, Muted, NativeSelect, Segmented, Sheet, CheckBall, EmptyState } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, CheckBall, EditButton, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, Segmented, Sheet } from '../../components/ui'
 import { WEEKDAY_KEYS, useOverview, useRefresh } from './common'
 import { STAGES, dueCounts, stageOf, weekOf, type Stage } from './tasksMath'
 
@@ -186,26 +186,27 @@ export function TasksTab({ onReward }: { onReward: (r: FinReward) => void }) {
       <styled.button type="button" role="checkbox" aria-checked={!!x.doneOn} aria-label={x.title} onClick={() => toggle(x)} bg="transparent" borderWidth="0" p="0" cursor="pointer" flexShrink="0" display="grid" placeItems="center" w="44px" h="44px">
         <CheckBall checked={!!x.doneOn} size={32} className="check-ball check-lg" />
       </styled.button>
-      <styled.button type="button" onClick={() => setEditing(x)} className="edge-row" bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" minW="0" px="2" mx="-2" py="1.5" my="-1.5" borderRadius="control">
+      <styled.div flex="1" minW="0">
         <styled.p fontSize="15px" textDecoration={x.doneOn ? 'line-through' : 'none'} color={x.doneOn ? 'muted' : 'inherit'} truncate>{x.title}</styled.p>
         {meta(x)}
-      </styled.button>
+      </styled.div>
       {x.startedOn && !x.doneOn && <Badge>{t('routine.board.doing')}</Badge>}
       {x.priority === 'HIGH' && !x.doneOn && <Badge tone="negative">{t('routine.prio.HIGH')}</Badge>}
+      <EditButton label={`${t('common.edit')}: ${x.title}`} onClick={() => setEditing(x)} />
     </styled.div>
   )
   const card = (x: RoutineTask) => {
     const i = STAGES.indexOf(stageOf(x))
     return (
       <li key={x.id} className="board-card edge-host">
-        <styled.button type="button" onClick={() => setEditing(x)} className="edge-opener" bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" p="0" w="full"
-          _focusVisible={{ outline: '1px solid var(--focus)' }}>
+        <div>
           <styled.p fontSize="14px" lineClamp="3" textDecoration={x.doneOn ? 'line-through' : 'none'} color={x.doneOn ? 'muted' : 'inherit'}>{x.title}</styled.p>
           <styled.span display="flex" gap="2" alignItems="center" mt="1">{meta(x)}{x.priority === 'HIGH' && !x.doneOn && <Badge tone="negative">{t('routine.prio.HIGH')}</Badge>}</styled.span>
-        </styled.button>
-        <styled.div display="flex" justifyContent="space-between" mt="2">
+        </div>
+        <styled.div display="flex" justifyContent="space-between" alignItems="center" mt="2">
           <Button variant="ghost" size="sm" px="2" disabled={i === 0} onClick={() => moveTo(x, STAGES[i - 1])}
             aria-label={i > 0 ? t('routine.board.moveTo', { title: x.title, column: t(`routine.board.${STAGES[i - 1]}`) }) : undefined} icon={<CaretLeft size={18} aria-hidden />} style={{ visibility: i === 0 ? 'hidden' : undefined }} />
+          <EditButton size={36} label={`${t('common.edit')}: ${x.title}`} onClick={() => setEditing(x)} />
           <Button variant="ghost" size="sm" px="2" disabled={i === 2} onClick={() => moveTo(x, STAGES[i + 1])}
             aria-label={i < 2 ? t('routine.board.moveTo', { title: x.title, column: t(`routine.board.${STAGES[i + 1]}`) }) : undefined} icon={<CaretRight size={18} aria-hidden />} style={{ visibility: i === 2 ? 'hidden' : undefined }} />
         </styled.div>

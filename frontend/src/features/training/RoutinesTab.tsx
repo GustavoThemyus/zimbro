@@ -8,7 +8,7 @@ import { useConfirm } from '../../components/ui/Confirm'
 import { ApiError, api } from '../../lib/api'
 import { optimistic, without } from '../../lib/optimistic'
 import type { TrRoutine } from '../../lib/types'
-import { Button, ButtonRow, Card, Eyebrow, Field, Input, Muted, Sheet, EmptyState } from '../../components/ui'
+import { Button, ButtonRow, Card, EditButton, EmptyState, Eyebrow, Field, Input, Muted, Sheet } from '../../components/ui'
 import { AiSuggest } from '../ai/Suggest'
 import { useRefresh, useRoutines } from './common'
 import { BodyMap } from '../../components/body/BodyMap'
@@ -87,14 +87,15 @@ export function RoutinesTab() {
       {(data ?? []).length === 0 && <EmptyState icon={Barbell}>{t('training.routinesEmpty')}</EmptyState>}
       <CardGrid>
         {(data ?? []).map((r) => (
-          <Card key={r.id} className="edge-host">
-            <styled.button type="button" onClick={() => setEditing(r)} className="edge-opener" bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" w="full" p="0" display="flex" gap="4" alignItems="flex-start">
+          <Card key={r.id}>
+            <styled.div w="full" display="flex" gap="4" alignItems="flex-start">
               <styled.span flex="1" minW="0">
                 <Eyebrow mb="2">{r.name}</Eyebrow>
                 <Muted fontSize="13px">{r.exercises.map((e) => e.name).join(' · ') || t('training.noExercises')}</Muted>
               </styled.span>
               {r.exercises.length > 0 && <RoutineMap r={r} />}
-            </styled.button>
+              <EditButton label={`${t('common.edit')}: ${r.name}`} onClick={() => setEditing(r)} />
+            </styled.div>
           </Card>
         ))}
       </CardGrid>

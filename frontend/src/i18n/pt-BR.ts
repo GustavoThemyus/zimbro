@@ -1,5 +1,5 @@
 const ptBR = {
-  common: { close: 'Fechar', save: 'Salvar', saving: 'Salvando…', cancel: 'Cancelar', remove: 'Remover', delete: 'Excluir', loading: 'Carregando…', back: 'Voltar', continue: 'Continuar', done: 'Concluir', error: 'Algo deu errado. Tente de novo.', soon: 'Em breve' },
+  common: { edit: 'Editar', close: 'Fechar', save: 'Salvar', saving: 'Salvando…', cancel: 'Cancelar', remove: 'Remover', delete: 'Excluir', loading: 'Carregando…', back: 'Voltar', continue: 'Continuar', done: 'Concluir', error: 'Algo deu errado. Tente de novo.', soon: 'Em breve' },
   nav: { home: 'Início', finance: 'Financeiro', routine: 'Rotina', training: 'Treino', food: 'Alimentação', more: 'Mais', goals: 'Metas', achievements: 'Conquistas', shop: 'Loja', closing: 'Fechar o dia', collapse: 'Recolher menu', expand: 'Expandir menu' },
   levels: { gym: 'Academia', bjj: 'Jiu-jitsu' },
   modules: {
@@ -97,7 +97,7 @@ const ptBR = {
     },
     reached: 'Meta concluída', reopened: 'Meta reaberta', done: 'Concluída',
     empty: 'Crie sua primeira meta', emptyHelp: 'Escolha uma foto, quebre em etapas e acompanhe aqui e no Início.', emptyFilter: 'Nenhuma meta aqui ainda.',
-    strip: 'Suas metas', prev: 'Metas anteriores', next: 'Próximas metas', carousel: 'carrossel', slide: 'meta', slideOf: 'Meta {{n}} de {{total}}', prevOne: 'Meta anterior', nextOne: 'Próxima meta', seeAll: 'Ver todas', openFinance: 'Abrir no Financeiro', open: 'Abrir meta {{name}}',
+    strip: 'Suas metas', prev: 'Metas anteriores', next: 'Próximas metas', carousel: 'carrossel', slide: 'meta', slideOf: 'Meta {{n}} de {{total}}', prevOne: 'Meta anterior', nextOne: 'Próxima meta', seeAll: 'Ver todas', openFinance: 'Abrir no Financeiro', open: 'Editar meta {{name}}',
   },
   finance: {
     optional: 'Opcional', pay: { title: 'Dias de receber', add: 'Novo recebimento', edit: 'Editar {{name}}', defaultName: 'Salário', name: 'Nome', cadence: 'Quando cai', cadences: { MONTHLY: 'Mensal', SEMIMONTHLY: 'Quinzenal', WEEKLY: 'Semanal', BIWEEKLY: 'A cada 2 semanas' }, cadenceHints: { MONTHLY: 'Um dia do mês', SEMIMONTHLY: 'Dois dias do mês', WEEKLY: 'Toda semana', BIWEEKLY: 'Semana sim, semana não' }, day: 'Dia do mês', firstDay: 'Primeiro dia', secondDay: 'Segundo dia', twoDays: 'Escolha dois dias diferentes.', firstPay: 'Próximo pagamento', firstPayHint: 'A partir dele as datas se repetem.', amount: 'Valor esperado', anyAccount: 'Qualquer conta', everyMonth: 'Todo dia {{day}}', twiceMonth: 'Dias {{a}} e {{b}}', help: 'Opcional, só para se organizar. Toque numa data para marcar como recebida, ou vincule o ganho ao registrar.', empty: 'Nenhum recebimento cadastrado.', deleteConfirm: 'Excluir este recebimento? Os lançamentos continuam no extrato.', state: { received: 'recebido', late: 'atrasado', expected: 'a receber' }, mark: 'Marcar como recebido', undo: 'Desfazer', link: 'Vincular a um recebimento', linkHint: 'Opcional. Marca a data como recebida com este lançamento.', noLink: 'Não vincular' },

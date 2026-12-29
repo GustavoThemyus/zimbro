@@ -9,7 +9,7 @@ import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import { CountMoney } from '../../lib/CountMoney'
 import type { FinAccount, FinCard, FinCategory, FinRecurrence, RecurrenceFrequency } from '../../lib/types'
-import { Badge, Button, ButtonRow, Card, EmptyState, Field, Input, Muted, NativeSelect, Segmented, Sheet } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, EditButton, EmptyState, Field, Input, Muted, NativeSelect, Segmented, Sheet } from '../../components/ui'
 import { parseMoney, shortDay, todayIso, useAccounts, useCards, useCategories, useRecurrences, useRefresh, useSummary } from './common'
 import { SERVICES, monthlyCost, serviceLogo, serviceOf } from './subscriptions'
 
@@ -152,8 +152,7 @@ export function SubscriptionsTab() {
           {subs.map((r) => {
             const cat = categories.find((c) => c.id === r.categoryId)
             return (
-              <styled.button key={r.id} type="button" onClick={() => setEditing(r)} className="edge-row" display="flex" alignItems="center" gap="3" w="full" minH="60px" px="2" borderRadius="control"
-                bg="transparent" borderWidth="0" cursor="pointer" color="gray.12" textAlign="left" opacity={r.active ? 1 : 0.55}>
+              <styled.div key={r.id} display="flex" alignItems="center" gap="3" w="full" minH="60px" px="2" color="gray.12" opacity={r.active ? 1 : 0.55}>
                 <ServiceMark name={r.note} color={cat?.color} service={r.service} />
                 <styled.div flex="1" minW="0">
                   <styled.p fontSize="sm" truncate>{r.note}</styled.p>
@@ -166,7 +165,8 @@ export function SubscriptionsTab() {
                   <Muted fontSize="11px">{t(`finance.subs.per.${r.frequency}`)}</Muted>
                 </styled.div>
                 {!r.active && <Badge>{t('finance.subs.paused')}</Badge>}
-              </styled.button>
+                <EditButton label={`${t('common.edit')}: ${r.note}`} onClick={() => setEditing(r)} />
+              </styled.div>
             )
           })}
         </Card>

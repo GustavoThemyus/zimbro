@@ -1,7 +1,7 @@
 import type ptBR from './pt-BR'
 
 const en: typeof ptBR = {
-  common: { close: 'Close', save: 'Save', saving: 'Saving…', cancel: 'Cancel', remove: 'Remove', delete: 'Delete', loading: 'Loading…', back: 'Back', continue: 'Continue', done: 'Finish', error: 'Something went wrong. Please try again.', soon: 'Coming soon' },
+  common: { edit: 'Edit', close: 'Close', save: 'Save', saving: 'Saving…', cancel: 'Cancel', remove: 'Remove', delete: 'Delete', loading: 'Loading…', back: 'Back', continue: 'Continue', done: 'Finish', error: 'Something went wrong. Please try again.', soon: 'Coming soon' },
   nav: { home: 'Home', finance: 'Finance', routine: 'Routine', training: 'Training', food: 'Food', more: 'More', goals: 'Goals', achievements: 'Achievements', shop: 'Shop', closing: 'Close the day', collapse: 'Collapse menu', expand: 'Expand menu' },
   levels: { gym: 'Gym', bjj: 'Jiu-jitsu' },
   modules: {
@@ -99,7 +99,7 @@ const en: typeof ptBR = {
     },
     reached: 'Goal reached', reopened: 'Goal reopened', done: 'Reached',
     empty: 'Create your first goal', emptyHelp: 'Pick a photo, break it into steps and follow it here and on Home.', emptyFilter: 'No goals here yet.',
-    strip: 'Your goals', prev: 'Previous goals', next: 'Next goals', carousel: 'carousel', slide: 'goal', slideOf: 'Goal {{n}} of {{total}}', prevOne: 'Previous goal', nextOne: 'Next goal', seeAll: 'See all', openFinance: 'Open in Finance', open: 'Open goal {{name}}',
+    strip: 'Your goals', prev: 'Previous goals', next: 'Next goals', carousel: 'carousel', slide: 'goal', slideOf: 'Goal {{n}} of {{total}}', prevOne: 'Previous goal', nextOne: 'Next goal', seeAll: 'See all', openFinance: 'Open in Finance', open: 'Edit goal {{name}}',
   },
   finance: {
     optional: 'Optional', pay: { title: 'Pay days', add: 'New pay day', edit: 'Edit {{name}}', defaultName: 'Salary', name: 'Name', cadence: 'When it comes', cadences: { MONTHLY: 'Monthly', SEMIMONTHLY: 'Twice a month', WEEKLY: 'Weekly', BIWEEKLY: 'Every 2 weeks' }, cadenceHints: { MONTHLY: 'One day of the month', SEMIMONTHLY: 'Two days of the month', WEEKLY: 'Every week', BIWEEKLY: 'Every other week' }, day: 'Day of the month', firstDay: 'First day', secondDay: 'Second day', twoDays: 'Pick two different days.', firstPay: 'Next payment', firstPayHint: 'The dates repeat from it.', amount: 'Expected amount', anyAccount: 'Any account', everyMonth: 'Every {{day}}th', twiceMonth: 'On the {{a}}th and {{b}}th', help: 'Optional, just to keep track. Tap a date to mark it received, or tie the income to it when you log it.', empty: 'No pay days yet.', deleteConfirm: 'Delete this? Entries stay in the statement.', state: { received: 'received', late: 'late', expected: 'expected' }, mark: 'Mark as received', undo: 'Undo', link: 'Tie to a pay day', linkHint: 'Optional. Marks that date as received with this entry.', noLink: "Don't tie" },

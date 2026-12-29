@@ -1,11 +1,11 @@
-import { ArrowLeft, BookOpen, Books, CaretRight, Check, PencilSimpleLine, Plus } from '@phosphor-icons/react'
+import { ArrowLeft, BookOpen, Books, CaretRight, Check, Plus } from '@phosphor-icons/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { GridSkeleton, ListSkeleton } from '../../components/skeletons'
-import { Badge, Button, ButtonRow, Card, CheckBall, ChoiceGroup, Eyebrow, Field, Input, Muted, ProgressBar, Sheet } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, CheckBall, ChoiceGroup, EditButton, Eyebrow, Field, Input, Muted, ProgressBar, Sheet } from '../../components/ui'
 import { useConfirm } from '../../components/ui/Confirm'
 import { api, ApiError } from '../../lib/api'
 import { optimistic } from '../../lib/optimistic'
@@ -220,7 +220,7 @@ function BookSheet({ b, lib, onReward, onEdit }: { b: Book; lib?: LibraryBook; o
           </Field>
         )}
       {error && <Muted role="alert" color="negative">{error}</Muted>}
-      <styled.div><Button variant="ghost" onClick={onEdit}><PencilSimpleLine size={18} weight="light" aria-hidden />{t('reading.edit')}</Button></styled.div>
+      <styled.div><EditButton label={t('reading.edit')} text={t('reading.edit')} onClick={onEdit} /></styled.div>
     </styled.div>
   )
 }

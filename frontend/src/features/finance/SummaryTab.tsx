@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowDownLeft, ArrowUpRight, CaretLeft, ChartDonut, Eye, EyeSlash, Fire, PencilSimple, Plus, Tag, Target } from '@phosphor-icons/react'
+import { ArrowDownLeft, ArrowUpRight, CaretLeft, ChartDonut, Eye, EyeSlash, Fire, Plus, Tag, Target } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { NavHint } from '../../components/NavHint'
 import { MonthLine } from './MonthRule'
@@ -12,7 +12,7 @@ import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import { CURRENCIES, type EntryKind, type FinCategory } from '../../lib/types'
-import { Badge, Button, ButtonRow, Card, EmptyState, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Segmented, Sheet } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, EditButton, EmptyState, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Segmented, Sheet } from '../../components/ui'
 import { CATEGORY_ICONS, CATEGORY_COLORS, iconFor, parseMoney, useCategories, useRefresh, useSummary } from './common'
 import { CountMoney } from '../../lib/CountMoney'
 import { Donut } from './Donut'
@@ -107,12 +107,12 @@ function CategoriesSheet({ open, onClose, primary }: { open: boolean; onClose: (
           {(cats.data ?? []).map((c) => {
             const I = iconFor(c.icon)
             return (
-              <styled.button key={c.id} type="button" onClick={() => setEditing(c)} className="edge-row" display="flex" alignItems="center" gap="3" minH="52px" px="2" borderRadius="control" bg="transparent" borderWidth="0" cursor="pointer" color="gray.12" textAlign="left">
+              <styled.div key={c.id} display="flex" alignItems="center" gap="3" minH="52px" px="2" color="gray.12">
                 <IconRing icon={I} size={36} color={c.color} />
                 <styled.span flex="1" fontSize="sm">{c.name}</styled.span>
                 <styled.span fontSize="12px" color="muted">{c.kind === 'EXPENSE' ? t('finance.kindExpense') : t('finance.kindIncome')}</styled.span>
-                <PencilSimple size={20} weight="light" aria-hidden />
-              </styled.button>
+                <EditButton label={`${t('common.edit')}: ${c.name}`} onClick={() => setEditing(c)} />
+              </styled.div>
             )
           })}
           <Button mt="2" variant="solid" icon={<Plus size={20} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('finance.newCategory')}</Button>
@@ -189,7 +189,7 @@ export function SummaryTab() {
           <Eyebrow dash>{t('finance.budgets')}</Eyebrow>
           <styled.div display="flex" gap="1" flexShrink="0">
             <Button size="sm" variant="ghost" icon={<Tag size={20} weight="light" aria-hidden />} onClick={() => setCatOpen(true)}>{t('finance.categories')}</Button>
-            <Button size="sm" variant="outline" icon={<PencilSimple size={20} weight="light" aria-hidden />} onClick={() => setBudgetOpen(true)}>{t('finance.budget.edit')}</Button>
+            <EditButton label={t('finance.budget.edit')} text={t('finance.budget.edit')} onClick={() => setBudgetOpen(true)} />
           </styled.div>
         </styled.div>
         {data.budget && (() => {

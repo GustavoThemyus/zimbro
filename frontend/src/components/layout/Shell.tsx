@@ -1,5 +1,6 @@
 import { ProgressionHost } from '../../features/progression/ProgressionHost'
 import { SyncErrorHost } from '../SyncErrorHost'
+import { TooltipHost } from '../TooltipHost'
 import { ForkKnife, Barbell, Flag, GearSix, House, ListChecks, Medal, Moon, SidebarSimple, Storefront, Wallet, type Icon } from '@phosphor-icons/react'
 import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
@@ -185,6 +186,7 @@ export function Shell() {
       </styled.main>
       <ProgressionHost />
       <SyncErrorHost />
+      <TooltipHost />
 
       <styled.nav aria-label="Principal" className="glass glass-bar" display={{ base: 'flex', md: 'none' }} position="fixed" p="1.5"
         borderRadius="pill" zIndex="10" style={{ left: 16, right: 16, bottom: 'max(16px, calc(env(safe-area-inset-bottom) - 12px))' }}>

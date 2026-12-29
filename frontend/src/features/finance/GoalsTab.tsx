@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowCircleUp, Flag, PencilSimple, PiggyBank, Plus, Trash } from '@phosphor-icons/react'
+import { ArrowCircleUp, Flag, PiggyBank, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { CardGrid } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
@@ -10,7 +10,7 @@ import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import { CURRENCIES, type FinGoal, type FinReward } from '../../lib/types'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
-import { Badge, Button, ButtonRow, Card, Field, IconRing, IconSelect, Input, Muted, ProgressBar, Sheet, EmptyState } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, EditButton, EmptyState, Field, IconRing, IconSelect, Input, Muted, ProgressBar, Sheet } from '../../components/ui'
 import { parseMoney, useGoals, useRefresh } from './common'
 import { CountMoney } from '../../lib/CountMoney'
 import { GoalPictureField, GoalStrip, useGoalPictureUrl, type PictureDraft } from '../../components/goal-picture'
@@ -78,10 +78,13 @@ function GoalCard({ goal: g, onEdit, children }: { goal: FinGoal; onEdit: () => 
   const { t, i18n } = useTranslation()
   const src = useGoalPictureUrl(financePicture(g))
   const title = (
-    <styled.button type="button" onClick={onEdit} bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" p="0" minW="0">
-      <styled.p fontSize="15px" fontWeight={g.image ? '600' : undefined}>{g.name}</styled.p>
-      {g.deadline && <Muted fontSize="12px">{t('goals.until', { date: formatDay(g.deadline, i18n.language) })}</Muted>}
-    </styled.button>
+    <styled.div display="flex" alignItems="center" gap="2" flex="1" minW="0">
+      <styled.div flex="1" minW="0">
+        <styled.p fontSize="15px" fontWeight={g.image ? '600' : undefined}>{g.name}</styled.p>
+        {g.deadline && <Muted fontSize="12px">{t('goals.until', { date: formatDay(g.deadline, i18n.language) })}</Muted>}
+      </styled.div>
+      <EditButton label={t('finance.editGoalNamed', { name: g.name })} onClick={onEdit} />
+    </styled.div>
   )
   const badge = g.completedOn && <Badge tone="positive" pill>{t('finance.reached')}</Badge>
   if (g.image) {
@@ -147,7 +150,6 @@ export function GoalsTab({ primary, onReward }: { primary: string; onReward: (r:
             <styled.div display="flex" flexWrap="wrap" alignItems="center" gap="2" className="goal-actions">
               <Button size="sm" variant="outline" icon={<PiggyBank size={18} weight="light" aria-hidden />} onClick={() => open(g, 'in')}>{t('finance.contribute')}</Button>
               <Button size="sm" variant="outline" icon={<ArrowCircleUp size={18} weight="light" aria-hidden />} disabled={g.saved <= 0} onClick={() => open(g, 'out')}>{t('finance.withdraw')}</Button>
-              <Button size="sm" variant="ghost" ml="auto" icon={<PencilSimple size={18} weight="light" aria-hidden />} onClick={() => setEditing(g)} aria-label={t('finance.editGoalNamed', { name: g.name })}>{t('finance.editShort')}</Button>
             </styled.div>
           </GoalCard>
         ))}

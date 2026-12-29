@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
-import { Button, Card, Chip, Eyebrow, Field, Input, Muted, Sheet } from '../../components/ui'
+import { Button, Card, Chip, EditButton, Eyebrow, Field, Input, Muted, Sheet } from '../../components/ui'
 import { api } from '../../lib/api'
 import { optimistic, tempId } from '../../lib/optimistic'
 import { feedback } from '../progression/feedback'
@@ -115,8 +115,10 @@ export function WaterCard() {
       {/* head: the name and the day's goal across the top */}
       <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="2">
         <Eyebrow dash>{t('water.title')}</Eyebrow>
-        <Button variant="ghost" size="sm" icon={<Target size={16} weight="light" aria-hidden />} onClick={() => { setGoalInput(String(data.goalMl / 1000).replace('.', ',')); setGoalOpen(true) }}
-          aria-label={t('water.goalEdit')}>{t('water.goal', { amount: amount(data.goalMl) })}</Button>
+        <styled.span display="inline-flex" alignItems="center" gap="1" fontSize="13px" color="muted">
+          <Target size={16} weight="light" aria-hidden />{t('water.goal', { amount: amount(data.goalMl) })}
+          <EditButton size={36} label={t('water.goalEdit')} onClick={() => { setGoalInput(String(data.goalMl / 1000).replace('.', ',')); setGoalOpen(true) }} />
+        </styled.span>
       </styled.div>
 
       {/* middle: the drop beside where the day stands */}

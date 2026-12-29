@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Check, CalendarCheck, PencilSimple, Plus, Trash } from '@phosphor-icons/react'
+import { Check, CalendarCheck, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import type { FinAccount, PayCadence, PayDay, PayPlan } from '../../lib/types'
-import { Button, ButtonRow, Card, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, Sheet } from '../../components/ui'
+import { Button, ButtonRow, Card, EditButton, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, Sheet } from '../../components/ui'
 import { parseMoney, shortDay, todayIso, useAccounts, usePayPlans } from './common'
 import { lastPayDay, visibleDays } from './payDays'
 
@@ -122,9 +122,7 @@ export function PaySection() {
                 <styled.p fontSize="sm" fontWeight="600" truncate>{p.name}</styled.p>
                 <Muted fontSize="12px">{describe(p)}{p.amount && p.currency ? ` · ${mask(hidden, formatMoney(p.amount, p.currency, lng))}` : ''}</Muted>
               </styled.div>
-              <styled.button type="button" aria-label={t('finance.pay.edit', { name: p.name })} onClick={() => setEditing(p)} bg="transparent" borderWidth="0" cursor="pointer" color="muted" w="40px" h="40px" display="grid" placeItems="center">
-                <PencilSimple size={18} weight="light" aria-hidden />
-              </styled.button>
+              <EditButton label={t('finance.pay.edit', { name: p.name })} onClick={() => setEditing(p)} />
             </styled.div>
             <styled.div display="flex" flexWrap="wrap" gap="2">
               {visibleDays(p.payDays, today).map((d) => {

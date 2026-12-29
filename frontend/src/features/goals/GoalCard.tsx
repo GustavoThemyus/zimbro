@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Flag, Minus, PiggyBank, Plus } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
-import { Badge, Button, Card, CheckBall, IconRing, Muted, ProgressBar } from '../../components/ui'
+import { Badge, Button, Card, CheckBall, EditButton, IconRing, Muted, ProgressBar } from '../../components/ui'
 import { GoalStrip, useGoalPictureUrl } from '../../components/goal-picture'
 import { NavHint } from '../../components/NavHint'
 import { formatMoney } from '../../lib/money'
@@ -17,24 +17,24 @@ function Frame({ src, focus, title, meta, badge, onOpen, openLabel, icon, childr
   src: string | null; focus: number; title: string; meta?: string; badge?: ReactNode; onOpen: () => void; openLabel: string; icon: React.ElementType; children: ReactNode
 }) {
   const head = (
-    <styled.button type="button" onClick={onOpen} aria-label={openLabel} className="edge-opener" bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" p="0" minW="0"
-      _focusVisible={{ outline: '1px solid var(--focus)' }}>
-      <styled.p fontSize="15px" fontWeight="600" lineClamp="2">{title}</styled.p>
-      {meta && <Muted fontSize="12px">{meta}</Muted>}
-    </styled.button>
+    <styled.div display="flex" alignItems="center" gap="2" flex="1" minW="0">
+      <styled.div flex="1" minW="0">
+        <styled.p fontSize="15px" fontWeight="600" lineClamp="2">{title}</styled.p>
+        {meta && <Muted fontSize="12px">{meta}</Muted>}
+      </styled.div>
+      <EditButton label={openLabel} onClick={onOpen} />
+    </styled.div>
   )
-  // the whole card opens the goal (its buttons and links keep their own job), so the whole card lights up on hover
-  const openFromCard = (e: React.MouseEvent) => { if (!(e.target as HTMLElement).closest('button, a, input, select, textarea, label')) onOpen() }
   if (src) {
     return (
-      <Card className="goal-card goal-card-pic edge-host edge-whole" onClick={openFromCard}>
+      <Card className="goal-card goal-card-pic">
         <GoalStrip src={src} focus={focus} top={badge}>{head}</GoalStrip>
         <div className="goal-body">{children}</div>
       </Card>
     )
   }
   return (
-    <Card className="goal-card edge-host edge-whole" onClick={openFromCard}>
+    <Card className="goal-card">
       <styled.div display="flex" alignItems="center" gap="3"><IconRing icon={icon} size={40} />{head}{badge}</styled.div>
       <div className="goal-body">{children}</div>
     </Card>

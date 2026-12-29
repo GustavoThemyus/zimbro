@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { CaretLeft, CaretRight, PencilSimple, Receipt } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight, Receipt } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { SoonBadge } from '../../components/SoonBadge'
 import { useConfirm } from '../../components/ui/Confirm'
@@ -10,7 +10,7 @@ import { optimistic, patchById, without } from '../../lib/optimistic'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import type { CardKind, CardNetwork, FinAccount, FinCard, FinInvoice, FinInvoiceDetail } from '../../lib/types'
-import { Badge, Button, ButtonRow, Card, Chip, EmptyState, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Toggle } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, Chip, EditButton, EmptyState, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Toggle } from '../../components/ui'
 import { CATEGORY_COLORS, iconFor, parseMoney, shortDay, shortRange, useCategories, useRefresh } from './common'
 import { CountMoney } from '../../lib/CountMoney'
 import { CardFace, NetworkMark } from './CardFace'
@@ -236,7 +236,7 @@ export function InvoiceView({ card, accounts, onEdit }: { card: FinCard; account
       <ButtonRow>
         {inv && !inv.paidOn && <Button variant="solid" disabled={inv.total <= 0} onClick={() => void act(true)}>{t('finance.cards.pay')}</Button>}
         {inv?.paidOn && <Button variant="outline" onClick={() => void act(false)}>{t('finance.cards.unpay')}</Button>}
-        <Button variant="quiet" icon={<PencilSimple size={18} weight="light" aria-hidden />} onClick={onEdit}>{t('finance.cards.editCard')}</Button>
+        <EditButton label={t('finance.cards.editCard')} text={t('finance.cards.editCard')} onClick={onEdit} />
       </ButtonRow>
     </styled.div>
   )
@@ -278,7 +278,7 @@ export function PrepaidView({ card, accounts, onEdit }: { card: FinCard; account
       {done && <Muted role="status" color="positive">{t('finance.cards.topUpDone')}</Muted>}
       <ButtonRow>
         <Button variant="solid" onClick={topUp}>{t('finance.cards.topUp')}</Button>
-        <Button variant="quiet" icon={<PencilSimple size={18} weight="light" aria-hidden />} onClick={onEdit}>{t('finance.cards.editCard')}</Button>
+        <EditButton label={t('finance.cards.editCard')} text={t('finance.cards.editCard')} onClick={onEdit} />
       </ButtonRow>
     </styled.div>
   )

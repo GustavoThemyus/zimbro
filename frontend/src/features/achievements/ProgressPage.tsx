@@ -9,6 +9,7 @@ import { AchievementsTab } from './AchievementsTab'
 import { RewardsTab } from './RewardsTab'
 import { ShopTab } from './ShopTab'
 import { InventoryTab } from './InventoryTab'
+import { MODULES } from '../../lib/modules'
 
 type Tab = 'conquistas' | 'loja' | 'inventario' | 'recompensas'
 
@@ -22,8 +23,8 @@ export function ProgressPage() {
     <styled.div display="flex" flexDirection="column" gap="4" w="full">
       <styled.div display="flex" alignItems={{ base: 'flex-start', md: 'flex-end' }} justifyContent="space-between" gap="4" flexWrap="wrap">
         <div>
-          <Display>{t('progress.title')}</Display>
-          <Muted fontSize="13px" mt="1">{t('progress.tagline')}</Muted>
+          <Display>{MODULES.vault.brand}</Display>
+          <Muted fontSize="13px" mt="1"><styled.span color="gray.12">{t('progress.title')}</styled.span> · {t('progress.tagline')}</Muted>
         </div>
         <styled.div display="flex" alignItems="center" gap="2" aria-label={`${t('progress.balance')}: ${tokens} ${t('progress.tokens')}`}>
           <Coins size={24} weight="light" aria-hidden style={{ color: 'var(--accent)' }} />

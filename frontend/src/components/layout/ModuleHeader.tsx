@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import type { Level } from '../../lib/types'
 import { IconRing, ProgressBar } from '../ui'
+import { MODULES, type ModuleId } from '../../lib/modules'
 
 /**
  * Module header: tinted icon, title and tagline, and a compact level readout on the right.
@@ -11,7 +12,8 @@ import { IconRing, ProgressBar } from '../ui'
 export interface HeaderLevel { label: string; color: string; level?: Level }
 
 /** `plain`: a page without a level of its own (no XP bar on the right). */
-export function ModuleHeader({ icon, name, tagline, color, iconColor, level, levels, plain }: { icon: ElementType; name: string; tagline: string; color: string; iconColor?: string; level?: Level; levels?: HeaderLevel[]; plain?: boolean }) {
+/** `module`: the part's own name becomes the title, and the plain name (`name`) leads the line under it. */
+export function ModuleHeader({ icon, name, tagline, color, iconColor, level, levels, plain, module }: { icon: ElementType; name: string; tagline: string; color: string; iconColor?: string; level?: Level; levels?: HeaderLevel[]; plain?: boolean; module?: ModuleId }) {
   const { t } = useTranslation()
   const pct = level ? (level.xpIntoLevel / level.xpForNext) * 100 : 0
   return (
@@ -19,8 +21,8 @@ export function ModuleHeader({ icon, name, tagline, color, iconColor, level, lev
       <styled.div display="flex" alignItems="center" gap="4" minW="0">
         <span className="icon-glow" style={{ '--glow': color } as React.CSSProperties}><IconRing icon={icon} size={48} color={iconColor ?? color} /></span>
         <styled.div minW="0">
-          <styled.h1 fontSize={{ base: '22px', md: '28px' }} fontWeight="600" lineHeight="1.1" fontFamily="caps" letterSpacing="0.04em" textTransform="uppercase">{name}</styled.h1>
-          <styled.p mt="1" fontSize="13px" color="muted">{tagline}</styled.p>
+          <styled.h1 fontSize={{ base: '22px', md: '28px' }} fontWeight="600" lineHeight="1.1" fontFamily="caps" letterSpacing="0.04em" textTransform="uppercase">{module ? MODULES[module].brand : name}</styled.h1>
+          <styled.p mt="1" fontSize="13px" color="muted">{module ? <><styled.span color="gray.12">{name}</styled.span> · {tagline}</> : tagline}</styled.p>
         </styled.div>
       </styled.div>
       {plain ? null : levels ? (

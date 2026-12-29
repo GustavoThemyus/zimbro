@@ -26,7 +26,7 @@ export function TrainingPage() {
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4" w="full">
-      <ModuleHeader icon={Barbell} name={t('modules.training.name')} tagline={t('modules.training.tagline')} color="var(--mod-training)"
+      <ModuleHeader module="forge" icon={Barbell} name={t('modules.training.name')} tagline={t('modules.training.tagline')} color="var(--mod-training)"
         levels={[{ label: t('levels.gym'), color: 'var(--mod-training)', level: data?.training }, { label: t('levels.bjj'), color: 'var(--mod-bjj)', level: data?.bjj }]} />
       <Segmented<Tab> label={t('modules.training.name')} value={tab} onChange={setTab}
         options={[{ value: 'log', label: t('training.tabs.log') }, { value: 'progress', label: t('training.tabs.progress') }, { value: 'routines', label: t('training.tabs.routines') }, { value: 'techniques', label: t('training.tabs.techniques') }]} />

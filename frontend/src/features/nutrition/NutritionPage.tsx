@@ -31,7 +31,7 @@ export function NutritionPage() {
   const data = q.data
   return (
     <styled.div display="flex" flexDirection="column" gap="4" w="full">
-      <ModuleHeader icon={ForkKnife} name={t('nutrition.title')} tagline={t('nutrition.tagline')} color="var(--mod-food)" plain />
+      <ModuleHeader module="fuel" icon={ForkKnife} name={t('nutrition.title')} tagline={t('nutrition.tagline')} color="var(--mod-food)" plain />
       {/* logging comes first: it's what this page is for */}
       <LogCard day={data && data.day !== data.today ? data.day : null} />
       {!data ? <ListSkeleton rows={3} /> : (

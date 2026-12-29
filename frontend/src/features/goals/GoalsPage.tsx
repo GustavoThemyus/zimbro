@@ -40,7 +40,7 @@ export function GoalsPage() {
 
   return (
     <styled.div display="flex" flexDirection="column" gap="4" w="full">
-      <ModuleHeader icon={Flag} name={t('goals.title')} tagline={t('goals.tagline')} color="var(--accent)" iconColor="var(--colors-gray-12)" level={gam.data?.global} />
+      <ModuleHeader module="quest" icon={Flag} name={t('goals.title')} tagline={t('goals.tagline')} color="var(--accent)" iconColor="var(--colors-gray-12)" level={gam.data?.global} />
       <Segmented<Filter> label={t('goals.title')} value={filter} onChange={setFilter}
         options={(['all', 'PERSONAL', 'PROFESSIONAL', 'FINANCE'] as Filter[]).map((f) => ({ value: f, label: t(`goals.filter.${f}`) }))} />
       <styled.div role="status" aria-live="polite" className="reward-note">{note && (note.taken ? <Badge>{note.text}</Badge> : <Badge tone="positive" pulse>{note.text}</Badge>)}</styled.div>

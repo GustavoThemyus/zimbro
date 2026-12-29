@@ -10,6 +10,7 @@ import { api } from '../../lib/api'
 import type { ClosingResult, DayPending, QuestionView } from '../../lib/types'
 import { Button, Card, ChoiceGroup, Display, Eyebrow, Input, Muted, ProgressBar } from '../../components/ui'
 import { ClosingMonth } from './ClosingMonth'
+import { MODULES } from '../../lib/modules'
 
 function AnswerInput({ q, value, onChange }: { q: QuestionView; value: string; onChange: (v: string) => void }) {
   const { t } = useTranslation()
@@ -68,7 +69,10 @@ export function ClosingPage() {
 
   return (
     <styled.div display="flex" flexDirection="column" gap="5" maxW="560px" mx="auto">
-      <Display>{t('closing.title')}</Display>
+      <div>
+        <Display>{MODULES.close.brand}</Display>
+        <Muted fontSize="13px" mt="1">{t('closing.title')}</Muted>
+      </div>
 
       {result && current ? (
         <Card>

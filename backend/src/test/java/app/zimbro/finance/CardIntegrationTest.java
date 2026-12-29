@@ -237,4 +237,51 @@ class CardIntegrationTest {
         assertEquals("SALARY", a.path("kind").asText());
         assertEquals(400, status("POST", "/api/finance/accounts", "{\"name\":\"X\",\"kind\":\"PAYCHECK\",\"currency\":\"BRL\"}"));
     }
+
+    @Test @Order(20)
+    void anInvoicePaidAfterClosingButBeforeItsDueDateStaysPaidAndLaterPurchasesGoToTheNextMonth() throws Exception {
+        String mine = access;
+        access = register("late-pay@example.com");
+        try {
+            var day = java.time.LocalDate.parse(ok("GET", "/api/finance/summary", null).path("today").asText());
+            // closing a few days ago, due a few days ahead (days 1..28 so every month has them)
+            int back = 2; while (day.minusDays(back).getDayOfMonth() > 28) back++;
+            int ahead = 4; while (day.plusDays(ahead).getDayOfMonth() > 28) ahead++;
+            int closing = day.minusDays(back).getDayOfMonth(), due = day.plusDays(ahead).getDayOfMonth();
+            String acc = ok("POST", "/api/finance/accounts", "{\"name\":\"Banco\",\"kind\":\"CHECKING\",\"currency\":\"BRL\",\"initialBalance\":1000}").path("id").asText();
+            String cc = ok("POST", "/api/finance/cards", "{\"accountId\":\"" + acc + "\",\"name\":\"C\",\"kind\":\"CREDIT\",\"closingDay\":" + closing + ",\"dueDay\":" + due + "}").path("id").asText();
+            // months follow this card's closing day
+            jdbc.update("insert into finance_month_rules (user_id, effective_from, mode, start_day, card_id) values ((select id from users where email = 'late-pay@example.com'), ?, 'CLOSING', ?, ?::uuid)",
+                java.time.YearMonth.from(day.minusMonths(3)).toString(), closing, cc);
+            String before = day.minusDays(back + 1).toString();
+            JsonNode old = ok("POST", "/api/finance/transactions", "{\"kind\":\"EXPENSE\",\"amount\":200,\"date\":\"" + before + "\",\"note\":\"antes\",\"cardId\":\"" + cc + "\"}").path("tx");
+            String invId = old.path("invoiceId").asText();
+            JsonNode inv = ok("GET", "/api/finance/cards/" + cc + "/invoice?invoice=" + invId, null).path("invoice");
+            assertTrue(inv.path("closed").asBoolean(), inv.toString());
+            assertTrue(java.time.LocalDate.parse(inv.path("dueOn").asText()).isAfter(day), inv.toString());
+
+            // paid today: after closing, before the due date
+            JsonNode paid = ok("POST", "/api/finance/invoices/" + invId + "/pay", null);
+            assertEquals(day.toString(), paid.path("paidOn").asText());
+            assertEquals(0, new BigDecimal("800").compareTo(balance(acc)));
+            // a purchase today goes into the next invoice, which is the card's current one
+            JsonNode now = ok("POST", "/api/finance/transactions", "{\"kind\":\"EXPENSE\",\"amount\":30,\"date\":\"" + day + "\",\"note\":\"depois\",\"cardId\":\"" + cc + "\"}").path("tx");
+            assertNotEquals(invId, now.path("invoiceId").asText());
+            JsonNode cardNow = cardNode(cc);
+            assertEquals(now.path("invoiceId").asText(), cardNow.path("current").path("id").asText());
+            assertEquals(0, new BigDecimal("30").compareTo(cardNow.path("used").decimalValue()), "only the open invoice is still owed");
+            // the paid one stays paid, also when read again
+            assertEquals(day.toString(), ok("GET", "/api/finance/cards/" + cc + "/invoice?invoice=" + invId, null).path("invoice").path("paidOn").asText());
+
+            // months: the old purchase in the month that ended at the closing, today's in the month that started there
+            JsonNode summary = ok("GET", "/api/finance/summary", null);
+            String thisMonth = summary.path("period").path("label").asText();
+            assertEquals(day.minusDays(back).toString(), summary.path("period").path("start").asText());
+            String list = ok("GET", "/api/finance/transactions?month=" + thisMonth, null).toString();
+            assertTrue(list.contains("depois") && !list.contains("antes"), list);
+            assertEquals(0, new BigDecimal("30").compareTo(summary.path("monthExpense").decimalValue()));
+            String prev = java.time.YearMonth.parse(thisMonth).minusMonths(1).toString();
+            assertTrue(ok("GET", "/api/finance/transactions?month=" + prev, null).toString().contains("antes"));
+        } finally { access = mine; }
+    }
 }

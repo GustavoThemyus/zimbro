@@ -151,7 +151,10 @@ export interface FinInvoice { id: string; cardId: string; start: string; end: st
 export interface FinCard {
   id: string; accountId: string; walletAccountId: string | null; name: string; kind: CardKind; closingDay: number | null; dueDay: number | null; limit: number | null
   color: string; autoPay: boolean; archived: boolean; currency: string; current: FinInvoice | null; used: number | null; balance: number | null
+  /** institution: the card's own bank when it differs from the account's. */
+  institution: string | null; network: CardNetwork | null; last4: string | null
 }
+export type CardNetwork = 'VISA' | 'MASTERCARD' | 'ELO' | 'AMEX' | 'HIPERCARD' | 'OTHER'
 export interface FinInvoiceDetail { invoice: FinInvoice; previousId: string | null; nextId: string | null; entries: FinTx[] }
 /** A financial month: named after the month it starts in. */
 export interface FinPeriod { label: string; start: string; end: string }

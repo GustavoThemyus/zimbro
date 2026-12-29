@@ -112,7 +112,7 @@ const ptBR = {
     currencyLocked: 'A moeda não muda depois que a conta tem lançamentos.', archive: 'Arquivar', unarchive: 'Desarquivar', archived: 'arquivada',
     kinds: { CHECKING: 'Conta corrente', SALARY: 'Conta salário', WALLET: 'Carteira', SAVINGS: 'Poupança', INVESTMENT: 'Investimento', CRYPTO: 'Cripto', PREPAID: 'Pré-pago' },
     openFinance: { soon: 'Open Finance · em breve', connect: 'Conectar banco · em breve', invoice: 'Fatura automática · em breve', help: 'Em breve: conectar o banco pelo Open Finance para trazer saldos e lançamentos sozinho.' },
-    cards: {
+    cards: { bank: 'Banco do cartão', sameBank: 'Mesmo da conta ({{bank}})', noBank: 'Nenhum', network: 'Bandeira', networks: { VISA: 'Visa', MASTERCARD: 'Mastercard', ELO: 'Elo', AMEX: 'American Express', HIPERCARD: 'Hipercard', OTHER: 'Outra' }, last4: 'Final do cartão (opcional)', last4Hint: 'Os 4 últimos números, só para reconhecer o cartão.', last4Invalid: 'O final do cartão tem 4 números.', 
       title: 'Cartões', new: 'Novo cartão', edit: 'Editar cartão', newOn: 'Novo cartão nesta conta', name: 'Nome do cartão', nameHint: 'É como ele aparece na conta, na fatura e em "Pagar com".', namePlaceholder: { CREDIT: 'Ex.: Nubank Ultravioleta', DEBIT: 'Ex.: Débito do Itaú', PREPAID: 'Ex.: Vale-refeição' }, kind: 'Tipo', account: 'Conta vinculada',
       kinds: { CREDIT: 'Crédito', DEBIT: 'Débito', PREPAID: 'Pré-pago' },
       kindHelp: { CREDIT: 'As compras vão para a fatura e só saem da conta quando você paga.', DEBIT: 'As compras saem direto da conta vinculada.', PREPAID: 'Tem saldo próprio: você recarrega a partir da conta e as compras saem do cartão.' },

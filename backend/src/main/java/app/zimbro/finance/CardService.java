@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CardService {
     static final Set<String> KINDS = Set.of("CREDIT", "DEBIT", "PREPAID");
+    static final Set<String> NETWORKS = Set.of("VISA", "MASTERCARD", "ELO", "AMEX", "HIPERCARD", "OTHER");
 
     private final JdbcTemplate jdbc;
     private final UserSettingsRepository settings;
@@ -34,8 +35,10 @@ public class CardService {
 
     /** current: the invoice today's purchases go into (credit only). used: what unpaid invoices add up to. balance: a prepaid card's money. */
     public record Card(UUID id, UUID accountId, UUID walletAccountId, String name, String kind, Integer closingDay, Integer dueDay, BigDecimal limit,
-                       String color, boolean autoPay, boolean archived, String currency, Invoice current, BigDecimal used, BigDecimal balance) {}
-    public record CardInput(UUID accountId, String name, String kind, Integer closingDay, Integer dueDay, BigDecimal limit, String color, Boolean autoPay) {}
+                       String color, boolean autoPay, boolean archived, String currency, Invoice current, BigDecimal used, BigDecimal balance,
+                       String institution, String network, String last4) {}
+    public record CardInput(UUID accountId, String name, String kind, Integer closingDay, Integer dueDay, BigDecimal limit, String color, Boolean autoPay,
+                            String institution, String network, String last4) {}
     /** closesOn: the day after the period ends. total: purchases minus refunds. closed: the period is over. */
     public record Invoice(UUID id, UUID cardId, String start, String end, String closesOn, String dueOn, String paidOn, BigDecimal total, boolean closed) {}
     public record InvoiceDetail(Invoice invoice, UUID previousId, UUID nextId, List<FinanceService.Tx> entries) {}
@@ -48,15 +51,16 @@ public class CardService {
     }
 
     private record Row(UUID id, UUID accountId, UUID walletId, String name, String kind, Integer closingDay, Integer dueDay, BigDecimal limit,
-                       String color, boolean autoPay, boolean archived, String currency) {}
+                       String color, boolean autoPay, boolean archived, String currency, String institution, String network, String last4) {}
 
     private List<Row> rows(UUID userId, UUID onlyId) {
-        String sql = "select c.id, c.account_id, c.wallet_account_id, c.name, c.kind, c.closing_day, c.due_day, c.limit_amount, c.color, c.auto_pay, c.archived, a.currency"
+        String sql = "select c.id, c.account_id, c.wallet_account_id, c.name, c.kind, c.closing_day, c.due_day, c.limit_amount, c.color, c.auto_pay, c.archived, a.currency, c.institution, c.network, c.last4"
             + " from finance_cards c join finance_accounts a on a.id = c.account_id where c.user_id = ?" + (onlyId == null ? "" : " and c.id = ?")
             + " order by c.archived, c.position, c.created_at";
         Object[] args = onlyId == null ? new Object[]{userId} : new Object[]{userId, onlyId};
         return jdbc.query(sql, (rs, i) -> new Row((UUID) rs.getObject(1), (UUID) rs.getObject(2), (UUID) rs.getObject(3), rs.getString(4), rs.getString(5),
-            (Integer) rs.getObject(6), (Integer) rs.getObject(7), rs.getBigDecimal(8), rs.getString(9), rs.getBoolean(10), rs.getBoolean(11), rs.getString(12)), args);
+            (Integer) rs.getObject(6), (Integer) rs.getObject(7), rs.getBigDecimal(8), rs.getString(9), rs.getBoolean(10), rs.getBoolean(11), rs.getString(12),
+            rs.getString(13), rs.getString(14), rs.getString(15)), args);
     }
 
     private Row row(UUID userId, UUID id) {
@@ -82,7 +86,8 @@ public class CardService {
         }
         if ("PREPAID".equals(r.kind()) && r.walletId() != null) balance = walletBalance(r.walletId());
         return new Card(r.id(), r.accountId(), r.walletId(), r.name(), r.kind(), r.closingDay(), r.dueDay(), r.limit(), r.color(), r.autoPay(), r.archived(),
-            r.currency(), current, used == null ? null : used.setScale(2, RoundingMode.HALF_EVEN), balance == null ? null : balance.setScale(2, RoundingMode.HALF_EVEN));
+            r.currency(), current, used == null ? null : used.setScale(2, RoundingMode.HALF_EVEN), balance == null ? null : balance.setScale(2, RoundingMode.HALF_EVEN),
+            r.institution(), r.network(), r.last4());
     }
 
     private BigDecimal walletBalance(UUID walletId) {
@@ -95,6 +100,9 @@ public class CardService {
         if (in.name() == null || in.name().isBlank() || in.name().trim().length() > 60) throw ApiException.badRequest("validation", "Invalid name");
         if (!KINDS.contains(kind)) throw ApiException.badRequest("validation", "Invalid kind");
         if (in.accountId() == null) throw ApiException.badRequest("validation", "Pick an account");
+        if (in.network() != null && !in.network().isBlank() && !NETWORKS.contains(in.network())) throw ApiException.badRequest("validation", "Invalid network");
+        if (in.last4() != null && !in.last4().isBlank() && !in.last4().matches("[0-9]{4}")) throw ApiException.badRequest("validation", "Last digits must be 4 numbers");
+        if (in.institution() != null && !in.institution().isBlank() && !in.institution().matches("[a-z0-9]{1,24}")) throw ApiException.badRequest("validation", "Invalid bank");
         Integer n = jdbc.queryForObject("select count(*) from finance_accounts where id = ? and user_id = ? and kind <> 'PREPAID'", Integer.class, in.accountId(), userId);
         if (n == null || n == 0) throw ApiException.notFound("not_found", "Account not found");
         if ("CREDIT".equals(kind)) {
@@ -103,6 +111,8 @@ public class CardService {
             if (in.limit() != null && (in.limit().signum() <= 0 || in.limit().precision() - in.limit().scale() > 15)) throw ApiException.badRequest("validation", "Invalid limit");
         }
     }
+
+    private static String blank(String v) { return v == null || v.isBlank() ? null : v.trim(); }
 
     private static String color(String c) { return c == null || !c.matches("#[0-9a-fA-F]{6}") ? "#8a8380" : c.toLowerCase(); }
 
@@ -117,10 +127,11 @@ public class CardService {
             wallet = jdbc.queryForObject("insert into finance_accounts (user_id, name, kind, currency, initial_balance, position) values (?,?,'PREPAID',?,0,999) returning id",
                 UUID.class, userId, in.name().trim(), currency);
         }
-        UUID id = jdbc.queryForObject("insert into finance_cards (user_id, account_id, wallet_account_id, name, kind, closing_day, due_day, limit_amount, color, auto_pay, position)"
-                + " values (?,?,?,?,?,?,?,?,?,?, (select coalesce(max(position),0)+1 from finance_cards where user_id = ?)) returning id",
+        UUID id = jdbc.queryForObject("insert into finance_cards (user_id, account_id, wallet_account_id, name, kind, closing_day, due_day, limit_amount, color, auto_pay, institution, network, last4, position)"
+                + " values (?,?,?,?,?,?,?,?,?,?,?,?,?, (select coalesce(max(position),0)+1 from finance_cards where user_id = ?)) returning id",
             UUID.class, userId, in.accountId(), wallet, in.name().trim(), kind, credit ? in.closingDay() : null, credit ? in.dueDay() : null,
-            credit ? in.limit() : null, color(in.color()), credit && Boolean.TRUE.equals(in.autoPay()), userId);
+            credit ? in.limit() : null, color(in.color()), credit && Boolean.TRUE.equals(in.autoPay()),
+            blank(in.institution()), blank(in.network()), blank(in.last4()), userId);
         return card(row(userId, id), today(userId, now));
     }
 
@@ -164,9 +175,9 @@ public class CardService {
                 cur, old.walletId(), old.walletId(), old.walletId());
         }
         boolean credit = "CREDIT".equals(kind);
-        jdbc.update("update finance_cards set account_id = ?, name = ?, kind = ?, closing_day = ?, due_day = ?, limit_amount = ?, color = ?, auto_pay = ? where id = ?",
+        jdbc.update("update finance_cards set account_id = ?, name = ?, kind = ?, closing_day = ?, due_day = ?, limit_amount = ?, color = ?, auto_pay = ?, institution = ?, network = ?, last4 = ? where id = ?",
             in.accountId(), in.name().trim(), kind, credit ? in.closingDay() : null, credit ? in.dueDay() : null, credit ? in.limit() : null, color(in.color()),
-            credit && Boolean.TRUE.equals(in.autoPay()), id);
+            credit && Boolean.TRUE.equals(in.autoPay()), blank(in.institution()), blank(in.network()), blank(in.last4()), id);
         if (old.walletId() != null) jdbc.update("update finance_accounts set name = ? where id = ?", in.name().trim(), old.walletId());
         if (credit && kind.equals(old.kind()) && (!Objects.equals(old.closingDay(), in.closingDay()) || !Objects.equals(old.dueDay(), in.dueDay())))
             recut(row(userId, id), today);

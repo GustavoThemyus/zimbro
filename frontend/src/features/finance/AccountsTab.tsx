@@ -150,7 +150,7 @@ export function AccountsTab() {
               </styled.button>
               {mine.length > 0 && (
                 <styled.div display="flex" flexDirection="column" gap="4" mt="4" pt="4" borderTopWidth="1px" borderColor="hairline">
-                  {mine.map((c) => <CardRow key={c.id} card={c} onOpen={() => openCard(c)} />)}
+                  {mine.map((c) => <CardRow key={c.id} card={c} accounts={accounts} onOpen={() => openCard(c)} />)}
                 </styled.div>
               )}
               {!a.archived && (

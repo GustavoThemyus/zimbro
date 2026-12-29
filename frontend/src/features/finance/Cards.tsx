@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { CaretLeft, CaretRight, CreditCard, PencilSimple, Receipt, Wallet } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight, PencilSimple, Receipt } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { SoonBadge } from '../../components/SoonBadge'
 import { useConfirm } from '../../components/ui/Confirm'
@@ -9,13 +9,14 @@ import { ApiError, api } from '../../lib/api'
 import { optimistic, patchById, without } from '../../lib/optimistic'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
-import type { CardKind, FinAccount, FinCard, FinInvoice, FinInvoiceDetail } from '../../lib/types'
+import type { CardKind, CardNetwork, FinAccount, FinCard, FinInvoice, FinInvoiceDetail } from '../../lib/types'
 import { Badge, Button, ButtonRow, Card, Chip, EmptyState, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Toggle } from '../../components/ui'
 import { CATEGORY_COLORS, iconFor, parseMoney, shortDay, shortRange, useCategories, useRefresh } from './common'
 import { CountMoney } from '../../lib/CountMoney'
+import { CardFace, NETWORKS, NetworkMark } from './CardFace'
+import { INSTITUTIONS, institutionOf } from './institutions'
 
 const KINDS: CardKind[] = ['CREDIT', 'DEBIT', 'PREPAID']
-const cardIcon = (k: CardKind) => (k === 'PREPAID' ? Wallet : CreditCard)
 
 /** Creates or edits a card. Changing the closing or due day re-cuts only the open invoice onward; past invoices keep their dates. */
 export function CardForm({ card, accounts, accountId, onDone }: { card: FinCard | null; accounts: FinAccount[]; accountId?: string; onDone: () => void }) {
@@ -32,8 +33,12 @@ export function CardForm({ card, accounts, accountId, onDone }: { card: FinCard 
   const [limit, setLimit] = useState(card?.limit ? String(card.limit).replace('.', ',') : '')
   const [autoPay, setAutoPay] = useState(card?.autoPay ?? false)
   const [color, setColor] = useState(card?.color && card.color !== '#8a8380' ? card.color : CATEGORY_COLORS[8])
+  const [bank, setBank] = useState(card?.institution ?? '')
+  const [network, setNetwork] = useState<CardNetwork | ''>(card?.network ?? '')
+  const [last4, setLast4] = useState(card?.last4 ?? '')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const accountBank = institutionOf(usable.find((a) => a.id === account)?.institution)
 
   const save = async () => {
     if (!name.trim()) return setError(t('finance.nameRequired'))
@@ -41,12 +46,14 @@ export function CardForm({ card, accounts, accountId, onDone }: { card: FinCard 
     if (kind === 'CREDIT' && (!Number.isInteger(c) || !Number.isInteger(d) || c < 1 || c > 31 || d < 1 || d > 31)) return setError(t('finance.cards.dayRange'))
     const lim = limit.trim() ? parseMoney(limit) : null
     if (limit.trim() && (lim === null || lim <= 0)) return setError(t('finance.invalidAmount'))
+    if (last4 && !/^\d{4}$/.test(last4)) return setError(t('finance.cards.last4Invalid'))
     setError(null)
-    const body = { accountId: account, name: name.trim(), kind, closingDay: kind === 'CREDIT' ? c : null, dueDay: kind === 'CREDIT' ? d : null, limit: kind === 'CREDIT' ? lim : null, color, autoPay: kind === 'CREDIT' && autoPay }
+    const body = { accountId: account, name: name.trim(), kind, closingDay: kind === 'CREDIT' ? c : null, dueDay: kind === 'CREDIT' ? d : null, limit: kind === 'CREDIT' ? lim : null, color, autoPay: kind === 'CREDIT' && autoPay,
+      institution: bank || null, network: network || null, last4: last4 || null }
     // editing the same kind of card on the same account can't be refused for a reason the form must show: close at once
     if (card && card.kind === kind && card.accountId === account) {
       onDone()
-      if (await optimistic(qc, [patchById<FinCard>(['fin'], card.id, () => ({ name: body.name, color, autoPay: body.autoPay, closingDay: body.closingDay, dueDay: body.dueDay, limit: body.limit }))], () => api(`/api/finance/cards/${card.id}`, { method: 'PUT', json: body }).then(() => true))) void refresh()
+      if (await optimistic(qc, [patchById<FinCard>(['fin'], card.id, () => ({ name: body.name, color, autoPay: body.autoPay, closingDay: body.closingDay, dueDay: body.dueDay, limit: body.limit, institution: body.institution, network: body.network, last4: body.last4 }))], () => api(`/api/finance/cards/${card.id}`, { method: 'PUT', json: body }).then(() => true))) void refresh()
       return
     }
     setBusy(true)
@@ -78,6 +85,24 @@ export function CardForm({ card, accounts, accountId, onDone }: { card: FinCard 
           {usable.map((a) => <option key={a.id} value={a.id}>{a.name} · {a.currency}</option>)}
         </NativeSelect>
       </Field>
+      <Field label={t('finance.cards.bank')}>
+        <NativeSelect value={bank} onChange={(e) => setBank((e.target as HTMLSelectElement).value)}>
+          <option value="">{accountBank ? t('finance.cards.sameBank', { bank: accountBank.name }) : t('finance.cards.noBank')}</option>
+          {INSTITUTIONS.filter((i) => i.code !== accountBank?.code).map((i) => <option key={i.code} value={i.code}>{i.name}</option>)}
+        </NativeSelect>
+      </Field>
+      <Field group label={t('finance.cards.network')}>
+        <styled.div role="radiogroup" aria-label={t('finance.cards.network')} display="flex" flexWrap="wrap" gap="2">
+          {NETWORKS.map((n) => (
+            <Chip key={n} mark="radio" role="radio" aria-checked={network === n} active={network === n} onClick={() => setNetwork(network === n ? '' : n)}>
+              {n !== 'OTHER' && <NetworkMark network={n} height={12} />}<span className={n === 'OTHER' ? undefined : 'sr-only'}>{t(`finance.cards.networks.${n}`)}</span>
+            </Chip>
+          ))}
+        </styled.div>
+      </Field>
+      <Field label={t('finance.cards.last4')} hint={t('finance.cards.last4Hint')}>
+        <Input inputMode="numeric" value={last4} onChange={(e) => setLast4(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="1234" maxLength={4} />
+      </Field>
       {kind === 'CREDIT' && (
         <>
           <styled.div display="grid" gridTemplateColumns="1fr 1fr" gap="3">
@@ -92,14 +117,14 @@ export function CardForm({ card, accounts, accountId, onDone }: { card: FinCard 
           </div>
         </>
       )}
-      <Field group label={t('finance.cards.color')}>
+      {!(bank || accountBank) && <Field group label={t('finance.cards.color')}>
         <styled.div display="flex" flexWrap="wrap" gap="2">
           {CATEGORY_COLORS.map((c) => (
             <styled.button key={c} type="button" aria-label={c} aria-pressed={color === c} onClick={() => setColor(c)} w="28px" h="28px" borderRadius="full" borderWidth="0" cursor="pointer"
               style={{ background: c, boxShadow: color === c ? '0 0 0 2px var(--canvas), 0 0 0 4px ' + c : 'none' }} />
           ))}
         </styled.div>
-      </Field>
+      </Field>}
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <ButtonRow>
         <Button variant="solid" onClick={save} disabled={busy}>{t('finance.save')}</Button>
@@ -110,19 +135,18 @@ export function CardForm({ card, accounts, accountId, onDone }: { card: FinCard 
 }
 
 /** One line per card inside its account: the current invoice (credit) or the balance (prepaid). */
-export function CardRow({ card: c, onOpen }: { card: FinCard; onOpen: () => void }) {
+export function CardRow({ card: c, accounts, onOpen }: { card: FinCard; accounts: FinAccount[]; onOpen: () => void }) {
   const { t, i18n } = useTranslation()
   const [hidden] = useHideValues()
   const lng = i18n.language
-  const I = cardIcon(c.kind)
   const money = (v: number) => mask(hidden, formatMoney(v, c.currency, lng))
   return (
     <styled.button type="button" onClick={onOpen} className="edge-row" display="flex" flexDirection="column" gap="2" w="calc(100% + 16px)" m="-2" p="2" borderRadius="control" textAlign="left" bg="transparent" borderWidth="0" cursor="pointer" color="inherit"
       opacity={c.archived ? 0.55 : 1} _focusVisible={{ outline: '1px solid var(--focus)' }}>
       <styled.div display="flex" alignItems="center" gap="3" w="full">
-        <IconRing icon={I} size={32} color={c.color} />
+        <CardFace card={c} accounts={accounts} />
         <styled.div flex="1" minW="0">
-          <styled.p fontSize="14px" truncate>{c.name}</styled.p>
+          <styled.p fontSize="14px" truncate>{c.name}{c.last4 && <styled.span color="muted"> •••• {c.last4}</styled.span>}</styled.p>
           <Muted fontSize="12px">
             {t(`finance.cards.kinds.${c.kind}`)}
             {c.current && ` · ${t('finance.cards.closes', { date: shortDay(c.current.closesOn, lng) })} · ${t('finance.cards.due', { date: shortDay(c.current.dueOn, lng) })}`}
@@ -171,6 +195,7 @@ export function InvoiceView({ card, accounts, onEdit }: { card: FinCard; account
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
+      <styled.div display="flex" justifyContent="center"><CardFace card={card} accounts={accounts} size="lg" /></styled.div>
       <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="2">
         <styled.button type="button" aria-label={t('finance.cards.prev')} disabled={!q.data?.previousId} onClick={() => setInvoiceId(q.data!.previousId)}
           bg="transparent" borderWidth="0" cursor="pointer" color="muted" p="3" _disabled={{ opacity: 0.3, cursor: 'default' }}><CaretLeft size={20} weight="light" aria-hidden /></styled.button>
@@ -241,6 +266,7 @@ export function PrepaidView({ card, accounts, onEdit }: { card: FinCard; account
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
+      <styled.div display="flex" justifyContent="center"><CardFace card={card} accounts={accounts} size="lg" /></styled.div>
       <Card>
         <Muted fontSize="12px">{t('finance.cards.balance')}</Muted>
         <styled.p fontSize="24px" fontWeight="600" fontVariantNumeric="tabular-nums"><CountMoney value={balance} currency={card.currency} locale={i18n.language} hidden={hidden} /></styled.p>

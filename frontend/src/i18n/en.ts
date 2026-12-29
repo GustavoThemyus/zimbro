@@ -114,7 +114,7 @@ const en: typeof ptBR = {
     currencyLocked: 'The currency cannot change once the account has entries.', archive: 'Archive', unarchive: 'Unarchive', archived: 'archived',
     kinds: { CHECKING: 'Checking', SALARY: 'Salary account', WALLET: 'Wallet', SAVINGS: 'Savings', INVESTMENT: 'Investment', CRYPTO: 'Crypto', PREPAID: 'Prepaid' },
     openFinance: { soon: 'Open Finance · coming soon', connect: 'Connect bank · coming soon', invoice: 'Automatic invoice · coming soon', help: 'Coming soon: connect your bank through Open Finance to bring in balances and entries by itself.' },
-    cards: {
+    cards: { bank: "Card's bank", sameBank: "Same as the account's ({{bank}})", noBank: 'None', network: 'Network', networks: { VISA: 'Visa', MASTERCARD: 'Mastercard', ELO: 'Elo', AMEX: 'American Express', HIPERCARD: 'Hipercard', OTHER: 'Other' }, last4: 'Last digits (optional)', last4Hint: 'The last 4 numbers, just to tell cards apart.', last4Invalid: 'The last digits are 4 numbers.', 
       title: 'Cards', new: 'New card', edit: 'Edit card', newOn: 'New card on this account', name: 'Card name', nameHint: 'How it shows on the account, the invoice and in "Pay with".', namePlaceholder: { CREDIT: 'E.g. Nubank Ultravioleta', DEBIT: 'E.g. Itaú debit', PREPAID: 'E.g. Meal card' }, kind: 'Type', account: 'Linked account',
       kinds: { CREDIT: 'Credit', DEBIT: 'Debit', PREPAID: 'Prepaid' },
       kindHelp: { CREDIT: 'Purchases go on the invoice and leave the account only when you pay it.', DEBIT: 'Purchases come straight off the linked account.', PREPAID: 'Has its own balance: top it up from the account and purchases come off the card.' },

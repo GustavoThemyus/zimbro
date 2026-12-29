@@ -215,6 +215,22 @@ class CardIntegrationTest {
         assertEquals(400, status("POST", "/api/finance/accounts", "{\"name\":\"X\",\"kind\":\"CHECKING\",\"currency\":\"BRL\",\"institution\":\"banco-falso\"}"));
     }
 
+    @Test @Order(8)
+    void aCardKeepsItsBankNetworkAndLastDigits() throws Exception {
+        var c = ok("POST", "/api/finance/cards", "{\"accountId\":\"" + account + "\",\"name\":\"Black\",\"kind\":\"DEBIT\",\"institution\":\"c6\",\"network\":\"MASTERCARD\",\"last4\":\"4821\"}");
+        assertEquals("c6", c.path("institution").asText());
+        assertEquals("MASTERCARD", c.path("network").asText());
+        assertEquals("4821", c.path("last4").asText());
+        String id = c.path("id").asText();
+        var d = ok("PUT", "/api/finance/cards/" + id, "{\"accountId\":\"" + account + "\",\"name\":\"Black\",\"kind\":\"DEBIT\",\"network\":\"ELO\",\"last4\":\"\"}");
+        assertTrue(d.path("institution").isNull());
+        assertEquals("ELO", d.path("network").asText());
+        assertTrue(d.path("last4").isNull());
+        assertEquals(400, status("POST", "/api/finance/cards", "{\"accountId\":\"" + account + "\",\"name\":\"X\",\"kind\":\"DEBIT\",\"network\":\"DISCOVER\"}"));
+        assertEquals(400, status("POST", "/api/finance/cards", "{\"accountId\":\"" + account + "\",\"name\":\"X\",\"kind\":\"DEBIT\",\"last4\":\"12a4\"}"));
+        assertEquals(400, status("POST", "/api/finance/cards", "{\"accountId\":\"" + account + "\",\"name\":\"X\",\"kind\":\"DEBIT\",\"institution\":\"Banco Falso\"}"));
+    }
+
     @Test @Order(9)
     void aSalaryAccountIsAKindOfAccount() throws Exception {
         var a = ok("POST", "/api/finance/accounts", "{\"name\":\"Salário\",\"kind\":\"SALARY\",\"currency\":\"BRL\",\"institution\":\"itau\"}");

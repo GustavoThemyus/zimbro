@@ -1058,3 +1058,9 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
 
 /* food: each item being drafted sits in a quiet well */
 .food-edit { background: color-mix(in srgb, var(--colors-gray-12) 3%, transparent); box-shadow: inset 0 0 0 1px var(--hair); }
+
+/* the big list check (32px) is sized for a thumb; with a mouse on a wide screen it reads as oversized */
+@media (min-width: 768px) and (pointer: fine) {
+  .check-ball.check-lg { width: 24px !important; height: 24px !important; }
+  .check-ball.check-lg svg { width: 14px; height: 14px; }
+}

@@ -278,7 +278,7 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
         )}
         <styled.button type="button" aria-label={done ? t('routine.undo') : t('routine.markDone')} aria-pressed={done} onClick={() => check(h, done ? 'NONE' : 'DONE')}
           w="44px" h="44px" display="grid" placeItems="center" bg="transparent" borderWidth="0" borderRadius="pill" cursor="pointer" p="0" flexShrink="0">
-          <CheckBall checked={done} size={32} />
+          <CheckBall checked={done} size={32} className="check-ball check-lg" />
         </styled.button>
       </styled.div>
     )

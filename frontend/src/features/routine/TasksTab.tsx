@@ -134,7 +134,7 @@ export function TasksTab({ onReward }: { onReward: (r: FinReward) => void }) {
   const row = (x: RoutineTask) => (
     <styled.div key={x.id} display="flex" alignItems="center" gap="3" py="2">
       <styled.button type="button" role="checkbox" aria-checked={!!x.doneOn} aria-label={x.title} onClick={() => toggle(x)} bg="transparent" borderWidth="0" p="0" cursor="pointer" flexShrink="0" display="grid" placeItems="center" w="44px" h="44px">
-        <CheckBall checked={!!x.doneOn} size={32} />
+        <CheckBall checked={!!x.doneOn} size={32} className="check-ball check-lg" />
       </styled.button>
       <styled.button type="button" onClick={() => setEditing(x)} className="edge-row" bg="transparent" borderWidth="0" cursor="pointer" textAlign="left" color="inherit" flex="1" minW="0" px="2" mx="-2" py="1.5" my="-1.5" borderRadius="control">
         <styled.p fontSize="15px" textDecoration={x.doneOn ? 'line-through' : 'none'} color={x.doneOn ? 'muted' : 'inherit'} truncate>{x.title}</styled.p>

@@ -254,9 +254,9 @@ export function Eyebrow({ children, dash, ...rest }: { dash?: boolean } & Compon
 export function Display({ children, size = 'md', ...rest }: { children: ReactNode; size?: 'md' | 'lg' } & ComponentProps<typeof styled.h1>) {
   return (
     // page titles (md) are set in capitals with open tracking; the large one is a sentence and stays as written
-    <styled.h1 fontWeight="600" lineHeight="1.1" color="gray.default" letterSpacing={size === 'lg' ? '-0.025em' : '0.04em'}
+    <styled.h1 fontWeight={size === 'lg' ? '600' : '400'} lineHeight="1.1" color="gray.default" letterSpacing={size === 'lg' ? '-0.025em' : '0.03em'}
       textTransform={size === 'lg' ? undefined : 'uppercase'} fontFamily={size === 'lg' ? undefined : 'caps'}
-      fontSize={size === 'lg' ? { base: '36px', md: '44px' } : { base: '22px', md: '28px' }} {...rest}>
+      fontSize={size === 'lg' ? { base: '36px', md: '44px' } : { base: '28px', md: '34px' }} {...rest}>
       {children}
     </styled.h1>
   )

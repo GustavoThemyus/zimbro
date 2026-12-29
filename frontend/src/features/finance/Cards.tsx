@@ -95,7 +95,7 @@ export function CardForm({ card, accounts, accountId, onDone }: { card: FinCard 
         <styled.div role="radiogroup" aria-label={t('finance.cards.network')} display="flex" flexWrap="wrap" gap="2">
           {NETWORKS.map((n) => (
             <Chip key={n} mark="radio" role="radio" aria-checked={network === n} active={network === n} onClick={() => setNetwork(network === n ? '' : n)}>
-              {n !== 'OTHER' && <NetworkMark network={n} height={12} />}<span className={n === 'OTHER' ? undefined : 'sr-only'}>{t(`finance.cards.networks.${n}`)}</span>
+              {n !== 'OTHER' && <NetworkMark network={n} height={12} />}<span className={n === 'OTHER' || n === 'MASTERCARD' ? undefined : 'sr-only'}>{t(`finance.cards.networks.${n}`)}</span>
             </Chip>
           ))}
         </styled.div>

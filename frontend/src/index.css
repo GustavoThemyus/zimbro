@@ -1128,3 +1128,5 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
 .service-tile[data-active] { box-shadow: inset 0 0 0 1.5px var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .service-tile[data-active] span:last-child { color: inherit; }
 .service-tile:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* Mastercard's circles with its name under them, on the big card face */
+.net-mc { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; color: #fff; font-weight: 600; letter-spacing: .01em; line-height: 1; }

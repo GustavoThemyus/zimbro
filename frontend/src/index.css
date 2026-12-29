@@ -1110,3 +1110,10 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
 /* a ride app's mark in place of the category ring */
 .ride-mark { flex-shrink: 0; border-radius: 999px; object-fit: cover; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
 .ride-chip { display: inline-flex; align-items: center; gap: 8px; }
+
+/* a pay day chip: expected (quiet), late (warning), received (positive, with a tick) */
+.pay-day { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 0; cursor: pointer; font-size: 13px;
+  color: var(--colors-gray-12, inherit); background: var(--colors-surface-panel, rgba(255,255,255,.04)); box-shadow: inset 0 0 0 1px var(--colors-hairline); transition: background .15s ease, box-shadow .15s ease; }
+.pay-day[data-state='late'] { color: var(--warning); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warning) 45%, transparent); }
+.pay-day[data-state='received'] { color: var(--check, #3fa37a); background: color-mix(in srgb, var(--check, #3fa37a) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--check, #3fa37a) 40%, transparent); }
+.pay-day:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

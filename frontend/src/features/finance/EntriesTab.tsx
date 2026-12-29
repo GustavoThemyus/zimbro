@@ -13,10 +13,11 @@ import { mask, useHideValues } from '../../lib/hideValues'
 import type { AiExpenseDraft, EntryKind, RecurrenceFrequency, FinAccount, FinCard, FinCategory, FinImportRow, FinPeriod, FinReward, FinTx } from '../../lib/types'
 import { Button, ButtonRow, Card, Chip, Field, Input, Muted, NativeSelect, Segmented, Sheet, EmptyState, Toggle } from '../../components/ui'
 import { RIDES, isTransport } from './subscriptions'
+import { openDaysNear } from './payDays'
 import { AccountForm } from './AccountsTab'
 import { ExpenseText } from '../ai/ExpenseText'
 import { TxDetail, TxRow } from './TxBits'
-import { parseMoney, shortDay, periodLabel, shiftMonth, todayIso, useAccounts, useCards, useCategories, usePeriod, useRecurrences, useRefresh, useSummary, useTransactions } from './common'
+import { parseMoney, shortDay, periodLabel, shiftMonth, todayIso, useAccounts, useCards, useCategories, usePayPlans, usePeriod, useRecurrences, useRefresh, useSummary, useTransactions } from './common'
 
 /** Is an entry shown in a month's list? Its picked month if it has one, else its date within the month's period (cached), else its calendar month. */
 function inMonth(qc: ReturnType<typeof useQueryClient>, month: string, date: string, override: string | null) {
@@ -48,6 +49,8 @@ function TxForm({ tx, draft, accounts, cards, categories, onDone, onReward }: { 
   const [ride, setRide] = useState<FinTx['ride']>(tx?.ride ?? null)
   const [repeat, setRepeat] = useState(false)
   const [subscription, setSubscription] = useState(false)
+  const [payLink, setPayLink] = useState('')
+  const payPlans = usePayPlans()
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const cats = categories.filter((c) => c.kind === kind)
@@ -69,6 +72,7 @@ function TxForm({ tx, draft, accounts, cards, categories, onDone, onReward }: { 
     const body = {
       accountId: card ? null : payWith.slice(2), cardId: card?.id ?? null, categoryId: categoryId && cats.some((c) => c.id === categoryId) ? categoryId : null, kind, amount: v,
       date: onlyThis ? tx!.date : date, note, installments: credit && !onlyThis ? times : 1, monthOverride: override || null, wholeGroup: group ? whole : null,
+      ...(payLink && kind === 'INCOME' && !tx ? { payPlanId: payLink.split('|')[0], payDueOn: payLink.split('|')[1] } : {}),
       ride: kind === 'EXPENSE' && showRide ? ride : null, repeat: !tx && canRepeat && repeat, subscription: !tx && canRepeat && repeat && subscription,
     }
     const shownAmount = credit && times > 1 && !onlyThis ? Math.round((v / times) * 100) / 100 : v
@@ -144,6 +148,14 @@ function TxForm({ tx, draft, accounts, cards, categories, onDone, onReward }: { 
               </Chip>
             ))}
           </styled.div>
+        </Field>
+      )}
+      {!tx && kind === 'INCOME' && openDaysNear(payPlans.data ?? [], date).length > 0 && (
+        <Field label={t('finance.pay.link')} hint={t('finance.pay.linkHint')}>
+          <NativeSelect value={payLink} onChange={(e) => setPayLink((e.target as HTMLSelectElement).value)}>
+            <option value="">{t('finance.pay.noLink')}</option>
+            {openDaysNear(payPlans.data ?? [], date).map(({ plan, day }) => <option key={`${plan.id}|${day.dueOn}`} value={`${plan.id}|${day.dueOn}`}>{plan.name} · {shortDay(day.dueOn, lng)}</option>)}
+          </NativeSelect>
         </Field>
       )}
       <Field label={t('finance.note')}><Input value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder={repeat && subscription ? t('finance.subs.namePlaceholder') : undefined} /></Field>

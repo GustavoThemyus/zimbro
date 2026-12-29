@@ -346,4 +346,46 @@ class CardIntegrationTest {
         assertEquals(400, status("POST", "/api/finance/transactions", "{\"kind\":\"INCOME\",\"amount\":18,\"date\":\"" + today + "\",\"accountId\":\"" + account + "\",\"ride\":\"UBER\"}"));
         ok("DELETE", "/api/finance/transactions/" + t.path("id").asText(), null);
     }
+
+    @Test @Order(23)
+    void payDaysAreMarkedByHandOrByAnIncomeAndUnmarkWhenItIsDeleted() throws Exception {
+        var day = java.time.LocalDate.parse(today);
+        int payDay = Math.min(28, day.minusDays(3).getDayOfMonth());
+        JsonNode p = ok("POST", "/api/finance/pay-plans", "{\"name\":\"Salário\",\"amount\":5000,\"accountId\":\"" + account + "\",\"cadence\":\"MONTHLY\",\"days\":[" + payDay + "],\"startOn\":\"" + day.minusMonths(3) + "\"}");
+        String plan = p.path("id").asText();
+        assertEquals("BRL", p.path("currency").asText());
+        // the most recent pay day that has passed is late until it's marked
+        JsonNode last = null;
+        for (JsonNode d : p.path("payDays")) if (!java.time.LocalDate.parse(d.path("dueOn").asText()).isAfter(day)) last = d;
+        assertNotNull(last);
+        String due = last.path("dueOn").asText();
+        assertEquals(java.time.LocalDate.parse(due).isBefore(day), last.path("late").asBoolean());
+
+        // an income entry tied to that day marks it; deleting the entry un-marks it
+        JsonNode t = ok("POST", "/api/finance/transactions", "{\"kind\":\"INCOME\",\"amount\":5000,\"date\":\"" + today + "\",\"accountId\":\"" + account + "\",\"payPlanId\":\"" + plan + "\",\"payDueOn\":\"" + due + "\"}").path("tx");
+        JsonNode marked = dayOf(plan, due);
+        assertTrue(marked.path("received").asBoolean());
+        assertEquals(t.path("id").asText(), marked.path("txId").asText());
+        assertFalse(marked.path("late").asBoolean());
+        ok("DELETE", "/api/finance/transactions/" + t.path("id").asText(), null);
+        assertFalse(dayOf(plan, due).path("received").asBoolean());
+
+        // by hand, and undone
+        ok("POST", "/api/finance/pay-plans/" + plan + "/receive", "{\"dueOn\":\"" + due + "\"}");
+        assertTrue(dayOf(plan, due).path("received").asBoolean());
+        ok("DELETE", "/api/finance/pay-plans/" + plan + "/receive?dueOn=" + due, null);
+        assertFalse(dayOf(plan, due).path("received").asBoolean());
+
+        // twice a month needs two days; a day off the plan is refused; others can't see it
+        assertEquals(400, status("POST", "/api/finance/pay-plans", "{\"name\":\"Q\",\"cadence\":\"SEMIMONTHLY\",\"days\":[5]}"));
+        assertEquals(400, status("POST", "/api/finance/pay-plans/" + plan + "/receive", "{\"dueOn\":\"" + java.time.LocalDate.parse(due).plusDays(1) + "\"}"));
+        assertEquals(404, send("POST", "/api/finance/pay-plans/" + plan + "/receive", "{\"dueOn\":\"" + due + "\"}", other).statusCode());
+        ok("DELETE", "/api/finance/pay-plans/" + plan, null);
+    }
+
+    JsonNode dayOf(String plan, String due) throws Exception {
+        for (JsonNode p : ok("GET", "/api/finance/pay-plans", null))
+            if (p.path("id").asText().equals(plan)) for (JsonNode d : p.path("payDays")) if (d.path("dueOn").asText().equals(due)) return d;
+        throw new AssertionError("no day " + due);
+    }
 }

@@ -266,3 +266,8 @@ export interface FoodItem { name: string; qty: string; kcal: number; protein: nu
 export interface FoodEntry extends FoodItem { id: string; meal: Meal }
 export interface NutritionDay { day: string; today: string; profile: BodyProfile | null; target: NutriTarget | null; totals: { kcal: number; protein: number; carbs: number; fat: number }; entries: FoodEntry[] }
 export interface FoodDraft { meal: Meal; items: FoodItem[] }
+
+export type PayCadence = 'MONTHLY' | 'SEMIMONTHLY' | 'WEEKLY' | 'BIWEEKLY'
+/** A pay day: received (txId: the income entry that recorded it) or expected; late once it has passed. */
+export interface PayDay { dueOn: string; received: boolean; receivedOn: string | null; txId: string | null; late: boolean }
+export interface PayPlan { id: string; name: string; amount: number | null; accountId: string | null; currency: string | null; cadence: PayCadence; days: number[]; startOn: string; active: boolean; payDays: PayDay[] }

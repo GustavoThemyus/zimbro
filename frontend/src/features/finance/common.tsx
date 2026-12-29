@@ -1,7 +1,7 @@
 import { Airplane, Baby, Briefcase, Bus, Car, Church, FilmStrip, ForkKnife, Gift, GraduationCap, Heartbeat, House, Lightning, PawPrint, PiggyBank, ShoppingCart, Tag, TShirt, WifiHigh, Wine, type Icon } from '@phosphor-icons/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
-import type { FinAccount, FinCard, FinCategory, FinGoal, FinMonthRule, FinPeriod, FinRecurrence, FinSummary, FinTx } from '../../lib/types'
+import type { FinAccount, FinCard, FinCategory, FinGoal, FinMonthRule, FinPeriod, FinRecurrence, FinSummary, FinTx, PayPlan } from '../../lib/types'
 
 /** "1.234,56", "1234.56" and "12,5" all work. Returns null when it is not a number. */
 export function parseMoney(s: string): number | null {
@@ -45,6 +45,7 @@ export function shortRange(a: string, b: string, lng: string) {
 export const shortDay = (d: string, lng: string) => new Intl.DateTimeFormat(lng, { day: 'numeric', month: 'short' }).format(new Date(`${d}T12:00:00`)).replace('.', '')
 export const useCategories = () => useQuery({ queryKey: ['fin', 'categories'], queryFn: () => api<FinCategory[]>('/api/finance/categories') })
 export const useGoals = () => useQuery({ queryKey: ['fin', 'goals'], queryFn: () => api<FinGoal[]>('/api/finance/goals') })
+export const usePayPlans = () => useQuery({ queryKey: ['fin', 'pay'], queryFn: () => api<PayPlan[]>('/api/finance/pay-plans') })
 export const useRecurrences = () => useQuery({ queryKey: ['fin', 'rec'], queryFn: () => api<FinRecurrence[]>('/api/finance/recurrences') })
 export const useTransactions = (month: string, accountId: string) =>
   useQuery({ queryKey: ['fin', 'tx', month, accountId], queryFn: () => api<FinTx[]>(`/api/finance/transactions?month=${month}${accountId ? `&accountId=${accountId}` : ''}`) })

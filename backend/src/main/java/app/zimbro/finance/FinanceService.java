@@ -40,10 +40,11 @@ public class FinanceService {
     private final app.zimbro.goals.OvershootBonus overshoot;
     private final FinancialMonth months;
     private final CardService cards;
+    private final PayService pay;
 
     public FinanceService(JdbcTemplate jdbc, UserSettingsRepository settings, GamificationService gamification, FxService fx, GoalPictureStore pictures,
-                          RoutineService routine, app.zimbro.goals.OvershootBonus overshoot, FinancialMonth months, CardService cards) {
-        this.routine = routine; this.overshoot = overshoot; this.months = months; this.cards = cards;
+                          RoutineService routine, app.zimbro.goals.OvershootBonus overshoot, FinancialMonth months, CardService cards, PayService pay) {
+        this.routine = routine; this.overshoot = overshoot; this.months = months; this.cards = cards; this.pay = pay;
         this.jdbc = jdbc; this.settings = settings; this.gamification = gamification; this.fx = fx; this.pictures = pictures;
     }
 
@@ -65,7 +66,7 @@ public class FinanceService {
     /** cardId: pay with a card (null: straight from the account). installments: 2..48 on a credit card. monthOverride: "" or null follows the date. */
     public record TxInput(UUID accountId, UUID categoryId, String kind, BigDecimal amount, String date, String note,
                           UUID cardId, Integer installments, String monthOverride, Boolean wholeGroup,
-                          String ride, Boolean repeat, Boolean subscription) {}
+                          String ride, Boolean repeat, Boolean subscription, UUID payPlanId, String payDueOn) {}
     /** image: null (none), a ready-made key or "custom"; imageVersion changes whenever the picture does, for caching. */
     public record Goal(UUID id, String name, String currency, BigDecimal target, BigDecimal saved, String deadline, String completedOn,
                        String image, int imageFocus, long imageVersion, String createdOn, List<RoutineService.HabitSummary> habits, int bonusTokens, int bonusXp) {}
@@ -332,6 +333,8 @@ public class FinanceService {
                 day.getDayOfMonth(), Boolean.TRUE.equals(in.subscription()));
             jdbc.update("update finance_transactions set recurrence_id = ? where id = ?", rec, ids.get(0));
         }
+        // an income can mark one of the user's pay days as received
+        if (in.payPlanId() != null && "INCOME".equals(in.kind())) pay.receive(userId, in.payPlanId(), in.payDueOn(), ids.get(0), now);
         Reward r = rewardEntry(userId, today(us, now));
         Tx t = jdbc.query(TX_SQL + " and t.id = ?", (rs, i) -> tx(rs), userId, ids.get(0)).get(0);
         return new TxResult(t, r);

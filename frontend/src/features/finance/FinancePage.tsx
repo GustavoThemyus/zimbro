@@ -11,6 +11,7 @@ import { Badge, Card, Eyebrow, Muted, Segmented } from '../../components/ui'
 import { MonthRuleSection } from './MonthRule'
 import { AccountsTab } from './AccountsTab'
 import { SubscriptionsTab } from './SubscriptionsTab'
+import { PaySection } from './PaySection'
 import { EntriesTab } from './EntriesTab'
 import { GoalsTab } from './GoalsTab'
 import { SummaryTab } from './SummaryTab'
@@ -64,6 +65,7 @@ export function FinancePage() {
             <MonthRuleSection />
           </Card>
         )}
+        {tab === 'month' && <styled.div mt="4"><PaySection /></styled.div>}
         {tab === 'goals' && <GoalsTab primary={summary.data?.primaryCurrency ?? 'BRL'} onReward={onReward} />}
       </div>
     </styled.div>

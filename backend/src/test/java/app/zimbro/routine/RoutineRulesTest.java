@@ -124,4 +124,27 @@ class RoutineRulesTest {
         assertEquals(10, w[2], "3 a week over 23 days");
         assertEquals(1, w[1]);
     }
+
+    @org.junit.jupiter.api.Test
+    void dayStreakSkipsQuietDaysAndExcusedOnesAndNeedsSomethingDone() {
+        var today = java.time.LocalDate.parse("2027-01-10"); // a Sunday
+        var created = today.minusDays(20);
+        var a = new java.util.HashMap<java.time.LocalDate, String>();
+        var weekdays = new java.util.HashMap<java.time.LocalDate, String>();
+        for (int k = 1; k <= 5; k++) a.put(today.minusDays(k), "DONE");
+        a.put(today.minusDays(3), "SKIP");
+        var hs = java.util.List.of(new RoutineRules.Sched("DAILY", null, created, a));
+        // day 3 was only skipped: it neither adds nor breaks
+        assertEquals(4, RoutineRules.dayStreak(hs, java.util.Set.of(), today).days());
+        assertEquals(today.minusDays(1), RoutineRules.dayStreak(hs, java.util.Set.of(), today).last());
+        // an excused day in the middle doesn't break
+        a.remove(today.minusDays(6)); a.put(today.minusDays(7), "DONE");
+        assertEquals(4, RoutineRules.dayStreak(hs, java.util.Set.of(), today).days());
+        assertEquals(5, RoutineRules.dayStreak(hs, java.util.Set.of(today.minusDays(6)), today).days());
+        // a Monday-only habit doesn't need anything on other days; times-per-week habits don't count
+        weekdays.put(today.minusDays(6), "DONE");
+        var mixed = java.util.List.of(new RoutineRules.Sched("WEEKDAYS", "1000000", created, weekdays), new RoutineRules.Sched("TIMES_PER_WEEK", null, created, java.util.Map.of()));
+        assertEquals(1, RoutineRules.dayStreak(mixed, java.util.Set.of(), today).days());
+        assertEquals(0, RoutineRules.dayStreak(java.util.List.of(), java.util.Set.of(), today).days());
+    }
 }

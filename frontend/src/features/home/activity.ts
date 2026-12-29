@@ -20,6 +20,7 @@ export function reasonLabel(reason: string, t: TFunction): string {
   if (!['finance', 'routine', 'training', 'goals'].includes(module)) return t('activity.other')
   const n = Number(extra)
   if (what === 'streak' && Number.isFinite(n)) return t(`activity.${module}.streak`, { count: n })
+  if (what === 'daystreak' && Number.isFinite(n)) return t('activity.routine.dayStreak', { count: n })
   if (what === 'budget') return t('activity.finance.budget')
   if (what === 'goal') return t(extra === 'completed' ? 'activity.finance.goalCompleted' : 'activity.finance.goalContribution')
   return t(`activity.${module}.${what}`, { defaultValue: t(`activity.${module}.other`) })

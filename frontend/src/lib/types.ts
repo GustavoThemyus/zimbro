@@ -196,7 +196,8 @@ export interface FinImportRow { date: string; description: string; amount: numbe
 export type HabitFrequency = 'DAILY' | 'WEEKDAYS' | 'TIMES_PER_WEEK'
 /** Optional part of the day; null = any time. */
 export type Shift = 'MORNING' | 'AFTERNOON' | 'NIGHT'
-export interface Habit { id: string; name: string; icon: string; color: string; frequency: HabitFrequency; weekdays: string; timesPerWeek: number; archived: boolean; shift: Shift | null; image: string | null; challenge: boolean; prayerRule: 'ANY' | 'ALL'; prayerIds: string[]; /** ml of water logged when marked done, or null */ waterMl?: number | null }
+export interface Habit { id: string; name: string; icon: string; color: string; frequency: HabitFrequency; weekdays: string; timesPerWeek: number; archived: boolean; shift: Shift | null; image: string | null; challenge: boolean; prayerRule: 'ANY' | 'ALL'; prayerIds: string[]; /** ml of water logged when marked done, or null */ waterMl?: number | null; kind?: HabitKind }
+export type HabitKind = 'HEALTH' | 'MIND' | 'STUDY' | 'WORK' | 'FAITH' | 'HOME' | 'SOCIAL' | 'FINANCE' | 'OTHER'
 export interface HabitToday { habit: Habit; scheduledToday: boolean; status: 'DONE' | 'SKIP' | null; streak: number; weekCount: number; weekTarget: number; doneTotal: number }
 export interface DayCell { day: string; scheduled: number; done: number; skipped: number; excused: boolean; today: boolean; doneAny: number }
 export type TaskPriority = 'LOW' | 'NORMAL' | 'HIGH'
@@ -208,7 +209,7 @@ export interface RoutineProject {
 }
 export interface TaskResult { task: RoutineTask; reward: FinReward; projectDone: boolean }
 export interface Wildcards { limit: number; used: number }
-export interface RoutineOverview { today: string; weekStart: string; habits: HabitToday[]; week: DayCell[]; lastWeek: DayCell[]; tasks: RoutineTask[]; wildcards: Wildcards; excusedToday: boolean; shift: Shift }
+export interface RoutineOverview { today: string; weekStart: string; habits: HabitToday[]; week: DayCell[]; lastWeek: DayCell[]; tasks: RoutineTask[]; wildcards: Wildcards; excusedToday: boolean; shift: Shift; /** days in a row with every scheduled habit covered */ dayStreak?: number }
 export interface RoutineCheck { reward: FinReward; streak: number }
 /** Month grid: one cell per habit per day. */
 export type MonthCell = 'DONE' | 'SKIP' | 'EXCUSED' | 'MISSED' | 'OPEN' | 'OFF'

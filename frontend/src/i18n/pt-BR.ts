@@ -182,6 +182,8 @@ const ptBR = {
     goal: { LOSE: 'Perder peso', KEEP: 'Manter', GAIN: 'Ganhar massa' },
   },
   routine: {
+    kind: { label: 'Área da vida', hint: 'Ajuda a separar e filtrar os hábitos.', filter: 'Filtrar por área', all: 'Todas' }, kinds: { HEALTH: 'Saúde', MIND: 'Mente', STUDY: 'Estudo', WORK: 'Trabalho', FAITH: 'Fé', HOME: 'Casa', SOCIAL: 'Relações', FINANCE: 'Finanças', OTHER: 'Outro' },
+    dayStreak_one: '{{count}} dia seguido', dayStreak_other: '{{count}} dias seguidos', dayStreakHint: 'Dias seguidos com todos os hábitos do dia feitos ou pulados com curinga. Dias sem hábito não contam nem quebram.', habitStreak_one: 'Sequência de {{count}} dia', habitStreak_other: 'Sequência de {{count}} dias',
     dayComplete: { eyebrow: 'Todos os hábitos de hoje', title: 'Dia completo', body_one: 'Você fez o hábito de hoje.', body_other: 'Você fez os {{count}} hábitos de hoje.', skipped_one: 'Um deles ficou com curinga.', skipped_other: '{{count}} deles ficaram com curinga.', closeDay: 'Fechar o dia', keep: 'Continuar' },
     view: { label: 'Visualização', list: 'Lista', grid: 'Grade do mês' },
     grid: {
@@ -515,7 +517,7 @@ const ptBR = {
     other: 'Atividade no app', closing: 'Fechamento do dia: {{topic}}', closingPending: 'Fechamento pendente: {{topic}}',
     finance: { log: 'Lançamento registrado', streak_one: 'Sequência de {{count}} dia no Financeiro', streak_other: 'Sequência de {{count}} dias no Financeiro', budget: 'Orçamento do mês cumprido',
       goalContribution: 'Aporte numa meta', goalCompleted: 'Meta concluída', 'no-log': 'Dias sem lançamento', other: 'Atividade no Financeiro' },
-    routine: { chapter: 'Capítulo lido', pages: 'Páginas lidas', book: 'Livro terminado', habit: 'Hábito concluído', formed: 'Hábito formado (66 dias)', task: 'Tarefa concluída', project: 'Projeto concluído', week: 'Semana de hábitos cumprida', appointment: 'Compromisso concluído',
+    routine: { dayStreak_one: 'Todos os hábitos por {{count}} dia', dayStreak_other: 'Todos os hábitos por {{count}} dias seguidos', chapter: 'Capítulo lido', pages: 'Páginas lidas', book: 'Livro terminado', habit: 'Hábito concluído', formed: 'Hábito formado (66 dias)', task: 'Tarefa concluída', project: 'Projeto concluído', week: 'Semana de hábitos cumprida', appointment: 'Compromisso concluído',
       streak_one: 'Sequência de {{count}} no hábito', streak_other: 'Sequência de {{count}} no hábito', 'task-overdue': 'Tarefa atrasada', other: 'Atividade na Rotina' },
     training: { session: 'Treino registrado', pr: 'Recorde pessoal', week: 'Meta semanal de treino cumprida',
       streak_one: '{{count}} semana seguida de treino', streak_other: '{{count}} semanas seguidas de treino', other: 'Atividade no Treino' },

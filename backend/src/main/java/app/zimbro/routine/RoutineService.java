@@ -37,12 +37,12 @@ public class RoutineService {
     /* ---------------- DTOs ---------------- */
     /** image: a ready-made picture key used as the habit's cover, or null. challenge: the optional 66-day challenge is on. */
     public record Habit(UUID id, String name, String icon, String color, String frequency, String weekdays, int timesPerWeek, boolean archived, String shift, String image, boolean challenge,
-                        String prayerRule, List<UUID> prayerIds, Integer waterMl) {
-        Habit withPrayers(List<UUID> ids) { return new Habit(id, name, icon, color, frequency, weekdays, timesPerWeek, archived, shift, image, challenge, prayerRule, ids, waterMl); }
+                        String prayerRule, List<UUID> prayerIds, Integer waterMl, String kind) {
+        Habit withPrayers(List<UUID> ids) { return new Habit(id, name, icon, color, frequency, weekdays, timesPerWeek, archived, shift, image, challenge, prayerRule, ids, waterMl, kind); }
     }
     /** image: null keeps the cover, "" removes it, a ready-made key picks it. challenge: null keeps it (off on a new habit). */
     public record HabitInput(String name, String icon, String color, String frequency, String weekdays, Integer timesPerWeek, Boolean archived, String shift, String image, Boolean challenge,
-                             String prayerRule, List<UUID> prayerIds, Integer waterMl) {}
+                             String prayerRule, List<UUID> prayerIds, Integer waterMl, String kind) {}
     /** doneTotal: days marked done since the habit began (counts towards the 66 it takes to form it). */
     public record HabitToday(Habit habit, boolean scheduledToday, String status, int streak, int weekCount, int weekTarget, int doneTotal) {}
     /** doneAny: every habit marked done that day, times-per-week ones included (for comparing weeks). */
@@ -55,7 +55,9 @@ public class RoutineService {
     public record Reward(int tokens, int xp) {}
     /** shift: the part of the day it is now for the user (MORNING, AFTERNOON or NIGHT), so Today can show it first. */
     /** lastWeek: the same cells for the week before, to compare with. */
-    public record Overview(String today, String weekStart, List<HabitToday> habits, List<DayCell> week, List<DayCell> lastWeek, List<Task> tasks, Wildcards wildcards, boolean excusedToday, String shift) {}
+    /** dayStreak: days in a row with every scheduled habit covered (see RoutineRules.dayStreak). */
+    public record Overview(String today, String weekStart, List<HabitToday> habits, List<DayCell> week, List<DayCell> lastWeek, List<Task> tasks, Wildcards wildcards, boolean excusedToday, String shift,
+                           int dayStreak) {}
     public record CheckResult(Reward reward, int streak) {}
     public record Pending(UUID habitId, String name) {}
 
@@ -82,7 +84,7 @@ public class RoutineService {
     private static Habit habit(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new Habit((UUID) rs.getObject("id"), rs.getString("name"), rs.getString("icon"), rs.getString("color"), rs.getString("frequency"),
             rs.getString("weekdays"), rs.getInt("times_per_week"), rs.getBoolean("archived"), rs.getString("shift"), rs.getString("image"), rs.getBoolean("challenge"), rs.getString("prayer_rule"), List.of(),
-            (Integer) rs.getObject("water_ml"));
+            (Integer) rs.getObject("water_ml"), rs.getString("kind"));
     }
 
     @Transactional(readOnly = true)
@@ -100,6 +102,13 @@ public class RoutineService {
         if ("WEEKDAYS".equals(in.frequency()) && (in.weekdays() == null || !in.weekdays().contains("1"))) throw ApiException.badRequest("validation", "Pick at least one weekday");
         if (in.timesPerWeek() != null && (in.timesPerWeek() < 1 || in.timesPerWeek() > 7)) throw ApiException.badRequest("validation", "Invalid times per week");
         shift(in.shift());
+        kind(in.kind());
+    }
+    /** The habit's area of life; null keeps it (OTHER on a new habit). */
+    private static String kind(String k) {
+        if (k == null || k.isBlank()) return null;
+        if (!RoutineRules.KINDS.contains(k)) throw ApiException.badRequest("validation", "Invalid kind");
+        return k;
     }
     /** Optional part of the day; blank means any time. */
     private static String shift(String s) {
@@ -137,6 +146,7 @@ public class RoutineService {
         if (in.prayerRule() != null) jdbc.update("update routine_habits set prayer_rule = ? where id = ?", prayerRule(in.prayerRule()), id);
         if (in.prayerIds() != null) linkPrayers(userId, id, in.prayerIds());
         setWater(id, in.waterMl());
+        if (kind(in.kind()) != null) jdbc.update("update routine_habits set kind = ? where id = ?", in.kind(), id);
         return habits(userId).stream().filter((h) -> h.id().equals(id)).findFirst().orElseThrow();
     }
 
@@ -158,6 +168,7 @@ public class RoutineService {
         if (in.prayerRule() != null) jdbc.update("update routine_habits set prayer_rule = ? where id = ?", prayerRule(in.prayerRule()), id);
         if (in.prayerIds() != null) linkPrayers(userId, id, in.prayerIds());
         setWater(id, in.waterMl());
+        if (kind(in.kind()) != null) jdbc.update("update routine_habits set kind = ? where id = ?", in.kind(), id);
         return habits(userId).stream().filter((h) -> h.id().equals(id)).findFirst().orElseThrow();
     }
 
@@ -243,7 +254,28 @@ public class RoutineService {
                 tokens += f.tokens(); xp += f.xp();
             }
         }
+        if (!"NONE".equals(status) && !day.isBefore(today.minusDays(1))) {
+            var d = settleDayStreak(userId, today);
+            tokens += d.tokens(); xp += d.xp();
+        }
         return new CheckResult(new Reward(tokens, xp), streak);
+    }
+
+    /* ---------------- day streak ---------------- */
+    private RoutineRules.DayStreak dayStreakOf(UUID userId, LocalDate today) {
+        LocalDate from = today.minusDays(800);
+        var logs = logsOfAll(userId, from, today);
+        List<RoutineRules.Sched> hs = rows(userId, true).stream()
+            .map((h) -> new RoutineRules.Sched(h.frequency(), h.weekdays(), h.created(), logs.getOrDefault(h.id(), Map.of()))).toList();
+        return RoutineRules.dayStreak(hs, excusedOf(userId, from, today), today);
+    }
+
+    /** Pays the day-streak milestone (7, 30, 100) once for the run that reached it; only for a run still going. */
+    private Reward settleDayStreak(UUID userId, LocalDate today) {
+        var s = dayStreakOf(userId, today);
+        int[] pay = RoutineRules.DAY_STREAK_BONUS.get(s.days());
+        if (pay == null || s.last() == null || s.last().isBefore(today.minusDays(1))) return new Reward(0, 0);
+        return rewardOnce(userId, "daystreak:" + s.days() + ":" + s.last(), today, null, 0, pay[0], pay[1], "routine.daystreak." + s.days(), today);
     }
 
     /** Pays once per key; a cap per day (by key pattern) stops farming. */
@@ -297,6 +329,12 @@ public class RoutineService {
                 userId, "streak:" + habitId + ":%", Date.valueOf(today.minusDays(1)))) {
             int n = Integer.parseInt(key.substring(key.lastIndexOf(':') + 1));
             if (streakNow < n) out = plus(out, revokeKey(userId, key, 5, 20, "routine.streak." + n, today));
+        }
+        int days = dayStreakOf(userId, today).days();
+        for (String key : jdbc.queryForList("select key from routine_reward where user_id = ? and key like 'daystreak:%' and day >= ?", String.class, userId, Date.valueOf(today.minusDays(1)))) {
+            int n = Integer.parseInt(key.split(":")[1]);
+            int[] pay = RoutineRules.DAY_STREAK_BONUS.getOrDefault(n, new int[] { 0, 0 });
+            if (days < n) out = plus(out, revokeKey(userId, key, pay[0], pay[1], "routine.daystreak." + n, today));
         }
         if (doneTotal(habitId) < RoutineRules.FORMED_DAYS)
             out = plus(out, revokeKey(userId, "formed:" + habitId, RoutineRules.FORMED_TOKENS, RoutineRules.FORMED_XP, "routine.formed", today));
@@ -597,9 +635,11 @@ public class RoutineService {
                 (int) l.values().stream().filter("DONE"::equals).count()));
         }
         List<DayCell> week = weekCells(all, created, logs, excused, monday, today);
+        settleDayStreak(userId, today);
+        int dayStreak = RoutineRules.dayStreak(all.stream().map((h) -> new RoutineRules.Sched(h.frequency(), h.weekdays(), created.get(h.id()), logs.get(h.id()))).toList(), excused, today).days();
         List<DayCell> lastWeek = weekCells(all, created, logs, excused, monday.minusDays(7), today);
         return new Overview(today.toString(), monday.toString(), list, week, lastWeek, tasks(userId, true, now),
-            new Wildcards(wildcardLimit(userId), wildcardsUsed(userId, YearMonth.from(today))), excused.contains(today), shiftNow(userId, now));
+            new Wildcards(wildcardLimit(userId), wildcardsUsed(userId, YearMonth.from(today))), excused.contains(today), shiftNow(userId, now), dayStreak);
     }
 
     private static List<DayCell> weekCells(List<Habit> all, Map<UUID, LocalDate> created, Map<UUID, Map<LocalDate, String>> logs, Set<LocalDate> excused, LocalDate monday, LocalDate today) {

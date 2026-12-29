@@ -184,6 +184,8 @@ const en: typeof ptBR = {
     goal: { LOSE: 'Lose weight', KEEP: 'Maintain', GAIN: 'Build muscle' },
   },
   routine: {
+    kind: { label: 'Area of life', hint: 'Helps tell habits apart and filter them.', filter: 'Filter by area', all: 'All' }, kinds: { HEALTH: 'Health', MIND: 'Mind', STUDY: 'Study', WORK: 'Work', FAITH: 'Faith', HOME: 'Home', SOCIAL: 'Relationships', FINANCE: 'Money', OTHER: 'Other' },
+    dayStreak_one: '{{count}} day in a row', dayStreak_other: '{{count}} days in a row', dayStreakHint: 'Days in a row with every habit of the day done or skipped with a wildcard. Days with no habit neither count nor break it.', habitStreak_one: '{{count}}-day streak', habitStreak_other: '{{count}}-day streak',
     dayComplete: { eyebrow: 'Every habit for today', title: 'Day complete', body_one: 'You did today\'s habit.', body_other: 'You did all {{count}} habits for today.', skipped_one: 'One of them used a wildcard.', skipped_other: '{{count}} of them used a wildcard.', closeDay: 'Close the day', keep: 'Keep going' },
     view: { label: 'View', list: 'List', grid: 'Month grid' },
     grid: {
@@ -517,7 +519,7 @@ const en: typeof ptBR = {
     other: 'App activity', closing: 'Day closing: {{topic}}', closingPending: 'Pending closing: {{topic}}',
     finance: { log: 'Entry logged', streak_one: '{{count}}-day streak in Finance', streak_other: '{{count}}-day streak in Finance', budget: 'Monthly budget kept',
       goalContribution: 'Money added to a goal', goalCompleted: 'Goal reached', 'no-log': 'Days without entries', other: 'Finance activity' },
-    routine: { chapter: 'Chapter read', pages: 'Pages read', book: 'Book finished', habit: 'Habit done', formed: 'Habit formed (66 days)', task: 'Task done', project: 'Project done', week: 'Habit week kept', appointment: 'Appointment done',
+    routine: { dayStreak_one: 'Every habit for {{count}} day', dayStreak_other: 'Every habit for {{count}} days in a row', chapter: 'Chapter read', pages: 'Pages read', book: 'Book finished', habit: 'Habit done', formed: 'Habit formed (66 days)', task: 'Task done', project: 'Project done', week: 'Habit week kept', appointment: 'Appointment done',
       streak_one: '{{count}} streak on a habit', streak_other: '{{count}} streak on a habit', 'task-overdue': 'Overdue task', other: 'Routine activity' },
     training: { session: 'Workout logged', pr: 'Personal record', week: 'Weekly training goal kept',
       streak_one: '{{count}} week in a row of training', streak_other: '{{count}} weeks in a row of training', other: 'Training activity' },

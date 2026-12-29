@@ -113,6 +113,43 @@ public final class RoutineRules {
         return n;
     }
 
+    public static final java.util.List<String> KINDS = java.util.List.of("HEALTH", "MIND", "STUDY", "WORK", "FAITH", "HOME", "SOCIAL", "FINANCE", "OTHER");
+
+    /** Day-streak milestones and their small bonus: {tokens, xp}. */
+    public static final Map<Integer, int[]> DAY_STREAK_BONUS = Map.of(7, new int[] { 3, 10 }, 30, new int[] { 8, 25 }, 100, new int[] { 20, 60 });
+
+    /** A habit as the day streak sees it. */
+    public record Sched(String frequency, String weekdays, LocalDate created, Map<LocalDate, String> logs) {}
+    /** days: the run's length; last: its most recent counted day (null when there is none). */
+    public record DayStreak(int days, LocalDate last) {}
+
+    /**
+     * Days in a row where every habit scheduled that day (DAILY/WEEKDAYS, already started) was done or skipped, with at least one done.
+     * A day with nothing scheduled, an excused day or one only skipped neither adds nor breaks; today still open never breaks.
+     */
+    public static DayStreak dayStreak(java.util.List<Sched> habits, Set<LocalDate> excused, LocalDate today) {
+        var daily = habits.stream().filter((h) -> !"TIMES_PER_WEEK".equals(h.frequency())).toList();
+        LocalDate first = daily.stream().map(Sched::created).min(LocalDate::compareTo).orElse(today.plusDays(1));
+        int n = 0;
+        LocalDate last = null;
+        for (LocalDate d = today; !d.isBefore(first) && today.toEpochDay() - d.toEpochDay() < 800; d = d.minusDays(1)) {
+            if (excused.contains(d)) continue;
+            int due = 0, done = 0, covered = 0;
+            for (Sched h : daily) {
+                if (d.isBefore(h.created()) || !scheduled(h.frequency(), h.weekdays(), d)) continue;
+                due++;
+                String s = h.logs().get(d);
+                if (DONE.equals(s)) { done++; covered++; } else if (SKIP.equals(s)) covered++;
+            }
+            if (due == 0) continue;
+            if (covered < due) { if (d.equals(today)) continue; break; }
+            if (done == 0) continue;
+            n++;
+            if (last == null) last = d;
+        }
+        return new DayStreak(n, last);
+    }
+
     public static boolean streakMilestone(String frequency, int streak) {
         return "TIMES_PER_WEEK".equals(frequency) ? WEEK_MILESTONES.contains(streak) : DAY_MILESTONES.contains(streak);
     }

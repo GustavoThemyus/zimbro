@@ -207,7 +207,7 @@ class RoutineIntegrationTest {
         assertTrue(order.body().indexOf("Treinar") < order.body().indexOf("Orar"), order.body());
         var ov = api("GET", "/api/routine/overview", null).body();
         assertTrue(ov.indexOf("Treinar") < ov.indexOf("Orar"), "Today follows the order: " + ov);
-        assertTrue(ov.matches("(?s).*\"shift\":\"(MORNING|AFTERNOON|NIGHT)\"\\}$"), "current shift: " + ov);
+        assertTrue(ov.matches("(?s).*\"shift\":\"(MORNING|AFTERNOON|NIGHT)\".*"), "current shift: " + ov);
         // clearing the shift
         assertEquals(200, api("PUT", "/api/routine/habits/" + a, "{\"name\":\"Orar\",\"frequency\":\"DAILY\",\"shift\":\"\"}").statusCode());
         assertFalse(api("GET", "/api/routine/habits", null).body().contains("MORNING"));
@@ -229,6 +229,49 @@ class RoutineIntegrationTest {
         assertEquals(400, api("GET", "/api/routine/month?month=" + java.time.YearMonth.parse(month).plusMonths(1), null).statusCode(), "no future months");
         assertEquals(400, api("GET", "/api/routine/month?month=banana", null).statusCode());
         assertFalse(as(other, "GET", "/api/routine/month", null).body().contains("Treinar"), "only my habits");
+    }
+
+    @Test @Order(11)
+    void habitsHaveAnAreaOfLife() throws Exception {
+        var h = api("POST", "/api/routine/habits", "{\"name\":\"Rezar\",\"frequency\":\"WEEKDAYS\",\"weekdays\":\"0000001\",\"kind\":\"FAITH\"}");
+        assertEquals(201, h.statusCode(), h.body());
+        assertTrue(h.body().contains("\"kind\":\"FAITH\""), h.body());
+        assertTrue(api("POST", "/api/routine/habits", "{\"name\":\"Sem tipo\",\"frequency\":\"WEEKDAYS\",\"weekdays\":\"0000001\"}").body().contains("\"kind\":\"OTHER\""));
+        String id = id(h);
+        var u = api("PUT", "/api/routine/habits/" + id, "{\"name\":\"Rezar\",\"frequency\":\"WEEKDAYS\",\"weekdays\":\"0000001\",\"kind\":\"MIND\"}");
+        assertTrue(u.body().contains("\"kind\":\"MIND\""), u.body());
+        assertEquals(400, api("POST", "/api/routine/habits", "{\"name\":\"X\",\"frequency\":\"DAILY\",\"kind\":\"SPORT\"}").statusCode());
+        jdbc.update("delete from routine_habits where user_id = (select id from users where email = 'rot@example.com') and name in ('Rezar', 'Sem tipo')");
+    }
+
+    @Test @Order(12)
+    void aDayStreakCountsDaysWithEveryHabitCoveredAndPaysItsMilestoneOnce() throws Exception {
+        String t = register("rot-streak@example.com");
+        var day = java.time.LocalDate.parse(today());
+        String a = id(as(t, "POST", "/api/routine/habits", "{\"name\":\"A\",\"frequency\":\"DAILY\"}"));
+        String b = id(as(t, "POST", "/api/routine/habits", "{\"name\":\"B\",\"frequency\":\"DAILY\"}"));
+        jdbc.update("update routine_habits set created_on = ? where id in (?::uuid, ?::uuid)", java.sql.Date.valueOf(day.minusDays(10)), a, b);
+        String uid = jdbc.queryForObject("select id::text from users where email = 'rot-streak@example.com'", String.class);
+        // six full days before today: both done, except one day where B was skipped (still counts, A was done)
+        for (int k = 1; k <= 6; k++) {
+            jdbc.update("insert into routine_habit_logs (habit_id, user_id, day, status) values (?::uuid, ?::uuid, ?, 'DONE')", a, uid, java.sql.Date.valueOf(day.minusDays(k)));
+            jdbc.update("insert into routine_habit_logs (habit_id, user_id, day, status) values (?::uuid, ?::uuid, ?, ?)", b, uid, java.sql.Date.valueOf(day.minusDays(k)), k == 3 ? "SKIP" : "DONE");
+        }
+        assertTrue(as(t, "GET", "/api/routine/overview", null).body().contains("\"dayStreak\":6"), "today still open doesn't break it");
+        as(t, "POST", "/api/routine/habits/" + a + "/check", "{\"day\":\"" + day + "\",\"status\":\"DONE\"}");
+        assertTrue(as(t, "GET", "/api/routine/overview", null).body().contains("\"dayStreak\":6"), "half of today doesn't count yet");
+        as(t, "POST", "/api/routine/habits/" + b + "/check", "{\"day\":\"" + day + "\",\"status\":\"DONE\"}");
+        assertTrue(as(t, "GET", "/api/routine/overview", null).body().contains("\"dayStreak\":7"));
+        String key = "daystreak:7:" + day;
+        assertEquals(1, jdbc.queryForObject("select count(*) from routine_reward where key = ?", Integer.class, key), "the 7-day mark pays once");
+        as(t, "GET", "/api/routine/overview", null);
+        assertEquals(1, jdbc.queryForObject("select count(*) from routine_reward where key = ?", Integer.class, key));
+        // unchecking takes it back
+        as(t, "POST", "/api/routine/habits/" + b + "/check", "{\"day\":\"" + day + "\",\"status\":\"NONE\"}");
+        assertEquals(0, jdbc.queryForObject("select count(*) from routine_reward where key = ?", Integer.class, key));
+        // a day with a habit left open breaks it
+        jdbc.update("delete from routine_habit_logs where habit_id = ?::uuid and day = ?", b, java.sql.Date.valueOf(day.minusDays(2)));
+        assertTrue(as(t, "GET", "/api/routine/overview", null).body().contains("\"dayStreak\":1"));
     }
 
     @Test @Order(99)

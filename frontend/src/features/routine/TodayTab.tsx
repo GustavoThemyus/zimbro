@@ -9,12 +9,13 @@ import { useConfirm } from '../../components/ui/Confirm'
 import { ListSkeleton } from '../../components/skeletons'
 import { ApiError, api } from '../../lib/api'
 import { CATEGORY_COLORS } from '../finance/common'
-import type { FinReward, Habit, HabitFrequency, HabitToday, RoutineCheck, RoutineOverview, Shift } from '../../lib/types'
+import type { FinReward, Habit, HabitFrequency, HabitKind, HabitToday, RoutineCheck, RoutineOverview, Shift } from '../../lib/types'
 import { Badge, Button, ButtonRow, Card, Chip, ChoiceGroup, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Segmented, Sheet, CheckBall, Toggle } from '../../components/ui'
 import { AiInsightCard } from '../ai/ai'
 import { AiSuggest } from '../ai/Suggest'
 import { HABIT_ICONS, WEEKDAY_KEYS, habitIcon, useOverview, useRefresh } from './common'
 import { TodayAppointments } from './AppointmentsTab'
+import { HABIT_KINDS, kindOf, kindsInUse } from './habitKinds'
 import { MonthGrid } from './MonthGrid'
 import { ReorderHabits } from './ReorderHabits'
 import { SHIFTS, sectionsFor } from './shifts'
@@ -61,6 +62,7 @@ function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void 
   const [challenge, setChallenge] = useState(habit?.challenge ?? false)
   const [prayerIds, setPrayerIds] = useState<string[]>(habit?.prayerIds ?? [])
   const [prayerRule, setPrayerRule] = useState<'ANY' | 'ALL'>(habit?.prayerRule ?? 'ANY')
+  const [kind, setKind] = useState<HabitKind>(habit?.kind ?? 'OTHER')
   const [waterMl, setWaterMl] = useState<number | null>(habit?.waterMl ?? null)
   const [waterText, setWaterText] = useState(habit?.waterMl ? String(habit.waterMl / 1000).replace('.', ',') : '')
   const [error, setError] = useState<string | null>(null)
@@ -69,7 +71,7 @@ function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void 
     if (frequency === 'WEEKDAYS' && !weekdays.includes('1')) return setError(t('routine.pickDay'))
     if (waterMl !== null && (waterMl < 50 || waterMl > 3000)) return setError(t('routine.water.range'))
     // instant: the sheet closes and the habit shows (or changes) in the list at once; the server confirms in the background
-    const body = { name: name.trim(), icon, color, frequency, weekdays, timesPerWeek: times, shift: shift === 'ANY' ? null : shift, image: image ?? '', challenge, prayerIds, prayerRule, waterMl: waterMl ?? 0 }
+    const body = { name: name.trim(), icon, color, frequency, weekdays, timesPerWeek: times, shift: shift === 'ANY' ? null : shift, image: image ?? '', challenge, prayerIds, prayerRule, waterMl: waterMl ?? 0, kind }
     const shown: Habit = { ...(habit ?? { id: tempId(), archived: false }), ...body, image: image || null, waterMl }
     onDone()
     await optimistic(qc, [{ key: ['routine', 'overview'], apply: (o) => {
@@ -114,6 +116,11 @@ function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void 
           </NativeSelect>
         </Field>
       )}
+      <Field label={t('routine.kind.label')} hint={t('routine.kind.hint')} group>
+        <styled.div display="flex" flexWrap="wrap" gap="2" role="radiogroup" aria-label={t('routine.kind.label')}>
+          {HABIT_KINDS.map((k) => <Chip key={k} role="radio" aria-checked={kind === k} mark="radio" active={kind === k} onClick={() => setKind(k)}>{t(`routine.kinds.${k}`)}</Chip>)}
+        </styled.div>
+      </Field>
       <Field label={t('routine.shift.label')} group>
         <ChoiceGroup<Shift | 'ANY'> label={t('routine.shift.label')} value={shift} onChange={setShift} mark={false}
           options={(['ANY', ...SHIFTS] as (Shift | 'ANY')[]).map((v) => {
@@ -182,6 +189,7 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
   const [reordering, setReordering] = useState(false)
   const [complete, setComplete] = useState<{ done: number; skipped: number } | null>(null)
   const [tab, setTab] = useState<'all' | 'todo' | 'done' | 'skipped'>('todo')
+  const [kindFilter, setKindFilter] = useState<HabitKind | 'ALL'>('ALL')
   const [view, setViewState] = useState<View>(() => (localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'list'))
   const setView = (v: View) => { localStorage.setItem(VIEW_KEY, v); setViewState(v) }
   if (!data) return <ListSkeleton rows={3} aside />
@@ -235,7 +243,10 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
   const rest = data.habits.filter((h) => !due.includes(h))
   const doneCount = due.filter((h) => h.status === 'DONE').length
   const left = data.wildcards.limit - data.wildcards.used
-  const split = splitToday(due)
+  // the area filter only shows with two or more areas in use; a kind no longer in use falls back to all
+  const kinds = kindsInUse(due)
+  const area = kindFilter !== 'ALL' && kinds.includes(kindFilter) ? kindFilter : 'ALL'
+  const split = splitToday(area === 'ALL' ? due : due.filter((h) => kindOf(h) === area))
   // the next thing to do: first open habit in the current part of the day (then the ones after it)
   const focus = tab === 'todo' && !data.excusedToday ? sectionsFor(split.todo, data.shift).flatMap((sec) => sec.habits)[0] ?? null : null
   const shown = split[tab].filter((h) => h !== focus)
@@ -257,7 +268,8 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
           <styled.p className="habit-card-name" fontSize={cover ? '17px' : '15px'} fontWeight={cover ? '600' : undefined} textDecoration={done ? 'line-through' : 'none'} color={done || skipped ? 'muted' : 'inherit'} style={onPhoto} lineClamp="2" overflowWrap="anywhere">{h.habit.name}</styled.p>
           {(
             <styled.span className="habit-card-meta" mt="0.5" display="inline-flex" alignItems="center" gap="2" fontSize="12px" color="muted" fontVariantNumeric="tabular-nums" style={onPhoto}>
-              {h.streak > 0 && <styled.span display="inline-flex" alignItems="center" gap="1"><Fire size={16} weight="fill" aria-hidden style={{ color: 'var(--warning)' }} />{h.streak}</styled.span>}
+              {h.streak > 0 && <styled.span display="inline-flex" alignItems="center" gap="1" title={t('routine.habitStreak', { count: h.streak })}><Fire size={16} weight="fill" aria-hidden style={{ color: 'var(--warning)' }} /><span aria-hidden>{h.streak}</span><styled.span srOnly>{t('routine.habitStreak', { count: h.streak })}</styled.span></styled.span>}
+              {kindOf(h) !== 'OTHER' && <span>{t(`routine.kinds.${kindOf(h)}`)}</span>}
               {h.habit.frequency === 'TIMES_PER_WEEK' && <span>{h.weekCount}/{h.weekTarget} {t('routine.thisWeek')}</span>}
               {skipped && <span>{t('routine.wildcardUsed')}</span>}
               {!skipped && h.habit.challenge && <FormedMark total={h.doneTotal} />}
@@ -298,7 +310,14 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
     <TwoCol main={
       <Card>
         <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="2" mb="3">
-          <Eyebrow>{t('routine.today')}</Eyebrow>
+          <styled.div display="flex" alignItems="center" gap="3" minW="0">
+            <Eyebrow>{t('routine.today')}</Eyebrow>
+            {(data.dayStreak ?? 0) > 0 && (
+              <styled.span display="inline-flex" alignItems="center" gap="1" fontSize="13px" fontWeight="600" fontVariantNumeric="tabular-nums" title={t('routine.dayStreakHint')}>
+                <Fire size={16} weight="fill" aria-hidden style={{ color: 'var(--warning)' }} />{t('routine.dayStreak', { count: data.dayStreak })}
+              </styled.span>
+            )}
+          </styled.div>
           <styled.div display="flex" alignItems="center" gap="2">
             {data.habits.length > 1 && (
               <Button size="sm" variant="outline" icon={reordering ? undefined : <ArrowsDownUp size={18} weight="light" aria-hidden />} aria-pressed={reordering} onClick={() => setReordering((v) => !v)}>
@@ -315,6 +334,13 @@ export function TodayTab({ onReward, onOpenAppointments }: { onReward: (r: FinRe
               <styled.div mt="3">
                 <Segmented<'all' | 'todo' | 'done' | 'skipped'> label={t('routine.todayTabs.label')} value={tab} onChange={setTab}
                   options={(['all', 'todo', 'done', 'skipped'] as const).map((k) => ({ value: k, label: t(`routine.todayTabs.${k}`, { count: split[k].length }) }))} />
+              </styled.div>
+            )}
+            {kinds.length > 1 && (
+              <styled.div mt="3" display="flex" gap="2" overflowX="auto" pb="1" role="radiogroup" aria-label={t('routine.kind.filter')}>
+                {(['ALL', ...kinds] as (HabitKind | 'ALL')[]).map((k) => (
+                  <Chip key={k} role="radio" aria-checked={area === k} active={area === k} onClick={() => setKindFilter(k)} flexShrink="0">{k === 'ALL' ? t('routine.kind.all') : t(`routine.kinds.${k}`)}</Chip>
+                ))}
               </styled.div>
             )}
             {focus && <styled.div mt="3"><FocusHabit h={focus} wildcardsLeft={left} onDone={() => check(focus, 'DONE')} onSkip={() => check(focus, 'SKIP')} onOpen={() => setEditing(focus.habit)} /></styled.div>}

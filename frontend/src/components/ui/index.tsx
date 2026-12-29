@@ -253,7 +253,9 @@ export function Eyebrow({ children, dash, ...rest }: { dash?: boolean } & Compon
 /** Page title: Inter 600, tight tracking. */
 export function Display({ children, size = 'md', ...rest }: { children: ReactNode; size?: 'md' | 'lg' } & ComponentProps<typeof styled.h1>) {
   return (
-    <styled.h1 fontWeight="600" lineHeight="1.1" color="gray.default" letterSpacing="-0.025em"
+    // page titles (md) are set in capitals with open tracking; the large one is a sentence and stays as written
+    <styled.h1 fontWeight="600" lineHeight="1.1" color="gray.default" letterSpacing={size === 'lg' ? '-0.025em' : '0.04em'}
+      textTransform={size === 'lg' ? undefined : 'uppercase'}
       fontSize={size === 'lg' ? { base: '36px', md: '44px' } : { base: '28px', md: '36px' }} {...rest}>
       {children}
     </styled.h1>

@@ -41,6 +41,21 @@ export const PALETTES: Record<string, Palette> = {
 }
 export const paletteKey = (code: string | null | undefined) => code ? code.replace(/^PALETTE_/, '').toLowerCase().replace(/_/g, '-') : null
 
+/**
+ * "Tom puro" on a palette: the same hues pushed toward black (dark) or white (light), so the ground gets deeper
+ * and the surfaces follow, a step apart. Comes after the plain rules and is more specific, so it wins.
+ */
+function pureCss() {
+  const mix = (c: string, to: string, pct: number) => `color-mix(in srgb, ${c}, ${to} ${pct}%)`
+  return Object.entries(PALETTES).map(([k, p]) => {
+    const d = p.dark, l = p.light
+    return `html.dark[data-theme='black'][data-palette='${k}'] { --canvas: ${mix(d.canvas, '#000', 62)}; --colors-surface\\.void: ${mix(d.canvas, '#000', 62)}; `
+      + `--colors-surface\\.card: ${mix(d.card, '#000', 40)}; --colors-surface\\.panel: ${mix(d.panel, '#000', 42)}; --colors-surface\\.floating: ${mix(d.floating, '#000', 38)}; }\n`
+      + `html.light[data-theme='white'][data-palette='${k}'] { --canvas: ${mix(l.canvas, '#fff', 62)}; --colors-surface\\.void: ${mix(l.canvas, '#fff', 62)}; `
+      + `--colors-surface\\.card: ${mix(l.card, '#fff', 50)}; --colors-surface\\.panel: ${mix(l.panel, '#fff', 45)}; --colors-surface\\.floating: ${mix(l.floating, '#fff', 50)}; }`
+  }).join('\n')
+}
+
 /** Writes the palettes as CSS once: html.dark[data-palette=x] { canvas and Panda surface tokens }. */
 export function installPaletteStyles() {
   if (document.getElementById('zimbro-palettes')) return
@@ -48,7 +63,7 @@ export function installPaletteStyles() {
     const v = p[m]
     return `html.${m}[data-palette='${k}'] { --canvas: ${v.canvas}; --colors-surface\\.void: ${v.canvas}; --colors-surface\\.card: ${v.card}; `
       + `--colors-surface\\.panel: ${v.panel}; --colors-surface\\.floating: ${v.floating}; }`
-  }).join('\n')).join('\n')
+  }).join('\n')).join('\n') + '\n' + pureCss()
   const el = document.createElement('style')
   el.id = 'zimbro-palettes'
   el.textContent = css

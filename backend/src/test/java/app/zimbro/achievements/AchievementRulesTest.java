@@ -21,7 +21,7 @@ class AchievementRulesTest {
     }
 
     @Test void catalogueHas35AchievementsWithGrowingThresholds() {
-        assertEquals(35, Achievement.values().length);
+        assertEquals(36, Achievement.values().length);
         for (Achievement a : Achievement.values()) assertTrue(a.threshold(1) < a.threshold(2) && a.threshold(2) < a.threshold(3), a.name());
     }
 

@@ -63,6 +63,9 @@ public class AchievementMetrics {
         later(m, "habit_done", "select count(*) from routine_habit_logs where user_id = ? and status = 'DONE'", u);
         later(m, "tasks_done", "select count(*) from routine_tasks where user_id = ? and done_on is not null", u);
         later(m, "tasks_on_time", "select count(*) from routine_tasks where user_id = ? and done_on is not null and due_on is not null and done_on <= due_on", u);
+        // a project counts once it has at least two tasks and none open (the same rule that pays its bonus)
+        later(m, "projects_done", "select count(*) from routine_projects p where p.user_id = ? and (select count(*) from routine_tasks t where t.project_id = p.id) >= 2"
+            + " and not exists (select 1 from routine_tasks t where t.project_id = p.id and t.done_on is null)", u);
         later(m, "habit_max_done", "select coalesce(max(c), 0) from (select count(*) c from routine_habit_logs where user_id = ? and status = 'DONE' group by habit_id) x", u);
         later(m, "habits_same_day", "select coalesce(max(c), 0) from (select count(distinct habit_id) c from routine_habit_logs where user_id = ? and status = 'DONE' group by day) x", u);
 

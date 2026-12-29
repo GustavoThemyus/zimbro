@@ -48,8 +48,9 @@ public class RoutineService {
     /** doneAny: every habit marked done that day, times-per-week ones included (for comparing weeks). */
     public record DayCell(String day, int scheduled, int done, int skipped, boolean excused, boolean today, int doneAny) {}
     /** startedOn: set while the task is in progress (board column "Fazendo"); kept when it is done, so reopening brings it back there. */
-    public record Task(UUID id, String title, String notes, String priority, String dueOn, String doneOn, boolean overdue, String startedOn) {}
-    public record TaskInput(String title, String notes, String priority, String dueOn) {}
+    /** projectId: the project the task belongs to, or null for a loose task. */
+    public record Task(UUID id, String title, String notes, String priority, String dueOn, String doneOn, boolean overdue, String startedOn, UUID projectId) {}
+    public record TaskInput(String title, String notes, String priority, String dueOn, UUID projectId) {}
     public record Wildcards(int limit, int used) {}
     public record Reward(int tokens, int xp) {}
     /** shift: the part of the day it is now for the user (MORNING, AFTERNOON or NIGHT), so Today can show it first. */
@@ -349,7 +350,16 @@ public class RoutineService {
         boolean done = rs.getDate("done_on") != null;
         return new Task((UUID) rs.getObject("id"), rs.getString("title"), rs.getString("notes"), rs.getString("priority"), due == null ? null : due.toString(),
             done ? rs.getDate("done_on").toString() : null, !done && due != null && due.isBefore(today),
-            rs.getDate("started_on") == null ? null : rs.getDate("started_on").toString());
+            rs.getDate("started_on") == null ? null : rs.getDate("started_on").toString(), (UUID) rs.getObject("project_id"));
+    }
+
+    /** A project's tasks: all of them, done ones too however old (the project page shows its whole history). */
+    @Transactional(readOnly = true)
+    public List<Task> projectTasks(UUID userId, UUID projectId, Instant now) {
+        owns("routine_projects", projectId, userId);
+        LocalDate today = today(userId, now);
+        return jdbc.query("select * from routine_tasks where project_id = ? order by done_on nulls first, due_on nulls last, "
+            + "case priority when 'HIGH' then 0 when 'NORMAL' then 1 else 2 end, created_at", (rs, i) -> task(rs, today), projectId);
     }
 
     @Transactional(readOnly = true)
@@ -371,25 +381,60 @@ public class RoutineService {
         return p;
     }
 
+    /* ---- projects: the bonus lives here, with the task rewards; the project itself is in ProjectService ---- */
+    private UUID projectOf(UUID taskId) {
+        return jdbc.queryForObject("select project_id from routine_tasks where id = ?", UUID.class, taskId);
+    }
+    private UUID ownProject(UUID userId, UUID projectId) {
+        if (projectId != null) owns("routine_projects", projectId, userId);
+        return projectId;
+    }
+    /** [total tasks, open tasks] of a project. */
+    private int[] projectCount(UUID projectId) {
+        return jdbc.queryForObject("select count(*), count(*) filter (where done_on is null) from routine_tasks where project_id = ?",
+            (rs, i) -> new int[] { rs.getInt(1), rs.getInt(2) }, projectId);
+    }
+    static boolean projectComplete(int[] c) { return c[0] >= RoutineRules.PROJECT_MIN_TASKS && c[1] == 0; }
+    /** The project is no longer complete (a task reopened, added or moved out): take back its bonus, if it had one. */
+    private Reward recheckProject(UUID userId, UUID projectId, LocalDate today) {
+        if (projectId == null || projectComplete(projectCount(projectId))) return new Reward(0, 0);
+        Reward r = revokeKey(userId, "project:" + projectId, 0, 0, "routine.project", today);
+        if (r.tokens() != 0 || r.xp() != 0) r = plus(r, undoAchievements(userId, today));
+        return r;
+    }
+
     @Transactional
     public Task createTask(UUID userId, TaskInput in, Instant now) {
-        UUID id = jdbc.queryForObject("insert into routine_tasks (user_id, title, notes, priority, due_on) values (?,?,?,?,?) returning id", UUID.class,
+        UUID project = ownProject(userId, in.projectId());
+        UUID id = jdbc.queryForObject("insert into routine_tasks (user_id, title, notes, priority, due_on, project_id) values (?,?,?,?,?,?) returning id", UUID.class,
             userId, name(in.title(), 160), in.notes() == null ? "" : in.notes().trim().substring(0, Math.min(500, in.notes().trim().length())), prio(in.priority()),
-            in.dueOn() == null || in.dueOn().isBlank() ? null : Date.valueOf(date(in.dueOn(), "due date")));
+            in.dueOn() == null || in.dueOn().isBlank() ? null : Date.valueOf(date(in.dueOn(), "due date")), project);
+        recheckProject(userId, project, today(userId, now));
         return one(userId, id, now);
     }
 
     @Transactional
     public Task updateTask(UUID userId, UUID id, TaskInput in, Instant now) {
         owns("routine_tasks", id, userId);
-        jdbc.update("update routine_tasks set title = ?, notes = ?, priority = ?, due_on = ? where id = ?", name(in.title(), 160),
+        UUID before = projectOf(id), project = ownProject(userId, in.projectId());
+        jdbc.update("update routine_tasks set title = ?, notes = ?, priority = ?, due_on = ?, project_id = ? where id = ?", name(in.title(), 160),
             in.notes() == null ? "" : in.notes().trim().substring(0, Math.min(500, in.notes().trim().length())), prio(in.priority()),
-            in.dueOn() == null || in.dueOn().isBlank() ? null : Date.valueOf(date(in.dueOn(), "due date")), id);
+            in.dueOn() == null || in.dueOn().isBlank() ? null : Date.valueOf(date(in.dueOn(), "due date")), project, id);
+        if (!Objects.equals(before, project)) {
+            LocalDate today = today(userId, now);
+            recheckProject(userId, before, today);
+            recheckProject(userId, project, today);
+        }
         return one(userId, id, now);
     }
 
     @Transactional
-    public void deleteTask(UUID userId, UUID id) { owns("routine_tasks", id, userId); jdbc.update("delete from routine_tasks where id = ?", id); }
+    public void deleteTask(UUID userId, UUID id, Instant now) {
+        owns("routine_tasks", id, userId);
+        UUID project = projectOf(id);
+        jdbc.update("delete from routine_tasks where id = ?", id);
+        recheckProject(userId, project, today(userId, now));
+    }
 
     /** Moves an open task into "in progress" (on) or back to "to do" (off). No reward: that is paid when it is done. */
     @Transactional
@@ -399,19 +444,30 @@ public class RoutineService {
         return one(userId, id, now);
     }
 
-    public record TaskResult(Task task, Reward reward) {}
+    /** projectDone: this task closed its project (the reward includes the project bonus, if the day's cap allowed it). */
+    public record TaskResult(Task task, Reward reward, boolean projectDone) {}
 
     @Transactional
     public TaskResult completeTask(UUID userId, UUID id, Instant now) {
         owns("routine_tasks", id, userId);
         LocalDate today = today(userId, now);
         var cur = jdbc.query("select done_on, due_on, priority from routine_tasks where id = ?", (rs, i) -> new Object[]{rs.getDate(1), rs.getDate(2), rs.getString(3)}, id).get(0);
-        if (cur[0] != null) return new TaskResult(one(userId, id, now), new Reward(0, 0));
+        if (cur[0] != null) return new TaskResult(one(userId, id, now), new Reward(0, 0), false);
         jdbc.update("update routine_tasks set done_on = ? where id = ?", Date.valueOf(today), id);
         boolean onTime = cur[1] != null && !today.isAfter(((Date) cur[1]).toLocalDate());
         String p = (String) cur[2];
         var r = rewardOnce(userId, "task:" + id, today, "task:%", MAX_TASK_REWARDS_PER_DAY, RoutineRules.taskTokens(p, onTime), RoutineRules.taskXp(p, onTime), "routine.task", today);
-        return new TaskResult(one(userId, id, now), r);
+        UUID project = projectOf(id);
+        boolean projectDone = false;
+        if (project != null) {
+            int[] c = projectCount(project);
+            if (projectComplete(c)) {
+                projectDone = true;
+                r = plus(r, rewardOnce(userId, "project:" + project, today, "project:%", RoutineRules.MAX_PROJECT_BONUSES_PER_DAY,
+                    RoutineRules.projectTokens(c[0]), RoutineRules.projectXp(c[0]), "routine.project", today));
+            }
+        }
+        return new TaskResult(one(userId, id, now), r, projectDone);
     }
 
     @Transactional
@@ -425,6 +481,7 @@ public class RoutineService {
             boolean onTime = cur.get("due_on") != null && !done.isAfter(((Date) cur.get("due_on")).toLocalDate());
             String p = (String) cur.get("priority");
             revokeKey(userId, "task:" + id, RoutineRules.taskTokens(p, onTime), RoutineRules.taskXp(p, onTime), "routine.task", today);
+            recheckProject(userId, projectOf(id), today);
             undoAchievements(userId, today);
         }
         return one(userId, id, now);

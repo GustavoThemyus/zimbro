@@ -47,10 +47,13 @@ public class RoutineController {
         return Map.of("wildcardsPerMonth", svc.setWildcardLimit(CurrentUser.id(j), b.wildcardsPerMonth()));
     }
 
-    @GetMapping("/tasks") public List<Task> tasks(@AuthenticationPrincipal Jwt j, @RequestParam(defaultValue = "true") boolean includeDone) { return svc.tasks(CurrentUser.id(j), includeDone, Instant.now()); }
+    /** project: only that project's tasks, done ones included however old. */
+    @GetMapping("/tasks") public List<Task> tasks(@AuthenticationPrincipal Jwt j, @RequestParam(defaultValue = "true") boolean includeDone, @RequestParam(required = false) UUID project) {
+        return project != null ? svc.projectTasks(CurrentUser.id(j), project, Instant.now()) : svc.tasks(CurrentUser.id(j), includeDone, Instant.now());
+    }
     @PostMapping("/tasks") @ResponseStatus(HttpStatus.CREATED) public Task createTask(@AuthenticationPrincipal Jwt j, @RequestBody TaskInput in) { return svc.createTask(CurrentUser.id(j), in, Instant.now()); }
     @PutMapping("/tasks/{id}") public Task updateTask(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody TaskInput in) { return svc.updateTask(CurrentUser.id(j), id, in, Instant.now()); }
-    @DeleteMapping("/tasks/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteTask(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { svc.deleteTask(CurrentUser.id(j), id); }
+    @DeleteMapping("/tasks/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteTask(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { svc.deleteTask(CurrentUser.id(j), id, Instant.now()); }
     @PostMapping("/tasks/{id}/complete") public TaskResult complete(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { return svc.completeTask(CurrentUser.id(j), id, Instant.now()); }
     public record StartBody(boolean on) {}
     @PostMapping("/tasks/{id}/start") public Task start(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody StartBody b) { return svc.startTask(CurrentUser.id(j), id, b.on(), Instant.now()); }

@@ -133,6 +133,14 @@ public final class RoutineRules {
     /** True when the habit has at least one applicable day that week (so an empty week never "completes"). */
     public static boolean appliesToWeek(LocalDate monday, LocalDate createdOn) { return !monday.plusDays(6).isBefore(createdOn); }
 
+    /** A project pays a bonus when its last open task is done, if it has at least this many tasks (a one-task project is just a task). */
+    public static final int PROJECT_MIN_TASKS = 2;
+    /** At most this many project bonuses a day, so splitting work into tiny projects can't farm them. */
+    public static final int MAX_PROJECT_BONUSES_PER_DAY = 3;
+    /** Project bonus: grows with the number of tasks and stops at 30 tokens / 120 XP. */
+    public static int projectTokens(int tasks) { return Math.min(30, 5 + 2 * tasks); }
+    public static int projectXp(int tasks) { return Math.min(120, 20 + 5 * tasks); }
+
     public static int taskTokens(String priority, boolean onTime) {
         int base = switch (priority) { case "HIGH" -> 3; case "LOW" -> 1; default -> 2; };
         return base + (onTime ? 1 : 0);

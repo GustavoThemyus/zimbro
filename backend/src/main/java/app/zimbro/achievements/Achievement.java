@@ -15,6 +15,7 @@ public enum Achievement {
     FULL_WEEKS(Module.ROUTINE, "full_weeks", 1, 8, 26),
     TASKS_DONE(Module.ROUTINE, "tasks_done", 10, 100, 500),
     TASKS_ON_TIME(Module.ROUTINE, "tasks_on_time", 10, 50, 250),
+    PROJECTS_DONE(Module.ROUTINE, "projects_done", 1, 5, 20),
     NO_WILDCARD_MONTHS(Module.ROUTINE, "months_no_wildcard", 1, 3, 12),
     DEEP_ROOTS(Module.ROUTINE, "habit_max_done", 30, 90, 365),
     BROAD_FRONT(Module.ROUTINE, "habits_same_day", 3, 5, 8),

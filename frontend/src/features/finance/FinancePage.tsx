@@ -7,7 +7,8 @@ import { styled } from 'styled-system/jsx'
 import { ModuleHeader } from '../../components/layout/ModuleHeader'
 import { api } from '../../lib/api'
 import type { FinReward, Gamification } from '../../lib/types'
-import { Badge, Segmented } from '../../components/ui'
+import { Badge, Card, Eyebrow, Muted, Segmented } from '../../components/ui'
+import { MonthRuleSection } from './MonthRule'
 import { AccountsTab } from './AccountsTab'
 import { EntriesTab } from './EntriesTab'
 import { GoalsTab } from './GoalsTab'
@@ -15,9 +16,9 @@ import { SummaryTab } from './SummaryTab'
 import { useSummary } from './common'
 import { useSearchParams } from 'react-router-dom'
 
-type Tab = 'summary' | 'entries' | 'accounts' | 'goals'
+type Tab = 'summary' | 'entries' | 'accounts' | 'goals' | 'month'
 // the tab also lives in the address (?aba=metas), so the Goals page can open it
-const SLUG: Record<Tab, string> = { summary: 'resumo', entries: 'lancamentos', accounts: 'contas', goals: 'metas' }
+const SLUG: Record<Tab, string> = { summary: 'resumo', entries: 'lancamentos', accounts: 'contas', goals: 'metas', month: 'mes' }
 
 export function FinancePage() {
   const { t } = useTranslation()
@@ -44,12 +45,20 @@ export function FinancePage() {
         options={[
           { value: 'summary', label: t('finance.tabs.summary') }, { value: 'entries', label: t('finance.tabs.entries') },
           { value: 'accounts', label: t('finance.tabs.accounts') }, { value: 'goals', label: t('finance.tabs.goals') },
+          { value: 'month', label: t('finance.tabs.month') },
         ]} />
       <styled.div role="status" aria-live="polite" className="reward-note">{note && <Badge tone="positive" pulse>{note}</Badge>}</styled.div>
       <div key={tab} className="tab-in">
         {tab === 'summary' && <SummaryTab />}
         {tab === 'entries' && <EntriesTab onReward={(r) => onReward(r)} />}
         {tab === 'accounts' && <AccountsTab />}
+        {tab === 'month' && (
+          <Card>
+            <Eyebrow mb="2">{t('finance.monthRule.title')}</Eyebrow>
+            <Muted mb="4">{t('finance.monthRule.hint')}</Muted>
+            <MonthRuleSection />
+          </Card>
+        )}
         {tab === 'goals' && <GoalsTab primary={summary.data?.primaryCurrency ?? 'BRL'} onReward={onReward} />}
       </div>
     </styled.div>

@@ -111,7 +111,7 @@ export function MonthLine({ period }: { period: FinPeriod }) {
   return (
     <styled.p fontSize="12px" color="muted">
       {l.range ? t('finance.monthRule.current', { range: l.range }) : l.title}
-      {' · '}<Link to="/mais/mes-financeiro" className="nav-hint" style={{ display: 'inline-flex', minHeight: 0, padding: 0 }}>{t('finance.monthRule.change')}<ArrowUpRight size={14} weight="bold" aria-hidden /></Link>
+      {' · '}<Link to="/financeiro?aba=mes" className="nav-hint" style={{ display: 'inline-flex', minHeight: 0, padding: 0 }}>{t('finance.monthRule.change')}<ArrowUpRight size={14} weight="bold" aria-hidden /></Link>
     </styled.p>
   )
 }

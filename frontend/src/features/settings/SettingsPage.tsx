@@ -6,14 +6,13 @@ import { styled } from 'styled-system/jsx'
 import { useAuth } from '../../app/AuthContext'
 import { api } from '../../lib/api'
 import type { Gamification } from '../../lib/types'
-import { Bell, CalendarDots, SpeakerHigh, Camera, CaretLeft, Clock, CurrencyCircleDollar, FloppyDisk, ListChecks, Palette, Scales, Sparkle, Trash, UserCircle, type Icon } from '@phosphor-icons/react'
+import { Bell, SpeakerHigh, Camera, CaretLeft, Clock, CurrencyCircleDollar, FloppyDisk, ListChecks, Palette, Scales, Sparkle, Trash, UserCircle, type Icon } from '@phosphor-icons/react'
 import { Button, ButtonRow, Card, Display, Eyebrow, Field, Input, Toggle } from '../../components/ui'
 import { UserAvatar } from '../../components/UserAvatar'
 import { PhotoCropper } from './PhotoCropper'
 import { PushToggle } from '../closing/PushToggle'
 import { QuestionsEditor } from '../closing/QuestionsEditor'
 import { AppearanceSection, CurrenciesSection, TimeSection, Hint } from './sections'
-import { MonthRuleSection } from '../finance/MonthRule'
 import { FeedbackSection } from './FeedbackSection'
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
@@ -106,7 +105,6 @@ export function useSections(): SectionDef[] {
     { id: 'aparencia', icon: Palette, label: t('settings.appearance'), node: <Section title={t('settings.appearance')}><AppearanceSection /></Section> },
     { id: 'som-e-vibracao', icon: SpeakerHigh, label: t('feedback.title'), node: <Section title={t('feedback.title')} hint={t('feedback.hint')}><FeedbackSection /></Section> },
     { id: 'moedas', icon: CurrencyCircleDollar, label: t('settings.currencies'), node: <Section title={t('settings.currencies')}><CurrenciesSection /></Section> },
-    { id: 'mes-financeiro', icon: CalendarDots, label: t('finance.monthRule.title'), node: <Section title={t('finance.monthRule.title')} hint={t('finance.monthRule.hint')}><MonthRuleSection /></Section> },
     { id: 'horarios', icon: Clock, label: t('settings.time'), node: <Section title={t('settings.time')}><TimeSection /></Section> },
     { id: 'perguntas', icon: ListChecks, label: t('closing.editor.title'), node: <Section title={t('closing.editor.title')}><QuestionsEditor /></Section> },
     { id: 'notificacoes', icon: Bell, label: t('closing.push.title'), node: <Section title={t('closing.push.title')}><PushToggle /></Section> },

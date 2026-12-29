@@ -101,7 +101,7 @@ const en: typeof ptBR = {
     strip: 'Your goals', prev: 'Previous goals', next: 'Next goals', carousel: 'carousel', slide: 'goal', slideOf: 'Goal {{n}} of {{total}}', prevOne: 'Previous goal', nextOne: 'Next goal', seeAll: 'See all', openFinance: 'Open in Finance', open: 'Open goal {{name}}',
   },
   finance: {
-    tabs: { summary: 'Summary', entries: 'Entries', accounts: 'Accounts', goals: 'Goals' },
+    tabs: { summary: 'Summary', entries: 'Entries', accounts: 'Accounts', goals: 'Goals', month: 'Month' },
     totalBalance: 'Total balance', income: 'Income', expense: 'Expenses', month: 'Month', streak: 'Streak', days: '{{n}} day(s)',
     ratesMissing: 'Some currencies have no rate and were left out of the total.',
     budgets: 'Budget this month', budgetsEmpty: 'Set a monthly limit on a category to track it here.', of: 'of', left: 'left', over: 'over the limit',

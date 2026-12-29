@@ -99,7 +99,7 @@ const ptBR = {
     strip: 'Suas metas', prev: 'Metas anteriores', next: 'Próximas metas', carousel: 'carrossel', slide: 'meta', slideOf: 'Meta {{n}} de {{total}}', prevOne: 'Meta anterior', nextOne: 'Próxima meta', seeAll: 'Ver todas', openFinance: 'Abrir no Financeiro', open: 'Abrir meta {{name}}',
   },
   finance: {
-    tabs: { summary: 'Resumo', entries: 'Lançamentos', accounts: 'Contas', goals: 'Metas' },
+    tabs: { summary: 'Resumo', entries: 'Lançamentos', accounts: 'Contas', goals: 'Metas', month: 'Mês' },
     totalBalance: 'Saldo total', income: 'Receitas', expense: 'Despesas', month: 'Mês', streak: 'Sequência', days: '{{n}} dia(s)',
     ratesMissing: 'Algumas moedas estão sem cotação e ficaram fora do total.',
     budgets: 'Orçamento do mês', budgetsEmpty: 'Defina um limite mensal em uma categoria para acompanhar aqui.', of: 'de', left: 'restam', over: 'acima do limite',

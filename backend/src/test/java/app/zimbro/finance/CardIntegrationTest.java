@@ -342,6 +342,7 @@ class CardIntegrationTest {
         assertEquals("UBER", t.path("ride").asText());
         JsonNode e = ok("PUT", "/api/finance/transactions/" + t.path("id").asText(), "{\"kind\":\"EXPENSE\",\"amount\":18,\"date\":\"" + today + "\",\"accountId\":\"" + account + "\",\"ride\":\"NINETY9\"}");
         assertEquals("NINETY9", e.path("ride").asText());
+        assertEquals("INDRIVE", ok("PUT", "/api/finance/transactions/" + t.path("id").asText(), "{\"kind\":\"EXPENSE\",\"amount\":18,\"date\":\"" + today + "\",\"accountId\":\"" + account + "\",\"ride\":\"INDRIVE\"}").path("ride").asText());
         assertEquals(400, status("POST", "/api/finance/transactions", "{\"kind\":\"EXPENSE\",\"amount\":18,\"date\":\"" + today + "\",\"accountId\":\"" + account + "\",\"ride\":\"TAXI\"}"));
         assertEquals(400, status("POST", "/api/finance/transactions", "{\"kind\":\"INCOME\",\"amount\":18,\"date\":\"" + today + "\",\"accountId\":\"" + account + "\",\"ride\":\"UBER\"}"));
         ok("DELETE", "/api/finance/transactions/" + t.path("id").asText(), null);
@@ -387,5 +388,15 @@ class CardIntegrationTest {
         for (JsonNode p : ok("GET", "/api/finance/pay-plans", null))
             if (p.path("id").asText().equals(plan)) for (JsonNode d : p.path("payDays")) if (d.path("dueOn").asText().equals(due)) return d;
         throw new AssertionError("no day " + due);
+    }
+
+    @Test @Order(24)
+    void aSubscriptionCanNameAKnownService() throws Exception {
+        JsonNode r = ok("POST", "/api/finance/recurrences", "{\"accountId\":\"" + account + "\",\"kind\":\"EXPENSE\",\"amount\":55.9,\"note\":\"Netflix\",\"frequency\":\"MONTHLY\",\"startOn\":\"" + java.time.LocalDate.parse(today).plusDays(3) + "\",\"subscription\":true,\"service\":\"netflix\"}");
+        assertEquals("netflix", r.path("service").asText());
+        JsonNode u = ok("PUT", "/api/finance/recurrences/" + r.path("id").asText(), "{\"accountId\":\"" + account + "\",\"kind\":\"EXPENSE\",\"amount\":55.9,\"note\":\"Meu app\",\"frequency\":\"MONTHLY\",\"startOn\":\"" + java.time.LocalDate.parse(today).plusDays(3) + "\",\"subscription\":true,\"service\":\"\"}");
+        assertTrue(u.path("service").isNull());
+        assertEquals(400, status("POST", "/api/finance/recurrences", "{\"accountId\":\"" + account + "\",\"kind\":\"EXPENSE\",\"amount\":5,\"note\":\"X\",\"frequency\":\"MONTHLY\",\"startOn\":\"" + today + "\",\"service\":\"../x\"}"));
+        ok("DELETE", "/api/finance/recurrences/" + r.path("id").asText(), null);
     }
 }

@@ -75,9 +75,9 @@ public class FinanceService {
     public record GoalImage(String mime, byte[] bytes) {}
     /** cardId: charged on that card (credit: into the invoice). subscription: shown on the Subscriptions tab. currency: of the account it's paid from. */
     public record Recurrence(UUID id, UUID accountId, UUID categoryId, String kind, BigDecimal amount, String note, String frequency, String nextOn, boolean active,
-                             UUID cardId, boolean subscription, String currency) {}
+                             UUID cardId, boolean subscription, String currency, String service) {}
     public record RecurrenceInput(UUID accountId, UUID categoryId, String kind, BigDecimal amount, String note, String frequency, String startOn,
-                                  UUID cardId, Boolean subscription) {}
+                                  UUID cardId, Boolean subscription, String service) {}
     public record Reward(int tokens, int xp) {}
     public record TxResult(Tx tx, Reward reward) {}
     public record BudgetLine(UUID categoryId, String name, String icon, BigDecimal limit, String currency, BigDecimal spent) {}
@@ -279,7 +279,7 @@ public class FinanceService {
 
     private static String ride(String r, String kind) {
         if (r == null || r.isBlank()) return null;
-        if (!"UBER".equals(r) && !"NINETY9".equals(r)) throw ApiException.badRequest("validation", "Invalid ride app");
+        if (!Set.of("UBER", "NINETY9", "INDRIVE").contains(r)) throw ApiException.badRequest("validation", "Invalid ride app");
         if (!"EXPENSE".equals(kind)) throw ApiException.badRequest("validation", "A ride app is for expenses");
         return r;
     }
@@ -597,14 +597,21 @@ public class FinanceService {
             g.deadline() == null ? null : LocalDate.parse(g.deadline()), today, Module.FINANCE, 20, 60, "finance.goal.overshoot");
     }
 
+    /** A known service's key (its logo), or null; blank removes it. */
+    private static String service(String k) {
+        if (k == null || k.isBlank()) return null;
+        if (!k.matches("[a-z0-9]{2,20}")) throw ApiException.badRequest("validation", "Invalid service");
+        return k;
+    }
+
     /* ---------------- recurrences ---------------- */
     @Transactional(readOnly = true)
     public List<Recurrence> recurrences(UUID userId) {
-        return jdbc.query("select r.id, r.account_id, r.category_id, r.kind, r.amount, r.note, r.frequency, r.next_on, r.active, r.card_id, r.subscription, a.currency"
+        return jdbc.query("select r.id, r.account_id, r.category_id, r.kind, r.amount, r.note, r.frequency, r.next_on, r.active, r.card_id, r.subscription, a.currency, r.service"
                 + " from finance_recurrences r join finance_accounts a on a.id = r.account_id where r.user_id = ? order by r.active desc, r.next_on",
             (rs, i) -> new Recurrence((UUID) rs.getObject("id"), (UUID) rs.getObject("account_id"), (UUID) rs.getObject("category_id"), rs.getString("kind"),
                 rs.getBigDecimal("amount"), rs.getString("note"), rs.getString("frequency"), rs.getDate("next_on").toString(), rs.getBoolean("active"),
-                (UUID) rs.getObject("card_id"), rs.getBoolean("subscription"), rs.getString("currency")), userId);
+                (UUID) rs.getObject("card_id"), rs.getBoolean("subscription"), rs.getString("currency"), rs.getString("service")), userId);
     }
 
     @Transactional
@@ -617,8 +624,8 @@ public class FinanceService {
         boolean sub = Boolean.TRUE.equals(in.subscription());
         if (sub && (in.note() == null || in.note().isBlank())) throw ApiException.badRequest("validation", "A subscription needs a name");
         LocalDate start = date(in.startOn(), "start");
-        UUID id = jdbc.queryForObject("insert into finance_recurrences (user_id, account_id, card_id, category_id, kind, amount, note, frequency, next_on, day_anchor, subscription) values (?,?,?,?,?,?,?,?,?,?,?) returning id",
-            UUID.class, userId, account, in.cardId(), in.categoryId(), in.kind(), money(in.amount()), note(in.note()), in.frequency(), Date.valueOf(start), start.getDayOfMonth(), sub);
+        UUID id = jdbc.queryForObject("insert into finance_recurrences (user_id, account_id, card_id, category_id, kind, amount, note, frequency, next_on, day_anchor, subscription, service) values (?,?,?,?,?,?,?,?,?,?,?,?) returning id",
+            UUID.class, userId, account, in.cardId(), in.categoryId(), in.kind(), money(in.amount()), note(in.note()), in.frequency(), Date.valueOf(start), start.getDayOfMonth(), sub, service(in.service()));
         materializeRecurrences(userId, now);
         return recurrences(userId).stream().filter((r) -> r.id().equals(id)).findFirst().orElseThrow();
     }
@@ -635,8 +642,8 @@ public class FinanceService {
         boolean sub = Boolean.TRUE.equals(in.subscription());
         if (sub && (in.note() == null || in.note().isBlank())) throw ApiException.badRequest("validation", "A subscription needs a name");
         LocalDate next = date(in.startOn(), "start");
-        jdbc.update("update finance_recurrences set account_id = ?, card_id = ?, category_id = ?, kind = ?, amount = ?, note = ?, frequency = ?, next_on = ?, day_anchor = ?, subscription = ? where id = ?",
-            account, in.cardId(), in.categoryId(), in.kind(), money(in.amount()), note(in.note()), in.frequency(), Date.valueOf(next), next.getDayOfMonth(), sub, id);
+        jdbc.update("update finance_recurrences set account_id = ?, card_id = ?, category_id = ?, kind = ?, amount = ?, note = ?, frequency = ?, next_on = ?, day_anchor = ?, subscription = ?, service = ? where id = ?",
+            account, in.cardId(), in.categoryId(), in.kind(), money(in.amount()), note(in.note()), in.frequency(), Date.valueOf(next), next.getDayOfMonth(), sub, service(in.service()), id);
         materializeRecurrences(userId, now);
         return recurrences(userId).stream().filter((x) -> x.id().equals(id)).findFirst().orElseThrow();
     }

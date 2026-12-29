@@ -6,10 +6,10 @@ export interface Institution { code: string; name: string; bg: string; fg: strin
 export const INSTITUTIONS: Institution[] = [
   { code: 'nubank', name: 'Nubank', bg: '#820ad1', fg: '#ffffff', logo: true },
   { code: 'c6', name: 'C6 Bank', bg: '#1c1c1c', fg: '#ffffff', img: true },
-  { code: 'itau', name: 'Itaú', bg: '#ec7000', fg: '#ffffff', mono: 'itaú' },
+  { code: 'itau', name: 'Itaú', bg: '#ec7000', fg: '#ffffff', mono: 'itaú', img: true },
   { code: 'bradesco', name: 'Bradesco', bg: '#cc092f', fg: '#ffffff', img: true },
   { code: 'santander', name: 'Santander', bg: '#ec0000', fg: '#ffffff', img: true },
-  { code: 'inter', name: 'Inter', bg: '#ff7a00', fg: '#ffffff', mono: 'inter' },
+  { code: 'inter', name: 'Inter', bg: '#ff7a00', fg: '#ffffff', mono: 'inter', img: true },
   { code: 'bb', name: 'Banco do Brasil', bg: '#fcfc30', fg: '#465eff', img: true },
   { code: 'caixa', name: 'Caixa', bg: '#005ca9', fg: '#ffffff', img: true },
   { code: 'btg', name: 'BTG Pactual', bg: '#0d1d3a', fg: '#ffffff', img: true },

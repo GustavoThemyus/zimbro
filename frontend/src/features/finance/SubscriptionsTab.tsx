@@ -11,10 +11,11 @@ import { CountMoney } from '../../lib/CountMoney'
 import type { FinAccount, FinCard, FinCategory, FinRecurrence, RecurrenceFrequency } from '../../lib/types'
 import { Badge, Button, ButtonRow, Card, EmptyState, Field, Input, Muted, NativeSelect, Segmented, Sheet } from '../../components/ui'
 import { parseMoney, shortDay, todayIso, useAccounts, useCards, useCategories, useRecurrences, useRefresh, useSummary } from './common'
-import { monthlyCost } from './subscriptions'
+import { SERVICES, monthlyCost, serviceLogo, serviceOf } from './subscriptions'
 
 /** A service's mark: its first letter on its category colour (no brand files to keep up to date). */
-function ServiceMark({ name, color }: { name: string; color?: string }) {
+function ServiceMark({ name, color, service }: { name: string; color?: string; service?: string | null }) {
+  if (service && serviceOf(service)) return <img aria-hidden className="service-mark service-logo" src={serviceLogo(service)} alt="" loading="lazy" decoding="async" />
   return <span aria-hidden className="service-mark" style={{ background: color ?? 'var(--colors-surface-panel)' }}>{(name.trim()[0] ?? '?').toUpperCase()}</span>
 }
 
@@ -24,6 +25,13 @@ function SubscriptionForm({ sub, accounts, cards, categories, onDone }: { sub: F
   const confirm = useConfirm()
   const firstAccount = accounts.find((a) => !a.archived && a.kind !== 'SALARY')?.id ?? accounts.find((a) => !a.archived)?.id ?? ''
   const [name, setName] = useState(sub?.note ?? '')
+  const [service, setService] = useState<string | null>(sub?.service ?? null)
+  const pick = (key: string | null) => {
+    // the name follows the service unless the user typed their own
+    const before = serviceOf(service)?.name
+    if (!name.trim() || name === before) setName(key ? serviceOf(key)!.name : '')
+    setService(key)
+  }
   const [amount, setAmount] = useState(sub ? String(sub.amount).replace('.', ',') : '')
   const [frequency, setFrequency] = useState<RecurrenceFrequency>(sub?.frequency ?? 'MONTHLY')
   const [next, setNext] = useState(sub?.nextOn ?? todayIso())
@@ -37,7 +45,7 @@ function SubscriptionForm({ sub, accounts, cards, categories, onDone }: { sub: F
     if (v === null || v <= 0) return setError(t('finance.invalidAmount'))
     setBusy(true); setError(null)
     const card = payWith.startsWith('c:') ? payWith.slice(2) : null
-    const body = { kind: 'EXPENSE', amount: v, note: name.trim(), frequency, startOn: next, accountId: card ? null : payWith.slice(2), cardId: card, categoryId: categoryId || null, subscription: true }
+    const body = { kind: 'EXPENSE', amount: v, note: name.trim(), frequency, startOn: next, accountId: card ? null : payWith.slice(2), cardId: card, categoryId: categoryId || null, subscription: true, service: service ?? '' }
     try {
       await api(sub ? `/api/finance/recurrences/${sub.id}` : '/api/finance/recurrences', { method: sub ? 'PUT' : 'POST', json: body })
       onDone(); void refresh()
@@ -56,6 +64,20 @@ function SubscriptionForm({ sub, accounts, cards, categories, onDone }: { sub: F
   const past = next < todayIso()
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
+      <Field group label={t('finance.subs.service')}>
+        <styled.div role="radiogroup" aria-label={t('finance.subs.service')} display="grid" gridTemplateColumns="repeat(auto-fill, minmax(64px, 1fr))" gap="2" maxH="236px" overflowY="auto" p="1">
+          {SERVICES.map((s) => (
+            <styled.button key={s.key} type="button" role="radio" aria-checked={service === s.key} className="service-tile" data-active={service === s.key || undefined} onClick={() => pick(s.key)} title={s.name}>
+              <img src={serviceLogo(s.key)} alt="" loading="lazy" decoding="async" />
+              <span>{s.name}</span>
+            </styled.button>
+          ))}
+          <styled.button type="button" role="radio" aria-checked={service === null} className="service-tile" data-active={service === null || undefined} onClick={() => pick(null)}>
+            <span className="service-other" aria-hidden>+</span>
+            <span>{t('finance.subs.other')}</span>
+          </styled.button>
+        </styled.div>
+      </Field>
       <Field label={t('finance.subs.name')}><Input value={name} autoFocus={!sub} onChange={(e) => setName(e.target.value)} maxLength={200} placeholder={t('finance.subs.namePlaceholder')} /></Field>
       <Field label={t('finance.amount')}><Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0,00" /></Field>
       <Segmented<RecurrenceFrequency> label={t('finance.frequency')} value={frequency} onChange={setFrequency}
@@ -132,7 +154,7 @@ export function SubscriptionsTab() {
             return (
               <styled.button key={r.id} type="button" onClick={() => setEditing(r)} className="edge-row" display="flex" alignItems="center" gap="3" w="full" minH="60px" px="2" borderRadius="control"
                 bg="transparent" borderWidth="0" cursor="pointer" color="gray.12" textAlign="left" opacity={r.active ? 1 : 0.55}>
-                <ServiceMark name={r.note} color={cat?.color} />
+                <ServiceMark name={r.note} color={cat?.color} service={r.service} />
                 <styled.div flex="1" minW="0">
                   <styled.p fontSize="sm" truncate>{r.note}</styled.p>
                   <Muted fontSize="12px" display="flex" alignItems="center" gap="1.5">

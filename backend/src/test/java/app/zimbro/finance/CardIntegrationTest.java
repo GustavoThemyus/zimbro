@@ -282,6 +282,15 @@ class CardIntegrationTest {
             assertEquals(0, new BigDecimal("30").compareTo(summary.path("monthExpense").decimalValue()));
             String prev = java.time.YearMonth.parse(thisMonth).minusMonths(1).toString();
             assertTrue(ok("GET", "/api/finance/transactions?month=" + prev, null).toString().contains("antes"));
+            // the month's ceiling counts the same month: today's credit purchase, not the one before the closing
+            ok("PUT", "/api/finance/budget", "{\"amount\":100,\"currency\":\"BRL\"}");
+            JsonNode b = ok("GET", "/api/finance/summary", null).path("budget");
+            assertEquals(0, new BigDecimal("100").compareTo(b.path("limit").decimalValue()));
+            assertEquals(0, new BigDecimal("30").compareTo(b.path("spent").decimalValue()), b.toString());
+            assertEquals(400, status("PUT", "/api/finance/budget", "{\"amount\":-5,\"currency\":\"BRL\"}"));
+            assertEquals(400, status("PUT", "/api/finance/budget", "{\"amount\":5,\"currency\":\"XYZ\"}"));
+            ok("PUT", "/api/finance/budget", "{\"amount\":null}");
+            assertTrue(ok("GET", "/api/finance/summary", null).path("budget").isNull());
         } finally { access = mine; }
     }
 

@@ -83,7 +83,10 @@ public class FinanceService {
     public record Slice(UUID categoryId, String name, String icon, String color, BigDecimal amount) {}
     public record Summary(String today, String month, String primaryCurrency, BigDecimal totalBalance, BigDecimal monthIncome, BigDecimal monthExpense,
                           int streak, boolean ratesMissing, List<Account> accounts, List<BudgetLine> budgets, List<Goal> goals, List<Slice> spending,
-                          MonthRules.Period period, List<Slice> earning) {}
+                          MonthRules.Period period, List<Slice> earning, BudgetTotal budget) {}
+    /** The month's ceiling for all spending, and what the month's expenses add up to in its currency (same month as everything else). */
+    public record BudgetTotal(BigDecimal limit, String currency, BigDecimal spent) {}
+    public record BudgetInput(BigDecimal amount, String currency) {}
     public record ImportRow(String date, String description, BigDecimal amount, String kind, String hash, boolean duplicate) {}
     public record ImportItem(String date, String description, BigDecimal amount, String kind, String hash, UUID categoryId) {}
 
@@ -814,11 +817,19 @@ public class FinanceService {
         BigDecimal income = BigDecimal.ZERO, expense = BigDecimal.ZERO;
         var rows = jdbc.query("select t.kind, t.amount, a.currency from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? and t.kind <> 'TRANSFER' and " + IN_MONTH,
             (rs, i) -> new Object[]{rs.getString(1), rs.getBigDecimal(2), rs.getString(3)}, userId, period.label(), Date.valueOf(period.start()), Date.valueOf(period.end()));
+        var cap = jdbc.query("select amount, currency from finance_budget where user_id = ?", (rs, i) -> new Object[]{rs.getBigDecimal(1), rs.getString(2)}, userId);
+        BigDecimal capSpent = BigDecimal.ZERO;
         for (Object[] r : rows) {
+            if (!cap.isEmpty() && "EXPENSE".equals(r[0])) {
+                BigDecimal b = conv((BigDecimal) r[1], (String) r[2], (String) cap.get(0)[1], rates);
+                if (b == null) missing[0] = true; else capSpent = capSpent.add(b);
+            }
             BigDecimal c = conv((BigDecimal) r[1], (String) r[2], primary, rates);
             if (c == null) { missing[0] = true; continue; }
             if ("INCOME".equals(r[0])) income = income.add(c); else expense = expense.add(c);
         }
+        BudgetTotal budget = cap.isEmpty() ? null
+            : new BudgetTotal(((BigDecimal) cap.get(0)[0]).setScale(2, RoundingMode.HALF_EVEN), (String) cap.get(0)[1], capSpent.setScale(2, RoundingMode.HALF_EVEN));
         // one query feeds both the spending donut (in the primary currency) and the budget lines (in each limit's currency)
         Map<UUID, BigDecimal> bySlice = new LinkedHashMap<>(), byEarning = new LinkedHashMap<>();
         Map<UUID, List<Object[]>> monthSpend = new HashMap<>();
@@ -840,7 +851,16 @@ public class FinanceService {
             budgets.add(new BudgetLine(c.id(), c.name(), c.icon(), c.monthlyLimit(), c.limitCurrency(), spentInMonth(monthSpend, c.id(), c.limitCurrency(), rates, missing)));
         }
         return new Summary(today.toString(), period.label(), primary, total.setScale(2, RoundingMode.HALF_EVEN), income.setScale(2, RoundingMode.HALF_EVEN),
-            expense.setScale(2, RoundingMode.HALF_EVEN), streak(userId, today), missing[0], accounts, budgets, goals(userId), spending, period, earning);
+            expense.setScale(2, RoundingMode.HALF_EVEN), streak(userId, today), missing[0], accounts, budgets, goals(userId), spending, period, earning, budget);
+    }
+
+    /** Sets the month's ceiling; no amount removes it. */
+    @Transactional
+    public void setBudget(UUID userId, BudgetInput in) {
+        if (in.amount() == null) { jdbc.update("delete from finance_budget where user_id = ?", userId); return; }
+        positive(in.amount()); cur(in.currency());
+        jdbc.update("insert into finance_budget (user_id, amount, currency) values (?,?,?) on conflict (user_id) do update set amount = excluded.amount, currency = excluded.currency",
+            userId, money(in.amount()), in.currency());
     }
 
     private static List<Slice> slices(Map<UUID, BigDecimal> by, List<Category> cats, UUID none) {

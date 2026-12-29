@@ -16,6 +16,7 @@ import { Badge, Button, ButtonRow, Card, EmptyState, Eyebrow, Field, IconRing, I
 import { CATEGORY_ICONS, CATEGORY_COLORS, iconFor, parseMoney, useCategories, useRefresh, useSummary } from './common'
 import { CountMoney } from '../../lib/CountMoney'
 import { Donut } from './Donut'
+import { BudgetSheet } from './BudgetSheet'
 import { SliceSheet, type SliceRef } from './SliceSheet'
 import { AiInsightCard } from '../ai/ai'
 
@@ -126,6 +127,7 @@ export function SummaryTab() {
   const { data } = useSummary()
   const [hidden, toggle] = useHideValues()
   const [catOpen, setCatOpen] = useState(false)
+  const [budgetOpen, setBudgetOpen] = useState(false)
   const [slice, setSlice] = useState<{ ref: SliceRef; kind: EntryKind } | null>(null)
   const cats = useCategories()
   if (!data) return <BalanceSkeleton />
@@ -185,9 +187,28 @@ export function SummaryTab() {
       <Card>
         <styled.div display="flex" alignItems="center" justifyContent="space-between" mb="4">
           <Eyebrow dash>{t('finance.budgets')}</Eyebrow>
-          <Button size="sm" variant="outline" icon={<Tag size={20} weight="light" aria-hidden />} onClick={() => setCatOpen(true)}>{t('finance.categories')}</Button>
+          <styled.div display="flex" gap="1" flexShrink="0">
+            <Button size="sm" variant="ghost" icon={<Tag size={20} weight="light" aria-hidden />} onClick={() => setCatOpen(true)}>{t('finance.categories')}</Button>
+            <Button size="sm" variant="outline" icon={<PencilSimple size={20} weight="light" aria-hidden />} onClick={() => setBudgetOpen(true)}>{t('finance.budget.edit')}</Button>
+          </styled.div>
         </styled.div>
-        {data.budgets.length === 0 ? <EmptyState icon={Target}>{t('finance.budgetsEmpty')}</EmptyState> : (
+        {data.budget && (() => {
+          const b = data.budget
+          const ratio = b.spent / b.limit
+          const tone = ratio >= 1 ? 'negative' : ratio >= 0.8 ? 'warning' : 'positive'
+          const left = b.limit - b.spent
+          return (
+            <styled.div mb={data.budgets.length ? '5' : '0'} pb={data.budgets.length ? '5' : '0'} borderBottomWidth={data.budgets.length ? '1px' : '0'} borderColor="hairline">
+              <styled.div display="flex" alignItems="baseline" justifyContent="space-between" gap="3" mb="2">
+                <styled.span fontSize="sm" fontWeight="600">{t('finance.budget.whole')}</styled.span>
+                <styled.span fontSize="13px" color={tone === 'positive' ? 'muted' : tone}>{mask(hidden, `${formatMoney(Math.abs(left), b.currency, loc)} ${left < 0 ? t('finance.over') : t('finance.left')}`)}</styled.span>
+              </styled.div>
+              <ProgressBar label={t('finance.budget.whole')} tone={tone} value={Math.min(100, ratio * 100)} />
+              <Muted mt="1" fontSize="12px">{mask(hidden, `${formatMoney(b.spent, b.currency, loc)} ${t('finance.of')} ${formatMoney(b.limit, b.currency, loc)}`)}</Muted>
+            </styled.div>
+          )
+        })()}
+        {data.budgets.length === 0 ? (!data.budget && <EmptyState icon={Target}>{t('finance.budgetsEmpty')}</EmptyState>) : (
           <styled.div display="flex" flexDirection="column" gap="5">
             {data.budgets.map((b) => {
               const I = iconFor(b.icon)
@@ -215,6 +236,7 @@ export function SummaryTab() {
       </Card>
     </>} />
       <SliceSheet slice={slice?.ref ?? null} kind={slice?.kind ?? 'EXPENSE'} month={data.month} currency={data.primaryCurrency} onClose={() => setSlice(null)} />
+      {budgetOpen && <BudgetSheet open onClose={() => setBudgetOpen(false)} total={data.budget} primary={data.primaryCurrency} categories={cats.data ?? []} />}
       <CategoriesSheet open={catOpen} onClose={() => setCatOpen(false)} primary={data.primaryCurrency} />
     </>
   )

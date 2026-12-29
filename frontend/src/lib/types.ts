@@ -184,7 +184,10 @@ export interface FinSummary {
   ratesMissing: boolean; accounts: FinAccount[]; budgets: FinBudgetLine[]; goals: FinGoal[]; spending: FinSlice[]; period?: FinPeriod
   /** income by category, like `spending` */
   earning: FinSlice[]
+  /** the month's ceiling for all spending, when set */
+  budget?: FinBudgetTotal | null
 }
+export interface FinBudgetTotal { limit: number; currency: string; spent: number }
 export interface FinSlice { categoryId: string | null; name: string; icon: string; color: string; amount: number }
 export interface FinReward { tokens: number; xp: number }
 export interface FinImportRow { date: string; description: string; amount: number; kind: EntryKind; hash: string; duplicate: boolean }

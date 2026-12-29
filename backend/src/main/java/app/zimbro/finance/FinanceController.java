@@ -33,6 +33,7 @@ public class FinanceController {
     @PutMapping("/accounts/{id}") public Account updateAccount(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody ArchiveBody b) { return svc.updateAccount(CurrentUser.id(j), id, b.account(), b.archived()); }
     @DeleteMapping("/accounts/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteAccount(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { svc.deleteAccount(CurrentUser.id(j), id); }
 
+    @PutMapping("/budget") @ResponseStatus(HttpStatus.NO_CONTENT) public void setBudget(@AuthenticationPrincipal Jwt j, @RequestBody FinanceService.BudgetInput in) { svc.setBudget(CurrentUser.id(j), in); }
     @GetMapping("/categories") public List<Category> categories(@AuthenticationPrincipal Jwt j) { return svc.categories(CurrentUser.id(j)); }
     @PostMapping("/categories") @ResponseStatus(HttpStatus.CREATED) public Category createCategory(@AuthenticationPrincipal Jwt j, @RequestBody CategoryInput in) { return svc.createCategory(CurrentUser.id(j), in); }
     @PutMapping("/categories/{id}") public Category updateCategory(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody CategoryInput in) { return svc.updateCategory(CurrentUser.id(j), id, in); }

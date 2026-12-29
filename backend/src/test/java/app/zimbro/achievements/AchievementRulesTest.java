@@ -20,8 +20,8 @@ class AchievementRulesTest {
         assertEquals(1, Achievement.BELT.tierFor(AchievementRules.beltIndex("PURPLE")));
     }
 
-    @Test void catalogueHas35AchievementsWithGrowingThresholds() {
-        assertEquals(36, Achievement.values().length);
+    @Test void catalogueHas54AchievementsWithGrowingThresholds() {
+        assertEquals(54, Achievement.values().length);
         for (Achievement a : Achievement.values()) assertTrue(a.threshold(1) < a.threshold(2) && a.threshold(2) < a.threshold(3), a.name());
     }
 

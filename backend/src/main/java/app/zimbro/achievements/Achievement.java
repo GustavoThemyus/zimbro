@@ -19,6 +19,12 @@ public enum Achievement {
     NO_WILDCARD_MONTHS(Module.ROUTINE, "months_no_wildcard", 1, 3, 12),
     DEEP_ROOTS(Module.ROUTINE, "habit_max_done", 30, 90, 365),
     BROAD_FRONT(Module.ROUTINE, "habits_same_day", 3, 5, 8),
+    DAY_CHAIN(Module.ROUTINE, "full_day_streak", 7, 30, 100),
+    MANY_AREAS(Module.ROUTINE, "habit_kinds", 2, 4, 6),
+    AHEAD_OF_TIME(Module.ROUTINE, "tasks_early", 5, 25, 100),
+    PRAYER_DAYS(Module.ROUTINE, "prayer_days", 7, 60, 365),
+    READING_DAYS(Module.ROUTINE, "reading_days", 7, 60, 300),
+    BOOKS_DONE(Module.ROUTINE, "books_done", 1, 5, 20),
     // finance (rewards go through the finance multiplier)
     ENTRIES(Module.FINANCE, "tx_count", 30, 300, 2000),
     LOG_STREAK(Module.FINANCE, "tx_streak_best", 7, 30, 100),
@@ -28,6 +34,10 @@ public enum Achievement {
     BLUE_MONTHS(Module.FINANCE, "blue_months", 1, 6, 24),
     IMPORTED(Module.FINANCE, "imported", 20, 200, 1000),
     LIMITED_CATEGORIES(Module.FINANCE, "limited_categories", 1, 3, 6),
+    PAYDAYS(Module.FINANCE, "pay_received", 1, 12, 48),
+    INVOICES_ON_TIME(Module.FINANCE, "invoices_on_time", 1, 6, 24),
+    SUBSCRIPTIONS_MAPPED(Module.FINANCE, "subs_tracked", 1, 5, 10),
+    CATEGORIES_USED(Module.FINANCE, "categories_used", 5, 12, 25),
     // training
     SESSIONS(Module.TRAINING, "sessions", 10, 100, 500),
     STRENGTH(Module.TRAINING, "strength", 10, 100, 300),
@@ -37,6 +47,11 @@ public enum Achievement {
     SETS(Module.TRAINING, "sets", 50, 500, 3000),
     MAT_WEEKS(Module.BJJ, "bjj_weeks", 4, 26, 52),
     BELT(Module.BJJ, "belt", 1, 3, 4), // blue, brown, black
+    LONG_SESSIONS(Module.TRAINING, "long_sessions", 5, 25, 100),
+    TRAINING_DAYS_RUN(Module.TRAINING, "train_streak_best", 3, 7, 14),
+    WATER_DAYS(Module.TRAINING, "water_days", 7, 60, 300),
+    MEALS_LOGGED(Module.TRAINING, "food_days", 7, 60, 300),
+    WEIGH_INS(Module.TRAINING, "weigh_ins", 4, 26, 104),
     // daily closing
     CLOSED_DAYS(Module.SYSTEM, "closed_days", 7, 60, 365),
     CLOSING_STREAK(Module.SYSTEM, "closing_streak_best", 7, 30, 100),
@@ -48,7 +63,10 @@ public enum Achievement {
     RANK(Module.SYSTEM, "rank", 3, 8, 13), // Sargento, Major, Marechal
     TREASURE(Module.SYSTEM, "tokens_earned", 500, 5000, 25000),
     BALANCE(Module.SYSTEM, "min_module_level", 5, 20, 50),
-    PRESENCE(Module.SYSTEM, "active_days", 30, 180, 730);
+    PRESENCE(Module.SYSTEM, "active_days", 30, 180, 730),
+    LIFE_GOALS(Module.SYSTEM, "life_goals_done", 1, 3, 10),
+    GOAL_STEPS(Module.SYSTEM, "goal_steps_done", 10, 50, 200),
+    COLLECTOR(Module.SYSTEM, "items_owned", 1, 5, 15);
 
     public final Module module;
     public final String metric;

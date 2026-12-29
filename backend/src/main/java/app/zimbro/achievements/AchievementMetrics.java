@@ -67,6 +67,12 @@ public class AchievementMetrics {
         later(m, "projects_done", "select count(*) from routine_projects p where p.user_id = ? and (select count(*) from routine_tasks t where t.project_id = p.id) >= 2"
             + " and not exists (select 1 from routine_tasks t where t.project_id = p.id and t.done_on is null)", u);
         later(m, "habit_max_done", "select coalesce(max(c), 0) from (select count(*) c from routine_habit_logs where user_id = ? and status = 'DONE' group by habit_id) x", u);
+        later(m, "tasks_early", "select count(*) from routine_tasks where user_id = ? and done_on is not null and due_on is not null and done_on < due_on", u);
+        later(m, "habit_kinds", "select count(distinct kind) from routine_habits where user_id = ? and not archived and kind <> 'OTHER'", u);
+        later(m, "prayer_days", "select count(distinct day) from prayer_logs where user_id = ?", u);
+        later(m, "books_done", "select count(*) from books where user_id = ? and finished_on is not null", u);
+        later(m, "reading_days", "select count(*) from (select c.read_on from book_chapters c join books b on b.id = c.book_id where b.user_id = ?"
+            + " union select l.day from book_page_logs l join books b on b.id = l.book_id where b.user_id = ?) x", u, u);
         later(m, "habits_same_day", "select coalesce(max(c), 0) from (select count(distinct habit_id) c from routine_habit_logs where user_id = ? and status = 'DONE' group by day) x", u);
 
         List<H> habits = jdbc.query("select id, frequency, weekdays, created_on, archived from routine_habits where user_id = ?",
@@ -109,6 +115,7 @@ public class AchievementMetrics {
             if (any && all) full.add(d);
         }
         m.put("full_days", (long) full.size());
+        m.put("full_day_streak", (long) AchievementRules.longestRun(new ArrayList<>(full)));
         m.put("full_weeks", (long) AchievementRules.fullWeeks(full, active, today));
 
         Set<YearMonth> activeMonths = new HashSet<>(), excusedMonths = new HashSet<>();
@@ -126,6 +133,10 @@ public class AchievementMetrics {
         later(m, "goals_done", "select count(*) from finance_goals where user_id = ? and completed_on is not null", u);
         later(m, "contributions", "select count(*) from finance_goal_contributions where user_id = ?", u);
         later(m, "imported", "select count(*) from finance_transactions where user_id = ? and import_hash is not null", u);
+        later(m, "pay_received", "select count(*) from finance_pay_receipts r join finance_pay_plans p on p.id = r.plan_id where p.user_id = ?", u);
+        later(m, "invoices_on_time", "select count(*) from finance_invoices i join finance_cards c on c.id = i.card_id where c.user_id = ? and i.paid_on is not null and i.paid_on <= i.due_on", u);
+        later(m, "subs_tracked", "select count(*) from finance_recurrences where user_id = ? and subscription", u);
+        later(m, "categories_used", "select count(distinct category_id) from finance_transactions where user_id = ? and category_id is not null", u);
         later(m, "limited_categories", "select count(*) from finance_categories where user_id = ? and monthly_limit is not null and not archived", u);
         Date firstOfMonth = Date.valueOf(today.withDayOfMonth(1));
         // months in the primary currency where income beat expenses (ended months only)
@@ -161,6 +172,12 @@ public class AchievementMetrics {
         later(m, "weeks_met", """
                 select count(*) from (select date_trunc('week', day) w, count(distinct day) d from training_sessions where user_id = ? group by 1) x
                 where x.d >= coalesce((select weekly_goal from training_settings where user_id = ?), 3)""", u, u);
+        later(m, "long_sessions", "select count(*) from training_sessions where user_id = ? and duration_min >= 90", u);
+        m.put("train_streak_best", (long) AchievementRules.longestRun(days("select distinct day from training_sessions where user_id = ?", u)));
+        later(m, "water_days", "select count(*) from (select day from water_entries where user_id = ? group by day"
+            + " having sum(ml) >= coalesce((select goal_ml from water_settings where user_id = ?), 2000)) x", u, u);
+        later(m, "food_days", "select count(distinct day) from food_entries where user_id = ?", u);
+        later(m, "weigh_ins", "select count(*) from weight_log where user_id = ?", u);
         String belt = jdbc.query("select belt from training_settings where user_id = ?", (rs, i) -> rs.getString(1), u).stream().findFirst().orElse("WHITE");
         m.put("belt", (long) AchievementRules.beltIndex(belt));
     }
@@ -183,6 +200,9 @@ public class AchievementMetrics {
         m.put("min_module_level", (long) Math.min(GamificationMath.levelOf(p.getXpFinance()).level(),
                 Math.min(GamificationMath.levelOf(p.getXpRoutine()).level(), GamificationMath.levelOf(p.getXpTraining() + p.getXpBjj()).level())));
         later(m, "tokens_earned", "select coalesce(sum(tokens), 0) from gamification_events where user_id = ? and kind = 'AWARD' and reason not like 'achievement:%'", u);
+        later(m, "life_goals_done", "select count(*) from life_goals where user_id = ? and completed_on is not null", u);
+        later(m, "goal_steps_done", "select count(*) from life_goal_steps s join life_goals g on g.id = s.goal_id where g.user_id = ? and s.done_on is not null", u);
+        later(m, "items_owned", "select count(*) from user_items where user_id = ?", u);
         later(m, "active_days", "select count(distinct occurred_on) from gamification_events where user_id = ? and reason not like 'achievement:%'", u);
     }
 }

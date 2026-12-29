@@ -61,7 +61,7 @@ class GoalsIntegrationTest {
     }
     /** Step ids of a goal, in order. */
     java.util.List<String> steps(String goalBody) {
-        String s = goalBody.substring(goalBody.indexOf("\"steps\""));
+        String s = goalBody.substring(goalBody.indexOf("\"steps\":["));
         s = s.substring(0, s.indexOf(']'));
         java.util.List<String> out = new java.util.ArrayList<>();
         Matcher m = Pattern.compile("\"id\":\"([^\"]*)\"").matcher(s);
@@ -139,8 +139,8 @@ class GoalsIntegrationTest {
         var back = api("PUT", "/api/goals/" + numberGoal + "/progress", "{\"current\":2}");
         assertTrue(back.body().contains("\"reopened\":true"), back.body());
         assertEquals(t1, tokens());
-        // raising the target is an edit; the mode cannot change
-        assertEquals(400, api("PUT", "/api/goals/" + numberGoal, "{\"area\":\"PROFESSIONAL\",\"name\":\"Ler livros\",\"mode\":\"STEPS\"}").statusCode());
+        // raising the target is an edit; a goal can't be left with no part
+        assertEquals(400, api("PUT", "/api/goals/" + numberGoal, "{\"area\":\"PROFESSIONAL\",\"name\":\"Ler livros\",\"parts\":{\"steps\":false,\"number\":false,\"money\":false}}").statusCode());
         var edit = api("PUT", "/api/goals/" + numberGoal, "{\"area\":\"PROFESSIONAL\",\"name\":\"Ler livros\",\"target\":2,\"unit\":\"livros\"}");
         assertTrue(edit.body().contains("\"reached\":true"), "lowering the target to where it stands reaches it: " + edit.body());
     }
@@ -166,7 +166,7 @@ class GoalsIntegrationTest {
         assertEquals(404, as(other, "PUT", "/api/goals/" + stepsGoal + "/progress", "{\"current\":1}").statusCode());
         assertEquals(404, as(other, "DELETE", "/api/goals/" + stepsGoal, null).statusCode());
         assertEquals(404, as(other, "GET", "/api/goals/" + stepsGoal + "/image", null).statusCode());
-        String sid = steps(api("GET", "/api/goals", null).body().split("\"name\":\"Ler livros\"")[0]).get(0);
+        String sid = steps(api("GET", "/api/goals", null).body().split("\"name\":\"Faixa azul\"")[1]).get(0);
         assertEquals(404, as(other, "POST", "/api/goals/steps/" + sid + "/check", "{\"done\":false}").statusCode());
         // own picture up and back, then removed
         byte[] png = new byte[64]; png[0] = (byte) 0x89; png[1] = 'P'; png[2] = 'N'; png[3] = 'G';
@@ -217,5 +217,53 @@ class GoalsIntegrationTest {
         long t = tokens();
         api("PUT", "/api/goals/" + free + "/progress", "{\"current\":4}");
         assertEquals(t, tokens());
+    }
+
+    @Test @Order(50)
+    void oneGoalCanTouchSeveralAreasAndBeTrackedByStepsNumberAndMoney() throws Exception {
+        String t = register("goals-parts@example.com");
+        String uid = jdbc.queryForObject("select id::text from users where email = 'goals-parts@example.com'", String.class);
+        assertEquals(400, as(t, "POST", "/api/goals", "{\"areas\":[\"PERSONAL\",\"SPORT\"],\"name\":\"X\",\"parts\":{\"steps\":true}}").statusCode());
+        assertEquals(400, as(t, "POST", "/api/goals", "{\"areas\":[\"PERSONAL\"],\"name\":\"X\",\"parts\":{\"money\":true}}").statusCode(), "money needs a currency and target");
+        var g = as(t, "POST", "/api/goals", "{\"areas\":[\"PERSONAL\",\"FINANCIAL\",\"RELATIONSHIP\"],\"name\":\"Casar\",\"parts\":{\"steps\":true,\"number\":false,\"money\":true},"
+            + "\"steps\":[\"Escolher a data\"],\"money\":{\"currency\":\"BRL\",\"target\":100}}");
+        assertEquals(201, g.statusCode(), g.body());
+        String goal = id(g);
+        assertTrue(g.body().contains("\"areas\":[\"PERSONAL\",\"FINANCIAL\",\"RELATIONSHIP\"]"), g.body());
+        assertTrue(g.body().contains("\"parts\":{\"steps\":true,\"number\":false,\"money\":true}"), g.body());
+        String money = first(g.body(), "\"money\":\\{\"goalId\":\"([^\"]+)\"");
+        // the savings goal is a Finance goal like any other, named after the goal, and isn't listed twice
+        assertTrue(as(t, "GET", "/api/finance/goals", null).body().contains("\"name\":\"Casar\""));
+        assertEquals(1, as(t, "GET", "/api/goals", null).body().split("\"name\":\"Casar\"", -1).length - 1);
+
+        // every part must be reached: the step alone isn't enough
+        String step = first(g.body(), "\"steps\":\\[\\{\"id\":\"([^\"]+)\"");
+        var s1 = as(t, "POST", "/api/goals/steps/" + step + "/check", "{\"done\":true}");
+        assertTrue(s1.body().contains("\"reached\":false"), s1.body());
+        // money reached in Finance settles the goal the next time it's read
+        jdbc.update("update finance_goals set saved = 100, completed_on = current_date where id = ?::uuid", money);
+        as(t, "GET", "/api/goals", null);
+        assertNotNull(jdbc.queryForObject("select completed_on from life_goals where id = ?::uuid", java.sql.Date.class, goal), "reached once money is in");
+        assertEquals(1, jdbc.queryForObject("select count(*) from life_goal_reward where user_id = ?::uuid and key = ?", Integer.class, uid, "goal:" + goal));
+
+        // a savings goal made in Finance shows up among the goals with the financial area
+        String viaFinance = id(as(t, "POST", "/api/finance/goals", "{\"name\":\"Viagem\",\"currency\":\"BRL\",\"target\":500}"));
+        String list = as(t, "GET", "/api/goals", null).body();
+        assertTrue(list.matches("(?s).*\"areas\":\\[\"FINANCIAL\"\\],\"name\":\"Viagem\".*"), list);
+        // a money-only goal pays nothing of its own when reached (Finance pays that)
+        jdbc.update("update finance_goals set saved = 500, completed_on = current_date where id = ?::uuid", viaFinance);
+        as(t, "GET", "/api/goals", null);
+        assertEquals(1, jdbc.queryForObject("select count(*) from life_goal_reward where user_id = ?::uuid and key like 'goal:%'", Integer.class, uid));
+
+        // turning money off keeps the savings goal as a goal of its own; deleting a goal takes its money part with it
+        var off = as(t, "PUT", "/api/goals/" + goal, "{\"areas\":[\"PERSONAL\"],\"name\":\"Casar\",\"parts\":{\"steps\":true,\"number\":false,\"money\":false}}");
+        assertEquals(200, off.statusCode(), off.body());
+        assertEquals(2, as(t, "GET", "/api/goals", null).body().split("\"name\":\"Casar\"", -1).length - 1, "the money became its own goal");
+        String moneyGoal = jdbc.queryForObject("select id::text from life_goals where money_goal_id = ?::uuid", String.class, money);
+        assertEquals(204, as(t, "DELETE", "/api/goals/" + moneyGoal, null).statusCode());
+        assertEquals(0, jdbc.queryForObject("select count(*) from finance_goals where id = ?::uuid", Integer.class, money));
+        // a savings goal deleted in Finance takes its money-only goal away
+        as(t, "DELETE", "/api/finance/goals/" + viaFinance, null);
+        assertFalse(as(t, "GET", "/api/goals", null).body().contains("\"name\":\"Viagem\""));
     }
 }

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { FinGoal, LifeGoal } from '../../lib/types'
-import { financePace, formatDay, lifePace, lifeProgress, nextStep, orderGoals, pace, stripGoals } from './goalMath'
+import { areasInUse, financePace, formatDay, lifePace, lifeProgress, nextStep, orderGoals, pace, stripGoals } from './goalMath'
 
 const life = (o: Partial<LifeGoal>): LifeGoal => ({
-  id: 'l', area: 'PERSONAL', name: 'L', why: null, mode: 'STEPS', target: null, current: 0, unit: null, deadline: null, completedOn: null,
+  id: 'l', area: 'PERSONAL', areas: ['PERSONAL'], name: 'L', why: null, mode: 'STEPS', parts: { steps: true, number: false, money: false }, money: null, target: null, current: 0, unit: null, deadline: null, completedOn: null,
   image: null, imageFocus: 50, imageVersion: 0, position: 0, steps: [], habits: [], createdOn: '2026-01-01', bonusTokens: 0, bonusXp: 0, ...o,
 })
 const fin = (o: Partial<FinGoal>): FinGoal => ({ id: 'f', name: 'F', currency: 'BRL', target: 100, saved: 0, deadline: null, completedOn: null, image: null, imageFocus: 50, imageVersion: 0, createdOn: '2026-01-01', habits: [], bonusTokens: 0, bonusXp: 0, ...o })
@@ -13,8 +13,14 @@ describe('goal progress', () => {
   it('counts steps and caps numbers', () => {
     expect(lifeProgress(life({}))).toBe(0)
     expect(lifeProgress(life({ steps: [step('a', true), step('b', false)] }))).toBe(0.5)
-    expect(lifeProgress(life({ mode: 'NUMBER', target: 24, current: 6 }))).toBe(0.25)
-    expect(lifeProgress(life({ mode: 'NUMBER', target: 24, current: 30 }))).toBe(1)
+    const num = { mode: 'NUMBER' as const, parts: { steps: false, number: true, money: false } }
+    expect(lifeProgress(life({ ...num, target: 24, current: 6 }))).toBe(0.25)
+    expect(lifeProgress(life({ ...num, target: 24, current: 30 }))).toBe(1)
+  })
+  it('averages the parts that are on', () => {
+    const g = life({ parts: { steps: true, number: false, money: true }, steps: [step('a', true), step('b', true)], money: { goalId: 'm', currency: 'BRL', target: 100, saved: 50, completedOn: null } })
+    expect(lifeProgress(g)).toBe(0.75)
+    expect(lifePace({ ...g, deadline: '2027-01-01' }, '2026-06-01')).toBeNull()
   })
   it('finds the next open step', () => {
     expect(nextStep(life({ steps: [step('a', true), step('b', false), step('c', false)] }))?.id).toBe('b')
@@ -24,16 +30,18 @@ describe('goal progress', () => {
 
 describe('order of goals', () => {
   it('puts open first by deadline, then by progress, reached last', () => {
+    const money = (saved: number) => ({ parts: { steps: false, number: false, money: true }, money: { goalId: 'm', currency: 'BRL', target: 100, saved, completedOn: null } })
     const out = orderGoals(
-      [life({ id: 'done', completedOn: '2026-12-10' }), life({ id: 'late', deadline: '2027-06-01' }), life({ id: 'none-low' })],
-      [fin({ id: 'soon', deadline: '2027-01-01' }), fin({ id: 'none-high', saved: 90 })],
-    ).map((x) => x.goal.id)
+      [life({ id: 'done', completedOn: '2026-12-10' }), life({ id: 'late', deadline: '2027-06-01' }), life({ id: 'none-low' }),
+        life({ id: 'soon', deadline: '2027-01-01', ...money(0) }), life({ id: 'none-high', ...money(90) })],
+    ).map((g) => g.id)
     expect(out).toEqual(['soon', 'late', 'none-high', 'none-low', 'done'])
   })
   it('the Home strip leaves reached goals out and stops at the max', () => {
     const many = Array.from({ length: 9 }, (_, i) => life({ id: `g${i}` }))
-    expect(stripGoals([...many, life({ id: 'x', completedOn: '2026-12-01' })], [], 6)).toHaveLength(6)
-    expect(stripGoals([life({ id: 'x', completedOn: '2026-12-01' })], [])).toHaveLength(0)
+    expect(stripGoals([...many, life({ id: 'x', completedOn: '2026-12-01' })], 6)).toHaveLength(6)
+    expect(stripGoals([life({ id: 'x', completedOn: '2026-12-01' })])).toHaveLength(0)
+    expect(areasInUse([life({ areas: ['HEALTH', 'PERSONAL'] }), life({ areas: ['FINANCIAL'] })])).toEqual(['PERSONAL', 'FINANCIAL', 'HEALTH'])
   })
   it('reads a deadline as a calendar day', () => {
     expect(formatDay('2027-07-01', 'pt-BR')).toContain('2027')

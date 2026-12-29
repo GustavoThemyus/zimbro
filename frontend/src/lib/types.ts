@@ -164,12 +164,16 @@ export type MonthMode = 'CALENDAR' | 'CLOSING' | 'DUE' | 'CUSTOM'
 export interface FinMonthRule { mode: MonthMode; day: number; cardId: string | null; next: { from: string; mode: MonthMode; day: number; cardId: string | null } | null; preview: FinPeriod[] }
 export interface FinGoal { id: string; name: string; currency: string; target: number; saved: number; deadline: string | null; completedOn: string | null; image: string | null; imageFocus: number; imageVersion: number; createdOn: string; habits: LinkedHabit[]; bonusTokens: number; bonusXp: number }
 /** Personal and professional goals (/api/goals). */
-export type GoalArea = 'PERSONAL' | 'PROFESSIONAL'
+export type GoalArea = 'PERSONAL' | 'PROFESSIONAL' | 'FINANCIAL' | 'HEALTH' | 'STUDY' | 'RELATIONSHIP' | 'OTHER'
 export type GoalMode = 'STEPS' | 'NUMBER'
+/** How a goal is tracked; any mix, at least one. */
+export interface GoalParts { steps: boolean; number: boolean; money: boolean }
+/** The money part: a Finance savings goal (contributions go through Finance). */
+export interface GoalMoney { goalId: string; currency: string; target: number; saved: number; completedOn: string | null }
 export interface LifeGoalStep { id: string; title: string; position: number; doneOn: string | null }
 export interface LinkedHabit { id: string; name: string; icon: string; color: string; streak: number; monthPct: number | null }
 export interface LifeGoal {
-  id: string; area: GoalArea; name: string; why: string | null; mode: GoalMode; target: number | null; current: number; unit: string | null
+  id: string; area: GoalArea; areas: GoalArea[]; name: string; why: string | null; mode: GoalMode | null; parts: GoalParts; money: GoalMoney | null; target: number | null; current: number; unit: string | null
   deadline: string | null; completedOn: string | null; image: string | null; imageFocus: number; imageVersion: number; position: number
   steps: LifeGoalStep[]; habits: LinkedHabit[]; createdOn: string; bonusTokens: number; bonusXp: number
 }

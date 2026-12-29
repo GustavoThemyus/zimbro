@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Flag, Minus, PiggyBank, Plus } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
@@ -8,10 +7,9 @@ import { GoalStrip, useGoalPictureUrl } from '../../components/goal-picture'
 import { NavHint } from '../../components/NavHint'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
-import type { FinGoal, LifeGoal } from '../../lib/types'
-import { financePicture } from '../finance/goalPicture'
+import type { LifeGoal } from '../../lib/types'
 import { lifePicture } from './common'
-import { financePace, financeProgress, formatDay, formatNumber, lifePace, lifeProgress, localToday, nextStep, stepsDone } from './goalMath'
+import { formatDay, formatNumber, lifePace, lifeProgress, localToday, nextStep, partProgress, stepsDone } from './goalMath'
 import { HabitChips, OvershootLine, PaceLine } from './GoalBits'
 
 /** The frame both kinds of goal share: the cover with the title over it, or a quiet icon row when there is no picture. */
@@ -43,20 +41,26 @@ function Frame({ src, focus, title, meta, badge, onOpen, openLabel, icon, childr
   )
 }
 
-/** A personal or professional goal: next step to tick (or the number with −/+), and the habits it leans on. */
+/** A goal: one line per part that is on (the next step to tick, the number with −/+, the money with a way into Finance), and the habits it leans on. */
 export function LifeGoalCard({ goal: g, onOpen, onCheck, onNumber, busy }: {
   goal: LifeGoal; onOpen: () => void; onCheck: (stepId: string, done: boolean) => void; onNumber: (value: number) => void; busy?: boolean
 }) {
   const { t, i18n } = useTranslation()
+  const [hidden] = useHideValues()
   const src = useGoalPictureUrl(g.image ? lifePicture(g) : null)
   const lng = i18n.language
   const next = nextStep(g)
-  const meta = [t(`goals.area.${g.area}`), g.deadline && t('goals.until', { date: formatDay(g.deadline, lng) })].filter(Boolean).join(' · ')
+  const areas = g.areas.map((a) => t(`goals.area.${a}`))
+  const meta = [areas.length > 2 ? `${areas.slice(0, 2).join(', ')} +${areas.length - 2}` : areas.join(', '), g.deadline && t('goals.until', { date: formatDay(g.deadline, lng) })].filter(Boolean).join(' · ')
+  const several = partProgress(g).length > 1
+  const m = g.parts.money ? g.money : null
+  const pace = lifePace(g, localToday())
   return (
-    <Frame src={src} focus={g.imageFocus} title={g.name} meta={meta} onOpen={onOpen} openLabel={t('goals.open', { name: g.name })} icon={Flag}
+    <Frame src={src} focus={g.imageFocus} title={g.name} meta={meta} onOpen={onOpen} openLabel={t('goals.open', { name: g.name })} icon={m && !g.parts.steps && !g.parts.number ? PiggyBank : Flag}
       badge={g.completedOn && <Badge tone="positive" pill>{t('goals.done')}</Badge>}>
-      <ProgressBar label={g.name} value={lifeProgress(g) * 100} over={g.mode === 'NUMBER' && g.target ? g.current / g.target : undefined} />
-      {g.mode === 'STEPS' ? (
+      <ProgressBar label={g.name} value={lifeProgress(g) * 100}
+        over={several ? undefined : g.parts.number && g.target ? g.current / g.target : m && m.target > 0 ? m.saved / m.target : undefined} />
+      {g.parts.steps && (
         <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3">
           {next ? (
             <styled.button type="button" disabled={busy} onClick={() => onCheck(next.id, true)} aria-label={t('goals.doneStep', { title: next.title })}
@@ -65,10 +69,11 @@ export function LifeGoalCard({ goal: g, onOpen, onCheck, onNumber, busy }: {
               <CheckBall checked={false} size={24} />
               <styled.span fontSize="14px" lineClamp="2">{next.title}</styled.span>
             </styled.button>
-          ) : <Muted fontSize="13px">{g.steps.length ? t('goals.reached') : t('goals.noSteps')}</Muted>}
+          ) : <Muted fontSize="13px">{g.steps.length ? t('goals.stepsDone') : t('goals.noSteps')}</Muted>}
           {g.steps.length > 0 && <Muted fontSize="12px" flexShrink="0" fontVariantNumeric="tabular-nums">{t('goals.ofSteps', { done: stepsDone(g), total: g.steps.length })}</Muted>}
         </styled.div>
-      ) : (
+      )}
+      {g.parts.number && (
         <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3">
           <styled.p fontSize="14px" fontVariantNumeric="tabular-nums">
             {t('goals.ofNumber', { current: formatNumber(g.current, lng), target: formatNumber(g.target ?? 0, lng) })}{g.unit ? ` ${g.unit}` : ''}
@@ -79,34 +84,18 @@ export function LifeGoalCard({ goal: g, onOpen, onCheck, onNumber, busy }: {
           </styled.div>
         </styled.div>
       )}
-      <PaceLine pace={lifePace(g, localToday())} amount={(v, per) => g.mode === 'NUMBER'
+      {m && (
+        <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3" minH="44px">
+          <styled.p fontSize="14px" fontVariantNumeric="tabular-nums">{mask(hidden, `${formatMoney(m.saved, m.currency, lng)} ${t('finance.of')} ${formatMoney(m.target, m.currency, lng)}`)}</styled.p>
+          <NavHint to="/financeiro?aba=metas">{t('goals.money.save')}</NavHint>
+        </styled.div>
+      )}
+      {!(hidden && m) && <PaceLine pace={pace} amount={(v, per) => g.parts.number
         ? t(`goals.pace.${per}`, { value: `${formatNumber(Math.round(v * 10) / 10, lng)}${g.unit ? ` ${g.unit}` : ''}` })
-        : t(`goals.pace.${per}`, { value: t('goals.pace.steps', { count: Math.ceil(v) }) })} />
-      {g.mode === 'NUMBER' && <OvershootLine current={g.current} target={g.target} deadline={g.deadline} tokens={g.bonusTokens} xp={g.bonusXp} today={localToday()} />}
+        : m ? t(`goals.pace.${per}`, { value: formatMoney(v, m.currency, lng) })
+        : t(`goals.pace.${per}`, { value: t('goals.pace.steps', { count: Math.ceil(v) }) })} />}
+      {g.parts.number && !several && <OvershootLine current={g.current} target={g.target} deadline={g.deadline} tokens={g.bonusTokens} xp={g.bonusXp} today={localToday()} />}
       <HabitChips habits={g.habits} />
-    </Frame>
-  )
-}
-
-/** A financial goal shown among the others: its money and a way into Finance, where it is edited. */
-export function FinanceGoalCard({ goal: g }: { goal: FinGoal }) {
-  const { t, i18n } = useTranslation()
-  const [hidden] = useHideValues()
-  const navigate = useNavigate()
-  const src = useGoalPictureUrl(g.image ? financePicture(g) : null)
-  const lng = i18n.language
-  const meta = [t('goals.area.FINANCE'), g.deadline && t('goals.until', { date: formatDay(g.deadline, lng) })].filter(Boolean).join(' · ')
-  return (
-    <Frame src={src} focus={g.imageFocus} title={g.name} meta={meta} icon={PiggyBank} openLabel={t('goals.openFinance')}
-      onOpen={() => navigate('/financeiro?aba=metas')} badge={g.completedOn && <Badge tone="positive" pill>{t('goals.done')}</Badge>}>
-      <div className="goal-progress">
-        <ProgressBar label={g.name} value={financeProgress(g) * 100} over={g.target > 0 ? g.saved / g.target : undefined} />
-        <Muted fontSize="13px">{mask(hidden, `${formatMoney(g.saved, g.currency, lng)} ${t('finance.of')} ${formatMoney(g.target, g.currency, lng)}`)}</Muted>
-      </div>
-      {!hidden && <PaceLine pace={financePace(g, localToday())} amount={(v, per) => t(`goals.pace.${per}`, { value: formatMoney(v, g.currency, lng) })} />}
-      <OvershootLine current={g.saved} target={g.target} deadline={g.deadline} tokens={g.bonusTokens} xp={g.bonusXp} today={localToday()} />
-      <HabitChips habits={g.habits} />
-      <NavHint to="/financeiro?aba=metas">{t('goals.openFinance')}</NavHint>
     </Frame>
   )
 }

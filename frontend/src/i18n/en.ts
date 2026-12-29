@@ -72,6 +72,7 @@ const en: typeof ptBR = {
     goalCustom: 'Another goal (litres)', otherTitle: 'Log water', otherLabel: 'Amount (ml)', add: 'Log',
   },
   goals: {
+    blocks: { what: 'What', track: 'How to track it', extras: 'Extras' }, parts: { help: 'Turn on one or more. Each part shows on the card with its own progress.', steps: 'Steps to tick', number: 'A number toward a target', money: 'Money saved', none: 'Turn on at least one way to track it.' }, money: { target: 'How much to save', invalid: 'Say how much to save.', help: 'It becomes a savings goal in Finance, where you put the money aside.', saved: 'Saved so far: {{saved}}. Contributions are made in Finance.', offHint: 'When you save, the money saved becomes a goal of its own. Nothing is lost.', save: 'Save money' }, stepsDone: 'Steps done', deleteConfirmMoney: 'Delete this goal? Its savings goal in Finance goes too.',
     over: {
       past: '{{pct}}% past the goal', paid: 'bonus +{{tokens}} tokens, +{{xp}} XP',
       until: 'The further past, the more it pays, until {{date}} (up to double the reward).', closed: 'Deadline passed: the bonus is kept.',
@@ -80,7 +81,7 @@ const en: typeof ptBR = {
     },
     title: 'Goals', tagline: 'Personal, professional and money goals, in one place.',
     filter: { all: 'All', PERSONAL: 'Personal', PROFESSIONAL: 'Professional', FINANCE: 'Money' },
-    area: { label: 'Area', PERSONAL: 'Personal', PROFESSIONAL: 'Professional', FINANCE: 'Money' },
+    area: { label: 'Areas of life', hint: 'Pick up to 4.', filter: 'Filter by area', PERSONAL: 'Personal', PROFESSIONAL: 'Work', FINANCIAL: 'Money', HEALTH: 'Health', STUDY: 'Study', RELATIONSHIP: 'Relationships', OTHER: 'Other', FINANCE: 'Money' },
     mode: { label: 'How to measure progress', STEPS: 'Steps', NUMBER: 'Number', help: { STEPS: 'A list of steps to tick.', NUMBER: 'A number you update until it reaches the target.' }, locked: 'Stays as chosen once created.' },
     new: 'New goal', edit: 'Goal', create: 'Create goal', save: 'Save', delete: 'Delete goal', deleteConfirm: 'Delete this goal? Its steps go with it.',
     name: 'Name', namePh: 'E.g. Blue belt', why: 'Why it matters (optional)', whyPh: 'A line to remember on hard days',

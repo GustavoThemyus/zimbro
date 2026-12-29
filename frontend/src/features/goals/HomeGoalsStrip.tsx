@@ -5,9 +5,8 @@ import { CaretLeft, CaretRight, Plus } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { NavHint } from '../../components/NavHint'
 import { Badge, Card, Eyebrow } from '../../components/ui'
-import { useGoals } from '../finance/common'
 import { useGoalAct, useLifeGoals } from './common'
-import { FinanceGoalCard, LifeGoalCard } from './GoalCard'
+import { LifeGoalCard } from './GoalCard'
 import { stripGoals } from './goalMath'
 import { useRewardNote } from './useRewardNote'
 
@@ -21,7 +20,6 @@ export function HomeGoalsStrip() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const life = useLifeGoals()
-  const fin = useGoals()
   const { note, show } = useRewardNote()
   const act = useGoalAct(show)
   const [index, setIndex] = useState(0)
@@ -29,7 +27,7 @@ export function HomeGoalsStrip() {
   const [tick, setTick] = useState(0) // restarts the 8 s after a manual move
   const touch = useRef<number | null>(null)
 
-  const items = life.isPending || fin.isPending ? [] : stripGoals(life.data ?? [], fin.data ?? [])
+  const items = life.isPending ? [] : stripGoals(life.data ?? [])
   const n = items.length
   const at = n ? Math.min(index, n - 1) : 0
 
@@ -39,7 +37,7 @@ export function HomeGoalsStrip() {
     return () => clearInterval(id)
   }, [n, paused, tick])
 
-  if (life.isPending || fin.isPending) return null
+  if (life.isPending) return null
   const go = (i: number) => { setIndex(((i % n) + n) % n); setTick((x) => x + 1) }
 
   const header = (
@@ -80,12 +78,10 @@ export function HomeGoalsStrip() {
         }}>
         {/* every slide sits in the same grid cell, so the box keeps the tallest card's height and nothing below jumps */}
         <div className="goal-carousel-track">
-          {items.map((x, i) => (
-            <div key={`${x.kind}-${x.goal.id}`} className="goal-slide" data-pos={i === at ? 'now' : i < at ? 'before' : 'after'}
+          {items.map((g, i) => (
+            <div key={g.id} className="goal-slide" data-pos={i === at ? 'now' : i < at ? 'before' : 'after'}
               aria-hidden={i !== at} inert={i !== at} role="group" aria-roledescription={t('goals.slide')} aria-label={t('goals.slideOf', { n: i + 1, total: n })}>
-              {x.kind === 'life'
-                ? <LifeGoalCard goal={x.goal} onOpen={() => navigate(`/metas?meta=${x.goal.id}`)} onCheck={(sid, done) => void act.check(x.goal, sid, done)} onNumber={(v) => void act.number(x.goal, v)} />
-                : <FinanceGoalCard goal={x.goal} />}
+              <LifeGoalCard goal={g} onOpen={() => navigate(`/metas?meta=${g.id}`)} onCheck={(sid, done) => void act.check(g, sid, done)} onNumber={(v) => void act.number(g, v)} />
             </div>
           ))}
         </div>
@@ -99,8 +95,8 @@ export function HomeGoalsStrip() {
       {n > 1 && (
         <div className="goal-dots">
           {items.map((x, i) => (
-            <button key={`${x.kind}-${x.goal.id}`} type="button" className="goal-dot" aria-current={i === at ? 'true' : undefined}
-              aria-label={`${t('goals.slideOf', { n: i + 1, total: n })}: ${x.goal.name}`} onClick={() => go(i)} />
+            <button key={x.id} type="button" className="goal-dot" aria-current={i === at ? 'true' : undefined}
+              aria-label={`${t('goals.slideOf', { n: i + 1, total: n })}: ${x.name}`} onClick={() => go(i)} />
           ))}
         </div>
       )}

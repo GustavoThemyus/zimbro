@@ -70,6 +70,7 @@ const ptBR = {
     goalCustom: 'Outra meta (litros)', otherTitle: 'Registrar água', otherLabel: 'Quantidade (ml)', add: 'Registrar',
   },
   goals: {
+    blocks: { what: 'O quê', track: 'Como acompanhar', extras: 'Extras' }, parts: { help: 'Ligue uma ou mais. Cada parte aparece no card com o seu progresso.', steps: 'Etapas para marcar', number: 'Um número até um alvo', money: 'Dinheiro guardado', none: 'Ligue pelo menos uma forma de acompanhar.' }, money: { target: 'Quanto guardar', invalid: 'Informe quanto guardar.', help: 'Vira uma meta de economia no Financeiro, onde você guarda o dinheiro.', saved: 'Guardado até agora: {{saved}}. Os aportes são feitos no Financeiro.', offHint: 'Ao salvar, o dinheiro guardado vira uma meta própria. Nada se perde.', save: 'Guardar' }, stepsDone: 'Etapas concluídas', deleteConfirmMoney: 'Excluir esta meta? A meta de economia no Financeiro vai junto.',
     over: {
       past: '{{pct}}% além da meta', paid: 'bônus +{{tokens}} tokens, +{{xp}} XP',
       until: 'Quanto mais passar, mais rende, até {{date}} (máximo: o dobro do prêmio).', closed: 'Prazo encerrado: o bônus ficou guardado.',
@@ -78,7 +79,7 @@ const ptBR = {
     },
     title: 'Metas', tagline: 'Pessoais, profissionais e financeiras, num lugar só.',
     filter: { all: 'Todas', PERSONAL: 'Pessoais', PROFESSIONAL: 'Profissionais', FINANCE: 'Financeiras' },
-    area: { label: 'Área', PERSONAL: 'Pessoal', PROFESSIONAL: 'Profissional', FINANCE: 'Financeira' },
+    area: { label: 'Áreas da vida', hint: 'Escolha até 4.', filter: 'Filtrar por área', PERSONAL: 'Pessoal', PROFESSIONAL: 'Profissional', FINANCIAL: 'Financeira', HEALTH: 'Saúde', STUDY: 'Estudos', RELATIONSHIP: 'Relacionamentos', OTHER: 'Outra', FINANCE: 'Financeira' },
     mode: { label: 'Como medir o avanço', STEPS: 'Etapas', NUMBER: 'Número', help: { STEPS: 'Uma lista de etapas para marcar.', NUMBER: 'Um número que você atualiza até chegar ao alvo.' }, locked: 'Não muda depois de criada.' },
     new: 'Nova meta', edit: 'Meta', create: 'Criar meta', save: 'Salvar', delete: 'Excluir meta', deleteConfirm: 'Excluir esta meta? As etapas vão junto.',
     name: 'Nome', namePh: 'Ex.: Faixa azul', why: 'Por que importa (opcional)', whyPh: 'Uma frase para lembrar nos dias difíceis',

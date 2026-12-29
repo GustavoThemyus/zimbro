@@ -8,7 +8,8 @@ import java.util.Set;
 public final class GoalRules {
     private GoalRules() {}
 
-    public static final Set<String> AREAS = Set.of("PERSONAL", "PROFESSIONAL"), MODES = Set.of("STEPS", "NUMBER");
+    public static final Set<String> AREAS = Set.of("PERSONAL", "PROFESSIONAL", "FINANCIAL", "HEALTH", "STUDY", "RELATIONSHIP", "OTHER"), MODES = Set.of("STEPS", "NUMBER");
+    public static final int AREAS_MAX = 4;
     public static final int NAME_MAX = 80, WHY_MAX = 280, UNIT_MAX = 20, STEP_MAX = 120, STEPS_MAX = 30, HABITS_MAX = 5;
     public static final BigDecimal NUMBER_MAX = new BigDecimal("999999999");
 
@@ -30,6 +31,12 @@ public final class GoalRules {
     public static boolean reached(String mode, int done, int total, BigDecimal current, BigDecimal target) {
         if ("NUMBER".equals(mode)) return target != null && current != null && target.signum() > 0 && current.compareTo(target) >= 0;
         return total > 0 && done == total;
+    }
+
+    /** Reached when every part that is on is reached (and at least one is on). money: its Finance savings goal is reached. */
+    public static boolean reachedAll(boolean steps, int done, int total, boolean number, BigDecimal current, BigDecimal target, boolean money, boolean moneyReached) {
+        if (!steps && !number && !money) return false;
+        return (!steps || reached("STEPS", done, total, null, null)) && (!number || reached("NUMBER", 0, 0, current, target)) && (!money || moneyReached);
     }
 
     /** A number the user typed for a target or the current value: not negative, not huge, at most 2 decimals. */

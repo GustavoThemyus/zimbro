@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { RoutineTask } from '../../lib/types'
 import { dueCounts, stageOf, weekOf } from './tasksMath'
 
-const task = (o: Partial<RoutineTask>): RoutineTask => ({ id: 'x', title: 'T', notes: '', priority: 'NORMAL', dueOn: null, doneOn: null, overdue: false, startedOn: null, ...o })
+const task = (o: Partial<RoutineTask>): RoutineTask => ({ id: 'x', title: 'T', notes: '', priority: 'NORMAL', dueOn: null, doneOn: null, overdue: false, startedOn: null, projectId: null, ...o })
 
 describe('tasks board', () => {
   it('puts each task in its column', () => {

@@ -1,6 +1,7 @@
 import { optimistic, tempId } from '../../lib/optimistic'
 import { useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CaretLeft, CaretRight, CheckSquareOffset, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
@@ -8,12 +9,18 @@ import { TwoCol } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ListSkeleton } from '../../components/skeletons'
 import { api } from '../../lib/api'
-import type { FinReward, RoutineOverview, RoutineTask, TaskPriority } from '../../lib/types'
+import type { FinReward, RoutineOverview, RoutineProject, RoutineTask, TaskPriority, TaskResult } from '../../lib/types'
+import { useShop } from '../../lib/progress'
+import { effectOn } from '../achievements/shopShared'
+import { burst } from '../progression/effects'
+import { feedback } from '../progression/feedback'
+import { ProjectForm, ProjectHeader, ProjectsStrip } from './Projects'
+import { useProjects } from './projectsShared'
 import { Badge, Button, ButtonRow, Card, Eyebrow, Field, Input, Muted, NativeSelect, Segmented, Sheet, CheckBall, EmptyState } from '../../components/ui'
 import { WEEKDAY_KEYS, useOverview, useRefresh } from './common'
 import { STAGES, dueCounts, stageOf, weekOf, type Stage } from './tasksMath'
 
-function TaskForm({ task, onDone }: { task: RoutineTask | null; onDone: () => void }) {
+function TaskForm({ task, onDone, projects, defaultProject }: { task: RoutineTask | null; onDone: () => void; projects: RoutineProject[]; defaultProject: string | null }) {
   const { t } = useTranslation()
   const confirm = useConfirm()
   const qc = useQueryClient()
@@ -22,11 +29,12 @@ function TaskForm({ task, onDone }: { task: RoutineTask | null; onDone: () => vo
   const [notes, setNotes] = useState(task?.notes ?? '')
   const [priority, setPriority] = useState<TaskPriority>(task?.priority ?? 'NORMAL')
   const [dueOn, setDueOn] = useState(task?.dueOn ?? '')
+  const [projectId, setProjectId] = useState<string | null>(task ? task.projectId : defaultProject)
   const [error, setError] = useState<string | null>(null)
   const save = async () => {
     if (!title.trim()) return setError(t('routine.nameRequired'))
     // instant: the sheet closes and the task shows at once; the server confirms in the background
-    const body = { title: title.trim(), notes, priority, dueOn: dueOn || null }
+    const body = { title: title.trim(), notes, priority, dueOn: dueOn || null, projectId }
     const draft: RoutineTask = task ? { ...task, ...body } : { id: tempId(), ...body, doneOn: null, overdue: false, startedOn: null }
     onDone()
     await optimistic(qc, [{ key: ['routine', 'overview'], apply: (o) => {
@@ -47,6 +55,14 @@ function TaskForm({ task, onDone }: { task: RoutineTask | null; onDone: () => vo
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
       <Field label={t('routine.taskTitle')}><Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} /></Field>
+      {projects.length > 0 && (
+        <Field label={t('routine.projects.taskProject')}>
+          <NativeSelect value={projectId ?? ''} onChange={(e) => setProjectId(e.target.value || null)}>
+            <option value="">{t('routine.projects.none')}</option>
+            {projects.filter((p) => !p.archivedOn || p.id === projectId).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </NativeSelect>
+        </Field>
+      )}
       <Field label={t('routine.priority')}>
         <NativeSelect value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)}>
           <option value="LOW">{t('routine.prio.LOW')}</option><option value="NORMAL">{t('routine.prio.NORMAL')}</option><option value="HIGH">{t('routine.prio.HIGH')}</option>
@@ -103,8 +119,28 @@ export function TasksTab({ onReward }: { onReward: (r: FinReward) => void }) {
   const [day, setDay] = useState<string | null>(null)
   const [view, setViewState] = useState<TaskView>(() => (localStorage.getItem(TASK_VIEW_KEY) === 'board' ? 'board' : 'list'))
   const setView = (v: TaskView) => { localStorage.setItem(TASK_VIEW_KEY, v); setViewState(v) }
+  // the open project lives in the address (?aba=tarefas&projeto=id), so the back button closes it
+  const [params, setParams] = useSearchParams()
+  const projectId = params.get('projeto')
+  const openProject = (id: string | null) => {
+    const next = new URLSearchParams(params)
+    if (id) next.set('projeto', id); else next.delete('projeto')
+    setParams(next)
+    setDay(null)
+  }
+  const projects = useProjects()
+  const shop = useShop()
+  const project = projects.data?.find((p) => p.id === projectId) ?? null
+  // a project's done tasks older than the overview's two weeks come from its own list
+  const history = useQuery({ queryKey: ['routine', 'projectTasks', projectId], queryFn: () => api<RoutineTask[]>(`/api/routine/tasks?project=${projectId}`), enabled: !!project })
+  const [editingProject, setEditingProject] = useState<RoutineProject | 'new' | null>(null)
   if (!data) return <ListSkeleton rows={4} aside />
-  const all = day ? data.tasks.filter((x) => x.dueOn === day) : data.tasks
+  const pid = project?.id ?? null
+  const base = pid
+    ? [...data.tasks.filter((x) => x.projectId === pid), ...(history.data ?? []).filter((h) => !data.tasks.some((x) => x.id === h.id))]
+    : data.tasks
+  const all = day ? base.filter((x) => x.dueOn === day) : base
+  const projectName = (id: string | null) => (id ? projects.data?.find((p) => p.id === id) : undefined)
   const open = all.filter((x) => !x.doneOn), done = all.filter((x) => x.doneOn)
   const fmt = (d: string) => new Intl.DateTimeFormat(i18n.language, { day: '2-digit', month: 'short' }).format(new Date(`${d}T12:00:00`))
 
@@ -119,7 +155,12 @@ export function TasksTab({ onReward }: { onReward: (r: FinReward) => void }) {
     const before = patchTask(x.id, { doneOn: x.doneOn ? null : data.today })
     try {
       if (x.doneOn) await api(`/api/routine/tasks/${x.id}/reopen`, { method: 'POST' })
-      else { const r = await api<{ reward: FinReward }>(`/api/routine/tasks/${x.id}/complete`, { method: 'POST' }); onReward(r.reward) }
+      else {
+        const r = await api<TaskResult>(`/api/routine/tasks/${x.id}/complete`, { method: 'POST' })
+        onReward(r.reward)
+        // the last task of a project: its own sound and pulse, and confetti when that effect is on
+        if (r.projectDone) { feedback('project'); if (effectOn(shop.data, 'EFFECT_CONFETTI')) burst('confetti') }
+      }
       void refresh()
     } catch { if (before) qc.setQueryData(key, before) }
   }
@@ -130,7 +171,16 @@ export function TasksTab({ onReward }: { onReward: (r: FinReward) => void }) {
     const before = patchTask(x.id, { startedOn: to === 'doing' ? data.today : null })
     try { await api(`/api/routine/tasks/${x.id}/start`, { method: 'POST', json: { on: to === 'doing' } }); void refresh() } catch { if (before) qc.setQueryData(key, before) }
   }
-  const meta = (x: RoutineTask) => x.dueOn && <styled.span fontSize="12px" color={x.overdue ? 'negative' : 'muted'}>{x.overdue ? `${t('routine.overdue')} · ` : ''}{fmt(x.dueOn)}</styled.span>
+  const meta = (x: RoutineTask) => {
+    const p = pid ? undefined : projectName(x.projectId)
+    if (!x.dueOn && !p) return null
+    return (
+      <styled.span display="flex" alignItems="center" gap="2" fontSize="12px" color="muted" minW="0">
+        {p && <styled.span display="inline-flex" alignItems="center" gap="1" minW="0"><span className="dot" style={{ background: p.color }} aria-hidden /><styled.span truncate>{p.name}</styled.span></styled.span>}
+        {x.dueOn && <styled.span color={x.overdue ? 'negative' : 'muted'} flexShrink="0">{x.overdue ? `${t('routine.overdue')} · ` : ''}{fmt(x.dueOn)}</styled.span>}
+      </styled.span>
+    )
+  }
   const row = (x: RoutineTask) => (
     <styled.div key={x.id} display="flex" alignItems="center" gap="3" py="2">
       <styled.button type="button" role="checkbox" aria-checked={!!x.doneOn} aria-label={x.title} onClick={() => toggle(x)} bg="transparent" borderWidth="0" p="0" cursor="pointer" flexShrink="0" display="grid" placeItems="center" w="44px" h="44px">
@@ -169,16 +219,29 @@ export function TasksTab({ onReward }: { onReward: (r: FinReward) => void }) {
       <Button variant="solid" size="sm" icon={<Plus size={18} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('routine.newTask')}</Button>
     </styled.div>
   )
-  const strip = <WeekStrip today={data.today} tasks={data.tasks} day={day} onDay={setDay} />
+  const strip = <WeekStrip today={data.today} tasks={base} day={day} onDay={setDay} />
   const sheet = (
-    <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('routine.newTask') : t('routine.editTask')}>
-      {editing !== null && <TaskForm task={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />}
-    </Sheet>
+    <>
+      <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('routine.newTask') : t('routine.editTask')}>
+        {editing !== null && <TaskForm task={editing === 'new' ? null : editing} onDone={() => setEditing(null)} projects={projects.data ?? []} defaultProject={pid} />}
+      </Sheet>
+      <Sheet open={editingProject !== null} onClose={() => setEditingProject(null)} title={editingProject === 'new' ? t('routine.projects.new') : t('routine.projects.edit')}>
+        {editingProject !== null && (
+          <ProjectForm project={editingProject === 'new' ? null : editingProject}
+            onDone={(saved) => { const wasNew = editingProject === 'new'; setEditingProject(null); if (wasNew && saved) openProject(saved.id) }}
+            onDeleted={() => { setEditingProject(null); openProject(null) }} />
+        )}
+      </Sheet>
+    </>
   )
+  // projects on top of the tab; an open project shows its header instead (a stale link to a deleted one falls back to the list)
+  const top = project
+    ? <ProjectHeader p={project} onBack={() => openProject(null)} onEdit={() => setEditingProject(project)} />
+    : <ProjectsStrip onOpen={openProject} onNew={() => setEditingProject('new')} />
   if (view === 'board') {
     return (
       <>
-        {head}{strip}
+        {top}{head}{strip}
         <div className="task-board">
           {STAGES.map((st) => {
             const items = all.filter((x) => stageOf(x) === st)
@@ -198,6 +261,7 @@ export function TasksTab({ onReward }: { onReward: (r: FinReward) => void }) {
   }
   return (
     <>
+    {top}
     {head}
     <TwoCol main={
       <Card>

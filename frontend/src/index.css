@@ -1064,3 +1064,17 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
   .check-ball.check-lg { width: 24px !important; height: 24px !important; }
   .check-ball.check-lg svg { width: 14px; height: 14px; }
 }
+
+/* ---------- projects (Tasks tab): a row of cards that scrolls on the phone and wraps into a grid on a computer ---------- */
+.project-strip { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px 2px 6px; margin: 0 -2px; scrollbar-width: none; }
+.project-strip::-webkit-scrollbar { display: none; }
+@media (min-width: 768px) { .project-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); overflow: visible; } }
+.project-card { display: flex; align-items: center; gap: 12px; min-width: 200px; min-height: 72px; padding: 12px 14px; scroll-snap-align: start;
+  border-radius: var(--radii-card); border: 0; cursor: pointer; text-align: left; color: inherit; background: var(--colors-surface-card); }
+.project-card[data-archived] { opacity: .6; }
+.project-new { justify-content: center; gap: 8px; color: var(--accent); font-size: 14px; font-weight: 600; }
+@media (hover: hover) { .project-new:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); } }
+.project-new:focus-visible, .project-card:focus-visible { outline: 1px solid var(--focus); }
+.ring-fill { transition: stroke-dasharray var(--dur-open) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .ring-fill { transition: none; } }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }

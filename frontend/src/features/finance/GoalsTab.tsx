@@ -12,6 +12,7 @@ import { CURRENCIES, type FinGoal, type FinReward } from '../../lib/types'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
 import { Badge, Button, ButtonRow, Card, Field, IconRing, IconSelect, Input, Muted, ProgressBar, Sheet, EmptyState } from '../../components/ui'
 import { parseMoney, useGoals, useRefresh } from './common'
+import { CountMoney } from '../../lib/CountMoney'
 import { GoalPictureField, GoalStrip, useGoalPictureUrl, type PictureDraft } from '../../components/goal-picture'
 import { financePicture } from './goalPicture'
 import { HabitPicker } from '../goals/HabitPicker'
@@ -138,7 +139,7 @@ export function GoalsTab({ primary, onReward }: { primary: string; onReward: (r:
           <GoalCard key={g.id} goal={g} onEdit={() => setEditing(g)}>
             <div className="goal-progress">
               <ProgressBar label={g.name} value={Math.min(100, (g.saved / g.target) * 100)} over={g.target > 0 ? g.saved / g.target : undefined} />
-              <Muted fontSize="13px">{mask(hidden, `${formatMoney(g.saved, g.currency, loc)} ${t('finance.of')} ${formatMoney(g.target, g.currency, loc)}`)}</Muted>
+              <Muted fontSize="13px">{hidden ? mask(true, null) : <><CountMoney value={g.saved} currency={g.currency} locale={loc} /> {t('finance.of')} {formatMoney(g.target, g.currency, loc)}</>}</Muted>
             </div>
             {!hidden && <PaceLine pace={financePace(g, localToday())} amount={(v, per) => t(`goals.pace.${per}`, { value: formatMoney(v, g.currency, loc) })} />}
             {g.saved >= g.target && <OvershootLine current={g.saved} target={g.target} deadline={g.deadline} tokens={g.bonusTokens} xp={g.bonusXp} today={localToday()} />}

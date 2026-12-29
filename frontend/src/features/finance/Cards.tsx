@@ -12,6 +12,7 @@ import { mask, useHideValues } from '../../lib/hideValues'
 import type { CardKind, FinAccount, FinCard, FinInvoice, FinInvoiceDetail } from '../../lib/types'
 import { Badge, Button, ButtonRow, Card, Chip, EmptyState, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Toggle } from '../../components/ui'
 import { CATEGORY_COLORS, iconFor, parseMoney, shortDay, shortRange, useCategories, useRefresh } from './common'
+import { CountMoney } from '../../lib/CountMoney'
 
 const KINDS: CardKind[] = ['CREDIT', 'DEBIT', 'PREPAID']
 const cardIcon = (k: CardKind) => (k === 'PREPAID' ? Wallet : CreditCard)
@@ -184,7 +185,7 @@ export function InvoiceView({ card, accounts, onEdit }: { card: FinCard; account
       {inv && (
         <Card>
           <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3">
-            <styled.p fontSize="24px" fontWeight="600" fontVariantNumeric="tabular-nums">{money(inv.total)}</styled.p>
+            <styled.p fontSize="24px" fontWeight="600" fontVariantNumeric="tabular-nums"><CountMoney value={inv.total} currency={card.currency} locale={lng} hidden={hidden} /></styled.p>
             <Badge tone={inv.paidOn ? 'positive' : undefined} pill>{inv.paidOn ? t('finance.cards.paid', { date: shortDay(inv.paidOn, lng) }) : inv.closed ? t('finance.cards.closed') : t('finance.cards.open')}</Badge>
           </styled.div>
           {!inv.paidOn && inv.total > 0 && acc && <Muted fontSize="12px" mt="2">{t('finance.cards.payFrom', { account: acc.name, amount: money(inv.total) })}</Muted>}
@@ -242,7 +243,7 @@ export function PrepaidView({ card, accounts, onEdit }: { card: FinCard; account
     <styled.div display="flex" flexDirection="column" gap="4">
       <Card>
         <Muted fontSize="12px">{t('finance.cards.balance')}</Muted>
-        <styled.p fontSize="24px" fontWeight="600" fontVariantNumeric="tabular-nums">{mask(hidden, formatMoney(balance, card.currency, i18n.language))}</styled.p>
+        <styled.p fontSize="24px" fontWeight="600" fontVariantNumeric="tabular-nums"><CountMoney value={balance} currency={card.currency} locale={i18n.language} hidden={hidden} /></styled.p>
       </Card>
       <Field label={t('finance.cards.topUpAmount')} hint={acc ? t('finance.cards.topUpFrom', { account: acc.name }) : undefined}>
         <Input inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value); setDone(false) }} placeholder="0,00" />

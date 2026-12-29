@@ -9,12 +9,12 @@ import { CardGrid } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
 import { ApiError, api } from '../../lib/api'
 import { optimistic, patchById, without } from '../../lib/optimistic'
-import { formatMoney } from '../../lib/money'
-import { mask, useHideValues } from '../../lib/hideValues'
+import { useHideValues } from '../../lib/hideValues'
 import { CURRENCIES, type AccountKind, type FinAccount, type FinCard } from '../../lib/types'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
 import { Badge, Button, ButtonRow, Card, Field, IconSelect, Input, Muted, NativeSelect, Sheet, EmptyState } from '../../components/ui'
 import { parseMoney, useAccounts, useCards, useRefresh } from './common'
+import { CountMoney } from '../../lib/CountMoney'
 import { CardForm, CardRow, InvoiceView, PrepaidView } from './Cards'
 import { BankMark } from '../../components/BankMark'
 import { INSTITUTIONS, institutionOf } from './institutions'
@@ -144,7 +144,7 @@ export function AccountsTab() {
                   <Muted fontSize="12px">{t(`finance.kinds.${a.kind}`)} · {a.currency}</Muted>
                 </div>
                 <styled.div textAlign="right">
-                  <styled.p fontSize="15px" color={a.balance < 0 ? 'negative' : 'gray.default'}>{mask(hidden, formatMoney(a.balance, a.currency, i18n.language))}</styled.p>
+                  <styled.p fontSize="15px" color={a.balance < 0 ? 'negative' : 'gray.default'}><CountMoney value={a.balance} currency={a.currency} locale={i18n.language} hidden={hidden} /></styled.p>
                   {a.archived && <Badge>{t('finance.archived')}</Badge>}
                 </styled.div>
               </styled.button>

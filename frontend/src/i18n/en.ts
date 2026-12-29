@@ -157,7 +157,7 @@ const en: typeof ptBR = {
       estimateNote: 'Estimated values. Adjust whatever differs from your plate before saving.' },
     meal: 'Meal', meals: { title: 'Meals of the day', empty: 'Nothing logged on this day.', BREAKFAST: 'Breakfast', LUNCH: 'Lunch', SNACK: 'Snack', DINNER: 'Dinner' },
     fields: { name: 'Food', qty: 'Amount', kcal: 'kcal' },
-    macros: { protein: 'Protein', carbs: 'Carbs', fat: 'Fat' }, macrosShort: { protein: 'P', carbs: 'C', fat: 'F' },
+    macros: { protein: 'Protein', carbs: 'Carbs', fat: 'Fat' }, macrosShort: { protein: 'P', carbs: 'C', fat: 'F' }, macrosField: { protein: 'Protein', carbs: 'Carbs', fat: 'Fat' },
     addItem: 'Add item', removeItem: 'Remove {{name}}', editItem: 'Edit {{name}}', editTitle: 'Edit food', draftTotal: 'Total: {{kcal}} kcal',
     save: 'Save', discard: 'Discard', summary: 'Summary', today: 'Today', prevDay: 'Previous day', nextDay: 'Next day',
     kcal: 'kcal', ofTarget: 'of {{kcal}} kcal', left: '{{kcal}} kcal to go', over: '{{kcal}} kcal over the target',

@@ -155,7 +155,7 @@ const ptBR = {
       estimateNote: 'Valores estimados. Ajuste o que estiver diferente do seu prato antes de salvar.' },
     meal: 'Refeição', meals: { title: 'Refeições do dia', empty: 'Nada registrado neste dia.', BREAKFAST: 'Café da manhã', LUNCH: 'Almoço', SNACK: 'Lanche', DINNER: 'Jantar' },
     fields: { name: 'Alimento', qty: 'Quantidade', kcal: 'kcal' },
-    macros: { protein: 'Proteína', carbs: 'Carboidrato', fat: 'Gordura' }, macrosShort: { protein: 'P', carbs: 'C', fat: 'G' },
+    macros: { protein: 'Proteína', carbs: 'Carboidrato', fat: 'Gordura' }, macrosShort: { protein: 'P', carbs: 'C', fat: 'G' }, macrosField: { protein: 'Proteína', carbs: 'Carbo', fat: 'Gordura' },
     addItem: 'Adicionar item', removeItem: 'Remover {{name}}', editItem: 'Editar {{name}}', editTitle: 'Editar alimento', draftTotal: 'Total: {{kcal}} kcal',
     save: 'Salvar', discard: 'Descartar', summary: 'Resumo', today: 'Hoje', prevDay: 'Dia anterior', nextDay: 'Próximo dia',
     kcal: 'kcal', ofTarget: 'de {{kcal}} kcal', left: 'Faltam {{kcal}} kcal', over: '{{kcal}} kcal acima da meta',

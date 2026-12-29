@@ -126,7 +126,7 @@ function LogCard({ day }: { day: string | null }) {
               </styled.div>
               <styled.div display="grid" gridTemplateColumns="repeat(4, minmax(0, 1fr))" gap="2">
                 <NumberField label={t('nutrition.fields.kcal')} value={it.kcal} onChange={(kcal) => setItem(i, { kcal: Math.round(kcal) })} />
-                {MACROS.map((m) => <NumberField key={m} label={t(`nutrition.macros.${m}`)} value={it[m]} onChange={(v) => setItem(i, { [m]: v })} color={MACRO_COLOR[m]} />)}
+                {MACROS.map((m) => <NumberField key={m} label={t(`nutrition.macrosField.${m}`)} value={it[m]} onChange={(v) => setItem(i, { [m]: v })} color={MACRO_COLOR[m]} />)}
               </styled.div>
             </styled.div>
           ))}
@@ -295,7 +295,7 @@ function EditEntry({ entry, queryKey, onClose }: { entry: FoodEntry; queryKey: s
         </Field>
         <styled.div display="grid" gridTemplateColumns="repeat(2, minmax(0, 1fr))" gap="3">
           <NumberField label={t('nutrition.fields.kcal')} value={e.kcal} onChange={(kcal) => setE((x) => ({ ...x, kcal: Math.round(kcal) }))} />
-          {MACROS.map((m) => <NumberField key={m} label={t(`nutrition.macros.${m}`)} value={e[m]} onChange={(v) => setE((x) => ({ ...x, [m]: v }))} color={MACRO_COLOR[m]} />)}
+          {MACROS.map((m) => <NumberField key={m} label={t(`nutrition.macrosField.${m}`)} value={e[m]} onChange={(v) => setE((x) => ({ ...x, [m]: v }))} color={MACRO_COLOR[m]} />)}
         </styled.div>
         {error && <Muted role="alert" color="negative">{error}</Muted>}
         <ButtonRow><Button variant="solid" onClick={save}>{t('nutrition.save')}</Button></ButtonRow>

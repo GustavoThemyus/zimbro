@@ -101,7 +101,7 @@ const en: typeof ptBR = {
     strip: 'Your goals', prev: 'Previous goals', next: 'Next goals', carousel: 'carousel', slide: 'goal', slideOf: 'Goal {{n}} of {{total}}', prevOne: 'Previous goal', nextOne: 'Next goal', seeAll: 'See all', openFinance: 'Open in Finance', open: 'Open goal {{name}}',
   },
   finance: {
-    tabs: { summary: 'Summary', entries: 'Entries', accounts: 'Accounts', goals: 'Goals', month: 'Month' },
+    tabs: { summary: 'Summary', entries: 'Statement', accounts: 'Accounts', goals: 'Goals', month: 'Month' },
     totalBalance: 'Total balance', income: 'Income', expense: 'Expenses', month: 'Month', streak: 'Streak', days: '{{n}} day(s)',
     ratesMissing: 'Some currencies have no rate and were left out of the total.',
     budgets: 'Budget this month', budgetsEmpty: 'Set a monthly limit on a category to track it here.', of: 'of', left: 'left', over: 'over the limit',
@@ -415,7 +415,7 @@ const en: typeof ptBR = {
     note: 'On iPhone, sound plays only after your first tap on the screen, and vibration is a light tap (iOS 18 or later). Tapping an option that is on turns it off.',
   },
   icons: { barbell: 'Barbell', bed: 'Bed', bible: 'Bible', bicycle: 'Bicycle', bills: 'Bills', book: 'Book', brain: 'Brain', briefcase: 'Briefcase', broom: 'Broom', burger: 'Burger', bus: 'Bus', car: 'Car', cart: 'Cart', 'check-circle': 'Tick', church: 'Church', clothes: 'Clothes', code: 'Code', coffee: 'Coffee', cook: 'Cooking', cross: 'Cross', dog: 'Dog', drinks: 'Drinks', drop: 'Drop', family: 'Family', film: 'Film', 'film-strip': 'Cinema', flame: 'Flame', 'fork-knife': 'Cutlery', game: 'Video game', gift: 'Gift', 'graduation-cap': 'Graduation', guitar: 'Guitar', heart: 'Heart', heartbeat: 'Heartbeat', house: 'House', 'ice-cream': 'Ice cream', internet: 'Internet', kids: 'Kids', kindness: 'Kindness', language: 'Languages', laptop: 'Laptop', leaf: 'Leaf', lotus: 'Lotus', money: 'Money', moon: 'Moon', music: 'Music', 'no-phone': 'No phone', paint: 'Painting', pencil: 'Pencil', pets: 'Pets', pill: 'Medicine', pizza: 'Pizza', plant: 'Plant', praying: 'Prayer', rosary: 'Rosary', run: 'Running', savings: 'Savings', shopping: 'Shopping', shower: 'Shower', sun: 'Sun', swim: 'Swimming', tag: 'Tag', timer: 'Timer', tooth: 'Tooth', travel: 'Travel', walk: 'Walking' },
-  hints: { achievements: 'See achievements', goals: 'See goals', accounts: 'See accounts', entries: 'See entries', currencies: 'See currencies', shop: 'See the shop', palettes: 'See colour themes', accents: 'See colours in the shop', water: 'See water' },
+  hints: { achievements: 'See achievements', goals: 'See goals', accounts: 'See accounts', entries: 'See statement', currencies: 'See currencies', shop: 'See the shop', palettes: 'See colour themes', accents: 'See colours in the shop', water: 'See water' },
   settings: {
     title: 'Settings',
     profile: 'Profile', displayName: 'Name', photo: 'Photo', changePhoto: 'Change photo', removePhoto: 'Remove photo',

@@ -1,8 +1,9 @@
 import type { Institution } from '../features/finance/institutions'
 
-/** A bank's round mark: its logo in the brand colours, or its short name when there is no logo file. */
+/** A bank's round mark: its picture, its logo in the brand colours, or its short name when there is neither. */
 export function BankMark({ inst, size = 36 }: { inst: Institution; size?: number }) {
   const text = inst.mono ?? inst.name.slice(0, 1)
+  if (inst.img) return <img aria-hidden alt="" src={`/banks/${inst.code}.webp`} className="bank-mark" width={size} height={size} style={{ width: size, height: size, background: inst.bg }} />
   return (
     <span aria-hidden className="bank-mark" style={{ width: size, height: size, background: inst.bg, color: inst.fg }}>
       {inst.logo

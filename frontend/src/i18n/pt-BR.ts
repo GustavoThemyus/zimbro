@@ -99,7 +99,7 @@ const ptBR = {
     strip: 'Suas metas', prev: 'Metas anteriores', next: 'Próximas metas', carousel: 'carrossel', slide: 'meta', slideOf: 'Meta {{n}} de {{total}}', prevOne: 'Meta anterior', nextOne: 'Próxima meta', seeAll: 'Ver todas', openFinance: 'Abrir no Financeiro', open: 'Abrir meta {{name}}',
   },
   finance: {
-    tabs: { summary: 'Resumo', entries: 'Lançamentos', accounts: 'Contas', goals: 'Metas', month: 'Mês' },
+    tabs: { summary: 'Resumo', entries: 'Extrato', accounts: 'Contas', goals: 'Metas', month: 'Mês' },
     totalBalance: 'Saldo total', income: 'Receitas', expense: 'Despesas', month: 'Mês', streak: 'Sequência', days: '{{n}} dia(s)',
     ratesMissing: 'Algumas moedas estão sem cotação e ficaram fora do total.',
     budgets: 'Orçamento do mês', budgetsEmpty: 'Defina um limite mensal em uma categoria para acompanhar aqui.', of: 'de', left: 'restam', over: 'acima do limite',
@@ -413,7 +413,7 @@ const ptBR = {
     note: 'No iPhone, o som só toca depois do primeiro toque na tela, e a vibração é um toque leve (iOS 18 ou mais recente). Tocar em um botão ligado de novo o desliga.',
   },
   icons: { barbell: 'Haltere', bed: 'Cama', bible: 'Bíblia', bicycle: 'Bicicleta', bills: 'Contas', book: 'Livro', brain: 'Cérebro', briefcase: 'Pasta de trabalho', broom: 'Vassoura', burger: 'Hambúrguer', bus: 'Ônibus', car: 'Carro', cart: 'Carrinho', 'check-circle': 'Visto', church: 'Igreja', clothes: 'Roupas', code: 'Código', coffee: 'Café', cook: 'Cozinhar', cross: 'Cruz', dog: 'Cachorro', drinks: 'Bebidas', drop: 'Gota', family: 'Família', film: 'Filme', 'film-strip': 'Cinema', flame: 'Chama', 'fork-knife': 'Talheres', game: 'Videogame', gift: 'Presente', 'graduation-cap': 'Formatura', guitar: 'Violão', heart: 'Coração', heartbeat: 'Batimentos', house: 'Casa', 'ice-cream': 'Sorvete', internet: 'Internet', kids: 'Crianças', kindness: 'Gentileza', language: 'Idiomas', laptop: 'Notebook', leaf: 'Folha', lotus: 'Lótus', money: 'Dinheiro', moon: 'Lua', music: 'Música', 'no-phone': 'Sem celular', paint: 'Pintura', pencil: 'Lápis', pets: 'Bichos', pill: 'Remédio', pizza: 'Pizza', plant: 'Planta', praying: 'Oração', rosary: 'Terço', run: 'Corrida', savings: 'Poupança', shopping: 'Compras', shower: 'Banho', sun: 'Sol', swim: 'Natação', tag: 'Etiqueta', timer: 'Cronômetro', tooth: 'Dente', travel: 'Viagem', walk: 'Caminhada' },
-  hints: { achievements: 'Ver conquistas', goals: 'Ver metas', accounts: 'Ver contas', entries: 'Ver lançamentos', currencies: 'Ver moedas', shop: 'Ver a loja', palettes: 'Ver temas de cores', accents: 'Ver cores na loja', water: 'Ver água' },
+  hints: { achievements: 'Ver conquistas', goals: 'Ver metas', accounts: 'Ver contas', entries: 'Ver extrato', currencies: 'Ver moedas', shop: 'Ver a loja', palettes: 'Ver temas de cores', accents: 'Ver cores na loja', water: 'Ver água' },
   settings: {
     title: 'Configurações',
     profile: 'Perfil', displayName: 'Nome', photo: 'Foto', changePhoto: 'Alterar foto', removePhoto: 'Remover foto',

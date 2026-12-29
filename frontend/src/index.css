@@ -777,7 +777,7 @@ html.light .mcell { color: #fff; }
 .rd-card[data-done] { opacity: .8; }
 /* a book spine: a narrow upright tile in the accent */
 .rd-spine { flex-shrink: 0; width: 30px; height: 40px; border-radius: 4px 7px 7px 4px; display: inline-flex; align-items: center; justify-content: center;
-  color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 3px 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .rd-card[data-done] .rd-spine { color: #fff; background: var(--check); box-shadow: none; }
 .rd-text { font-size: 17px; line-height: 1.75; max-width: 62ch; margin: 0; }
 .rd-ideas ul { list-style: disc; margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; line-height: 1.55; }

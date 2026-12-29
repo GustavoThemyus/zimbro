@@ -80,7 +80,7 @@ export function ProjectHeader({ p, onBack, onEdit }: { p: RoutineProject; onBack
   const show = (kind: string, v: string) => kind === 'date' ? shortDate(v, i18n.language)
     : kind === 'money' ? formatMoney(Number(v), me?.settings.primaryCurrency ?? 'BRL', i18n.language) : v
   return (
-    <Card mb="3" style={{ borderLeft: `3px solid ${p.color}` }}>
+    <Card mb="3">
       <styled.div display="flex" alignItems="center" gap="3">
         <Button variant="ghost" size="sm" px="2" aria-label={t('routine.projects.back')} onClick={onBack} icon={<CaretLeft size={18} aria-hidden />} />
         <Ring p={p} size={52} />

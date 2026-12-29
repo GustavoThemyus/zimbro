@@ -21,8 +21,8 @@ export default defineConfig({
           body: { value: "'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" },
           // no separate mono face any more: Inter with tabular figures does the "instrument" job
           mono: { value: "'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif" },
-          // capital page titles only: Geist Mono (OFL)
-          caps: { value: "'Geist Mono Variable', 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif" },
+          // capital page titles only: Barlow Semi Condensed (OFL), the narrow "scoreboard" capitals
+          caps: { value: "'Barlow Semi Condensed', 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif" },
           display: { value: "'Zimbro Serif', 'Times New Roman', Georgia, serif" },
         },
         // one type scale for the whole app: 12 · 13 · 15 · 17 · 22 · 28 · 36 · 44

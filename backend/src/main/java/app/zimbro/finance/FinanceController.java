@@ -39,8 +39,9 @@ public class FinanceController {
     @DeleteMapping("/categories/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteCategory(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { svc.deleteCategory(CurrentUser.id(j), id); }
 
     @GetMapping("/transactions")
-    public List<Tx> transactions(@AuthenticationPrincipal Jwt j, @RequestParam(required = false) String month, @RequestParam(required = false) UUID accountId) {
-        return svc.transactions(CurrentUser.id(j), month, accountId, Instant.now());
+    public List<Tx> transactions(@AuthenticationPrincipal Jwt j, @RequestParam(required = false) String month, @RequestParam(required = false) UUID accountId,
+                                 @RequestParam(required = false) String category, @RequestParam(required = false) String kind) {
+        return svc.transactions(CurrentUser.id(j), month, accountId, category, kind, Instant.now());
     }
     @PostMapping("/transactions") @ResponseStatus(HttpStatus.CREATED) public TxResult createTx(@AuthenticationPrincipal Jwt j, @RequestBody TxInput in) { return svc.createTx(CurrentUser.id(j), in, Instant.now()); }
     @PutMapping("/transactions/{id}") public Tx updateTx(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody TxInput in) { return svc.updateTx(CurrentUser.id(j), id, in); }

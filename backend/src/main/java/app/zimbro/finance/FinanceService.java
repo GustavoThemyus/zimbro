@@ -79,7 +79,7 @@ public class FinanceService {
     public record Slice(UUID categoryId, String name, String icon, String color, BigDecimal amount) {}
     public record Summary(String today, String month, String primaryCurrency, BigDecimal totalBalance, BigDecimal monthIncome, BigDecimal monthExpense,
                           int streak, boolean ratesMissing, List<Account> accounts, List<BudgetLine> budgets, List<Goal> goals, List<Slice> spending,
-                          MonthRules.Period period) {}
+                          MonthRules.Period period, List<Slice> earning) {}
     public record ImportRow(String date, String description, BigDecimal amount, String kind, String hash, boolean duplicate) {}
     public record ImportItem(String date, String description, BigDecimal amount, String kind, String hash, UUID categoryId) {}
 
@@ -270,13 +270,23 @@ public class FinanceService {
     private static final String TX_SQL = "select t.id, t.account_id, t.category_id, t.kind, t.amount, a.currency, t.occurred_on, t.note, t.card_id, t.to_account_id, t.on_credit, t.invoice_id, t.installment_group, t.installment_no, t.installment_count, t.purchased_on, t.month_override from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? ";
 
     @Transactional
-    public List<Tx> transactions(UUID userId, String month, UUID accountId, Instant now) {
+    public List<Tx> transactions(UUID userId, String month, UUID accountId, Instant now) { return transactions(userId, month, accountId, null, null, now); }
+
+    /** category: a category id, or "none" for entries without one; kind: EXPENSE or INCOME. Both optional. */
+    @Transactional
+    public List<Tx> transactions(UUID userId, String month, UUID accountId, String category, String kind, Instant now) {
         materializeRecurrences(userId, now);
         MonthRules.Period p = months.period(userId, months.label(userId, month, today(s(userId), now)));
         List<Object> args = new ArrayList<>(List.of(userId));
         args.addAll(inMonthArgs(p));
         String extra = "";
         if (accountId != null) { extra = " and (t.account_id = ? or t.to_account_id = ?)"; args.add(accountId); args.add(accountId); }
+        if (kind != null && !kind.isBlank()) { extra += " and t.kind = ?"; args.add(kind2(kind)); }
+        if ("none".equals(category)) extra += " and t.category_id is null";
+        else if (category != null && !category.isBlank()) {
+            try { args.add(UUID.fromString(category)); } catch (IllegalArgumentException e) { throw ApiException.badRequest("validation", "Invalid category"); }
+            extra += " and t.category_id = ?";
+        }
         return jdbc.query(TX_SQL + " and " + IN_MONTH + extra + " order by t.occurred_on desc, t.created_at desc limit 500", (rs, i) -> tx(rs), args.toArray());
     }
 
@@ -738,31 +748,37 @@ public class FinanceService {
             if ("INCOME".equals(r[0])) income = income.add(c); else expense = expense.add(c);
         }
         // one query feeds both the spending donut (in the primary currency) and the budget lines (in each limit's currency)
-        Map<UUID, BigDecimal> bySlice = new LinkedHashMap<>();
+        Map<UUID, BigDecimal> bySlice = new LinkedHashMap<>(), byEarning = new LinkedHashMap<>();
         Map<UUID, List<Object[]>> monthSpend = new HashMap<>();
         UUID NONE = new UUID(0, 0);
-        jdbc.query("select t.category_id, t.amount, a.currency from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? and t.kind = 'EXPENSE' and " + IN_MONTH,
+        jdbc.query("select t.category_id, t.amount, a.currency, t.kind from finance_transactions t join finance_accounts a on a.id = t.account_id where t.user_id = ? and t.kind <> 'TRANSFER' and " + IN_MONTH,
             rs -> {
                 UUID cat = (UUID) rs.getObject(1);
                 BigDecimal amount = rs.getBigDecimal(2);
                 String cur = rs.getString(3);
-                if (cat != null) monthSpend.computeIfAbsent(cat, (k) -> new ArrayList<>()).add(new Object[]{amount, cur});
+                boolean spent = "EXPENSE".equals(rs.getString(4));
+                if (spent && cat != null) monthSpend.computeIfAbsent(cat, (k) -> new ArrayList<>()).add(new Object[]{amount, cur});
                 BigDecimal c = conv(amount, cur, primary, rates);
-                if (c != null) bySlice.merge(cat == null ? NONE : cat, c, BigDecimal::add);
+                if (c != null) (spent ? bySlice : byEarning).merge(cat == null ? NONE : cat, c, BigDecimal::add);
             }, userId, period.label(), Date.valueOf(period.start()), Date.valueOf(period.end()));
-        List<Slice> spending = new ArrayList<>();
-        bySlice.forEach((id, amt) -> {
-            Category c = allCats.stream().filter((x) -> x.id().equals(id)).findFirst().orElse(null);
-            spending.add(new Slice(id.equals(NONE) || c == null ? null : id, c == null ? "" : c.name(), c == null ? "tag" : c.icon(), c == null ? "#8a8380" : c.color(), amt.setScale(2, RoundingMode.HALF_EVEN)));
-        });
-        spending.sort((x, y) -> y.amount().compareTo(x.amount()));
+        List<Slice> spending = slices(bySlice, allCats, NONE), earning = slices(byEarning, allCats, NONE);
         List<BudgetLine> budgets = new ArrayList<>();
         for (Category c : allCats) {
             if (c.monthlyLimit() == null) continue;
             budgets.add(new BudgetLine(c.id(), c.name(), c.icon(), c.monthlyLimit(), c.limitCurrency(), spentInMonth(monthSpend, c.id(), c.limitCurrency(), rates, missing)));
         }
         return new Summary(today.toString(), period.label(), primary, total.setScale(2, RoundingMode.HALF_EVEN), income.setScale(2, RoundingMode.HALF_EVEN),
-            expense.setScale(2, RoundingMode.HALF_EVEN), streak(userId, today), missing[0], accounts, budgets, goals(userId), spending, period);
+            expense.setScale(2, RoundingMode.HALF_EVEN), streak(userId, today), missing[0], accounts, budgets, goals(userId), spending, period, earning);
+    }
+
+    private static List<Slice> slices(Map<UUID, BigDecimal> by, List<Category> cats, UUID none) {
+        List<Slice> out = new ArrayList<>();
+        by.forEach((id, amt) -> {
+            Category c = cats.stream().filter((x) -> x.id().equals(id)).findFirst().orElse(null);
+            out.add(new Slice(id.equals(none) || c == null ? null : id, c == null ? "" : c.name(), c == null ? "tag" : c.icon(), c == null ? "#8a8380" : c.color(), amt.setScale(2, RoundingMode.HALF_EVEN)));
+        });
+        out.sort((x, y) -> y.amount().compareTo(x.amount()));
+        return out;
     }
 
     /** Rewards each category that stayed under its limit in the previous month (once), only if that month had entries. */

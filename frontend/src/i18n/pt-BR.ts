@@ -99,6 +99,7 @@ const ptBR = {
     strip: 'Suas metas', prev: 'Metas anteriores', next: 'Próximas metas', carousel: 'carrossel', slide: 'meta', slideOf: 'Meta {{n}} de {{total}}', prevOne: 'Meta anterior', nextOne: 'Próxima meta', seeAll: 'Ver todas', openFinance: 'Abrir no Financeiro', open: 'Abrir meta {{name}}',
   },
   finance: {
+    incomeByCategory: 'Entradas por categoria', incomeEmpty: 'Nenhuma entrada neste mês.', slice: { open: 'Ver transações de {{name}}', spent: 'Gasto no mês', received: 'Recebido no mês', count_one: '{{count}} transação', count_other: '{{count}} transações' }, detail: { title: 'Transação', purchasedOn: 'Compra feita em', card: 'Cartão', installment: 'Parcela', paidHow: 'Pagamento', onInvoice: 'Na fatura do cartão', edit: 'Editar' },
     tabs: { summary: 'Resumo', entries: 'Extrato', accounts: 'Contas', goals: 'Metas', month: 'Mês' },
     totalBalance: 'Saldo total', income: 'Receitas', expense: 'Despesas', month: 'Mês', streak: 'Sequência', days: '{{n}} dia(s)',
     ratesMissing: 'Algumas moedas estão sem cotação e ficaram fora do total.',

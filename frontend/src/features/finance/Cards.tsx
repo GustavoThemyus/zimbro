@@ -13,8 +13,8 @@ import type { CardKind, CardNetwork, FinAccount, FinCard, FinInvoice, FinInvoice
 import { Badge, Button, ButtonRow, Card, Chip, EmptyState, Field, IconRing, Input, Muted, NativeSelect, ProgressBar, Toggle } from '../../components/ui'
 import { CATEGORY_COLORS, iconFor, parseMoney, shortDay, shortRange, useCategories, useRefresh } from './common'
 import { CountMoney } from '../../lib/CountMoney'
-import { CardFace, NETWORKS, NetworkMark } from './CardFace'
-import { INSTITUTIONS, institutionOf } from './institutions'
+import { CardFace, NetworkMark } from './CardFace'
+import { INSTITUTIONS, NETWORKS, institutionOf } from './institutions'
 
 const KINDS: CardKind[] = ['CREDIT', 'DEBIT', 'PREPAID']
 

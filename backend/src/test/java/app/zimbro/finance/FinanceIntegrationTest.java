@@ -103,6 +103,15 @@ class FinanceIntegrationTest {
         assertTrue(s.body().contains("\"spent\":120.50"), s.body());
         assertTrue(s.body().contains("\"monthExpense\":120.50"), s.body());
         assertTrue(s.body().contains("\"spending\":[{\"categoryId\":\"" + cat + "\",\"name\":\"Mercado\",\"icon\":\"fork-knife\",\"color\":\"#e8a33d\",\"amount\":120.50}]"), s.body());
+        // income gets its own slices (the 50 had no category)
+        assertTrue(s.body().contains("\"earning\":[{\"categoryId\":null,\"name\":\"\",\"icon\":\"tag\",\"color\":\"#8a8380\",\"amount\":50.00}]"), s.body());
+        // a slice's entries: by category and kind, or the ones without a category
+        String byCat = api("GET", "/api/finance/transactions?category=" + cat + "&kind=EXPENSE", null).body();
+        assertTrue(byCat.contains("feira") && !byCat.contains("\"INCOME\""), byCat);
+        String loose = api("GET", "/api/finance/transactions?category=none&kind=INCOME", null).body();
+        assertTrue(loose.contains("\"amount\":50") && !loose.contains("feira"), loose);
+        assertEquals(400, api("GET", "/api/finance/transactions?category=xyz", null).statusCode());
+        assertEquals(400, api("GET", "/api/finance/transactions?kind=TRANSFER", null).statusCode());
     }
 
     @Test @Order(5)

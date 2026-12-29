@@ -16,6 +16,7 @@ import { Badge, Button, ButtonRow, Card, EmptyState, Eyebrow, Field, IconRing, I
 import { CATEGORY_ICONS, CATEGORY_COLORS, iconFor, parseMoney, useCategories, useRefresh, useSummary } from './common'
 import { CountMoney } from '../../lib/CountMoney'
 import { Donut } from './Donut'
+import { SliceSheet, type SliceRef } from './SliceSheet'
 import { AiInsightCard } from '../ai/ai'
 
 function CategoryForm({ cat, primary, onDone, onBack }: { cat: FinCategory | null; primary: string; onDone: () => void; onBack: () => void }) {
@@ -125,6 +126,7 @@ export function SummaryTab() {
   const { data } = useSummary()
   const [hidden, toggle] = useHideValues()
   const [catOpen, setCatOpen] = useState(false)
+  const [slice, setSlice] = useState<{ ref: SliceRef; kind: EntryKind } | null>(null)
   const cats = useCategories()
   if (!data) return <BalanceSkeleton />
   const loc = i18n.language
@@ -163,9 +165,19 @@ export function SummaryTab() {
         <Eyebrow dash mb="4">{t('finance.spendingByCategory')}</Eyebrow>
         {data.spending.length === 0 ? <EmptyState icon={ChartDonut}>{t('finance.spendingEmpty')}</EmptyState> : (
           <Donut slices={data.spending.map((s) => ({ key: s.categoryId ?? 'none', label: s.name || t('finance.noCategory'), color: s.color, value: s.amount }))}
-            total={hidden ? '••••' : formatMoney(data.monthExpense, data.primaryCurrency, loc)} format={(v) => (hidden ? '••••' : formatMoney(v, data.primaryCurrency, loc))} />
+            total={hidden ? '••••' : formatMoney(data.monthExpense, data.primaryCurrency, loc)} format={(v) => (hidden ? '••••' : formatMoney(v, data.primaryCurrency, loc))}
+            onSelect={(s) => setSlice({ ref: { categoryId: s.key === 'none' ? null : s.key, label: s.label, color: s.color, value: s.value }, kind: 'EXPENSE' })} />
         )}
         <styled.div mt="3" display="flex"><NavHint to="/financeiro?aba=lancamentos">{t('hints.entries')}</NavHint></styled.div>
+      </Card>
+
+      <Card>
+        <Eyebrow dash mb="4">{t('finance.incomeByCategory')}</Eyebrow>
+        {(data.earning ?? []).length === 0 ? <EmptyState icon={ChartDonut}>{t('finance.incomeEmpty')}</EmptyState> : (
+          <Donut slices={data.earning.map((s) => ({ key: s.categoryId ?? 'none', label: s.name || t('finance.noCategory'), color: s.color, value: s.amount }))}
+            total={hidden ? '••••' : formatMoney(data.monthIncome, data.primaryCurrency, loc)} format={(v) => (hidden ? '••••' : formatMoney(v, data.primaryCurrency, loc))}
+            onSelect={(s) => setSlice({ ref: { categoryId: s.key === 'none' ? null : s.key, label: s.label, color: s.color, value: s.value }, kind: 'INCOME' })} />
+        )}
       </Card>
     </>} aside={<>
       <FinanceTrendCard currency={data.primaryCurrency} />
@@ -202,6 +214,7 @@ export function SummaryTab() {
         )}
       </Card>
     </>} />
+      <SliceSheet slice={slice?.ref ?? null} kind={slice?.kind ?? 'EXPENSE'} month={data.month} currency={data.primaryCurrency} onClose={() => setSlice(null)} />
       <CategoriesSheet open={catOpen} onClose={() => setCatOpen(false)} primary={data.primaryCurrency} />
     </>
   )

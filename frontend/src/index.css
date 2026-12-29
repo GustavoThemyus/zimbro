@@ -1097,3 +1097,9 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
 .net-elo { font-weight: 700; letter-spacing: -.02em; }
 .net-amex { padding: 0 .3em; border: 1px solid currentColor; border-radius: 3px; font-size: .8em; }
 .net-hipercard { font-style: italic; font-weight: 700; }
+
+/* donut: each slice grows when pointed at, the others step back */
+.donut-slice { stroke-width: 18; transition: stroke-width .18s var(--ease-out, ease), opacity .18s ease; cursor: pointer; outline: none; }
+.donut-slice[data-active] { stroke-width: 23; }
+.donut-slice[data-dim] { opacity: .4; }
+@media (prefers-reduced-motion: reduce) { .donut-slice { transition: none; } }

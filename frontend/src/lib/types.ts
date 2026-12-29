@@ -178,6 +178,8 @@ export interface FinBudgetLine { categoryId: string; name: string; icon: string;
 export interface FinSummary {
   today: string; month: string; primaryCurrency: string; totalBalance: number; monthIncome: number; monthExpense: number; streak: number
   ratesMissing: boolean; accounts: FinAccount[]; budgets: FinBudgetLine[]; goals: FinGoal[]; spending: FinSlice[]; period?: FinPeriod
+  /** income by category, like `spending` */
+  earning: FinSlice[]
 }
 export interface FinSlice { categoryId: string | null; name: string; icon: string; color: string; amount: number }
 export interface FinReward { tokens: number; xp: number }

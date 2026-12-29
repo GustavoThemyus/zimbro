@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { optimistic, tempId } from '../../lib/optimistic'
 import { useTranslation } from 'react-i18next'
-import { ArrowsClockwise, ArrowsLeftRight, CaretLeft, CaretRight, Plus, Receipt, Repeat, Trash, UploadSimple } from '@phosphor-icons/react'
+import { ArrowsClockwise, CaretLeft, CaretRight, Plus, Receipt, Repeat, Trash, UploadSimple } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { SoonBadge } from '../../components/SoonBadge'
 import { TwoCol } from '../../components/layout/TwoCol'
@@ -11,10 +11,11 @@ import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import type { AiExpenseDraft, EntryKind, FinAccount, FinCard, FinCategory, FinImportRow, FinPeriod, FinReward, FinTx } from '../../lib/types'
-import { Button, ButtonRow, Card, Field, IconRing, Input, Muted, NativeSelect, Segmented, Sheet, EmptyState } from '../../components/ui'
+import { Button, ButtonRow, Card, Field, Input, Muted, NativeSelect, Segmented, Sheet, EmptyState } from '../../components/ui'
 import { AccountForm } from './AccountsTab'
 import { ExpenseText } from '../ai/ExpenseText'
-import { iconFor, parseMoney, periodLabel, shiftMonth, todayIso, useAccounts, useCards, useCategories, usePeriod, useRecurrences, useRefresh, useSummary, useTransactions } from './common'
+import { TxDetail, TxRow } from './TxBits'
+import { parseMoney, periodLabel, shiftMonth, todayIso, useAccounts, useCards, useCategories, usePeriod, useRecurrences, useRefresh, useSummary, useTransactions } from './common'
 
 /** Is an entry shown in a month's list? Its picked month if it has one, else its date within the month's period (cached), else its calendar month. */
 function inMonth(qc: ReturnType<typeof useQueryClient>, month: string, date: string, override: string | null) {
@@ -328,6 +329,22 @@ function ImportSheet({ open, onClose, accounts, categories }: { open: boolean; o
   )
 }
 
+/** An entry opened from a list: first in full (the receipt), then the form when asked to edit. Transfers open their own view. */
+export function TxPanel({ tx, onDone, onReward }: { tx: FinTx; onDone: () => void; onReward: (r: FinReward) => void }) {
+  const { t } = useTranslation()
+  const [edit, setEdit] = useState(false)
+  const accs = useAccounts().data ?? []
+  const cards = useCards().data ?? []
+  const cats = useCategories().data ?? []
+  if (tx.kind === 'TRANSFER') {
+    const card = cards.find((c) => c.id === tx.cardId)
+    return <TransferView tx={tx} label={tx.toAccountId ? t('finance.cards.topUpEntry', { card: card?.name ?? '' }) : t('finance.cards.payment', { card: card?.name ?? '' })} onDone={onDone} />
+  }
+  return edit
+    ? <TxForm tx={tx} accounts={accs} cards={cards} categories={cats} onDone={onDone} onReward={onReward} />
+    : <TxDetail tx={tx} accounts={accs} cards={cards} categories={cats} onEdit={() => setEdit(true)} />
+}
+
 export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
   const { t, i18n } = useTranslation()
   const summary = useSummary()
@@ -341,7 +358,7 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
   const [recOpen, setRecOpen] = useState(false)
   const [impOpen, setImpOpen] = useState(false)
   const [creating, setCreating] = useState(false)
-  const [hidden] = useHideValues()
+
   const m = month ?? summary.data?.month ?? todayIso().slice(0, 7)
   const tx = useTransactions(m, accountId)
   const period = usePeriod(m)
@@ -351,7 +368,6 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
   const { title: label, range } = periodLabel(period.data, m, i18n.language)
   const cardOf = (x: FinTx) => cards.find((c) => c.id === x.cardId)
   const transferLabel = (x: FinTx) => x.toAccountId ? t('finance.cards.topUpEntry', { card: cardOf(x)?.name ?? '' }) : t('finance.cards.payment', { card: cardOf(x)?.name ?? '' })
-  const monthName = (ym: string) => new Intl.DateTimeFormat(i18n.language, { month: 'short', year: 'numeric' }).format(new Date(`${ym}-01T12:00:00`)).replace('.', '')
 
   if (accounts.data && accs.filter((a) => !a.archived).length === 0) {
     return (
@@ -379,25 +395,7 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
       </NativeSelect>
       <Card density="dense">
         {(tx.data ?? []).length === 0 && <EmptyState icon={Receipt}>{t('finance.entriesEmpty')}</EmptyState>}
-        {(tx.data ?? []).map((x) => {
-          const c = cats.find((k) => k.id === x.categoryId)
-          const transfer = x.kind === 'TRANSFER'
-          const I = transfer ? ArrowsLeftRight : iconFor(c?.icon ?? 'tag')
-          const card = cardOf(x)
-          const meta = [x.date, !transfer && x.note && c ? c.name : null, !transfer && card ? card.name : null,
-            x.installmentCount ? t('finance.installmentOf', { n: x.installmentNo, total: x.installmentCount }) : null,
-            x.monthOverride ? t('finance.monthMoved', { month: monthName(x.monthOverride) }) : null].filter(Boolean).join(' · ')
-          return (
-            <styled.button key={x.id} type="button" onClick={() => setEditing(x)} className="edge-row" display="flex" alignItems="center" gap="3" w="full" minH="56px" px="2" borderRadius="control" bg="transparent" borderWidth="0" cursor="pointer" color="gray.12" textAlign="left">
-              <IconRing icon={I} size={36} color={transfer ? undefined : c?.color} />
-              <styled.div flex="1" minW="0">
-                <styled.p fontSize="sm" truncate>{transfer ? transferLabel(x) : x.note || c?.name || t('finance.noCategory')}</styled.p>
-                <Muted fontSize="12px">{meta}</Muted>
-              </styled.div>
-              <styled.span fontSize="sm" color={x.kind === 'INCOME' ? 'positive' : transfer ? 'muted' : 'gray.default'}>{mask(hidden, `${x.kind === 'INCOME' ? '+' : transfer ? '' : '−'}${formatMoney(x.amount, x.currency, i18n.language)}`)}</styled.span>
-            </styled.button>
-          )
-        })}
+        {(tx.data ?? []).map((x) => <TxRow key={x.id} tx={x} categories={cats} cards={cards} title={x.kind === 'TRANSFER' ? transferLabel(x) : undefined} onOpen={() => setEditing(x)} />)}
       </Card>
     </>} aside={<>
       <Button variant="solid" icon={<Plus size={20} weight="regular" aria-hidden />} onClick={() => { setDraft(null); setEditing('new') }}>{t('finance.addEntry')}</Button>
@@ -408,10 +406,9 @@ export function EntriesTab({ onReward }: { onReward: (r: FinReward) => void }) {
       </ButtonRow>
       <SoonBadge />
     </>} />
-      <Sheet open={editing !== null} onClose={() => { setEditing(null); setDraft(null) }} title={editing === 'new' ? t('finance.addEntry') : t('finance.editEntry')}>
-        {editing !== null && (editing !== 'new' && editing.kind === 'TRANSFER'
-          ? <TransferView tx={editing} label={transferLabel(editing)} onDone={() => setEditing(null)} />
-          : <TxForm tx={editing === 'new' ? null : editing} draft={editing === 'new' ? draft : null} accounts={accs} cards={cards} categories={cats} onDone={() => { setEditing(null); setDraft(null) }} onReward={onReward} />)}
+      <Sheet open={editing !== null} onClose={() => { setEditing(null); setDraft(null) }} title={editing === 'new' ? t('finance.addEntry') : editing?.kind === 'TRANSFER' ? t('finance.editEntry') : t('finance.detail.title')}>
+        {editing === 'new' && <TxForm tx={null} draft={draft} accounts={accs} cards={cards} categories={cats} onDone={() => { setEditing(null); setDraft(null) }} onReward={onReward} />}
+        {editing !== null && editing !== 'new' && <TxPanel key={editing.id} tx={editing} onDone={() => setEditing(null)} onReward={onReward} />}
       </Sheet>
       <RecurrenceSheet open={recOpen} onClose={() => setRecOpen(false)} accounts={accs} categories={cats} />
       <ImportSheet open={impOpen} onClose={() => setImpOpen(false)} accounts={accs} categories={cats} />

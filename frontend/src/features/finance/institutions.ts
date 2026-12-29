@@ -1,3 +1,5 @@
+import type { CardNetwork, FinAccount, FinCard } from '../../lib/types'
+
 /** Banks and payment institutions an account can belong to. `logo`: a one-colour mark in /banks (Simple Icons, CC0); `img`: a full round picture /banks/<code>.webp; without either, a monogram. */
 export interface Institution { code: string; name: string; bg: string; fg: string; logo?: boolean; img?: boolean; mono?: string }
 
@@ -24,3 +26,9 @@ export const INSTITUTIONS: Institution[] = [
 ]
 
 export const institutionOf = (code: string | null | undefined) => (code ? INSTITUTIONS.find((i) => i.code === code) : undefined)
+
+export const NETWORKS: CardNetwork[] = ['VISA', 'MASTERCARD', 'ELO', 'AMEX', 'HIPERCARD', 'OTHER']
+
+/** The card's bank: its own, or the account's. */
+export const cardBank = (card: Pick<FinCard, 'institution' | 'accountId'>, accounts: FinAccount[]): Institution | undefined =>
+  institutionOf(card.institution) ?? institutionOf(accounts.find((a) => a.id === card.accountId)?.institution)

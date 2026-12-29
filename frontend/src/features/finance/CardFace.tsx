@@ -1,12 +1,6 @@
 import type { CardNetwork, FinAccount, FinCard } from '../../lib/types'
 import { BankMark } from '../../components/BankMark'
-import { institutionOf, type Institution } from './institutions'
-
-export const NETWORKS: CardNetwork[] = ['VISA', 'MASTERCARD', 'ELO', 'AMEX', 'HIPERCARD', 'OTHER']
-
-/** The card's bank: its own, or the account's. */
-export const cardBank = (card: Pick<FinCard, 'institution' | 'accountId'>, accounts: FinAccount[]): Institution | undefined =>
-  institutionOf(card.institution) ?? institutionOf(accounts.find((a) => a.id === card.accountId)?.institution)
+import { cardBank } from './institutions'
 
 /** A network's mark drawn in plain shapes and type (no image files), white on the card. */
 export function NetworkMark({ network, height = 14 }: { network: CardNetwork | null; height?: number }) {

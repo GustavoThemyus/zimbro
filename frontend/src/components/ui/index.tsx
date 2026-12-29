@@ -255,7 +255,7 @@ export function Display({ children, size = 'md', ...rest }: { children: ReactNod
   return (
     // page titles (md) are set in capitals with open tracking; the large one is a sentence and stays as written
     <styled.h1 fontWeight="600" lineHeight="1.1" color="gray.default" letterSpacing={size === 'lg' ? '-0.025em' : '0.04em'}
-      textTransform={size === 'lg' ? undefined : 'uppercase'}
+      textTransform={size === 'lg' ? undefined : 'uppercase'} fontFamily={size === 'lg' ? undefined : 'caps'} fontStretch={size === 'lg' ? undefined : '112%'}
       fontSize={size === 'lg' ? { base: '36px', md: '44px' } : { base: '22px', md: '28px' }} {...rest}>
       {children}
     </styled.h1>

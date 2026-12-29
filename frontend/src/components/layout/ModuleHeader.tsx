@@ -19,7 +19,7 @@ export function ModuleHeader({ icon, name, tagline, color, iconColor, level, lev
       <styled.div display="flex" alignItems="center" gap="4" minW="0">
         <span className="icon-glow" style={{ '--glow': color } as React.CSSProperties}><IconRing icon={icon} size={48} color={iconColor ?? color} /></span>
         <styled.div minW="0">
-          <styled.h1 fontSize={{ base: '22px', md: '28px' }} fontWeight="600" lineHeight="1.1" letterSpacing="0.04em" textTransform="uppercase">{name}</styled.h1>
+          <styled.h1 fontSize={{ base: '22px', md: '28px' }} fontWeight="600" lineHeight="1.1" fontFamily="caps" fontStretch="112%" letterSpacing="0.04em" textTransform="uppercase">{name}</styled.h1>
           <styled.p mt="1" fontSize="13px" color="muted">{tagline}</styled.p>
         </styled.div>
       </styled.div>

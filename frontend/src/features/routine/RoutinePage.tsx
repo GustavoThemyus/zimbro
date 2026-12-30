@@ -39,7 +39,7 @@ export function RoutinePage() {
 
   return (
     <styled.div display="flex" flexDirection="column" gap="4" w="full">
-      <ModuleHeader module="central" icon={ListChecks} name={t('modules.routine.name')} tagline={t('modules.routine.tagline')} color="var(--mod-routine)" iconColor="var(--colors-gray-12)" level={level} />
+      <ModuleHeader module="central" icon={ListChecks} name={t('modules.routine.name')} tagline={t('modules.routine.tagline')} color="var(--mod-routine)" level={level} />
       <Segmented<Tab> label={t('modules.routine.name')} value={tab} onChange={setTab}
         options={[{ value: 'today', label: t('routine.tabs.today') }, { value: 'tasks', label: t('routine.tabs.tasks') }, { value: 'appointments', label: t('routine.tabs.appointments') }, { value: 'prayer', label: t('routine.tabs.prayer') }, { value: 'reading', label: t('routine.tabs.reading') }, { value: 'week', label: t('routine.tabs.week') }]} />
       <styled.div role="status" aria-live="polite" className="reward-note">{note && (taken ? <Badge>{note}</Badge> : <Badge tone="positive" pulse>{note}</Badge>)}</styled.div>

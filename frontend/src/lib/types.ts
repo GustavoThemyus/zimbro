@@ -181,7 +181,7 @@ export interface LifeGoal {
 export interface GoalChange { goal: LifeGoal; reward: FinReward; reached: boolean; reopened: boolean }
 export type RecurrenceFrequency = 'WEEKLY' | 'MONTHLY' | 'YEARLY'
 /** cardId: charged on a card. subscription: listed on the Subscriptions tab. currency: of the account it's paid from. */
-export interface FinRecurrence { id: string; accountId: string; categoryId: string | null; kind: EntryKind; amount: number; note: string; frequency: RecurrenceFrequency; nextOn: string; active: boolean; cardId: string | null; subscription: boolean; currency: string; /** a known service's key (its logo), or null */ service?: string | null }
+export interface FinRecurrence { id: string; accountId: string; categoryId: string | null; kind: EntryKind; amount: number; note: string; frequency: RecurrenceFrequency; nextOn: string; active: boolean; cardId: string | null; subscription: boolean; currency: string; /** a known service's key (its logo), or null */ service?: string | null; /** >0 when the user uploaded their own logo */ logoVersion?: number }
 export interface FinBudgetLine { categoryId: string; name: string; icon: string; limit: number; currency: string; spent: number }
 export interface FinSummary {
   today: string; month: string; primaryCurrency: string; totalBalance: number; monthIncome: number; monthExpense: number; streak: number

@@ -71,6 +71,16 @@ public class FinanceController {
     public record On(boolean on) {}
     @PutMapping("/recurrences/{id}") public Recurrence updateRecurrence(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody RecurrenceInput in) { return svc.updateRecurrence(CurrentUser.id(j), id, in, Instant.now()); }
     @PostMapping("/recurrences/{id}/active") public Recurrence setRecurrenceActive(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody On in) { return svc.setRecurrenceActive(CurrentUser.id(j), id, in.on(), Instant.now()); }
+    @PutMapping(value = "/recurrences/{id}/logo", consumes = { "image/webp", "image/jpeg", "image/png" })
+    public Recurrence uploadLogo(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody byte[] bytes) { return svc.uploadLogo(CurrentUser.id(j), id, bytes); }
+    @DeleteMapping("/recurrences/{id}/logo") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteLogo(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { svc.deleteLogo(CurrentUser.id(j), id); }
+    @GetMapping("/recurrences/{id}/logo")
+    public org.springframework.http.ResponseEntity<byte[]> logo(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) {
+        var l = svc.logo(CurrentUser.id(j), id);
+        // asked with ?v=<logoVersion>, so a new logo is a new address
+        return org.springframework.http.ResponseEntity.ok().contentType(org.springframework.http.MediaType.parseMediaType(l.mime()))
+            .cacheControl(org.springframework.http.CacheControl.maxAge(java.time.Duration.ofDays(365)).cachePrivate()).body(l.bytes());
+    }
     @DeleteMapping("/recurrences/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteRecurrence(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { svc.deleteRecurrence(CurrentUser.id(j), id); }
 
     @PostMapping("/import/preview") public List<ImportRow> preview(@AuthenticationPrincipal Jwt j, @RequestBody ImportPreviewBody b) { return svc.importPreview(CurrentUser.id(j), b.accountId(), b.text()); }

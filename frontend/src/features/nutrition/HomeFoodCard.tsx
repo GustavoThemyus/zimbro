@@ -20,16 +20,15 @@ export function HomeFoodCard() {
       <styled.div display="flex" alignItems="center" gap="4" flexWrap={{ base: 'wrap', sm: 'nowrap' }}>
         <IconRing icon={ForkKnife} size={44} color="var(--mod-food)" />
         <styled.div flex="1" minW="200px">
-          <styled.div display="flex" justifyContent="space-between" alignItems="baseline" gap="3">
-            <Eyebrow>{t('nutrition.title')}</Eyebrow>
-            <styled.p fontSize="14px" fontVariantNumeric="tabular-nums">
-              <strong>{n(eaten)}</strong> <styled.span color="muted">{target ? t('nutrition.ofTarget', { kcal: n(target) }) : t('nutrition.kcal')}</styled.span>
-            </styled.p>
-          </styled.div>
+          <Eyebrow>{t('nutrition.title')}</Eyebrow>
           {target
             ? <styled.div mt="2"><ProgressBar label={t('nutrition.kcal')} value={(eaten / target) * 100} color="var(--mod-food)" tone={eaten > target ? 'negative' : 'positive'} /></styled.div>
             : <NavHint to="/alimentacao">{t('nutrition.profile.fillShort')}</NavHint>}
         </styled.div>
+        {/* the day's count sits beside the button, centred on the card's height */}
+        <styled.p fontSize="14px" fontVariantNumeric="tabular-nums" flexShrink="0" alignSelf="center">
+          <strong>{n(eaten)}</strong> <styled.span color="muted">{target ? t('nutrition.ofTarget', { kcal: n(target) }) : t('nutrition.kcal')}</styled.span>
+        </styled.p>
         <Button variant="outline" icon={<Plus size={18} aria-hidden />} onClick={() => navigate('/alimentacao?registrar=1')}>{t('nutrition.log.short')}</Button>
       </styled.div>
     </Card>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pause, Play, Plus, Repeat, Trash } from '@phosphor-icons/react'
+import { ImageSquare, Pause, Play, Plus, Repeat, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { TwoCol } from '../../components/layout/TwoCol'
 import { useConfirm } from '../../components/ui/Confirm'
@@ -12,10 +12,18 @@ import type { FinAccount, FinCard, FinCategory, FinRecurrence, RecurrenceFrequen
 import { Badge, Button, ButtonRow, Card, EditButton, EmptyState, Field, Input, Muted, NativeSelect, Segmented, Sheet } from '../../components/ui'
 import { parseMoney, shortDay, todayIso, useAccounts, useCards, useCategories, useRecurrences, useRefresh, useSummary } from './common'
 import { SERVICES, monthlyCost, serviceLogo, serviceOf } from './subscriptions'
+import { squareLogo, useSubLogoUrl } from './subLogo'
 
 /** A service's mark: its first letter on its category colour (no brand files to keep up to date). */
-function ServiceMark({ name, color, service }: { name: string; color?: string; service?: string | null }) {
+/** A row's mark: the known service's logo, the user's own, or the first letter. */
+function SubMark({ r, color }: { r: FinRecurrence; color?: string }) {
+  const own = useSubLogoUrl(r.service ? null : r.id, r.logoVersion)
+  return <ServiceMark name={r.note} color={color} service={r.service} own={own} />
+}
+
+function ServiceMark({ name, color, service, own }: { name: string; color?: string; service?: string | null; own?: string | null }) {
   if (service && serviceOf(service)) return <img aria-hidden className="service-mark service-logo" src={serviceLogo(service)} alt="" loading="lazy" decoding="async" />
+  if (own) return <img aria-hidden className="service-mark service-logo" src={own} alt="" />
   return <span aria-hidden className="service-mark" style={{ background: color ?? 'var(--colors-surface-panel)' }}>{(name.trim()[0] ?? '?').toUpperCase()}</span>
 }
 
@@ -26,6 +34,15 @@ function SubscriptionForm({ sub, accounts, cards, categories, onDone }: { sub: F
   const firstAccount = accounts.find((a) => !a.archived && a.kind !== 'SALARY')?.id ?? accounts.find((a) => !a.archived)?.id ?? ''
   const [name, setName] = useState(sub?.note ?? '')
   const [service, setService] = useState<string | null>(sub?.service ?? null)
+  // the user's own logo, only with "Other": a new file waiting to upload, or the saved one marked to go
+  const savedLogo = useSubLogoUrl(sub?.id, sub?.logoVersion)
+  const [logo, setLogo] = useState<{ blob: Blob; url: string } | null>(null)
+  const [dropLogo, setDropLogo] = useState(false)
+  const shownLogo = logo?.url ?? (dropLogo ? null : savedLogo)
+  const pickLogo = async (f: File | undefined) => {
+    if (!f) return
+    try { const blob = await squareLogo(f); setLogo({ blob, url: URL.createObjectURL(blob) }); setDropLogo(false) } catch { setError(t('finance.subs.logoBad')) }
+  }
   const pick = (key: string | null) => {
     // the name follows the service unless the user typed their own
     const before = serviceOf(service)?.name
@@ -47,7 +64,10 @@ function SubscriptionForm({ sub, accounts, cards, categories, onDone }: { sub: F
     const card = payWith.startsWith('c:') ? payWith.slice(2) : null
     const body = { kind: 'EXPENSE', amount: v, note: name.trim(), frequency, startOn: next, accountId: card ? null : payWith.slice(2), cardId: card, categoryId: categoryId || null, subscription: true, service: service ?? '' }
     try {
-      await api(sub ? `/api/finance/recurrences/${sub.id}` : '/api/finance/recurrences', { method: sub ? 'PUT' : 'POST', json: body })
+      const saved = await api<FinRecurrence>(sub ? `/api/finance/recurrences/${sub.id}` : '/api/finance/recurrences', { method: sub ? 'PUT' : 'POST', json: body })
+      const had = !!sub?.logoVersion
+      if (!service && logo) await api(`/api/finance/recurrences/${saved.id}/logo`, { method: 'PUT', body: logo.blob, headers: { 'Content-Type': logo.blob.type } })
+      else if (had && (service || dropLogo)) await api(`/api/finance/recurrences/${saved.id}/logo`, { method: 'DELETE' })
       onDone(); void refresh()
     } catch (e) { setError(e instanceof ApiError ? e.message : t('auth.errors.network')) } finally { setBusy(false) }
   }
@@ -78,6 +98,18 @@ function SubscriptionForm({ sub, accounts, cards, categories, onDone }: { sub: F
           </styled.button>
         </styled.div>
       </Field>
+      {service === null && (
+        <Field group label={t('finance.subs.logo')}>
+          <styled.div display="flex" alignItems="center" gap="3">
+            {shownLogo ? <img className="service-mark service-logo" src={shownLogo} alt="" /> : <span aria-hidden className="service-mark" style={{ background: 'var(--colors-surface-panel)' }}>{(name.trim()[0] ?? '?').toUpperCase()}</span>}
+            <styled.label className="edge-chip btn-outline" display="inline-flex" alignItems="center" gap="2" minH="40px" px="3" borderRadius="control" cursor="pointer" fontSize="14px">
+              <ImageSquare size={18} weight="light" aria-hidden />{shownLogo ? t('finance.subs.logoChange') : t('finance.subs.logoPick')}
+              <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => { void pickLogo(e.target.files?.[0]); e.target.value = '' }} />
+            </styled.label>
+            {shownLogo && <Button variant="ghost" size="sm" onClick={() => { setLogo(null); setDropLogo(true) }}>{t('common.remove')}</Button>}
+          </styled.div>
+        </Field>
+      )}
       <Field label={t('finance.subs.name')}><Input value={name} autoFocus={!sub} onChange={(e) => setName(e.target.value)} maxLength={200} placeholder={t('finance.subs.namePlaceholder')} /></Field>
       <Field label={t('finance.amount')}><Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0,00" /></Field>
       <Segmented<RecurrenceFrequency> label={t('finance.frequency')} value={frequency} onChange={setFrequency}
@@ -153,7 +185,7 @@ export function SubscriptionsTab() {
             const cat = categories.find((c) => c.id === r.categoryId)
             return (
               <styled.div key={r.id} display="flex" alignItems="center" gap="3" w="full" minH="60px" px="2" color="gray.12" opacity={r.active ? 1 : 0.55}>
-                <ServiceMark name={r.note} color={cat?.color} service={r.service} />
+                <SubMark r={r} color={cat?.color} />
                 <styled.div flex="1" minW="0">
                   <styled.p fontSize="sm" truncate>{r.note}</styled.p>
                   <Muted fontSize="12px" display="flex" alignItems="center" gap="1.5">

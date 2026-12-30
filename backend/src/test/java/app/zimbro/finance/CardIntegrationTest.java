@@ -399,4 +399,25 @@ class CardIntegrationTest {
         assertEquals(400, status("POST", "/api/finance/recurrences", "{\"accountId\":\"" + account + "\",\"kind\":\"EXPENSE\",\"amount\":5,\"note\":\"X\",\"frequency\":\"MONTHLY\",\"startOn\":\"" + today + "\",\"service\":\"../x\"}"));
         ok("DELETE", "/api/finance/recurrences/" + r.path("id").asText(), null);
     }
+
+    @Test @Order(25)
+    void aSubscriptionCanCarryItsOwnLogo() throws Exception {
+        JsonNode r = ok("POST", "/api/finance/recurrences", "{\"accountId\":\"" + account + "\",\"kind\":\"EXPENSE\",\"amount\":9.9,\"note\":\"Meu app\",\"frequency\":\"MONTHLY\",\"startOn\":\"" + java.time.LocalDate.parse(today).plusDays(3) + "\",\"subscription\":true}");
+        String id = r.path("id").asText();
+        assertEquals(0, r.path("logoVersion").asLong());
+        byte[] png = java.util.Base64.getDecoder().decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+        var up = http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/finance/recurrences/" + id + "/logo"))
+            .PUT(BodyPublishers.ofByteArray(png)).header("Content-Type", "image/png").header("Authorization", "Bearer " + access).build(), BodyHandlers.ofString());
+        assertEquals(200, up.statusCode(), up.body());
+        assertEquals(1, JSON.readTree(up.body()).path("logoVersion").asLong());
+        var got = http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/finance/recurrences/" + id + "/logo?v=1"))
+            .header("Authorization", "Bearer " + access).build(), BodyHandlers.ofByteArray());
+        assertEquals(200, got.statusCode());
+        assertArrayEquals(png, got.body());
+        // someone else can't read it
+        assertEquals(404, send("GET", "/api/finance/recurrences/" + id + "/logo", null, other).statusCode());
+        ok("DELETE", "/api/finance/recurrences/" + id + "/logo", null);
+        assertEquals(404, status("GET", "/api/finance/recurrences/" + id + "/logo", null));
+        ok("DELETE", "/api/finance/recurrences/" + id, null);
+    }
 }

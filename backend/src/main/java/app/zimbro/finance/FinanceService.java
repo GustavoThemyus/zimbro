@@ -75,7 +75,7 @@ public class FinanceService {
     public record GoalImage(String mime, byte[] bytes) {}
     /** cardId: charged on that card (credit: into the invoice). subscription: shown on the Subscriptions tab. currency: of the account it's paid from. */
     public record Recurrence(UUID id, UUID accountId, UUID categoryId, String kind, BigDecimal amount, String note, String frequency, String nextOn, boolean active,
-                             UUID cardId, boolean subscription, String currency, String service) {}
+                             UUID cardId, boolean subscription, String currency, String service, long logoVersion) {}
     public record RecurrenceInput(UUID accountId, UUID categoryId, String kind, BigDecimal amount, String note, String frequency, String startOn,
                                   UUID cardId, Boolean subscription, String service) {}
     public record Reward(int tokens, int xp) {}
@@ -607,11 +607,11 @@ public class FinanceService {
     /* ---------------- recurrences ---------------- */
     @Transactional(readOnly = true)
     public List<Recurrence> recurrences(UUID userId) {
-        return jdbc.query("select r.id, r.account_id, r.category_id, r.kind, r.amount, r.note, r.frequency, r.next_on, r.active, r.card_id, r.subscription, a.currency, r.service"
+        return jdbc.query("select r.id, r.account_id, r.category_id, r.kind, r.amount, r.note, r.frequency, r.next_on, r.active, r.card_id, r.subscription, a.currency, r.service, r.logo_version"
                 + " from finance_recurrences r join finance_accounts a on a.id = r.account_id where r.user_id = ? order by r.active desc, r.next_on",
             (rs, i) -> new Recurrence((UUID) rs.getObject("id"), (UUID) rs.getObject("account_id"), (UUID) rs.getObject("category_id"), rs.getString("kind"),
                 rs.getBigDecimal("amount"), rs.getString("note"), rs.getString("frequency"), rs.getDate("next_on").toString(), rs.getBoolean("active"),
-                (UUID) rs.getObject("card_id"), rs.getBoolean("subscription"), rs.getString("currency"), rs.getString("service")), userId);
+                (UUID) rs.getObject("card_id"), rs.getBoolean("subscription"), rs.getString("currency"), rs.getString("service"), rs.getLong("logo_version")), userId);
     }
 
     @Transactional
@@ -646,6 +646,34 @@ public class FinanceService {
             account, in.cardId(), in.categoryId(), in.kind(), money(in.amount()), note(in.note()), in.frequency(), Date.valueOf(next), next.getDayOfMonth(), sub, service(in.service()), id);
         materializeRecurrences(userId, now);
         return recurrences(userId).stream().filter((x) -> x.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    public record Logo(String mime, byte[] bytes) {}
+
+    /** The user's own logo for a subscription (WebP, JPEG or PNG); each upload bumps the version, so the app asks for a new address. */
+    @Transactional
+    public Recurrence uploadLogo(UUID userId, UUID id, byte[] bytes) {
+        owns("finance_recurrences", id, userId);
+        String mime = app.zimbro.pictures.PictureRules.mime(bytes);
+        if (mime == null) throw ApiException.badRequest("validation", "Send a WebP, JPEG or PNG picture");
+        if (bytes.length > 200 * 1024) throw ApiException.badRequest("validation", "Picture too large");
+        jdbc.update("insert into finance_recurrence_logos (recurrence_id, mime, bytes) values (?,?,?) on conflict (recurrence_id) do update set mime = excluded.mime, bytes = excluded.bytes", id, mime, bytes);
+        jdbc.update("update finance_recurrences set logo_version = logo_version + 1 where id = ?", id);
+        return recurrences(userId).stream().filter((x) -> x.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    @Transactional
+    public void deleteLogo(UUID userId, UUID id) {
+        owns("finance_recurrences", id, userId);
+        jdbc.update("delete from finance_recurrence_logos where recurrence_id = ?", id);
+        jdbc.update("update finance_recurrences set logo_version = 0 where id = ?", id);
+    }
+
+    @Transactional(readOnly = true)
+    public Logo logo(UUID userId, UUID id) {
+        owns("finance_recurrences", id, userId);
+        return jdbc.query("select mime, bytes from finance_recurrence_logos where recurrence_id = ?", (rs, i) -> new Logo(rs.getString(1), rs.getBytes(2)), id)
+            .stream().findFirst().orElseThrow(() -> ApiException.notFound("not_found", "No logo"));
     }
 
     /** Pauses or resumes; resuming never back-fills the charges missed while paused. */

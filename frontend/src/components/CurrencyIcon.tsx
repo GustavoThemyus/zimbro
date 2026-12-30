@@ -17,6 +17,8 @@ const BOX: Record<string, [number, number, number, number]> = {
 }
 /** Tall, narrow marks read larger than wide ones at the same box: pull them in a little. */
 const OPTICAL: Record<string, number> = { ETH: 1.04, USD: 1.04, BRL: 0.94 }
+/** The Bitcoin mark is drawn tilted 14°; stand it upright so it lines up with the other letters. */
+const TILT: Record<string, number> = { BTC: -14 }
 
 function viewBox(code: string) {
   const [x, y, w, h] = BOX[code]
@@ -32,7 +34,7 @@ export function CurrencyIcon({ code, size = 28 }: { code: string; size?: 20 | 24
   return (
     <span aria-hidden className="currency-icon" style={{ width: size, height: size }}>
       {glyph && BOX[code]
-        ? <svg width={inner} height={inner} viewBox={viewBox(code)} fill="currentColor"><path fillRule="evenodd" d={glyph} /></svg>
+        ? <svg width={inner} height={inner} viewBox={viewBox(code)} fill="currentColor"><path fillRule="evenodd" d={glyph} transform={TILT[code] ? `rotate(${TILT[code]} ${BOX[code][0] + BOX[code][2] / 2} ${BOX[code][1] + BOX[code][3] / 2})` : undefined} /></svg>
         : <span style={{ fontSize: size * 0.36, fontWeight: 600 }}>{code.slice(0, 3)}</span>}
     </span>
   )

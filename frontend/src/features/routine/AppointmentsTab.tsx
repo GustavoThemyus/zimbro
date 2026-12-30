@@ -315,9 +315,9 @@ function AppointmentForm({ a, day, onDone }: { a: Appointment | null; day?: stri
     <styled.div display="flex" flexDirection="column" gap="4">
       <Field label={t('routine.appt.title')}><Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} autoFocus={!a} /></Field>
       <Field label={t('routine.appt.description')}><Input value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} /></Field>
-      <styled.div display="grid" gridTemplateColumns="1fr 1fr" gap="3">
+      <styled.div display="grid" gridTemplateColumns="minmax(0, 3fr) minmax(0, 2fr)" gap="3">
         <Field label={repeat ? t('routine.appt.startsOn') : t('routine.appt.date')}><DateField value={startOn} onChange={setStartOn} /></Field>
-        <Field label={t('routine.appt.time')}><Input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></Field>
+        <Field label={t('routine.appt.time')}><Input type="time" minW="0" w="full" value={time} onChange={(e) => setTime(e.target.value)} /></Field>
       </styled.div>
       <Field label={t('routine.priority')}>
         <NativeSelect value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)}>

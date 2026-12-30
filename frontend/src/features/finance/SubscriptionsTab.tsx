@@ -9,7 +9,7 @@ import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import { CountMoney } from '../../lib/CountMoney'
 import type { FinAccount, FinCard, FinCategory, FinRecurrence, RecurrenceFrequency } from '../../lib/types'
-import { Badge, Button, ButtonRow, Card, EditButton, EmptyState, Field, Input, Muted, NativeSelect, Segmented, Sheet } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, DateField, EditButton, EmptyState, Field, Input, Muted, NativeSelect, Segmented, Sheet } from '../../components/ui'
 import { parseMoney, shortDay, todayIso, useAccounts, useCards, useCategories, useRecurrences, useRefresh, useSummary } from './common'
 import { SERVICES, monthlyCost, serviceLogo, serviceOf } from './subscriptions'
 import { squareLogo, useSubLogoUrl } from './subLogo'
@@ -114,7 +114,7 @@ function SubscriptionForm({ sub, accounts, cards, categories, onDone }: { sub: F
       <Field label={t('finance.amount')}><Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0,00" /></Field>
       <Segmented<RecurrenceFrequency> label={t('finance.frequency')} value={frequency} onChange={setFrequency}
         options={[{ value: 'MONTHLY', label: t('finance.monthly') }, { value: 'YEARLY', label: t('finance.yearly') }, { value: 'WEEKLY', label: t('finance.weekly') }]} />
-      <Field label={t('finance.subs.next')} hint={past && !sub ? t('finance.subs.pastHint') : undefined}><Input type="date" value={next} onChange={(e) => setNext(e.target.value)} /></Field>
+      <Field label={t('finance.subs.next')} hint={past && !sub ? t('finance.subs.pastHint') : undefined}><DateField value={next} onChange={setNext} /></Field>
       <Field label={t('finance.payWith')}>
         <NativeSelect value={payWith} onChange={(e) => setPayWith((e.target as HTMLSelectElement).value)}>
           <optgroup label={t('finance.fromAccount')}>

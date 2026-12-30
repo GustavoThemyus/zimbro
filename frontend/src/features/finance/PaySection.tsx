@@ -8,7 +8,7 @@ import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import type { FinAccount, PayCadence, PayDay, PayPlan } from '../../lib/types'
-import { Button, ButtonRow, Card, EditButton, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, Sheet } from '../../components/ui'
+import { Button, ButtonRow, Card, DateField, EditButton, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, Sheet } from '../../components/ui'
 import { parseMoney, shortDay, todayIso, useAccounts, usePayPlans } from './common'
 import { lastPayDay, visibleDays } from './payDays'
 
@@ -70,7 +70,7 @@ function PlanForm({ plan, accounts, onDone }: { plan: PayPlan | null; accounts: 
       {cadence === 'SEMIMONTHLY' && (
         <styled.div display="grid" gridTemplateColumns="1fr 1fr" gap="3">{dayInput(day1, setDay1, t('finance.pay.firstDay'))}{dayInput(day2, setDay2, t('finance.pay.secondDay'))}</styled.div>
       )}
-      {weekly && <Field label={t('finance.pay.firstPay')} hint={t('finance.pay.firstPayHint')}><Input type="date" value={start} onChange={(e) => setStart(e.target.value)} /></Field>}
+      {weekly && <Field label={t('finance.pay.firstPay')} hint={t('finance.pay.firstPayHint')}><DateField value={start} onChange={setStart} /></Field>}
       <Field label={t('finance.pay.amount')}><Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={t('finance.optional')} /></Field>
       <Field label={t('finance.receiveIn')}>
         <NativeSelect value={account} onChange={(e) => setAccount((e.target as HTMLSelectElement).value)}>

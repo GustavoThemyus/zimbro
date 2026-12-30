@@ -1,4 +1,5 @@
 const ptBR = {
+  date: { open: 'Abrir calendário', clear: 'Limpar', today: 'Hoje', prev: 'Anterior', next: 'Próximo' },
   common: { edit: 'Editar', close: 'Fechar', save: 'Salvar', saving: 'Salvando…', cancel: 'Cancelar', remove: 'Remover', delete: 'Excluir', loading: 'Carregando…', back: 'Voltar', continue: 'Continuar', done: 'Concluir', error: 'Algo deu errado. Tente de novo.', soon: 'Em breve' },
   nav: { home: 'Início', finance: 'Financeiro', routine: 'Rotina', training: 'Treino', food: 'Alimentação', more: 'Mais', goals: 'Metas', achievements: 'Conquistas', shop: 'Loja', closing: 'Fechar o dia', collapse: 'Recolher menu', expand: 'Expandir menu' },
   levels: { gym: 'Academia', bjj: 'Jiu-jitsu' },
@@ -154,7 +155,7 @@ const ptBR = {
     rewardLine: '+{{tokens}} tokens, +{{xp}} XP', goalDone: 'Meta concluída!',
     save: 'Salvar', delete: 'Excluir', deleteConfirm: 'Excluir? Isso não pode ser desfeito.', invalidAmount: 'Informe um valor maior que zero.', nameRequired: 'Informe um nome.',
   },
-  nutrition: {
+  nutrition: { bmi: { title: 'IMC', aria: 'IMC {{value}}, {{band}}', healthy: 'Peso na faixa normal para a sua altura: {{lo}} a {{hi}} kg', minor: 'Abaixo de 18 anos o IMC se lê por curvas de idade; as faixas de adulto não valem.', band: { UNDER: 'Abaixo do peso', NORMAL: 'Normal', OVER: 'Sobrepeso', OBESE1: 'Obesidade grau 1', OBESE2: 'Obesidade grau 2', OBESE3: 'Obesidade grau 3' } }, 
     title: 'Alimentação', tagline: 'Calorias e macros pelo seu corpo, sem contar grão por grão.',
     log: { title: 'Registrar refeição', label: 'O que você comeu', placeholder: 'Ex.: 2 ovos mexidos e 1 pão francês', estimate: 'Estimar', short: 'Registrar', manual: 'Adicionar sem IA',
       aiOff: 'Escreva o que comeu e a IA estima calorias e macros. Ela está desligada; só a frase sobre a comida é enviada.', turnOn: 'Ligar a IA da alimentação',

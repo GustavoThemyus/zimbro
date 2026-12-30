@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { CaretLeft, CaretRight, ForkKnife, Plus, Sparkle, Trash, UserCircle, X } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
+import { BmiBlock } from './BmiBlock'
 import { useAuth } from '../../app/AuthContext'
 import { ModuleHeader } from '../../components/layout/ModuleHeader'
 import { ListSkeleton } from '../../components/skeletons'
-import { Button, ButtonRow, Card, ChoiceGroup, EditButton, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, ProgressBar, Sheet } from '../../components/ui'
+import { Button, ButtonRow, Card, ChoiceGroup, DateField, EditButton, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, ProgressBar, Sheet } from '../../components/ui'
 import { ApiError, api } from '../../lib/api'
 import { ACTIVITIES, MEALS, type Activity, type BodyGoal, type FoodDraft, type FoodEntry, type FoodItem, type Meal, type NutritionDay } from '../../lib/types'
 import { aiError, useAiOn } from '../ai/useAi'
@@ -206,6 +207,7 @@ function SummaryCard({ data, onDay, onProfile }: { data: NutritionDay; onDay: (d
               )
             })}
           </styled.div>
+          {data.profile && <styled.div mt="5" pt="4" borderTopWidth="1px" borderColor="hairline"><BmiBlock heightCm={data.profile.heightCm} kg={data.profile.weightKg} age={data.profile.age} /></styled.div>}
           <styled.div mt="3"><EditButton label={t('nutrition.profile.edit')} text={t('nutrition.profile.edit')} onClick={onProfile} /></styled.div>
         </>
       ) : (
@@ -332,11 +334,12 @@ function ProfileSheet({ open, onClose, data }: { open: boolean; onClose: () => v
         <Field group label={t('nutrition.profile.sex')} hint={t('nutrition.profile.sexHint')}>
           <ChoiceGroup<'M' | 'F'> label={t('nutrition.profile.sex')} value={sex} onChange={setSex} options={[{ value: 'F', label: t('nutrition.profile.F') }, { value: 'M', label: t('nutrition.profile.M') }]} />
         </Field>
-        <Field label={t('nutrition.profile.birth')}><Input type="date" value={birth} onChange={(e) => setBirth(e.target.value)} /></Field>
+        <Field label={t('nutrition.profile.birth')}><DateField value={birth} onChange={setBirth} /></Field>
         <styled.div display="grid" gridTemplateColumns="repeat(2, minmax(0, 1fr))" gap="3">
           <Field label={t('nutrition.profile.height')}><Input inputMode="numeric" placeholder="170" value={height} onChange={(e) => setHeight(e.target.value)} /></Field>
           <Field label={t('nutrition.profile.weight')}><Input inputMode="decimal" placeholder="70,5" value={weight} onChange={(e) => setWeight(e.target.value)} /></Field>
         </styled.div>
+        <BmiBlock heightCm={num(height)} kg={num(weight)} age={p?.age} />
         <Field label={t('nutrition.profile.activity')} hint={t(`nutrition.activity.${activity}.hint`)}>
           <NativeSelect aria-label={t('nutrition.profile.activity')} value={activity} onChange={(e) => setActivity(e.target.value as Activity)}>
             {ACTIVITIES.map((a) => <option key={a} value={a}>{t(`nutrition.activity.${a}.label`)}</option>)}

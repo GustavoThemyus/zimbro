@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
-import { Button, ButtonRow, Chip, Field, Input, Muted, NativeSelect, Toggle } from '../../components/ui'
+import { Button, ButtonRow, Chip, DateField, Field, Input, Muted, NativeSelect, Toggle } from '../../components/ui'
 import { useConfirm } from '../../components/ui/Confirm'
 import { GoalPictureField, type PictureDraft } from '../../components/goal-picture'
 import { ApiError, api } from '../../lib/api'
@@ -149,7 +149,7 @@ export function GoalSheet({ goal, onDone, onChange }: { goal: LifeGoal | null; o
       </Block>
 
       <Block title={t('goals.blocks.extras')}>
-        <Field label={t('goals.deadline')}><Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} /></Field>
+        <Field label={t('goals.deadline')}><DateField value={deadline} onChange={setDeadline} /></Field>
         <Field group label={t('picture.label')}><GoalPictureField saved={goal && lifePicture(goal)} value={picture} onChange={setPicture} /></Field>
         <HabitPicker value={linked} onChange={setLinked} />
       </Block>

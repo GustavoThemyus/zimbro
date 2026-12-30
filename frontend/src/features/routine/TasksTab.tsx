@@ -16,7 +16,7 @@ import { burst } from '../progression/effects'
 import { feedback } from '../progression/feedback'
 import { ProjectForm, ProjectHeader, ProjectsStrip } from './Projects'
 import { useProjects } from './projectsShared'
-import { Badge, Button, ButtonRow, Card, CheckBall, EditButton, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, Segmented, Sheet } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, CheckBall, DateField, EditButton, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, Segmented, Sheet } from '../../components/ui'
 import { WEEKDAY_KEYS, useOverview, useRefresh } from './common'
 import { STAGES, dueCounts, stageOf, weekOf, type Stage } from './tasksMath'
 
@@ -68,7 +68,7 @@ function TaskForm({ task, onDone, projects, defaultProject }: { task: RoutineTas
           <option value="LOW">{t('routine.prio.LOW')}</option><option value="NORMAL">{t('routine.prio.NORMAL')}</option><option value="HIGH">{t('routine.prio.HIGH')}</option>
         </NativeSelect>
       </Field>
-      <Field label={t('routine.dueOn')}><Input type="date" value={dueOn} onChange={(e) => setDueOn(e.target.value)} /></Field>
+      <Field label={t('routine.dueOn')}><DateField value={dueOn} onChange={setDueOn} /></Field>
       <Field label={t('routine.notes')}><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} /></Field>
       {error && <Muted role="alert" color="negative">{error}</Muted>}
       <ButtonRow>

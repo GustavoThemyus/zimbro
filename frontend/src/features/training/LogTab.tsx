@@ -4,7 +4,7 @@ import { ClockCounterClockwise, Plus, Trash } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { ApiError, api } from '../../lib/api'
 import type { BjjType, SessionKind, TrExercise, TrHistory, TrResult, TrSession } from '../../lib/types'
-import { Button, Card, Chip, ChoiceGroup, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, SkeletonRows } from '../../components/ui'
+import { Button, Card, Chip, ChoiceGroup, DateField, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, SkeletonRows } from '../../components/ui'
 import { TwoCol } from '../../components/layout/TwoCol'
 import { parseNum, shiftDay, todayIso, useExercises, useOverview, useRefresh, useRoutines } from './common'
 import { MuscleEditorSheet, MuscleThumb } from './MuscleEditor'
@@ -101,7 +101,7 @@ export function LogTab({ onResult }: { onResult: (r: TrResult) => void }) {
             <ChoiceGroup<SessionKind> label={t('training.kind')} value={kind} onChange={setKind}
               options={[{ value: 'STRENGTH', label: t('training.kinds.STRENGTH') }, { value: 'BJJ', label: t('training.kinds.BJJ') }, { value: 'OTHER', label: t('training.kinds.OTHER') }]} />
           </Field>
-          <Field label={t('training.day')}><Input type="date" value={day} min={shiftDay(todayIso(), -7)} max={todayIso()} onChange={(e) => setDay(e.target.value)} /></Field>
+          <Field label={t('training.day')}><DateField value={day} min={shiftDay(todayIso(), -7)} max={todayIso()} onChange={setDay} /></Field>
           {kind === 'STRENGTH' && (
             <>
               <Field label={t('training.routine')}>

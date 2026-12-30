@@ -1,6 +1,7 @@
 import type ptBR from './pt-BR'
 
 const en: typeof ptBR = {
+  date: { open: 'Open calendar', clear: 'Clear', today: 'Today', prev: 'Previous', next: 'Next' },
   common: { edit: 'Edit', close: 'Close', save: 'Save', saving: 'Saving…', cancel: 'Cancel', remove: 'Remove', delete: 'Delete', loading: 'Loading…', back: 'Back', continue: 'Continue', done: 'Finish', error: 'Something went wrong. Please try again.', soon: 'Coming soon' },
   nav: { home: 'Home', finance: 'Finance', routine: 'Routine', training: 'Training', food: 'Food', more: 'More', goals: 'Goals', achievements: 'Achievements', shop: 'Shop', closing: 'Close the day', collapse: 'Collapse menu', expand: 'Expand menu' },
   levels: { gym: 'Gym', bjj: 'Jiu-jitsu' },
@@ -156,7 +157,7 @@ const en: typeof ptBR = {
     rewardLine: '+{{tokens}} tokens, +{{xp}} XP', goalDone: 'Goal reached!',
     save: 'Save', delete: 'Delete', deleteConfirm: 'Delete? This cannot be undone.', invalidAmount: 'Enter an amount above zero.', nameRequired: 'Enter a name.',
   },
-  nutrition: {
+  nutrition: { bmi: { title: 'BMI', aria: 'BMI {{value}}, {{band}}', healthy: 'Normal weight for your height: {{lo}} to {{hi}} kg', minor: 'Under 18, BMI is read on age charts; the adult bands do not apply.', band: { UNDER: 'Underweight', NORMAL: 'Normal', OVER: 'Overweight', OBESE1: 'Obesity class 1', OBESE2: 'Obesity class 2', OBESE3: 'Obesity class 3' } }, 
     title: 'Food', tagline: 'Calories and macros sized to your body, without counting every grain.',
     log: { title: 'Log a meal', label: 'What you ate', placeholder: 'E.g. 2 scrambled eggs and a bread roll', estimate: 'Estimate', short: 'Log', manual: 'Add without AI',
       aiOff: 'Write what you ate and the AI estimates calories and macros. It is off; only the sentence about the food is sent.', turnOn: 'Turn on the food AI',

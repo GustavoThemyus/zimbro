@@ -11,7 +11,7 @@ import { ApiError, api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import type { AiExpenseDraft, EntryKind, RecurrenceFrequency, FinAccount, FinCard, FinCategory, FinImportRow, FinPeriod, FinReward, FinTx } from '../../lib/types'
-import { Button, ButtonRow, Card, Chip, Field, Input, Muted, NativeSelect, Segmented, Sheet, EmptyState, Toggle } from '../../components/ui'
+import { Button, ButtonRow, Card, Chip, DateField, EmptyState, Field, Input, Muted, NativeSelect, Segmented, Sheet, Toggle } from '../../components/ui'
 import { RIDES, isTransport } from './subscriptions'
 import { openDaysNear } from './payDays'
 import { AccountForm } from './AccountsTab'
@@ -138,7 +138,7 @@ function TxForm({ tx, draft, accounts, cards, categories, onDone, onReward }: { 
           {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </NativeSelect>
       </Field>
-      {!onlyThis && <Field label={credit && times > 1 ? t('finance.purchaseDate') : t('finance.date')}><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>}
+      {!onlyThis && <Field label={credit && times > 1 ? t('finance.purchaseDate') : t('finance.date')}><DateField value={date} onChange={setDate} /></Field>}
       {showRide && (
         <Field group label={t('finance.ride.label')} hint={t('finance.ride.hint')}>
           <styled.div role="radiogroup" aria-label={t('finance.ride.label')} display="flex" flexWrap="wrap" gap="2">
@@ -286,7 +286,7 @@ function RecurrenceSheet({ open, onClose, accounts, categories }: { open: boolea
         </Field>
         <Segmented<RecurrenceFrequency> label={t('finance.frequency')} value={frequency} onChange={setFrequency}
           options={[{ value: 'WEEKLY', label: t('finance.weekly') }, { value: 'MONTHLY', label: t('finance.monthly') }, { value: 'YEARLY', label: t('finance.yearly') }]} />
-        <Field label={t('finance.startOn')}><Input type="date" value={startOn} onChange={(e) => setStartOn(e.target.value)} /></Field>
+        <Field label={t('finance.startOn')}><DateField value={startOn} onChange={setStartOn} /></Field>
         <Field label={t('finance.note')}><Input value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} /></Field>
         {error && <Muted role="alert" color="negative">{error}</Muted>}
         <Button variant="solid" onClick={add}>{t('finance.save')}</Button>

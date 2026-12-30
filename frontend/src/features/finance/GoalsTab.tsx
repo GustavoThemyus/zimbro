@@ -10,7 +10,7 @@ import { formatMoney } from '../../lib/money'
 import { mask, useHideValues } from '../../lib/hideValues'
 import { CURRENCIES, type FinGoal, type FinReward } from '../../lib/types'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
-import { Badge, Button, ButtonRow, Card, EditButton, EmptyState, Field, IconRing, IconSelect, Input, Muted, ProgressBar, Sheet } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, DateField, EditButton, EmptyState, Field, IconRing, IconSelect, Input, Muted, ProgressBar, Sheet } from '../../components/ui'
 import { parseMoney, useGoals, useRefresh } from './common'
 import { CountMoney } from '../../lib/CountMoney'
 import { GoalPictureField, GoalStrip, useGoalPictureUrl, type PictureDraft } from '../../components/goal-picture'
@@ -61,7 +61,7 @@ function GoalForm({ goal, primary, onDone }: { goal: FinGoal | null; primary: st
         )}
       </Field>
       <Field label={t('finance.target')}><Input inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="0,00" /></Field>
-      <Field label={t('finance.deadline')}><Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} /></Field>
+      <Field label={t('finance.deadline')}><DateField value={deadline} onChange={setDeadline} /></Field>
       <Field group label={t('picture.label')}><GoalPictureField saved={goal && financePicture(goal)} value={picture} onChange={setPicture} /></Field>
       <HabitPicker value={linked} onChange={setLinked} />
       {error && <Muted role="alert" color="negative">{error}</Muted>}

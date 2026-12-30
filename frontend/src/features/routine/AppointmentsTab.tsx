@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { TwoCol } from '../../components/layout/TwoCol'
 import { ListSkeleton } from '../../components/skeletons'
-import { Badge, Button, ButtonRow, Card, CheckBall, Chip, EditButton, EmptyState, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, Sheet, Toggle } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, CheckBall, Chip, DateField, EditButton, EmptyState, Eyebrow, Field, IconRing, Input, Muted, NativeSelect, Sheet, Toggle } from '../../components/ui'
 import { optimistic, tempId } from '../../lib/optimistic'
 import { useConfirm } from '../../components/ui/Confirm'
 import { api } from '../../lib/api'
@@ -316,7 +316,7 @@ function AppointmentForm({ a, day, onDone }: { a: Appointment | null; day?: stri
       <Field label={t('routine.appt.title')}><Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} autoFocus={!a} /></Field>
       <Field label={t('routine.appt.description')}><Input value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} /></Field>
       <styled.div display="grid" gridTemplateColumns="1fr 1fr" gap="3">
-        <Field label={repeat ? t('routine.appt.startsOn') : t('routine.appt.date')}><Input type="date" value={startOn} onChange={(e) => setStartOn(e.target.value)} required /></Field>
+        <Field label={repeat ? t('routine.appt.startsOn') : t('routine.appt.date')}><DateField value={startOn} onChange={setStartOn} /></Field>
         <Field label={t('routine.appt.time')}><Input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></Field>
       </styled.div>
       <Field label={t('routine.priority')}>

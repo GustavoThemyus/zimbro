@@ -5,7 +5,7 @@ import { Archive, ArrowSquareOut, CaretLeft, FolderSimplePlus, Trash } from '@ph
 import { styled } from 'styled-system/jsx'
 import { useAuth } from '../../app/AuthContext'
 import { useConfirm } from '../../components/ui/Confirm'
-import { Badge, Button, ButtonRow, Card, EditButton, Field, Input, Muted, NativeSelect, Textarea } from '../../components/ui'
+import { Badge, Button, ButtonRow, Card, DateField, EditButton, Field, Input, Muted, NativeSelect, Textarea } from '../../components/ui'
 import { api } from '../../lib/api'
 import { formatMoney } from '../../lib/money'
 import { WORK_AREAS, type RoutineProject, type WorkArea } from '../../lib/types'
@@ -176,7 +176,7 @@ export function ProjectForm({ project, onDone, onDeleted }: { project: RoutinePr
             placeholder={f.kind === 'url' ? 'https://' : f.kind === 'money' ? '0,00' : undefined} />
         </Field>
       ))}
-      <Field label={t('routine.projects.deadline')}><Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} /></Field>
+      <Field label={t('routine.projects.deadline')}><DateField value={deadline} onChange={setDeadline} /></Field>
       <Field group label={t('finance.color')}>
         <styled.div role="radiogroup" aria-label={t('finance.color')} display="flex" flexWrap="wrap" gap="3">
           {CATEGORY_COLORS.map((c) => (

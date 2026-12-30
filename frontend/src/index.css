@@ -1142,3 +1142,45 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
   opacity: 0; transform: translateY(2px); transition: opacity .12s ease, transform .12s ease; }
 .ztip[data-on] { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .ztip { transition: none; } }
+
+/* DateField: the app's own date picker (Ark), in place of the browser's calendar */
+.dp { width: 100%; }
+.dp-control { display: flex; align-items: center; min-height: 44px; border-radius: var(--radii-control, 12px); background: var(--colors-surface\.panel); padding-left: 16px; }
+.dp-input { flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; color: inherit; font: inherit; font-variant-numeric: tabular-nums; outline: none; }
+.dp-input::placeholder { color: var(--colors-muted); }
+.dp-trigger { width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; border: 0; border-radius: 999px; background: transparent; cursor: pointer; }
+.dp-trigger[data-state="open"] { color: var(--accent); }
+.dp-positioner { z-index: 1500 !important; }
+.dp-content { width: 296px; padding: 12px; border-radius: 16px; background: var(--colors-surface\.floating, #1c1b1a); color: var(--glass-fg, inherit);
+  box-shadow: 0 18px 48px rgba(0,0,0,.42), inset 0 0 0 1px var(--colors-hairline, rgba(255,255,255,.08)); outline: none; }
+.dp-content[data-state="open"] { animation: dp-in var(--dur-2, 200ms) var(--ease-out, ease) both; }
+@keyframes dp-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .dp-content[data-state="open"] { animation: none; } }
+.dp-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 6px; }
+.dp-nav { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 999px; background: transparent; cursor: pointer; }
+.dp-nav:disabled { opacity: .3; cursor: default; }
+.dp-view { flex: 1; height: 36px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.dp-view span { display: inline-block; }
+.dp-view span::first-letter { text-transform: uppercase; }
+@media (hover: hover) { .dp-view:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent); } }
+.dp-table { width: 100%; border-collapse: separate; border-spacing: 2px; }
+.dp-wd { font-size: 11px; font-weight: 500; color: var(--colors-muted); text-transform: uppercase; height: 28px; }
+.dp-cell { width: 36px; height: 36px; margin: 0 auto; display: grid; place-items: center; border-radius: 999px; font-size: 14px; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color .12s ease, color .12s ease; }
+.dp-wide { width: 100%; height: 44px; border-radius: 12px; text-transform: capitalize; }
+.dp-cell[data-outside-range] { color: var(--colors-muted); opacity: .45; }
+.dp-cell[data-disabled], .dp-cell[data-unavailable] { opacity: .25; cursor: default; }
+@media (hover: hover) { .dp-cell:not([data-disabled]):not([data-selected]):hover { background: color-mix(in srgb, var(--accent) 12%, transparent); } }
+.dp-cell[data-today]:not([data-selected]) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); color: var(--accent); }
+.dp-cell[data-selected] { background: var(--accent); color: #101010; font-weight: 600; }
+html.light .dp-cell[data-selected] { color: #fff; }
+.dp-cell[data-focus] { outline: 2px solid var(--focus); outline-offset: 1px; }
+.dp-foot { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--colors-hairline, rgba(255,255,255,.08)); }
+.dp-link { border: 0; background: transparent; color: var(--accent); font: inherit; font-size: 13px; padding: 6px 4px; cursor: pointer; border-radius: 8px; }
+.dp-link:focus-visible { outline: 2px solid var(--focus); }
+
+/* BMI scale: the WHO bands side by side, a marker where the person is */
+.bmi-scale { position: relative; height: 8px; border-radius: 999px; overflow: visible; }
+.bmi-scale span { position: absolute; top: 0; bottom: 0; opacity: .75; }
+.bmi-scale span:first-child { border-radius: 999px 0 0 999px; }
+.bmi-scale span:last-of-type { border-radius: 0 999px 999px 0; }
+.bmi-scale i { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--glass-fg, #eee); box-shadow: 0 0 0 2px var(--colors-surface\.card, #1a1a1a); }

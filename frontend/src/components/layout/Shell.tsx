@@ -99,7 +99,7 @@ function NavTabs({ side, collapsed }: { side?: boolean; collapsed?: boolean }) {
       {list.map(({ to, key, icon: Icon, group }, i) => {
         const label = t(`nav.${key}`)
         const count = key === 'closing' && pending > 0 ? pending : 0
-        const name = count ? `${label}, ${t('closing.pending', { n: count })}` : label
+        const name = count ? `${label}, ${t('closing.pending', { count })}` : label
         return (
           <Fragment key={to}>
             {side && i > 0 && group !== list[i - 1].group && <styled.span aria-hidden display="block" h="1px" bg="hairline" my="2" mx={collapsed ? '2' : '4'} />}

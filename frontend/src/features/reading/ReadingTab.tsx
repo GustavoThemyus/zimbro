@@ -50,7 +50,7 @@ export function ReadingTab({ onReward }: { onReward: (r: FinReward) => void }) {
             <Muted fontSize="13px">{t('reading.count', { count: reading.length })}</Muted>
             <styled.div display="flex" gap="2">
               <Button variant="ghost" onClick={() => setShelf(true)}><Books size={18} weight="light" aria-hidden />{t('reading.library.short')}</Button>
-              <Button variant="outline" onClick={() => setEditing('new')}><Plus size={18} weight="light" aria-hidden />{t('reading.new')}</Button>
+              <Button variant="solid" icon={<Plus size={18} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('reading.new')}</Button>
             </styled.div>
           </styled.div>
           {reading.length > 0 && (

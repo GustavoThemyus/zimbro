@@ -91,7 +91,7 @@ function WeekStrip({ today, tasks, day, onDay }: { today: string; tasks: Routine
   const label = (d: string) => new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short' }).format(new Date(`${d}T12:00:00`))
   return (
     <styled.div display="flex" alignItems="center" gap="1" mb="3">
-      <Button variant="ghost" size="sm" aria-label={t('routine.strip.prev')} onClick={() => setOffset((o) => o - 1)} icon={<CaretLeft size={18} aria-hidden />} px="2" />
+      <Button variant="ghost" size="sm" aria-label={t('routine.strip.prev')} onClick={() => setOffset((o) => o - 1)} icon={<CaretLeft size={18} aria-hidden />} px="2" minW="44px" />
       <styled.div role="group" aria-label={t('routine.strip.label', { from: label(days[0]), to: label(days[6]) })} display="grid" gridTemplateColumns="repeat(7, minmax(0, 1fr))" gap="1" flex="1">
         {days.map((d, i) => {
           const on = day === d, isToday = d === today
@@ -105,7 +105,7 @@ function WeekStrip({ today, tasks, day, onDay }: { today: string; tasks: Routine
           )
         })}
       </styled.div>
-      <Button variant="ghost" size="sm" aria-label={t('routine.strip.next')} onClick={() => setOffset((o) => o + 1)} icon={<CaretRight size={18} aria-hidden />} px="2" />
+      <Button variant="ghost" size="sm" aria-label={t('routine.strip.next')} onClick={() => setOffset((o) => o + 1)} icon={<CaretRight size={18} aria-hidden />} px="2" minW="44px" />
     </styled.div>
   )
 }
@@ -204,10 +204,10 @@ export function TasksTab({ onReward }: { onReward: (r: FinReward) => void }) {
           <styled.span display="flex" gap="2" alignItems="center" mt="1">{meta(x)}{x.priority === 'HIGH' && !x.doneOn && <Badge tone="negative">{t('routine.prio.HIGH')}</Badge>}</styled.span>
         </div>
         <styled.div display="flex" justifyContent="space-between" alignItems="center" mt="2">
-          <Button variant="ghost" size="sm" px="2" disabled={i === 0} onClick={() => moveTo(x, STAGES[i - 1])}
+          <Button variant="ghost" size="sm" px="2" minW="44px" disabled={i === 0} onClick={() => moveTo(x, STAGES[i - 1])}
             aria-label={i > 0 ? t('routine.board.moveTo', { title: x.title, column: t(`routine.board.${STAGES[i - 1]}`) }) : undefined} icon={<CaretLeft size={18} aria-hidden />} style={{ visibility: i === 0 ? 'hidden' : undefined }} />
           <EditButton size={36} label={`${t('common.edit')}: ${x.title}`} onClick={() => setEditing(x)} />
-          <Button variant="ghost" size="sm" px="2" disabled={i === 2} onClick={() => moveTo(x, STAGES[i + 1])}
+          <Button variant="ghost" size="sm" px="2" minW="44px" disabled={i === 2} onClick={() => moveTo(x, STAGES[i + 1])}
             aria-label={i < 2 ? t('routine.board.moveTo', { title: x.title, column: t(`routine.board.${STAGES[i + 1]}`) }) : undefined} icon={<CaretRight size={18} aria-hidden />} style={{ visibility: i === 2 ? 'hidden' : undefined }} />
         </styled.div>
       </li>

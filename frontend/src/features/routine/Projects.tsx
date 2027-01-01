@@ -82,7 +82,7 @@ export function ProjectHeader({ p, onBack, onEdit }: { p: RoutineProject; onBack
   return (
     <Card mb="3">
       <styled.div display="flex" alignItems="center" gap="3">
-        <Button variant="ghost" size="sm" px="2" aria-label={t('routine.projects.back')} onClick={onBack} icon={<CaretLeft size={18} aria-hidden />} />
+        <Button variant="ghost" size="sm" px="2" minW="44px" aria-label={t('routine.projects.back')} onClick={onBack} icon={<CaretLeft size={18} aria-hidden />} />
         <Ring p={p} size={52} />
         <styled.div flex="1" minW="0">
           <styled.h2 fontSize="17px" fontWeight="600" lineClamp="2">{p.name}</styled.h2>

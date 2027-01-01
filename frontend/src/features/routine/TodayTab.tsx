@@ -32,10 +32,10 @@ const VIEW_KEY = 'zimbro.routine.view'
 function ViewSwitch({ value, onChange }: { value: View; onChange: (v: View) => void }) {
   const { t } = useTranslation()
   return (
-    <styled.div role="radiogroup" aria-label={t('routine.view.label')} display="inline-flex" p="1" gap="1" borderRadius="12px" bg="surface.panel">
+    <styled.div role="radiogroup" aria-label={t('routine.view.label')} display="inline-flex" p="1" gap="1" borderRadius="14px" bg="surface.panel">
       {([['list', ListBullets], ['grid', SquaresFour]] as const).map(([v, I]) => (
         <styled.button key={v} type="button" role="radio" aria-checked={value === v} aria-label={t(`routine.view.${v}`)} title={t(`routine.view.${v}`)} onClick={() => onChange(v)}
-          className={value === v ? 'seg-ind' : undefined} w="40px" h="36px" display="grid" placeItems="center" borderWidth="0" borderRadius="9px" cursor="pointer"
+          className={value === v ? 'seg-ind' : undefined} w="44px" h="44px" display="grid" placeItems="center" borderWidth="0" borderRadius="control" cursor="pointer"
           bg="transparent" color={value === v ? 'gray.default' : 'muted'} _focusVisible={{ outline: '1px solid var(--focus)' }}>
           <I size={20} weight={value === v ? 'regular' : 'light'} aria-hidden />
         </styled.button>

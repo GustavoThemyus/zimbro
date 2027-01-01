@@ -62,7 +62,7 @@ export function Donut({ slices, total, format, onSelect }: { slices: DonutSlice[
             <li key={s.key} onMouseEnter={() => setActive(s.key)} onMouseLeave={() => setActive(null)}>
               {onSelect ? (
                 <styled.button type="button" onClick={() => pick(s)} onFocus={() => setActive(s.key)} onBlur={() => setActive(null)} aria-label={t('finance.slice.open', { name: s.label })}
-                  className="edge-row" display="flex" alignItems="center" gap="3" w="full" minH="36px" px="2" mx="-2" borderRadius="control" bg="transparent" borderWidth="0" cursor="pointer" color="inherit" fontSize="sm" textAlign="left"
+                  className="edge-row" display="flex" alignItems="center" gap="3" w="full" minH="44px" px="2" mx="-2" borderRadius="control" bg="transparent" borderWidth="0" cursor="pointer" color="inherit" fontSize="sm" textAlign="left"
                   style={{ width: 'calc(100% + 16px)' }}>
                   {inner}<CaretRight size={14} weight="light" aria-hidden style={{ color: 'var(--colors-muted)', flexShrink: 0 }} />
                 </styled.button>

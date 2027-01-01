@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { Medal } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { CardGrid } from '../../components/layout/TwoCol'
 import { GridSkeleton } from '../../components/skeletons'
-import { Card, ChoiceGroup, Eyebrow, IconRing, Muted, ProgressBar } from '../../components/ui'
+import { Card, ChoiceGroup, EmptyState, Eyebrow, IconRing, Muted, ProgressBar } from '../../components/ui'
 import { useAchievements } from '../../lib/progress'
 import type { AchModule, AchievementItem } from '../../lib/types'
 import { RankIcon } from '../progression/RankIcon'
@@ -42,7 +43,7 @@ export function AchievementsTab() {
           {earned.length > 0 && <Muted fontSize="13px" fontVariantNumeric="tabular-nums">{earned.length}</Muted>}
         </styled.div>
         {earned.length === 0
-          ? <Muted fontSize="13px">{t('progress.earnedEmpty')}</Muted>
+          ? <EmptyState icon={Medal}>{t('progress.earnedEmpty')}</EmptyState>
           : (
             <styled.ul display="grid" gridTemplateColumns="repeat(auto-fill, minmax(150px, 1fr))" gap="3" listStyle="none" p="0" m="0">
               {earned.map((a) => <EarnedTile key={a.code} a={a} />)}

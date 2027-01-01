@@ -1,4 +1,4 @@
-import type { ElementType } from 'react'
+import type { ElementType, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import type { Level } from '../../lib/types'
@@ -13,7 +13,8 @@ interface HeaderLevel { label: string; color: string; level?: Level }
 
 /** `plain`: a page without a level of its own (no XP bar on the right). */
 /** `module`: the part's own name becomes the title, and the plain name (`name`) leads the line under it. */
-export function ModuleHeader({ icon, name, tagline, color, iconColor, level, levels, plain, module }: { icon: ElementType; name: string; tagline: string; color: string; iconColor?: string; level?: Level; levels?: HeaderLevel[]; plain?: boolean; module?: ModuleId }) {
+/** `aside`: the page's own readout on the right (the Vault's token balance) in place of the level bar. */
+export function ModuleHeader({ icon, name, tagline, color, iconColor, level, levels, plain, module, aside }: { icon: ElementType; name: string; tagline?: string; color: string; iconColor?: string; level?: Level; levels?: HeaderLevel[]; plain?: boolean; module?: ModuleId; aside?: ReactNode }) {
   const { t } = useTranslation()
   const pct = level ? (level.xpIntoLevel / level.xpForNext) * 100 : 0
   return (
@@ -22,10 +23,10 @@ export function ModuleHeader({ icon, name, tagline, color, iconColor, level, lev
         <span className="icon-glow" style={{ '--glow': color } as React.CSSProperties}><IconRing icon={icon} size={48} color={iconColor ?? color} /></span>
         <styled.div minW="0">
           <styled.h1 fontSize={{ base: '22px', md: '28px' }} fontWeight="600" lineHeight="1.1" fontFamily="caps" letterSpacing="0.04em" textTransform="uppercase">{module ? MODULES[module].brand : name}</styled.h1>
-          <styled.p mt="1" fontSize="13px" color="muted">{module ? <><styled.span color="gray.12">{name}</styled.span> · {tagline}</> : tagline}</styled.p>
+          <styled.p mt="1" fontSize="13px" color="muted">{module ? <><styled.span color="gray.12">{name}</styled.span>{tagline && <> · {tagline}</>}</> : tagline}</styled.p>
         </styled.div>
       </styled.div>
-      {plain ? null : levels ? (
+      {aside ?? (plain ? null : levels ? (
         // two sides with their own level (gym and jiu-jitsu): side by side on the phone, stacked on wide screens
         <styled.div w={{ base: 'full', md: '240px' }} flexShrink="0" display="grid" gridTemplateColumns={{ base: '1fr 1fr', md: '1fr' }} gap={{ base: '4', md: '3' }}>
           {levels.map((l) => (
@@ -46,7 +47,7 @@ export function ModuleHeader({ icon, name, tagline, color, iconColor, level, lev
         </styled.div>
         <ProgressBar glow color={color} label={`${name}: ${t('home.level')}`} value={pct} />
       </styled.div>
-      )}
+      ))}
     </styled.header>
   )
 }

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { CaretLeft, CaretRight, Check, Fire, TrendDown, TrendUp } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight, Check, Fire, ListChecks, TrendDown, TrendUp } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { smoothPath } from '../../components/charts/scale'
-import { Card, CheckBall, IconRing, Muted, Skeleton } from '../../components/ui'
+import { Card, CheckBall, EmptyState, IconRing, Muted, Skeleton } from '../../components/ui'
 import { api } from '../../lib/api'
 import type { FinReward, MonthCell, MonthHabit, RoutineCheck, RoutineMonth } from '../../lib/types'
 import { useMedia } from '../../lib/useMedia'
@@ -159,7 +159,7 @@ export function MonthGrid({ onReward }: { onReward: (r: FinReward) => void }) {
     </styled.div>
   )
 
-  if (data.habits.length === 0) return <Card>{head}<Muted fontSize="13px">{t('routine.habitsEmpty')}</Muted></Card>
+  if (data.habits.length === 0) return <Card>{head}<EmptyState icon={ListChecks}>{t('routine.habitsEmpty')}</EmptyState></Card>
 
   if (wide) {
     // habits are rows, days are columns, grouped by week; the day line runs through the middle, then the daily totals

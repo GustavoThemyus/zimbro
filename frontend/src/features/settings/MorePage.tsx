@@ -77,7 +77,7 @@ function DeleteAccount() {
   return (
     <>
       <styled.button type="button" onClick={() => setOpen(true)} alignSelf={{ base: 'center', lg: 'flex-start' }} display="inline-flex" alignItems="center" gap="2"
-        minH="44px" px="3" bg="transparent" borderWidth="0" cursor="pointer" color="muted" fontSize="13px" borderRadius="10px"
+        minH="44px" px="3" bg="transparent" borderWidth="0" cursor="pointer" color="muted" fontSize="13px" borderRadius="control"
         _hover={{ color: 'negative' }} _focusVisible={{ outline: '1px solid var(--focus)' }}>
         <Trash size={16} weight="light" aria-hidden />{t('deleteAccount.open')}
       </styled.button>

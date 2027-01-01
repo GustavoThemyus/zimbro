@@ -51,7 +51,7 @@ export function PrayerTab({ onReward }: { onReward: (r: FinReward) => void }) {
               options={(['ALL', ...KINDS] as Filter[]).map((k) => ({ value: k, label: t(`prayer.filters.${k}`) }))} />
             <styled.div display="flex" gap="2">
               <Button variant="ghost" onClick={() => setPack(true)}><BookOpenText size={18} weight="light" aria-hidden />{t('prayer.pack.short')}</Button>
-              <Button variant="outline" onClick={() => setEditing('new')}><Plus size={18} weight="light" aria-hidden />{t('prayer.new')}</Button>
+              <Button variant="solid" icon={<Plus size={18} weight="bold" aria-hidden />} onClick={() => setEditing('new')}>{t('prayer.new')}</Button>
             </styled.div>
           </styled.div>
           <Muted fontSize="13px">{t('prayer.todayCount', { count: prayedToday, total: all.length })}</Muted>

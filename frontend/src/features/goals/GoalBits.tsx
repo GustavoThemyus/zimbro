@@ -20,7 +20,7 @@ export function PaceLine({ pace, amount }: { pace: Pace | null; amount: (value: 
   const need = amount(per === 'day' ? pace.perDay : pace.perWeek, per)
   return (
     <styled.p display="flex" alignItems="center" gap="2" fontSize="12px" color="muted" className="goal-pace" data-status={pace.status}>
-      <styled.span w="8px" h="8px" borderRadius="999px" flexShrink="0" style={{ background: DOT[pace.status] }} aria-hidden />
+      <styled.span w="8px" h="8px" borderRadius="pill" flexShrink="0" style={{ background: DOT[pace.status] }} aria-hidden />
       <span>
         <styled.span color="gray.12" fontWeight="500">{t(`goals.pace.${pace.status}`)}</styled.span>
         {' · '}{t('goals.pace.daysLeft', { count: pace.daysLeft })}
@@ -69,7 +69,7 @@ export function HabitChips({ habits }: { habits: LinkedHabit[] }) {
   return (
     <styled.ul display="flex" flexWrap="wrap" gap="2" listStyle="none" p="0" m="0" aria-label={t('goals.habits')}>
       {habits.map((h) => (
-        <styled.li key={h.id} display="inline-flex" alignItems="center" gap="1.5" fontSize="12px" color="muted" pr="2" borderRadius="999px" className="goal-habit"
+        <styled.li key={h.id} display="inline-flex" alignItems="center" gap="1.5" fontSize="12px" color="muted" pr="2" borderRadius="pill" className="goal-habit"
           title={h.monthPct != null ? t('goals.monthPct', { pct: h.monthPct }) : undefined}>
           <IconRing icon={habitIcon(h.icon)} size={24} color={h.color} />
           <styled.span color="gray.12" maxW="120px" truncate>{h.name}</styled.span>

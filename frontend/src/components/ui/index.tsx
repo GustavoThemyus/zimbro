@@ -419,14 +419,14 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
   return (
     <styled.div ref={track} role="radiogroup" aria-label={label} className="seg-track" position="relative" display="grid" p="1" borderRadius="14px" bg="surface.panel" overflowX="auto"
       style={{ gridTemplateColumns: `repeat(${n}, minmax(max-content, 1fr))` }}>
-      <styled.span aria-hidden className="seg-ind" position="absolute" top="1" bottom="1" left="0" borderRadius="10px" pointerEvents="none"
+      <styled.span aria-hidden className="seg-ind" position="absolute" top="1" bottom="1" left="0" borderRadius="control" pointerEvents="none"
         style={box
           ? { width: box.w, transform: `translateX(${box.x}px)`, transition: 'transform .2s cubic-bezier(0.4,0,0.2,1), width .2s cubic-bezier(0.4,0,0.2,1)' }
           : { width: `calc((100% - 8px) / ${n})`, transform: `translateX(calc(4px + ${idx * 100}%))` }} />
       {options.map((o) => (
         <styled.button key={o.value} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}
-          position="relative" display="inline-flex" alignItems="center" justifyContent="center" gap="2" minH="40px" px={{ base: '2', sm: '3' }} fontSize="13px" whiteSpace="nowrap" cursor="pointer"
-          bg="transparent" borderWidth="0" borderRadius="10px" outline="none" _focusVisible={{ outline: '1px solid var(--focus)' }} color={value === o.value ? 'gray.default' : 'muted'} transition="color .15s">
+          position="relative" display="inline-flex" alignItems="center" justifyContent="center" gap="2" minH="44px" px={{ base: '2', sm: '3' }} fontSize="13px" whiteSpace="nowrap" cursor="pointer"
+          bg="transparent" borderWidth="0" borderRadius="control" outline="none" _focusVisible={{ outline: '1px solid var(--focus)' }} color={value === o.value ? 'gray.default' : 'muted'} transition="color .15s">
           {o.icon}{o.label}
         </styled.button>
       ))}

@@ -343,11 +343,11 @@ function ImportSheet({ open, onClose, accounts, categories }: { open: boolean; o
           </styled.span>
         </label>
         {error && <Muted role="alert" color="negative">{error}</Muted>}
-        {done !== null && <Muted color="positive">{t('finance.importDone', { n: done })}</Muted>}
+        {done !== null && <Muted color="positive">{t('finance.importDone', { count: done })}</Muted>}
         {rows && rows.length === 0 && <Muted>{t('finance.importEmpty')}</Muted>}
         {rows && rows.length > 0 && (
           <>
-            <Muted>{t('finance.importRows', { n: rows.length })}</Muted>
+            <Muted>{t('finance.importRows', { count: rows.length })}</Muted>
             <Field label={t('finance.category')}>
               <NativeSelect value={cat} onChange={(e) => setCat((e.target as HTMLSelectElement).value)}>
                 <option value="">{t('finance.noCategory')}</option>

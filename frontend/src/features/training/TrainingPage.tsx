@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Barbell } from '@phosphor-icons/react'
@@ -13,11 +14,15 @@ import { RoutinesTab } from './RoutinesTab'
 import { TechniquesTab } from './TechniquesTab'
 
 type Tab = 'log' | 'progress' | 'routines' | 'techniques'
+// the tab also lives in the address (?aba=tecnicas), like Finance and Routine, so a link can open it
+const SLUG: Record<Tab, string> = { log: 'registrar', progress: 'progresso', routines: 'rotinas', techniques: 'tecnicas' }
 
 export function TrainingPage() {
   const { t } = useTranslation()
   const { data } = useQuery({ queryKey: ['gamification'], queryFn: () => api<Gamification>('/api/gamification') })
-  const [tab, setTab] = useState<Tab>('log')
+  const [params, setParams] = useSearchParams()
+  const tab = (Object.keys(SLUG) as Tab[]).find((k) => SLUG[k] === params.get('aba')) ?? 'log'
+  const setTab = (v: Tab) => setParams(v === 'log' ? {} : { aba: SLUG[v] }, { replace: true })
   const [note, setNote] = useState<string | null>(null)
   useEffect(() => { if (!note) return; const id = setTimeout(() => setNote(null), 5000); return () => clearTimeout(id) }, [note])
   const onResult = (r: TrResult) => {

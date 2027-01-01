@@ -118,12 +118,12 @@ function LogCard({ day }: { day: string | null }) {
           <ChoiceGroup<Meal> label={t('nutrition.meal')} value={draft.meal} onChange={(meal) => setDraft((d) => d && { ...d, meal })}
             options={MEALS.map((m) => ({ value: m, label: t(`nutrition.meals.${m}`) }))} />
           {draft.items.map((it, i) => (
-            <styled.div key={i} className="food-edit" display="grid" gap="2" p="3" borderRadius="12px">
-              <styled.div display="grid" gridTemplateColumns="1fr 120px 40px" gap="2" alignItems="end">
+            <styled.div key={i} className="food-edit" display="grid" gap="2" p="3" borderRadius="control">
+              <styled.div display="grid" gridTemplateColumns="1fr 120px 44px" gap="2" alignItems="end">
                 <Input aria-label={t('nutrition.fields.name')} placeholder={t('nutrition.fields.name')} value={it.name} maxLength={80} onChange={(e) => setItem(i, { name: e.target.value })} />
                 <Input aria-label={t('nutrition.fields.qty')} placeholder={t('nutrition.fields.qty')} value={it.qty} maxLength={40} onChange={(e) => setItem(i, { qty: e.target.value })} />
                 <styled.button type="button" className="icon-ghost" aria-label={t('nutrition.removeItem', { name: it.name || t('nutrition.fields.name') })} onClick={() => setDraft((d) => d && { ...d, items: d.items.filter((_, j) => j !== i) })}
-                  w="40px" h="40px" display="grid" placeItems="center" bg="transparent" borderWidth="0" borderRadius="10px" cursor="pointer" color="muted"><X size={18} aria-hidden /></styled.button>
+                  w="44px" h="44px" display="grid" placeItems="center" bg="transparent" borderWidth="0" borderRadius="control" cursor="pointer" color="muted"><X size={18} aria-hidden /></styled.button>
               </styled.div>
               <styled.div display="grid" gridTemplateColumns="repeat(4, minmax(0, 1fr))" gap="2">
                 <NumberField label={t('nutrition.fields.kcal')} value={it.kcal} onChange={(kcal) => setItem(i, { kcal: Math.round(kcal) })} />
@@ -177,10 +177,10 @@ function SummaryCard({ data, onDay, onProfile }: { data: NutritionDay; onDay: (d
         <Eyebrow dash>{t('nutrition.summary')}</Eyebrow>
         <styled.div display="flex" alignItems="center" gap="1">
           <styled.button type="button" className="icon-ghost" aria-label={t('nutrition.prevDay')} onClick={() => onDay(shiftDay(data.day, -1))}
-            w="36px" h="36px" display="grid" placeItems="center" bg="transparent" borderWidth="0" borderRadius="10px" cursor="pointer" color="muted"><CaretLeft size={16} aria-hidden /></styled.button>
+            w="44px" h="44px" display="grid" placeItems="center" bg="transparent" borderWidth="0" borderRadius="control" cursor="pointer" color="muted"><CaretLeft size={16} aria-hidden /></styled.button>
           <styled.span fontSize="13px" minW="92px" textAlign="center" aria-live="polite">{dayLabel}</styled.span>
           <styled.button type="button" className="icon-ghost" aria-label={t('nutrition.nextDay')} disabled={isToday} onClick={() => onDay(shiftDay(data.day, 1))}
-            w="36px" h="36px" display="grid" placeItems="center" bg="transparent" borderWidth="0" borderRadius="10px" cursor="pointer" color="muted" opacity={isToday ? 0.35 : 1}><CaretRight size={16} aria-hidden /></styled.button>
+            w="44px" h="44px" display="grid" placeItems="center" bg="transparent" borderWidth="0" borderRadius="control" cursor="pointer" color="muted" opacity={isToday ? 0.35 : 1}><CaretRight size={16} aria-hidden /></styled.button>
         </styled.div>
       </styled.div>
 
@@ -239,7 +239,7 @@ function MealsCard({ data }: { data: NutritionDay }) {
   return (
     <Card>
       <Eyebrow dash mb="3">{t('nutrition.meals.title')}</Eyebrow>
-      {data.entries.length === 0 ? <Muted>{t('nutrition.meals.empty')}</Muted> : MEALS.map((m) => {
+      {data.entries.length === 0 ? <EmptyState icon={ForkKnife}>{t('nutrition.meals.empty')}</EmptyState> : MEALS.map((m) => {
         const list = data.entries.filter((e) => e.meal === m)
         if (!list.length) return null
         const sum = list.reduce((s, e) => s + e.kcal, 0)
@@ -260,7 +260,7 @@ function MealsCard({ data }: { data: NutritionDay }) {
                 <styled.span fontSize="14px" fontVariantNumeric="tabular-nums" flexShrink="0">{fmt(e.kcal, i18n.language)} kcal</styled.span>
                 <EditButton size={36} label={t('nutrition.editItem', { name: e.name })} onClick={() => setEditing(e)} />
                 <styled.button type="button" className="icon-ghost" aria-label={t('nutrition.removeItem', { name: e.name })} onClick={() => void remove(e)}
-                  w="36px" h="36px" display="grid" placeItems="center" bg="transparent" borderWidth="0" borderRadius="10px" cursor="pointer" color="muted"><Trash size={16} aria-hidden /></styled.button>
+                  w="44px" h="44px" display="grid" placeItems="center" bg="transparent" borderWidth="0" borderRadius="control" cursor="pointer" color="muted"><Trash size={16} aria-hidden /></styled.button>
               </styled.div>
             ))}
           </styled.section>

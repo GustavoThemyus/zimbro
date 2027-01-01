@@ -61,8 +61,8 @@ export function ClosingMonth() {
           <styled.p fontSize="18px" fontWeight="600">{title}</styled.p>
         </div>
         <styled.div display="flex" gap="1">
-          <Button variant="outline" size="sm" px="2" aria-label={t('closing.month.prev')} disabled={!cur} onClick={() => cur && setYm(shiftMonth(cur, -1))} icon={<CaretLeft size={18} aria-hidden />} />
-          <Button variant="outline" size="sm" px="2" aria-label={t('closing.month.next')} disabled={!cur || isLatest} onClick={() => cur && setYm(shiftMonth(cur, 1))} icon={<CaretRight size={18} aria-hidden />} />
+          <Button variant="outline" size="sm" px="2" minW="44px" aria-label={t('closing.month.prev')} disabled={!cur} onClick={() => cur && setYm(shiftMonth(cur, -1))} icon={<CaretLeft size={18} aria-hidden />} />
+          <Button variant="outline" size="sm" px="2" minW="44px" aria-label={t('closing.month.next')} disabled={!cur || isLatest} onClick={() => cur && setYm(shiftMonth(cur, 1))} icon={<CaretRight size={18} aria-hidden />} />
         </styled.div>
       </styled.div>
       <Muted fontSize="12px">{t('closing.month.help')}</Muted>

@@ -139,7 +139,7 @@ export function SummaryTab() {
         <styled.div display="flex" justifyContent="space-between" alignItems="center" gap="3">
           <styled.p fontSize="13px" color="muted">{t('finance.totalBalance')}</styled.p>
           <styled.div display="flex" alignItems="center" gap="2">
-            <Badge tone={data.streak > 0 ? 'positive' : 'muted'} pulse={data.streak > 0}><Fire size={16} weight="light" aria-hidden />{t('finance.days', { n: data.streak })}</Badge>
+            <Badge tone={data.streak > 0 ? 'positive' : 'muted'} pulse={data.streak > 0}><Fire size={16} weight="light" aria-hidden />{t('finance.days', { count: data.streak })}</Badge>
             <styled.button type="button" onClick={toggle} aria-label={hidden ? t('home.showValues') : t('home.hideValues')} bg="transparent" borderWidth="0" cursor="pointer" color="muted" w="44px" h="44px" display="grid" placeItems="center" mr="-2">
               {hidden ? <EyeSlash size={20} weight="light" aria-hidden /> : <Eye size={20} weight="light" aria-hidden />}
             </styled.button>

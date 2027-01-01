@@ -139,7 +139,7 @@ export function HomePage() {
             <div>
               <styled.p fontSize="15px" fontWeight="500">{t('home.closingTitle')}</styled.p>
               {pendingTopics > 0
-                ? <styled.p fontSize="13px" color="muted">{t('closing.pending', { n: pendingTopics })}</styled.p>
+                ? <styled.p fontSize="13px" color="muted">{t('closing.pending', { count: pendingTopics })}</styled.p>
                 : <styled.p fontSize="13px" color="muted">{day.data?.closingDue ? t('closing.doneHelp') : t('home.closingLater', { time: (day.data?.closingTime ?? s.closingTime).slice(0, 5) })}</styled.p>}
             </div>
           </styled.div>

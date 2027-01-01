@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle, House, SkipForward } from '@phosphor-icons/react'
+import { ArrowRight, CheckCircle, House, Moon, SkipForward } from '@phosphor-icons/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -8,9 +8,9 @@ import { ClosingSkeleton } from '../../components/skeletons'
 import { useAuth } from '../../app/AuthContext'
 import { api } from '../../lib/api'
 import type { ClosingResult, DayPending, QuestionView } from '../../lib/types'
-import { Button, Card, ChoiceGroup, Display, Eyebrow, Input, Muted, ProgressBar } from '../../components/ui'
+import { Button, Card, ChoiceGroup, Eyebrow, Input, Muted, ProgressBar } from '../../components/ui'
+import { ModuleHeader } from '../../components/layout/ModuleHeader'
 import { ClosingMonth } from './ClosingMonth'
-import { MODULES } from '../../lib/modules'
 
 function AnswerInput({ q, value, onChange }: { q: QuestionView; value: string; onChange: (v: string) => void }) {
   const { t } = useTranslation()
@@ -69,10 +69,7 @@ export function ClosingPage() {
 
   return (
     <styled.div display="flex" flexDirection="column" gap="5" maxW="560px" mx="auto">
-      <div>
-        <Display>{MODULES.close.brand}</Display>
-        <Muted fontSize="13px" mt="1">{t('closing.title')}</Muted>
-      </div>
+      <ModuleHeader module="close" icon={Moon} name={t('closing.title')} color="var(--accent)" iconColor="var(--colors-gray-12)" plain />
 
       {result && current ? (
         <Card>
@@ -92,7 +89,7 @@ export function ClosingPage() {
           <div>
             <styled.div display="flex" justifyContent="space-between" mb="2">
               <Eyebrow>{t('closing.step', { n: index + 1, total })}</Eyebrow>
-              <Eyebrow>{current.day.isToday ? t('home.today') : t('closing.overdue', { n: current.day.overdueDays })}</Eyebrow>
+              <Eyebrow>{current.day.isToday ? t('home.today') : t('closing.overdue', { count: current.day.overdueDays })}</Eyebrow>
             </styled.div>
             <ProgressBar label={t('closing.title')} value={(index / Math.max(1, total)) * 100} />
           </div>

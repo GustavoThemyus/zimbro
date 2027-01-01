@@ -95,7 +95,7 @@ export function ProgressTab() {
       <Card>
         <Eyebrow mb="3">{t('training.belt')}</Eyebrow>
         <styled.div display="flex" alignItems="center" gap="3" mb="3">
-          <styled.div aria-hidden w="72px" h="14px" borderRadius="6px" style={{ background: BELT_COLORS[s.belt], boxShadow: 'inset -22px 0 0 #1a1a1a' }} />
+          <styled.div aria-hidden w="72px" h="14px" borderRadius="chip" style={{ background: BELT_COLORS[s.belt], boxShadow: 'inset -22px 0 0 #1a1a1a' }} />
           <Muted fontSize="13px">{t(`training.belts.${s.belt}`)} · {t('training.stripes', { count: s.stripes })}</Muted>
         </styled.div>
         <styled.div display="grid" gridTemplateColumns="1fr 1fr" gap="2">

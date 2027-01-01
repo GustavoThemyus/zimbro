@@ -3,7 +3,7 @@ import { SyncErrorHost } from '../SyncErrorHost'
 import { TooltipHost } from '../TooltipHost'
 import { PageErrorBoundary } from './PageErrorBoundary'
 import { ForkKnife, Barbell, Flag, GearSix, House, ListChecks, Medal, Moon, SidebarSimple, Storefront, Wallet, type Icon } from '@phosphor-icons/react'
-import { Fragment, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
@@ -16,6 +16,7 @@ import type { DayPending, Gamification } from '../../lib/types'
 import { useMedia } from '../../lib/useMedia'
 import { useAuth } from '../../app/AuthContext'
 import { AppBackground } from '../../features/look/AppBackground'
+import { ListSkeleton } from '../skeletons'
 import { useShop } from '../../lib/progress'
 
 type NavItem = { to: string; key: string; icon: Icon; group?: number }
@@ -184,7 +185,7 @@ export function Shell() {
       <styled.main className="app-main" transition="margin-left .2s cubic-bezier(0.4,0,0.2,1)" ml={{ base: '0', md: collapsed ? '84px' : '240px' }} px={{ base: '4', md: '8' }} pt={{ base: 'calc(16px + env(safe-area-inset-top))', md: '8' }}
         pb={{ base: 'calc(120px + env(safe-area-inset-bottom))', md: '10' }}>
         {/* content is centred in the space right of the sidebar, so wide screens get even margins, not one empty strip */}
-        <styled.div maxW="1200px" mx="auto" w="full"><PageErrorBoundary resetKey={pathname + search}><Outlet /></PageErrorBoundary></styled.div>
+        <styled.div maxW="1200px" mx="auto" w="full"><PageErrorBoundary resetKey={pathname + search}><Suspense fallback={<ListSkeleton />}><Outlet /></Suspense></PageErrorBoundary></styled.div>
       </styled.main>
       <ProgressionHost />
       <SyncErrorHost />

@@ -1,6 +1,5 @@
 /** Pure rules for what to celebrate. Kept free of React so it is easy to test. */
-export const MAX_LEVEL = 200
-export const MAX_RANK = 20
+const MAX_RANK = 20
 
 /** One rank every 10 levels: 1-9 -> 0, 10-19 -> 1 ... 200 -> 20. */
 export const rankIndex = (level: number) => Math.min(MAX_RANK, Math.max(0, Math.floor(level / 10)))

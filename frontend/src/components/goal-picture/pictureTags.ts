@@ -113,7 +113,7 @@ export const PICTURE_TAGS: Record<string, [pt: string, en: string]> = {
 }
 
 /** Lowercase without accents, so "agua" finds "água" and "Jiu" finds "jiu-jítsu". */
-export const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
+const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
 
 /** Pictures whose words (or theme name) contain every word typed, in the chosen language. */
 export function searchPictures<P extends { key: string; theme: GoalTheme }>(pictures: P[], query: string, lang: string, themeName: (t: GoalTheme) => string): P[] {

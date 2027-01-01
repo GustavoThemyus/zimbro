@@ -4,7 +4,7 @@ import { CaretRight } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { Eyebrow } from '../../components/ui'
 
-export interface DonutSlice { key: string; label: string; color: string; value: number }
+interface DonutSlice { key: string; label: string; color: string; value: number }
 
 /**
  * Donut chart in plain SVG, one slice per category in its colour. Pointing at a slice (or its legend line) grows it and

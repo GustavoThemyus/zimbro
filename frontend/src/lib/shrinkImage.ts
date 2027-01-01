@@ -1,6 +1,6 @@
 /** Largest side and size budget for a picture the app stores for the user. */
-export const PICTURE_MAX_SIDE = 1200
-export const PICTURE_MAX_BYTES = 380 * 1024
+const PICTURE_MAX_SIDE = 1200
+const PICTURE_MAX_BYTES = 380 * 1024
 
 /** Width and height that fit `max` on the longest side, never enlarging. */
 export function fitWithin(w: number, h: number, max: number): [number, number] {

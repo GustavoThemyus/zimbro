@@ -5,7 +5,7 @@ export function linePoints(pcts: (number | null)[], cell: number, band: number, 
   return out
 }
 
-export interface WeekSpan { start: number; len: number; pct: number | null }
+interface WeekSpan { start: number; len: number; pct: number | null }
 
 /** Monday-to-Sunday blocks of the month (first and last may be short), each with the share of due habits met in it so far. */
 export function weekSpans(days: { day: string; due: number; met: number; pct: number | null }[]): WeekSpan[] {

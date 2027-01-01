@@ -25,7 +25,7 @@ const METAL: Record<string, [string, string, string]> = {
 }
 
 /** Original frame drawings on a 100-unit box around a 76-unit photo. */
-export function AvatarFrame({ frame, size }: { frame: string; size: number }) {
+function AvatarFrame({ frame, size }: { frame: string; size: number }) {
   const pad = Math.max(3, Math.round(size * 0.12))
   const box = size + pad * 2
   const id = `f${frame}${size}`

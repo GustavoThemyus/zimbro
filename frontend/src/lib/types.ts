@@ -1,7 +1,7 @@
 /** With themePure on, dark turns near-black and light pure white (also when following the system). */
 export type Theme = 'light' | 'dark' | 'system'
 export type Language = 'pt-BR' | 'en'
-export type BaseAccent = 'orange' | 'green' | 'amber' | 'clay'
+type BaseAccent = 'orange' | 'green' | 'amber' | 'clay'
 /** The four free accents plus the five sold in the shop. */
 export type Accent = BaseAccent | 'hoplite' | 'purple' | 'olive' | 'marble' | 'bronze' | 'pompeii' | 'patina'
 export type AppIcon = 'light' | 'dark'
@@ -61,8 +61,8 @@ export interface Me {
 }
 
 export interface Level { level: number; xpIntoLevel: number; xpForNext: number; totalXp: number }
-export interface Rules { graceDays: number; penaltyBase: number; penaltyDailyCap: number; tokenFloor: number }
-export interface GamificationEvent { module: string; kind: string; tokens: number; xp: number; reason: string; date: string }
+interface Rules { graceDays: number; penaltyBase: number; penaltyDailyCap: number; tokenFloor: number }
+interface GamificationEvent { module: string; kind: string; tokens: number; xp: number; reason: string; date: string }
 export interface Gamification {
   tokens: number
   global: Level
@@ -86,7 +86,7 @@ export type Rarity = 'COMMON' | 'RARE' | 'EPIC' | 'LEGENDARY'
 export interface ShopItem { code: string; kind: ShopKind; rarity: Rarity; price: number; owned: boolean; free: boolean; unlocked: boolean; minRank: number | null; achievement: string | null; achievementTier: number }
 export interface ShopState { tokens: number; rankIndex: number; title: string | null; frame: string | null; effects: boolean; effectsOff: string[]; look: Look; items: ShopItem[] }
 export interface PersonalReward { id: string; name: string; icon: string; price: number; archived: boolean }
-export interface Redemption { id: string; name: string; price: number; redeemedOn: string }
+interface Redemption { id: string; name: string; price: number; redeemedOn: string }
 export interface RewardsState { tokens: number; rewards: PersonalReward[]; history: Redemption[] }
 
 export interface Day { today: string; weekStart: string; zone: string; closingDue: boolean; closingTime: string }
@@ -126,10 +126,10 @@ export type QuestionInput = Omit<QuestionDef, 'id' | 'position'>
 
 /** Closing flow view: no scoring rule, so answers are given impartially. */
 export interface QuestionView { id: string; prompt: string; type: QType; choices: string[] }
-export interface TopicPending { topic: Topic; questions: QuestionView[] }
+interface TopicPending { topic: Topic; questions: QuestionView[] }
 export interface DayPending { day: string; isToday: boolean; overdueDays: number; topics: TopicPending[] }
 export interface ClosingResult { tokens: number; xp: number; rewarded: boolean }
-export interface ClosingMonthAnswer { day: string; value: string; positive: boolean }
+interface ClosingMonthAnswer { day: string; value: string; positive: boolean }
 export interface ClosingMonthQuestion { id: string; topic: 'ROUTINE' | 'FINANCE' | 'TRAINING' | 'BJJ'; prompt: string; type: 'YESNO' | 'SCALE' | 'NUMBER' | 'TEXT' | 'CHOICE'; answers: ClosingMonthAnswer[] }
 export interface ClosingMonth { month: string; today: string; questions: ClosingMonthQuestion[] }
 
@@ -165,11 +165,11 @@ export interface FinMonthRule { mode: MonthMode; day: number; cardId: string | n
 export interface FinGoal { id: string; name: string; currency: string; target: number; saved: number; deadline: string | null; completedOn: string | null; image: string | null; imageFocus: number; imageVersion: number; createdOn: string; habits: LinkedHabit[]; bonusTokens: number; bonusXp: number }
 /** Personal and professional goals (/api/goals). */
 export type GoalArea = 'PERSONAL' | 'PROFESSIONAL' | 'FINANCIAL' | 'HEALTH' | 'STUDY' | 'RELATIONSHIP' | 'OTHER'
-export type GoalMode = 'STEPS' | 'NUMBER'
+type GoalMode = 'STEPS' | 'NUMBER'
 /** How a goal is tracked; any mix, at least one. */
 export interface GoalParts { steps: boolean; number: boolean; money: boolean }
 /** The money part: a Finance savings goal (contributions go through Finance). */
-export interface GoalMoney { goalId: string; currency: string; target: number; saved: number; completedOn: string | null }
+interface GoalMoney { goalId: string; currency: string; target: number; saved: number; completedOn: string | null }
 export interface LifeGoalStep { id: string; title: string; position: number; doneOn: string | null }
 export interface LinkedHabit { id: string; name: string; icon: string; color: string; streak: number; monthPct: number | null }
 export interface LifeGoal {
@@ -182,7 +182,7 @@ export interface GoalChange { goal: LifeGoal; reward: FinReward; reached: boolea
 export type RecurrenceFrequency = 'WEEKLY' | 'MONTHLY' | 'YEARLY'
 /** cardId: charged on a card. subscription: listed on the Subscriptions tab. currency: of the account it's paid from. */
 export interface FinRecurrence { id: string; accountId: string; categoryId: string | null; kind: EntryKind; amount: number; note: string; frequency: RecurrenceFrequency; nextOn: string; active: boolean; cardId: string | null; subscription: boolean; currency: string; /** a known service's key (its logo), or null */ service?: string | null; /** >0 when the user uploaded their own logo */ logoVersion?: number }
-export interface FinBudgetLine { categoryId: string; name: string; icon: string; limit: number; currency: string; spent: number }
+interface FinBudgetLine { categoryId: string; name: string; icon: string; limit: number; currency: string; spent: number }
 export interface FinSummary {
   today: string; month: string; primaryCurrency: string; totalBalance: number; monthIncome: number; monthExpense: number; streak: number
   ratesMissing: boolean; accounts: FinAccount[]; budgets: FinBudgetLine[]; goals: FinGoal[]; spending: FinSlice[]; period?: FinPeriod
@@ -192,7 +192,7 @@ export interface FinSummary {
   budget?: FinBudgetTotal | null
 }
 export interface FinBudgetTotal { limit: number; currency: string; spent: number }
-export interface FinSlice { categoryId: string | null; name: string; icon: string; color: string; amount: number }
+interface FinSlice { categoryId: string | null; name: string; icon: string; color: string; amount: number }
 export interface FinReward { tokens: number; xp: number }
 export interface FinImportRow { date: string; description: string; amount: number; kind: EntryKind; hash: string; duplicate: boolean }
 
@@ -218,7 +218,7 @@ export interface RoutineCheck { reward: FinReward; streak: number }
 /** Month grid: one cell per habit per day. */
 export type MonthCell = 'DONE' | 'SKIP' | 'EXCUSED' | 'MISSED' | 'OPEN' | 'OFF'
 export interface MonthHabit { id: string; name: string; icon: string; color: string; shift: Shift | null; frequency: HabitFrequency; cells: MonthCell[]; done: number; met: number; due: number; pct: number | null; prevPct: number | null; streak: number }
-export interface MonthDay { day: string; due: number; met: number; pct: number | null; excused: boolean; editable: boolean }
+interface MonthDay { day: string; due: number; met: number; pct: number | null; excused: boolean; editable: boolean }
 export interface RoutineMonth { month: string; today: string; habits: MonthHabit[]; days: MonthDay[] }
 
 // ---- training ----
@@ -229,10 +229,10 @@ export interface TrExercise { id: string; name: string; primary: string[]; secon
 export type TechPosition = 'GUARD' | 'PASSING' | 'SWEEP' | 'SUBMISSION' | 'DEFENSE' | 'TAKEDOWN' | 'MOUNT' | 'BACK' | 'OTHER'
 export interface Technique { id: string; name: string; position: TechPosition; mastery: number; affinity: number; notes: string; lastDrilledOn: string | null; drilledCount: number }
 export interface TrRoutine { id: string; name: string; exercises: TrExercise[] }
-export interface TrSetView { exercise: string; setNo: number; reps: number; weight: number }
+interface TrSetView { exercise: string; setNo: number; reps: number; weight: number }
 export interface TrSession { id: string; day: string; kind: SessionKind; routineId: string | null; name: string; durationMin: number | null; bjjType: BjjType | null; notes: string; source: 'MANUAL' | 'CLOSING'; sets: TrSetView[] }
-export interface TrSettings { weeklyGoal: number; belt: Belt; stripes: number }
-export interface TrDayCell { day: string; sessions: number; today: boolean }
+interface TrSettings { weeklyGoal: number; belt: Belt; stripes: number }
+interface TrDayCell { day: string; sessions: number; today: boolean }
 export interface TrOverview { today: string; weekStart: string; settings: TrSettings; week: TrDayCell[]; weekDays: number; weekStreak: number; recent: TrSession[]; summary: { minutes: number; sets: number; bjj: number } }
 export interface TrHistory { exercise: TrExercise; points: { day: string; best: number; weight: number }[]; lastSets: TrSetView[] }
 export interface TrResult { session: TrSession; reward: FinReward; records: string[] }
@@ -243,7 +243,7 @@ export interface AiExpenseDraft { amount: number; kind: EntryKind; categoryId: s
 export interface AiSuggestion { routines: { name: string; exercises: string[] }[]; habits: { name: string; frequency: HabitFrequency; timesPerWeek: number }[] }
 
 export type PrayerKind = 'PRAYER' | 'NOVENA' | 'LITANY'
-export interface NovenaRun { startedOn: string; prayed: number; days: number; dayNow: number; missed: boolean; finishedOn: string | null }
+interface NovenaRun { startedOn: string; prayed: number; days: number; dayNow: number; missed: boolean; finishedOn: string | null }
 export interface Prayer {
   id: string; kind: PrayerKind; name: string; purpose: string; description: string; body: string; beads: number; days: number; packKey: string | null
   prayedToday: boolean; habits: { id: string; name: string }[]; novena: NovenaRun | null
@@ -265,8 +265,8 @@ export const MEALS: Meal[] = ['BREAKFAST', 'LUNCH', 'SNACK', 'DINNER']
 export type Activity = 'SEDENTARY' | 'LIGHT' | 'MODERATE' | 'ACTIVE' | 'VERY_ACTIVE'
 export const ACTIVITIES: Activity[] = ['SEDENTARY', 'LIGHT', 'MODERATE', 'ACTIVE', 'VERY_ACTIVE']
 export type BodyGoal = 'LOSE' | 'KEEP' | 'GAIN'
-export interface BodyProfile { sex: 'M' | 'F'; birthDate: string; heightCm: number; weightKg: number; activity: Activity; goal: BodyGoal; age: number }
-export interface NutriTarget { bmr: number; tdee: number; kcal: number; proteinG: number; carbsG: number; fatG: number }
+interface BodyProfile { sex: 'M' | 'F'; birthDate: string; heightCm: number; weightKg: number; activity: Activity; goal: BodyGoal; age: number }
+interface NutriTarget { bmr: number; tdee: number; kcal: number; proteinG: number; carbsG: number; fatG: number }
 export interface FoodItem { name: string; qty: string; kcal: number; protein: number; carbs: number; fat: number }
 export interface FoodEntry extends FoodItem { id: string; meal: Meal }
 export interface NutritionDay { day: string; today: string; profile: BodyProfile | null; target: NutriTarget | null; totals: { kcal: number; protein: number; carbs: number; fat: number }; entries: FoodEntry[] }

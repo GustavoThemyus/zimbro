@@ -61,7 +61,7 @@ const FRONT_SET = new Set<string>(FRONT.map(([m]) => m).filter(Boolean) as strin
 const BACK_SET = new Set<string>(BACK.map(([m]) => m).filter(Boolean) as string[])
 
 /** Which side shows more of the work: primary counts double. */
-export function bestView(primary: readonly string[], secondary: readonly string[]): 'front' | 'back' {
+function bestView(primary: readonly string[], secondary: readonly string[]): 'front' | 'back' {
   const score = (set: Set<string>) => primary.filter((m) => set.has(m)).length * 2 + secondary.filter((m) => set.has(m)).length
   return score(BACK_SET) > score(FRONT_SET) ? 'back' : 'front'
 }

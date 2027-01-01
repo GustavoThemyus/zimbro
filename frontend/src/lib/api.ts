@@ -20,7 +20,7 @@ let onSessionLost: (() => void) | null = null
 
 export const setAccessToken = (t: string | null) => { accessToken = t }
 export const setSessionLostHandler = (fn: () => void) => { onSessionLost = fn }
-export const apiUrl = (path: string) => `${BASE}${path}`
+const apiUrl = (path: string) => `${BASE}${path}`
 
 /** Exchanges the httpOnly refresh cookie for a new access token. Shared so parallel 401s refresh once. */
 export function refreshSession(): Promise<string | null> {

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 /** Every pop-up that celebrates something, each with its own sound and vibration switch. */
 export const FEEDBACK_EVENTS = ['level', 'rank', 'achievement', 'purchase', 'reward', 'goal', 'water', 'day', 'project'] as const
-export type FeedbackEvent = typeof FEEDBACK_EVENTS[number]
+type FeedbackEvent = typeof FEEDBACK_EVENTS[number]
 export interface FeedbackPick { sound: boolean; vibration: boolean }
 export type FeedbackPrefs = Record<FeedbackEvent, FeedbackPick>
 

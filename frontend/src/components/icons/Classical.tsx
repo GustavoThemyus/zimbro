@@ -7,7 +7,7 @@ const limb = (d: string, w: number) => <path d={d} fill="none" stroke="currentCo
  * Discobolus (Myron): body coiled forward, disc arm swung far back, free arm down to the knee, head turned to the disc.
  * Own silhouette drawn on a 64 grid from the classic pose; limbs are round-capped tubes so it reads as a statue at small sizes.
  */
-export function DiscobolusMini() {
+function DiscobolusMini() {
   return (
     <>
       <circle cx="46.4" cy="14" r="4.3" fill="currentColor" />
@@ -27,7 +27,7 @@ export function DiscobolusMini() {
 /**
  * Atlas: kneeling and bent under an armillary sphere, both arms raised to steady it, head low and forward.
  */
-export function AtlasMini() {
+function AtlasMini() {
   return (
     <>
       <g fill="none" stroke="currentColor" strokeLinecap="round">

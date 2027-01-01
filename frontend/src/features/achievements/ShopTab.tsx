@@ -74,7 +74,7 @@ export function ShopSection({ kind, items, state, onBought, wear, idPrefix }: {
   )
 }
 
-export function ItemCard({ item, state, onBought, wear }: { item: ShopItem; state: ShopState; onBought: (s: ShopState) => void; wear: Wear }) {
+function ItemCard({ item, state, onBought, wear }: { item: ShopItem; state: ShopState; onBought: (s: ShopState) => void; wear: Wear }) {
   const { t } = useTranslation()
   const confirm = useConfirm()
   const { me, saveSettings } = useAuth()

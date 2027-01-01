@@ -12,7 +12,7 @@ import { optimistic, without } from '../../lib/optimistic'
 import type { TechPosition, Technique } from '../../lib/types'
 import { Badge, Button, ButtonRow, Card, Chip, EditButton, EmptyState, Eyebrow, Field, Input, Muted, NativeSelect, Sheet } from '../../components/ui'
 
-export const POSITIONS: TechPosition[] = ['GUARD', 'PASSING', 'SWEEP', 'SUBMISSION', 'DEFENSE', 'TAKEDOWN', 'MOUNT', 'BACK', 'OTHER']
+const POSITIONS: TechPosition[] = ['GUARD', 'PASSING', 'SWEEP', 'SUBMISSION', 'DEFENSE', 'TAKEDOWN', 'MOUNT', 'BACK', 'OTHER']
 const KEY = ['training', 'techniques']
 export const useTechniques = () => useQuery({ queryKey: KEY, queryFn: () => api<Technique[]>('/api/training/techniques') })
 type Sort = 'mastery' | 'affinity' | 'stale' | 'name'

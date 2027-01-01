@@ -25,5 +25,4 @@ public class User {
     public String getDisplayName() { return displayName; }
     public Instant getCreatedAt() { return createdAt; }
     public void setDisplayName(String displayName) { this.displayName = displayName; }
-    public void setPasswordHash(String hash) { this.passwordHash = hash; }
 }

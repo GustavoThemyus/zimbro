@@ -2,7 +2,6 @@ package app.zimbro.achievements;
 
 import app.zimbro.gamification.GamificationService;
 import app.zimbro.gamification.Module;
-import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.*;

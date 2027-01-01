@@ -4,7 +4,7 @@ import type { ClosingMonthQuestion } from '../../lib/types'
  * How one answer colours its day: 'pos' / 'neg' for yes-no and choices (by the user's own rule), a level 1–4 for
  * scales and numbers (numbers against the month's largest), 'dot' for free text, null for no answer.
  */
-export type Tone = 'pos' | 'neg' | 'dot' | 1 | 2 | 3 | 4
+type Tone = 'pos' | 'neg' | 'dot' | 1 | 2 | 3 | 4
 
 export function tones(q: ClosingMonthQuestion): Record<string, Tone> {
   const out: Record<string, Tone> = {}

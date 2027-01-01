@@ -18,7 +18,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /** Crops to a square and downsizes to 256px WebP (well under the 300 KB server limit). */
-export async function cropToBlob(src: string, area: Area): Promise<Blob> {
+async function cropToBlob(src: string, area: Area): Promise<Blob> {
   const img = await loadImage(src)
   const canvas = document.createElement('canvas')
   canvas.width = OUT

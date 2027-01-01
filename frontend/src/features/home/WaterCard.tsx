@@ -10,7 +10,7 @@ import { feedback } from '../progression/feedback'
 
 /** habitId: logged by marking a habit linked to water (undone by unmarking it, not here) */
 interface WaterEntry { id: string; ml: number; at: string; habitId?: string | null }
-export interface WaterState { day: string; goalMl: number; totalMl: number; reached: boolean; streak: number; entries: WaterEntry[] }
+interface WaterState { day: string; goalMl: number; totalMl: number; reached: boolean; streak: number; entries: WaterEntry[] }
 const KEY = ['water']
 const GOALS = [1000, 1500, 2000, 2500, 3000, 3500, 4000]
 const QUICK = [250, 500]

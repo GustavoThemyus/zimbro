@@ -19,8 +19,6 @@ export function lifeProgress(g: LifeGoal): number {
   return p.length ? p.reduce((a, x) => a + x.value, 0) / p.length : 0
 }
 
-export const financeProgress = (g: FinGoal) => (g.target > 0 ? Math.min(1, g.saved / g.target) : 0)
-
 export const nextStep = (g: LifeGoal) => g.steps.find((s) => !s.doneOn) ?? null
 
 /** Open goals first, by nearest deadline (none last), then the most advanced; reached ones after, most recent first. */
@@ -51,7 +49,7 @@ export function formatDay(iso: string, lng: string) {
   return new Date(y, m - 1, d).toLocaleDateString(lng, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-export type PaceStatus = 'AHEAD' | 'ON_TRACK' | 'BEHIND'
+type PaceStatus = 'AHEAD' | 'ON_TRACK' | 'BEHIND'
 /**
  * Where an open goal with a deadline stands against an even pace from the day it was made to its deadline.
  * left: what is still missing (money, number or steps); daysLeft counts today; perDay/perWeek what it takes from now.

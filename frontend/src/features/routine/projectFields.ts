@@ -1,8 +1,8 @@
 import type { WorkArea } from '../../lib/types'
 
 /** Mirror of backend ProjectFields: the extra fields a project gets from its work area. Labels: routine.projects.fields.<key>. */
-export type FieldKind = 'text' | 'url' | 'date' | 'money'
-export interface ProjectField { key: string; kind: FieldKind }
+type FieldKind = 'text' | 'url' | 'date' | 'money'
+interface ProjectField { key: string; kind: FieldKind }
 
 const t = (key: string): ProjectField => ({ key, kind: 'text' })
 const u = (key: string): ProjectField => ({ key, kind: 'url' })

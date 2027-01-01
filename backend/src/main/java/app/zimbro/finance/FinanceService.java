@@ -18,7 +18,6 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.*;
-import java.util.stream.Collectors;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.stereotype.Service;
@@ -94,7 +93,6 @@ public class FinanceService {
     /* ---------------- helpers ---------------- */
     private UserSettings s(UUID userId) { return settings.findById(userId).orElseThrow(() -> ApiException.notFound("no_settings", "No settings")); }
     private LocalDate today(UserSettings s, Instant now) { return DayCalendar.today(now, ZoneId.of(s.getTimezone()), s.getDayStartTime()); }
-    private static BigDecimal bd(Object o) { return o == null ? null : (BigDecimal) o; }
     private static BigDecimal money(BigDecimal v) { return v == null ? null : v.setScale(8, RoundingMode.HALF_EVEN); }
     private static LocalDate date(String s, String field) {
         try { return LocalDate.parse(s); } catch (Exception e) { throw ApiException.badRequest("validation", "Invalid " + field); }

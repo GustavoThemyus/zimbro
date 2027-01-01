@@ -18,7 +18,7 @@ export interface Appointment {
   doneOn: string | null; nextOn: string | null; today: boolean; overdue: boolean
 }
 const KEY = ['routine', 'appointments']
-export const useAppointments = () => useQuery({ queryKey: KEY, queryFn: () => api<Appointment[]>('/api/routine/appointments') })
+const useAppointments = () => useQuery({ queryKey: KEY, queryFn: () => api<Appointment[]>('/api/routine/appointments') })
 const REMINDERS = [null, 0, 15, 30, 60, 120, 1440] as const
 
 function useWhen() {

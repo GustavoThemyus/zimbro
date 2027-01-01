@@ -141,7 +141,7 @@ export function NativeSelect({ value, onChange, children, disabled, ...rest }: {
   )
 }
 
-export interface Option { value: string; label: string; icon?: ReactNode }
+interface Option { value: string; label: string; icon?: ReactNode }
 
 /** Ark UI select with an icon per option (used for currencies). */
 export function IconSelect({ value, onChange, options, label }: { value: string; onChange: (v: string) => void; options: Option[]; label: string }) {
@@ -289,15 +289,6 @@ export function Muted({ children, ...rest }: ComponentProps<typeof styled.p>) {
   return <styled.p color="muted" fontSize="sm" lineHeight="1.5" {...rest}>{children}</styled.p>
 }
 
-export function Stat({ value, label }: { value: ReactNode; label: string }) {
-  return (
-    <div>
-      <styled.p fontFamily="display" fontSize="36px" lineHeight="1.05" letterSpacing="0.005em" color="gray.default" fontVariantNumeric="tabular-nums">{value}</styled.p>
-      <styled.p mt="1.5" fontSize="13px" color="muted">{label}</styled.p>
-    </div>
-  )
-}
-
 /** Thin-stroke icon in a hairline square; `color` tints it with a module colour. */
 /** Item icon. Bare by default: the glyph alone, as large as the old square, in the item's colour.
  *  `framed` keeps the tinted square (settings list and toolbar buttons only). */
@@ -383,7 +374,7 @@ export function CheckBall({ checked, size = 24, ...rest }: { checked: boolean; s
 }
 
 /** One-of-several marker: same ring as CheckBall, filled with the accent (or `color`) and no tick. */
-export function RadioDot({ checked, size = 20, color }: { checked: boolean; size?: 20 | 24; color?: string }) {
+function RadioDot({ checked, size = 20, color }: { checked: boolean; size?: 20 | 24; color?: string }) {
   return <span className="radio-dot" data-checked={checked ? 'true' : 'false'} data-tinted={color ? 'true' : undefined} aria-hidden style={{ width: size, height: size, ...(color ? { '--dot': color } as CSSProperties : {}) }} />
 }
 

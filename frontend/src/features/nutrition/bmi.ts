@@ -6,7 +6,7 @@ export function bmi(heightCm: number, kg: number): number | null {
 }
 
 /** WHO bands for adults. */
-export type BmiBand = 'UNDER' | 'NORMAL' | 'OVER' | 'OBESE1' | 'OBESE2' | 'OBESE3'
+type BmiBand = 'UNDER' | 'NORMAL' | 'OVER' | 'OBESE1' | 'OBESE2' | 'OBESE3'
 export const BMI_BANDS: { band: BmiBand; from: number; color: string }[] = [
   { band: 'UNDER', from: 0, color: '#6cb4ff' },
   { band: 'NORMAL', from: 18.5, color: 'var(--check, #7cc47f)' },

@@ -9,7 +9,7 @@ import { MODULES, type ModuleId } from '../../lib/modules'
  * Module header: tinted icon, title and tagline, and a compact level readout on the right.
  * The module's level is context, not the focus: the tab content below is what the screen is for.
  */
-export interface HeaderLevel { label: string; color: string; level?: Level }
+interface HeaderLevel { label: string; color: string; level?: Level }
 
 /** `plain`: a page without a level of its own (no XP bar on the right). */
 /** `module`: the part's own name becomes the title, and the plain name (`name`) leads the line under it. */

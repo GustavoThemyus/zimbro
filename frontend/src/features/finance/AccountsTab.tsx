@@ -110,7 +110,7 @@ export function AccountForm({ acc, onDone }: { acc: FinAccount | null; onDone: (
 }
 
 /** An account's mark: its bank's logo, or the currency for wallets and accounts with no institution. */
-export function AccountIcon({ acc, size = 36 }: { acc: FinAccount; size?: number }) {
+function AccountIcon({ acc, size = 36 }: { acc: FinAccount; size?: number }) {
   const inst = acc.kind === 'WALLET' ? undefined : institutionOf(acc.institution)
   return inst ? <BankMark inst={inst} size={size} /> : <CurrencyIcon code={acc.currency} size={size} />
 }

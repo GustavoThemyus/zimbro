@@ -8,7 +8,7 @@ import { ApiError } from './api'
 type Listener = (message: string) => void
 const listeners = new Set<Listener>()
 export function onSyncError(l: Listener) { listeners.add(l); return () => { listeners.delete(l) } }
-export function reportSyncError(e: unknown) {
+function reportSyncError(e: unknown) {
   const message = e instanceof ApiError ? e.message : ''
   listeners.forEach((l) => l(message))
 }
@@ -35,7 +35,6 @@ export async function optimistic<T>(qc: QueryClient, patches: Patch[], call: () 
 
 /** Temporary id for something created on screen before the server answers. */
 export const tempId = () => `tmp-${Math.random().toString(36).slice(2, 10)}`
-export const isTemp = (id: string) => id.startsWith('tmp-')
 
 /** Takes anything with this id out of every cached list under the key, nested lists too, for deletes that show at once. */
 export const without = (key: QueryKey, id: string): Patch => ({ key, apply: (old) => strip(old, id) })

@@ -4,7 +4,7 @@ import { Chip, Field, IconRing, Muted } from '../../components/ui'
 import { habitIcon } from '../routine/common'
 import { useHabitList } from './common'
 
-export const HABITS_MAX = 5
+const HABITS_MAX = 5
 
 /** Rotina habits a goal leans on (up to 5), as check chips. Used by life and financial goals alike. */
 export function HabitPicker({ value, onChange }: { value: string[]; onChange: (ids: string[]) => void }) {

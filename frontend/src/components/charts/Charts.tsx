@@ -4,8 +4,8 @@ import { niceScale, smoothPath } from './scale'
 import { useWidth } from './useWidth'
 
 /** label goes under the axis; tip (optional) is the longer text in the tooltip, e.g. a date range. */
-export interface Point { label: string; value: number; tip?: string }
-export interface Series { key: string; label: string; color: string }
+interface Point { label: string; value: number; tip?: string }
+interface Series { key: string; label: string; color: string }
 type Fmt = (v: number) => string
 
 const AXIS = { left: 44, right: 8, top: 10, bottom: 26 }

@@ -1,4 +1,4 @@
-export interface Starter { key: string; icon: string; color: string; image: string; frequency: 'DAILY' | 'WEEKDAYS'; shift: 'MORNING' | 'AFTERNOON' | 'NIGHT' | null }
+interface Starter { key: string; icon: string; color: string; image: string; frequency: 'DAILY' | 'WEEKDAYS'; shift: 'MORNING' | 'AFTERNOON' | 'NIGHT' | null }
 /** Eight habits most fresh starts are built on; names come from i18n (routine.starter.<key>). */
 export const STARTERS: Starter[] = [
   { key: 'wake', icon: 'sun', color: '#e0a040', image: 'superacao-3', frequency: 'DAILY', shift: 'MORNING' },

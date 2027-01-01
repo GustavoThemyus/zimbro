@@ -115,7 +115,7 @@ export function ItemCard({ item, state, onBought, wear }: { item: ShopItem; stat
     if (item.kind === 'BACKGROUND') void save(inUse ? { backgroundOn: false } : { background: item.code, backgroundOn: true })
     if (item.kind === 'PALETTE') void save({ palette: inUse ? null : item.code })
     if (item.kind === 'EFFECT') {
-      const off = state.effects ? state.effectsOff : state.items.filter((i) => i.kind === 'EFFECT').map((i) => i.code)
+      const off = state.effects ? (state.effectsOff ?? []) : state.items.filter((i) => i.kind === 'EFFECT').map((i) => i.code)
       wear({ effectsOff: inUse ? [...off, item.code] : off.filter((c) => c !== item.code) })
     }
   }

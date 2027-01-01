@@ -1,6 +1,7 @@
 const ptBR = {
   date: { open: 'Abrir calendário', clear: 'Limpar', today: 'Hoje', prev: 'Anterior', next: 'Próximo' },
   common: { edit: 'Editar', close: 'Fechar', save: 'Salvar', saving: 'Salvando…', cancel: 'Cancelar', remove: 'Remover', delete: 'Excluir', loading: 'Carregando…', back: 'Voltar', continue: 'Continuar', done: 'Concluir', error: 'Algo deu errado. Tente de novo.', soon: 'Em breve' },
+  pageError: { title: 'Esta página não abriu', body: 'Algo falhou ao montar a tela. O resto do app continua funcionando.', retry: 'Tentar de novo' },
   nav: { home: 'Início', finance: 'Financeiro', routine: 'Rotina', training: 'Treino', food: 'Alimentação', more: 'Mais', goals: 'Metas', achievements: 'Conquistas', shop: 'Loja', closing: 'Fechar o dia', collapse: 'Recolher menu', expand: 'Expandir menu' },
   levels: { gym: 'Academia', bjj: 'Jiu-jitsu' },
   modules: {

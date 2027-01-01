@@ -3,6 +3,7 @@ import type ptBR from './pt-BR'
 const en: typeof ptBR = {
   date: { open: 'Open calendar', clear: 'Clear', today: 'Today', prev: 'Previous', next: 'Next' },
   common: { edit: 'Edit', close: 'Close', save: 'Save', saving: 'Saving…', cancel: 'Cancel', remove: 'Remove', delete: 'Delete', loading: 'Loading…', back: 'Back', continue: 'Continue', done: 'Finish', error: 'Something went wrong. Please try again.', soon: 'Coming soon' },
+  pageError: { title: "This page didn't open", body: 'Something failed while drawing the screen. The rest of the app still works.', retry: 'Try again' },
   nav: { home: 'Home', finance: 'Finance', routine: 'Routine', training: 'Training', food: 'Food', more: 'More', goals: 'Goals', achievements: 'Achievements', shop: 'Shop', closing: 'Close the day', collapse: 'Collapse menu', expand: 'Expand menu' },
   levels: { gym: 'Gym', bjj: 'Jiu-jitsu' },
   modules: {

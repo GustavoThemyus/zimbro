@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../app/AuthContext'
 import { api } from '../../lib/api'
-import { useShop } from '../../lib/progress'
+import { normalizeShop, useShop } from '../../lib/progress'
 import type { Look, ShopState } from '../../lib/types'
 
 /** Saves part of the look (area, background, on/off, palette) and applies it at once. */
@@ -15,7 +15,7 @@ export function useLook() {
   }
   const m = useMutation({
     mutationFn: (patch: Partial<Look>) => api<ShopState>('/api/shop/look', { method: 'PUT', json: { ...current, ...patch } }),
-    onSuccess: (s) => { qc.setQueryData(['shop'], s); setLook(s.look) },
+    onSuccess: (s) => { qc.setQueryData(['shop'], normalizeShop(s)); if (s.look) setLook(s.look) },
   })
   return { look: current, save: (patch: Partial<Look>) => m.mutateAsync(patch), pending: m.isPending }
 }

@@ -1,6 +1,7 @@
 import { ProgressionHost } from '../../features/progression/ProgressionHost'
 import { SyncErrorHost } from '../SyncErrorHost'
 import { TooltipHost } from '../TooltipHost'
+import { PageErrorBoundary } from './PageErrorBoundary'
 import { ForkKnife, Barbell, Flag, GearSix, House, ListChecks, Medal, Moon, SidebarSimple, Storefront, Wallet, type Icon } from '@phosphor-icons/react'
 import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
@@ -138,6 +139,7 @@ const COLLAPSE_KEY = 'zimbro.sidebarCollapsed'
 
 export function Shell() {
   const { me, photoUrl } = useAuth()
+  const { pathname, search } = useLocation()
   const shop = useShop()
   const lvl = useQuery({ queryKey: ['gamification'], queryFn: () => api<Gamification>('/api/gamification') }).data?.global.level ?? 1
   const { t } = useTranslation()
@@ -182,7 +184,7 @@ export function Shell() {
       <styled.main className="app-main" transition="margin-left .2s cubic-bezier(0.4,0,0.2,1)" ml={{ base: '0', md: collapsed ? '84px' : '240px' }} px={{ base: '4', md: '8' }} pt={{ base: 'calc(16px + env(safe-area-inset-top))', md: '8' }}
         pb={{ base: 'calc(120px + env(safe-area-inset-bottom))', md: '10' }}>
         {/* content is centred in the space right of the sidebar, so wide screens get even margins, not one empty strip */}
-        <styled.div maxW="1200px" mx="auto" w="full"><Outlet /></styled.div>
+        <styled.div maxW="1200px" mx="auto" w="full"><PageErrorBoundary resetKey={pathname + search}><Outlet /></PageErrorBoundary></styled.div>
       </styled.main>
       <ProgressionHost />
       <SyncErrorHost />

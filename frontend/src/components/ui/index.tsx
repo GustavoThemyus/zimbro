@@ -324,20 +324,20 @@ export function Chip({ children, active, ball, mark, dotColor, ...rest }: { acti
 }
 
 /** Progress bar with ruler ticks every 10%. Colour is meaning: green = fine, amber = close to the limit, orange = over. `color` overrides with a module colour. */
-/** over: how much of the target was done (1.25 = 125%); past 1 the bar is full and its last part turns gold, in proportion (200% = half gold). */
+/** over: how much of the target was done (1.25 = 125%); past 1 the bar is full and its last part turns blue (--over), in proportion (200% = half). */
 export function ProgressBar({ value, label, tone = 'positive', color, glow, over }: { value: number; label: string; tone?: 'positive' | 'warning' | 'negative'; color?: string; glow?: boolean; over?: number }) {
   const pct = Math.max(0, Math.min(100, value))
-  const gold = over && over > 1 ? (1 - 1 / over) * 100 : 0
+  const extra = over && over > 1 ? (1 - 1 / over) * 100 : 0
   // ten blocks for the target; going past adds blocks in proportion (200% = 20), so each one gets narrower
-  const blocks = gold ? Math.min(60, Math.round(10 * over!)) : 10
+  const blocks = extra ? Math.min(60, Math.round(10 * over!)) : 10
   // mount at 0 and grow to the value on the next frame (--dur-open, like the charts); later changes use the same transition
   const [grown, setGrown] = useState(false)
   useEffect(() => { const id = requestAnimationFrame(() => setGrown(true)); return () => cancelAnimationFrame(id) }, [])
   return (
-    <styled.div role="progressbar" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={gold ? `${Math.round(over! * 100)}%` : undefined}
+    <styled.div role="progressbar" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={extra ? `${Math.round(over! * 100)}%` : undefined}
       className="ruler" position="relative" h="6px" borderRadius="pill" bg="gray.4" overflow="hidden" style={blocks !== 10 ? { '--seg': `${100 / blocks}%` } as CSSProperties : undefined}>
       <styled.div className={glow ? 'bar-fill bar-glow' : 'bar-fill'} h="full" borderRadius="pill" style={{ width: `${grown ? pct : 0}%`, '--bar': color ?? `var(--colors-${tone})`, background: color ?? `var(--colors-${tone})` } as CSSProperties} />
-      {gold > 0 && <span className="bar-over" style={{ width: `${grown ? gold : 0}%` }} aria-hidden />}
+      {extra > 0 && <span className="bar-over" style={{ width: `${grown ? extra : 0}%` }} aria-hidden />}
     </styled.div>
   )
 }

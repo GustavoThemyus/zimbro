@@ -14,6 +14,7 @@ Zimbro é um app de vida pessoal com progressão de jogo. Finanças, rotina, tre
 
 - [As partes do app](#as-partes-do-app)
 - [Gamificação](#gamificação)
+- [Visual](#visual)
 - [Stack](#stack)
 - [Arquitetura](#arquitetura)
 - [Rodar localmente](#rodar-localmente)
@@ -27,7 +28,7 @@ Cada parte tem um nome próprio (definido em `frontend/src/lib/modules.ts`); nos
 
 | Parte | Rota | O que faz |
 |---|---|---|
-| **Finance** | `/financeiro` | Contas, cartões (fatura, limite, pré-pago), extrato com importação de OFX/CSV, lançamentos recorrentes, assinaturas, orçamento por categoria, metas de economia e um "mês financeiro" que começa no dia do pagamento. |
+| **Finance** | `/financeiro` | Contas, cartões desenhados como cartões de verdade (fatura, limite, pré-pago), extrato com importação de OFX/CSV, lançamentos recorrentes, assinaturas, orçamento por categoria, metas de economia e um "mês financeiro" que começa no dia do pagamento. |
 | **Central** | `/rotina` | Hábitos do dia por período, tarefas em lista ou quadro com projetos, agenda com lembretes, oração, leitura e visão da semana. |
 | **Forge** | `/treino` | Registro de musculação e jiu-jitsu, rotinas de treino, técnicas e progresso. Academia e jiu-jitsu sobem de nível separadamente. |
 | **Fuel** | `/alimentacao` | Calorias e macros do dia contra uma meta calculada pelo perfil, IMC com faixa da OMS, água e estimativa de refeição por IA (opcional, via Gemini). |
@@ -84,6 +85,17 @@ Hábitos com "feito" ou "pular" (pular gasta um curinga), tarefas com prioridade
 - **Conquistas:** cada uma tem três níveis; o Vault mostra quantos já foram alcançados.
 - **Sequências e penalidades:** dias seguidos contam (por exemplo, no Finance). Fechamentos pendentes, tarefas atrasadas e sequências quebradas tiram tokens aos poucos, depois de um período de carência e com perda decrescente.
 - **Recompensas próprias:** o usuário cadastra prêmios da vida real e os "compra" com tokens.
+
+## Visual
+
+- **Tema:** escuro em vidro por padrão, com tema claro e opção de tom puro (preto ou branco). Os fundos são gravuras de domínio público.
+- **Uma cor por significado:**
+  - verde para estado (feito, positivo, dentro do limite, receitas) e para o Finance;
+  - lima para metas (barra, pílula "N% da meta" e nível do Quest);
+  - azul para o que passa de 100% de uma meta;
+  - a cor de destaque (laranja por padrão; verde, âmbar, argila e lima grátis; outras na loja) vai em botões, abas e links.
+- **Dinheiro em Instrument Sans:** saldos, valores e percentuais usam essa fonte, com algarismos de largura fixa.
+- **Cartões:** cada cartão aparece na cor do banco, com chip, bandeira e final do número. A galeria em `/cartoes/desenhos` mostra os desenhos possíveis. Cada cartão ganha uma variação própria, tirada do seu id.
 
 ## Stack
 

@@ -887,7 +887,7 @@ html.light .cal-day[data-selected] { color: #fff; }
 .goal-over svg { flex-shrink: 0; color: var(--colors-muted); margin-top: 1px; }
 .goal-over[data-on] svg { color: var(--warning); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--warning) 60%, transparent)); }
 
-/* the part of a goal done past its target: gold like the bonus sparkle, at the end of the bar */
+/* the part of a goal done past its target, at the end of the bar: blue (--over), apart from the lime of goals and the green of state */
 .bar-over { position: absolute; top: 0; right: 0; height: 100%; border-radius: 0 999px 999px 0; background: linear-gradient(90deg, color-mix(in srgb, var(--over) 85%, #fff 15%), var(--over));
   box-shadow: 0 0 8px 0 color-mix(in srgb, var(--over) 65%, transparent); transition: width var(--dur-open) var(--ease-out); }
 
@@ -1059,7 +1059,7 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
 @media (prefers-reduced-motion: reduce) { .ring-fill { transition: none; } }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
 
-/* a card drawn as a card: 85.6 x 54 mm, the bank's colour, an engraved guilloche, relief and a metal sheen */
+/* a card drawn as a card: 85.6 x 54 mm, the bank's colour, its seeded artwork (cardPatterns.tsx), relief and a metal sheen */
 .card-face { position: relative; isolation: isolate; display: inline-flex; flex-shrink: 0; overflow: hidden; aspect-ratio: 85.6 / 54;
   background-image: linear-gradient(135deg, rgba(255,255,255,.2) 0%, rgba(255,255,255,0) 42%, rgba(0,0,0,.28) 100%);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.22), 0 6px 18px -10px rgba(0,0,0,.8); }

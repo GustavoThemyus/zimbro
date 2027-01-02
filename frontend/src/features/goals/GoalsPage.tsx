@@ -39,7 +39,7 @@ export function GoalsPage() {
 
   return (
     <styled.div display="flex" flexDirection="column" gap="4" w="full">
-      <ModuleHeader module="quest" icon={Flag} name={t('goals.title')} tagline={t('goals.tagline')} color="var(--accent)" iconColor="var(--colors-gray-12)" level={gam.data?.global} />
+      <ModuleHeader module="quest" icon={Flag} name={t('goals.title')} tagline={t('goals.tagline')} color="var(--goal)" iconColor="var(--colors-gray-12)" level={gam.data?.global} />
       {areas.length > 1 && (
         <styled.div display="flex" gap="2" overflowX="auto" pb="1" role="radiogroup" aria-label={t('goals.area.filter')}>
           {(['all', ...areas] as (GoalArea | 'all')[]).map((a) => (

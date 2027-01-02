@@ -5,7 +5,7 @@
 @font-face { font-family: 'Zimbro Serif'; font-style: italic; font-weight: 400 700; font-display: swap; src: url('/fonts/zimbro-serif-italic.woff2') format('woff2'); }
 
 
-:root { --accent: #ee6018; --lime: #f2fd9e; /* lime: goals (bar and pill), Finance's module colour and the Lime accent; green (--check) is state */ }
+:root { --accent: #ee6018; --lime: #f2fd9e; /* lime: life goals (bar, pill, Quest's level bar) and the Lime accent; green (--check) is state and Finance; blue (--over) is past 100% */ }
 html.dark[data-accent='orange'], html:not(.light):not([data-accent]) { --accent: #ee6018; }
 html.dark[data-accent='green'] { --accent: #a0ca92; }
 html.dark[data-accent='amber'] { --accent: #d4a24c; }
@@ -33,8 +33,8 @@ html.light[data-accent='patina'] { --accent: #25786a; }
 
 /* theme-dependent glass parameters */
 html.dark {
-  --check: #34d683; --goal: var(--lime);
-  --mod-finance: #f2fd9e; --mod-routine: #6cb4ff; --mod-training: #d4a24c; --mod-bjj: #c98fd0; --mod-food: #e0915c;
+  --check: #34d683; --goal: var(--lime); --over: #6cb4ff;
+  --mod-finance: var(--check); --mod-routine: #6cb4ff; --mod-training: #d4a24c; --mod-bjj: #c98fd0; --mod-food: #e0915c;
   --canvas: #101010;
   --bg-a: 17%; --bg-b: 11%; --positive: var(--check); --warning: #d4a24c; --focus: rgba(238, 238, 238, 0.45);
   --glass-bg: rgba(255, 255, 255, 0.07);
@@ -45,8 +45,8 @@ html.dark {
   --tab-bg: rgba(237, 232, 227, 0.09);
 }
 html.light {
-  --check: #17a354; --goal: #8a9a12;
-  --mod-finance: #5c6b00; --mod-routine: #2a6fc4; --mod-training: #9a6b12; --mod-bjj: #8a4a92; --mod-food: #a8552a;
+  --check: #17a354; --goal: #8a9a12; --over: #2a6fc4;
+  --mod-finance: var(--check); --mod-routine: #2a6fc4; --mod-training: #9a6b12; --mod-bjj: #8a4a92; --mod-food: #a8552a;
   --canvas: #f6f4f2;
   --bg-a: 15%; --bg-b: 10%; --positive: var(--check); --warning: #9a6b12; --focus: rgba(16, 16, 16, 0.4);
   --glass-bg: rgba(16, 16, 16, 0.86);
@@ -888,8 +888,8 @@ html.light .cal-day[data-selected] { color: #fff; }
 .goal-over[data-on] svg { color: var(--warning); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--warning) 60%, transparent)); }
 
 /* the part of a goal done past its target: gold like the bonus sparkle, at the end of the bar */
-.bar-over { position: absolute; top: 0; right: 0; height: 100%; border-radius: 0 999px 999px 0; background: linear-gradient(90deg, color-mix(in srgb, var(--warning) 85%, #fff 15%), var(--warning));
-  box-shadow: 0 0 8px 0 color-mix(in srgb, var(--warning) 65%, transparent); transition: width var(--dur-open) var(--ease-out); }
+.bar-over { position: absolute; top: 0; right: 0; height: 100%; border-radius: 0 999px 999px 0; background: linear-gradient(90deg, color-mix(in srgb, var(--over) 85%, #fff 15%), var(--over));
+  box-shadow: 0 0 8px 0 color-mix(in srgb, var(--over) 65%, transparent); transition: width var(--dur-open) var(--ease-out); }
 
 /* Water: a drop that fills with a moving wave; reaching the goal makes it glow, pulse and splash */
 .water-drop { position: relative; width: 100%; height: 100%; }

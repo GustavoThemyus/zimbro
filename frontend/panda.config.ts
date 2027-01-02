@@ -49,7 +49,7 @@ export default defineConfig({
           'surface.floating': { value: { _light: '#ffffff', _dark: '{colors.gray.3}' } },
           // the single "light card on dark ground" per screen; inverts in light mode
           // one colour per module (data voice only; the accent stays for buttons and borders)
-          'mod.finance': { value: { _light: '#5c6b00', _dark: '#f2fd9e' } },
+          'mod.finance': { value: { _light: '#17a354', _dark: '#34d683' } }, // the state green (--check)
           'mod.routine': { value: { _light: '#2f67a8', _dark: '#7fb0e8' } },
           'mod.training': { value: { _light: '#9a6b12', _dark: '#d4a24c' } },
           hairline: { value: { _light: '{colors.gray.4}', _dark: '{colors.gray.4}' } },

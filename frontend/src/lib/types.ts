@@ -1,8 +1,8 @@
 /** With themePure on, dark turns near-black and light pure white (also when following the system). */
 export type Theme = 'light' | 'dark' | 'system'
 export type Language = 'pt-BR' | 'en'
-type BaseAccent = 'orange' | 'green' | 'amber' | 'clay'
-/** The four free accents plus the five sold in the shop. */
+type BaseAccent = 'orange' | 'green' | 'amber' | 'clay' | 'lime'
+/** The five free accents plus the five sold in the shop. */
 export type Accent = BaseAccent | 'hoplite' | 'purple' | 'olive' | 'marble' | 'bronze' | 'pompeii' | 'patina'
 export type AppIcon = 'light' | 'dark'
 export const ACCENTS: { value: BaseAccent; dark: string; light: string }[] = [
@@ -10,6 +10,7 @@ export const ACCENTS: { value: BaseAccent; dark: string; light: string }[] = [
   { value: 'green', dark: '#a0ca92', light: '#437a36' },
   { value: 'amber', dark: '#d4a24c', light: '#9a6b12' },
   { value: 'clay', dark: '#c98a7c', light: '#9c5b4c' },
+  { value: 'lime', dark: '#f2fd9e', light: '#5c6b00' },
 ]
 /** Sold in the shop (item ACCENT_<VALUE>). Light values keep ≥4.5:1 with white text on the solid button. */
 export const EXTRA_ACCENTS: { value: Accent; dark: string; light: string }[] = [

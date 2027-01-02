@@ -424,7 +424,7 @@ const ptBR = {
   settings: {
     profile: 'Perfil', displayName: 'Nome', changePhoto: 'Alterar foto', removePhoto: 'Remover foto',
     photoTitle: 'Ajuste sua foto', photoZoom: 'Zoom', photoInvalid: 'Use uma imagem JPG, PNG ou WebP.', photoFail: 'Não foi possível enviar a foto.',
-    appearance: 'Aparência', accent: 'Cor de destaque', accentNames: { orange: 'Laranja', green: 'Verde', amber: 'Âmbar', clay: 'Argila', hoplite: 'Azul-hoplita', purple: 'Púrpura imperial', olive: 'Oliva', marble: 'Mármore', bronze: 'Bronze antigo', pompeii: 'Vermelho pompeiano', patina: 'Verde-pátina' },
+    appearance: 'Aparência', accent: 'Cor de destaque', accentNames: { orange: 'Laranja', green: 'Verde', amber: 'Âmbar', clay: 'Argila', lime: 'Lima', hoplite: 'Azul-hoplita', purple: 'Púrpura imperial', olive: 'Oliva', marble: 'Mármore', bronze: 'Bronze antigo', pompeii: 'Vermelho pompeiano', patina: 'Verde-pátina' },
     appIcon: 'Ícone do app', appIconHelp: 'Vale ao adicionar o app à tela inicial. Se já estiver instalado, pode ser preciso reinstalar para trocar.', iconLight: 'Claro (padrão)', iconDark: 'Escuro',
     theme: 'Tema', themes: { system: 'Sistema', light: 'Claro', dark: 'Escuro' }, themePure: 'Tom puro', themePureHint: 'O escuro vira preto e o claro vira branco. No modo Sistema, troca junto com o celular.', language: 'Idioma',
     currencies: 'Moedas', primaryCurrency: 'Moeda principal', visibleCurrencies: 'Moedas visíveis',

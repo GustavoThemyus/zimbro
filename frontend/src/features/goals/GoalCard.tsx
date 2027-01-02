@@ -58,7 +58,7 @@ export function LifeGoalCard({ goal: g, onOpen, onCheck, onNumber, busy }: {
   return (
     <Frame src={src} focus={g.imageFocus} title={g.name} meta={meta} onOpen={onOpen} openLabel={t('goals.open', { name: g.name })} icon={m && !g.parts.steps && !g.parts.number ? PiggyBank : Flag}
       badge={g.completedOn && <Badge tone="positive" pill>{t('goals.done')}</Badge>}>
-      <ProgressBar label={g.name} value={lifeProgress(g) * 100}
+      <ProgressBar label={g.name} color="var(--goal)" value={lifeProgress(g) * 100}
         over={several ? undefined : g.parts.number && g.target ? g.current / g.target : m && m.target > 0 ? m.saved / m.target : undefined} />
       {g.parts.steps && (
         <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3">

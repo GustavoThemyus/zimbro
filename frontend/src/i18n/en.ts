@@ -426,7 +426,7 @@ const en: typeof ptBR = {
   settings: {
     profile: 'Profile', displayName: 'Name', changePhoto: 'Change photo', removePhoto: 'Remove photo',
     photoTitle: 'Adjust your photo', photoZoom: 'Zoom', photoInvalid: 'Use a JPG, PNG or WebP image.', photoFail: 'Could not upload the photo.',
-    appearance: 'Appearance', accent: 'Accent colour', accentNames: { orange: 'Orange', green: 'Green', amber: 'Amber', clay: 'Clay', hoplite: 'Hoplite blue', purple: 'Imperial purple', olive: 'Olive', marble: 'Marble', bronze: 'Antique bronze', pompeii: 'Pompeian red', patina: 'Patina green' },
+    appearance: 'Appearance', accent: 'Accent colour', accentNames: { orange: 'Orange', green: 'Green', amber: 'Amber', clay: 'Clay', lime: 'Lime', hoplite: 'Hoplite blue', purple: 'Imperial purple', olive: 'Olive', marble: 'Marble', bronze: 'Antique bronze', pompeii: 'Pompeian red', patina: 'Patina green' },
     appIcon: 'App icon', appIconHelp: 'Applies when you add the app to your home screen. If already installed, you may need to reinstall to switch.', iconLight: 'Light (default)', iconDark: 'Dark',
     theme: 'Theme', themes: { system: 'System', light: 'Light', dark: 'Dark' }, themePure: 'Pure tone', themePureHint: 'Dark turns black and light turns white. On System, it switches with your phone.', language: 'Language',
     currencies: 'Currencies', primaryCurrency: 'Main currency', visibleCurrencies: 'Visible currencies',

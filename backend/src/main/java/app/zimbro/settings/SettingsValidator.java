@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 /** Pure validation, kept out of the controller so it is unit-testable. */
 public final class SettingsValidator {
     public static final Set<String> THEMES = Set.of("light", "dark", "system");
-    public static final Set<String> ACCENTS = Set.of("orange", "green", "amber", "clay");
+    public static final Set<String> ACCENTS = Set.of("orange", "green", "amber", "clay", "lime");
     public static final Set<String> APP_ICONS = Set.of("light", "dark");
     public static final Set<String> LANGUAGES = Set.of("pt-BR", "en");
     public static final Set<String> CURRENCIES = Set.of("BRL", "USD", "EUR", "BTC", "ETH", "USDT", "SOL", "LTC");

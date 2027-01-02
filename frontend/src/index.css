@@ -5,13 +5,13 @@
 @font-face { font-family: 'Zimbro Serif'; font-style: italic; font-weight: 400 700; font-display: swap; src: url('/fonts/zimbro-serif-italic.woff2') format('woff2'); }
 
 
-:root { --accent: #ee6018; }
+:root { --accent: #ee6018; --lime: #f2fd9e; /* lime: the solid pill, the green accent choice and Finance's colour (was Factory's metric green) */ }
 html.dark[data-accent='orange'], html:not(.light):not([data-accent]) { --accent: #ee6018; }
-html.dark[data-accent='green'] { --accent: #a0ca92; }
+html.dark[data-accent='green'] { --accent: #f2fd9e; } /* lime (was Factory's metric green) */
 html.dark[data-accent='amber'] { --accent: #d4a24c; }
 html.dark[data-accent='clay'] { --accent: #c98a7c; }
 html.light[data-accent='orange'] { --accent: #c94f0e; }
-html.light[data-accent='green'] { --accent: #437a36; }
+html.light[data-accent='green'] { --accent: #5c6b00; }
 html.light[data-accent='amber'] { --accent: #9a6b12; }
 html.light[data-accent='clay'] { --accent: #9c5b4c; }
 html.dark[data-accent='hoplite'] { --accent: #6f9be0; }
@@ -31,8 +31,8 @@ html.light[data-accent='patina'] { --accent: #25786a; }
 
 /* theme-dependent glass parameters */
 html.dark {
-  --check: #f2fd9e; /* lime: done, positive, fine (was green) */
-  --mod-finance: #a0ca92; --mod-routine: #6cb4ff; --mod-training: #d4a24c; --mod-bjj: #c98fd0; --mod-food: #e0915c;
+  --check: #34d683;
+  --mod-finance: #f2fd9e; --mod-routine: #6cb4ff; --mod-training: #d4a24c; --mod-bjj: #c98fd0; --mod-food: #e0915c;
   --canvas: #101010;
   --bg-a: 17%; --bg-b: 11%; --positive: var(--check); --warning: #d4a24c; --focus: rgba(238, 238, 238, 0.45);
   --glass-bg: rgba(255, 255, 255, 0.07);
@@ -43,10 +43,10 @@ html.dark {
   --tab-bg: rgba(237, 232, 227, 0.09);
 }
 html.light {
-  --check: #d9ee5c; /* a deeper lime that still reads as a fill on the light canvas */
+  --check: #17a354;
   --mod-finance: #3b6e32; --mod-routine: #2a6fc4; --mod-training: #9a6b12; --mod-bjj: #8a4a92; --mod-food: #a8552a;
   --canvas: #f6f4f2;
-  --bg-a: 15%; --bg-b: 10%; --positive: #5c6b00; --warning: #9a6b12; --focus: rgba(16, 16, 16, 0.4);
+  --bg-a: 15%; --bg-b: 10%; --positive: var(--check); --warning: #9a6b12; --focus: rgba(16, 16, 16, 0.4);
   --glass-bg: rgba(16, 16, 16, 0.86);
   --rim-top: rgba(255, 255, 255, 0.13);
   --rim-bot: rgba(255, 255, 255, 0.095);
@@ -226,7 +226,7 @@ html.light .edge-hero {
 .pulse { width: 6px; height: 6px; border-radius: 9999px; background: var(--positive); display: inline-block; flex-shrink: 0; }
 
 
-/* Text link that turns lime on hover (only the link, not the whole line). */
+/* Text link that turns green on hover (only the link, not the whole line). */
 @media (hover: hover) { .link-accent:hover { color: var(--positive) !important; } }
 .link-accent:focus-visible { color: var(--positive) !important; }
 
@@ -289,17 +289,17 @@ html.light .btn-solid { color: #ffffff !important; }
   background: repeating-linear-gradient(to right, transparent 0, transparent calc(var(--seg, 10%) - 1px), color-mix(in srgb, var(--canvas) 70%, transparent) calc(var(--seg, 10%) - 1px), color-mix(in srgb, var(--canvas) 70%, transparent) var(--seg, 10%));
 }
 
-/* ---------- Check ball: empty ring, fills lime with a soft glow ---------- */
+/* ---------- Check ball: empty ring, fills green with a soft glow ---------- */
 .check-ball {
   display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 9999px;
   box-shadow: inset 0 0 0 1.5px var(--hair-strong); color: transparent; background: transparent;
   transition: background-color .15s ease, box-shadow .2s ease, color .15s ease, transform var(--dur-2) cubic-bezier(.3,1.6,.5,1);
 }
 .check-ball[data-checked='true'] {
-  background: var(--check); color: #101010; transform: scale(1.04);
+  background: var(--check); color: #06210f; transform: scale(1.04);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--check) 70%, #fff 30%), 0 0 14px -2px color-mix(in srgb, var(--check) 55%, transparent), 0 0 4px color-mix(in srgb, var(--check) 30%, transparent);
 }
-html.light .check-ball[data-checked='true'] { color: #101010; }
+html.light .check-ball[data-checked='true'] { color: #fff; }
 @media (hover: hover) { button:hover > .check-ball[data-checked='false'] { box-shadow: inset 0 0 0 1.5px var(--edge); } }
 @media (prefers-reduced-motion: reduce) { .check-ball, .check-ball[data-checked='true'] { transition: none; transform: none; } }
 
@@ -496,8 +496,8 @@ html.light {
 .mcal-today { margin-top: 14px; width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; font-size: 14px; font-weight: 500; cursor: pointer; background: transparent; color: var(--colors-gray-12); border: 1px solid var(--hair-strong); }
 .mcal-today[data-done] { border-color: color-mix(in srgb, var(--check) 45%, transparent); background: color-mix(in srgb, var(--check) 8%, transparent); }
 .mcal-today:focus-visible { outline: 1px solid var(--focus); }
-/* the cells: one lime for done everywhere (--check) */
-.mcell { display: inline-grid; place-items: center; border-radius: 999px; box-sizing: border-box; vertical-align: middle; color: #101010; }
+/* the cells: one green for done everywhere (--check) */
+.mcell { display: inline-grid; place-items: center; border-radius: 999px; box-sizing: border-box; vertical-align: middle; color: #06210f; }
 html.light .mcell { color: #fff; }
 .mcell[data-c="DONE"] { background: var(--check); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--check) 70%, #fff 30%), 0 0 12px -2px color-mix(in srgb, var(--check) 60%, transparent); }
 .mcell[data-today]:not([data-c="DONE"]) { box-shadow: 0 0 0 1.5px var(--accent); border-color: transparent; }
@@ -707,7 +707,7 @@ html.light .mcell { color: #fff; }
 .pr-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); }
 .pr-mark { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
   color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.pr-card[data-prayed] .pr-mark { color: #101010; background: var(--check, var(--positive)); }
+.pr-card[data-prayed] .pr-mark { color: var(--colors-gray-1, #fff); background: var(--check, var(--positive)); }
 /* reading: a calm column of text, larger than the app's body */
 .pr-text { font-size: 18px; line-height: 1.75; max-width: 62ch; color: var(--colors-gray-12); overflow-wrap: anywhere; }
 .pr-text p { margin: 0 0 .5em; }
@@ -762,7 +762,7 @@ html.light .mcell { color: #fff; }
 /* a book spine: a narrow upright tile in the accent */
 .rd-spine { flex-shrink: 0; width: 30px; height: 40px; border-radius: 4px 7px 7px 4px; display: inline-flex; align-items: center; justify-content: center;
   color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.rd-card[data-done] .rd-spine { color: #101010; background: var(--check); box-shadow: none; }
+.rd-card[data-done] .rd-spine { color: #fff; background: var(--check); box-shadow: none; }
 .rd-text { font-size: 17px; line-height: 1.75; max-width: 62ch; margin: 0; }
 .rd-ideas ul { list-style: disc; margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; line-height: 1.55; }
 .rd-ideas li::marker { color: var(--accent); }
@@ -778,7 +778,7 @@ html.light .mcell { color: #fff; }
 .rd-chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; max-height: 320px; overflow-y: auto; padding: 2px; }
 .rd-chapters button { min-height: 44px; border-radius: 10px; border: 0; cursor: pointer; font-variant-numeric: tabular-nums; color: inherit;
   background: var(--colors-surface\.panel); box-shadow: inset 0 0 0 1px var(--colors-hairline); }
-.rd-chapters button[aria-pressed="true"] { background: var(--check); color: #101010; box-shadow: none; font-weight: 600; }
+.rd-chapters button[aria-pressed="true"] { background: var(--check); color: #fff; box-shadow: none; font-weight: 600; }
 .rd-chapters button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rd-lib { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; background: var(--colors-surface\.panel); }
 @media (prefers-reduced-motion: reduce) { .rd-card { transition: none; } }
@@ -1121,7 +1121,6 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
 .service-tile[data-active] span:last-child { color: inherit; }
 .service-tile:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* Mastercard's circles with its name under them, on the big card face */
-.net-mc { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; color: #fff; font-weight: 600; letter-spacing: .01em; line-height: 1; }
 
 /* the one edit button (see EditButton): round, quiet until hovered */
 .edit-btn { flex-shrink: 0; display: inline-grid; place-items: center; border: 0; border-radius: 999px; background: transparent; cursor: pointer; padding: 0; position: relative; }
@@ -1185,8 +1184,8 @@ html.light .dp-cell[data-selected] { color: #fff; }
 /* Solid lime pill: the reference's flat fill, kept under Zimbro's glass edge (hairline, top sheen, soft drop). */
 .pill-solid {
   display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px 0 10px; border-radius: 9999px;
-  background: var(--check); color: #101010; font-family: var(--fonts-money); font-size: 14px; font-weight: 500;
+  background: var(--lime); color: #101010; font-family: var(--fonts-money); font-size: 14px; font-weight: 500;
   font-variant-numeric: tabular-nums; letter-spacing: -0.005em; white-space: nowrap;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 14px -6px color-mix(in srgb, var(--check) 60%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 14px -6px color-mix(in srgb, var(--lime) 60%, transparent);
 }
 .pill-solid svg { flex-shrink: 0; }

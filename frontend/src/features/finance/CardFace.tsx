@@ -4,8 +4,7 @@ import { BankMark } from '../../components/BankMark'
 import { cardBank } from './institutions'
 
 /** A network's mark drawn in plain shapes and type (no image files), white on the card. */
-/** named: Mastercard's circles get its name under them, as on the card itself (the big card face). */
-export function NetworkMark({ network, height = 14, named }: { network: CardNetwork | null; height?: number; named?: boolean }) {
+export function NetworkMark({ network, height = 14 }: { network: CardNetwork | null; height?: number }) {
   if (!network || network === 'OTHER') return null
   const h = height
   if (network === 'MASTERCARD') {
@@ -13,7 +12,7 @@ export function NetworkMark({ network, height = 14, named }: { network: CardNetw
       <svg aria-hidden width={h * 1.62} height={h} viewBox="0 0 34 21"><circle cx="10.5" cy="10.5" r="10.5" fill="#eb001b" /><circle cx="23.5" cy="10.5" r="10.5" fill="#f79e1b" />
         <path d="M17 2.3a10.5 10.5 0 0 1 0 16.4a10.5 10.5 0 0 1 0-16.4z" fill="#ff5f00" /></svg>
     )
-    return named ? <span aria-hidden className="net-mc">{circles}<span style={{ fontSize: Math.max(8, h * 0.36) }}>mastercard</span></span> : circles
+    return circles
   }
   const text = { VISA: 'VISA', ELO: 'elo', AMEX: 'AMEX', HIPERCARD: 'Hipercard' }[network]
   return (
@@ -94,7 +93,7 @@ export function CardFace({ card, accounts, size = 'sm' }: { card: FinCard; accou
       <Chip />
       <div className="card-face-bottom">
         <span className="card-face-digits">{card.last4 ? `•••• ${card.last4}` : ''}</span>
-        <NetworkMark network={card.network} height={22} named />
+        <NetworkMark network={card.network} height={26} />
       </div>
     </div>
   )

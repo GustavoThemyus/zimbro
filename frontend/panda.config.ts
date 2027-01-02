@@ -49,7 +49,7 @@ export default defineConfig({
           'surface.floating': { value: { _light: '#ffffff', _dark: '{colors.gray.3}' } },
           // the single "light card on dark ground" per screen; inverts in light mode
           // one colour per module (data voice only; the accent stays for buttons and borders)
-          'mod.finance': { value: { _light: '#3b6e32', _dark: '#a0ca92' } },
+          'mod.finance': { value: { _light: '#5c6b00', _dark: '#f2fd9e' } },
           'mod.routine': { value: { _light: '#2f67a8', _dark: '#7fb0e8' } },
           'mod.training': { value: { _light: '#9a6b12', _dark: '#d4a24c' } },
           hairline: { value: { _light: '{colors.gray.4}', _dark: '{colors.gray.4}' } },
@@ -59,7 +59,7 @@ export default defineConfig({
           // user-chosen accent (set on <html data-accent>): primary buttons, lit edges, focus
           accent: { value: 'var(--accent)' },
           // state colours are independent of the chosen accent
-          positive: { value: { _light: '#5c6b00', _dark: '#f2fd9e' } }, // lime: the check balls' fill on dark (--check); a dark olive for text on the light canvas
+          positive: { value: { _light: '#17a354', _dark: '#34d683' } }, // the same green as the check balls (--check)
           negative: { value: { _light: '#c0392b', _dark: '#f06a6a' } },
           warning: { value: { _light: '#9a6b12', _dark: '#d4a24c' } },
         },

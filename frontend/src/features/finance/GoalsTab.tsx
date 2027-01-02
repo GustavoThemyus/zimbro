@@ -141,7 +141,7 @@ export function GoalsTab({ primary, onReward }: { primary: string; onReward: (r:
         {(data ?? []).map((g) => (
           <GoalCard key={g.id} goal={g} onEdit={() => setEditing(g)}>
             <div className="goal-progress">
-              <ProgressBar label={g.name} value={Math.min(100, (g.saved / g.target) * 100)} over={g.target > 0 ? g.saved / g.target : undefined} />
+              <ProgressBar label={g.name} color="var(--goal)" value={Math.min(100, (g.saved / g.target) * 100)} over={g.target > 0 ? g.saved / g.target : undefined} />
               <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3" flexWrap="wrap">
                 <Muted fontSize="13px">{hidden ? mask(true, null) : <><CountMoney value={g.saved} currency={g.currency} locale={loc} /> {t('finance.of')} <span className="money">{formatMoney(g.target, g.currency, loc)}</span></>}</Muted>
                 {g.target > 0 && <Badge solid icon={<TrendUp size={16} weight="bold" aria-hidden />}>{t('goals.pctOfGoal', { pct: Math.floor((g.saved / g.target) * 100) })}</Badge>}

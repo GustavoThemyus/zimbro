@@ -31,7 +31,7 @@ export function EdgeLabPage() {
     <styled.div display="flex" flexDirection="column" gap="8" pb="24">
       <styled.h1 fontSize="22px" fontWeight="600">Bordas dos cards</styled.h1>
       <Sample title="Como é hoje" hint="Fio fino e igual nos quatro lados." />
-      <Sample className="card-liquid" title="Vidro (proposta)" hint="Luz em cima, um pouco menos embaixo, esquerda sem nada, direita com fio escuro invertido." />
+      <Sample className="card-liquid" title="Vidro (proposta)" hint="Luz em cima, um pouco menos embaixo, esquerda bem fraca, direita com fio escuro invertido." />
       <Sample className="card-liquid card-liquid-b" title="Vidro, variação" hint="Igual, mas a direita acende de baixo para cima, ao contrário do topo." />
     </styled.div>
   )

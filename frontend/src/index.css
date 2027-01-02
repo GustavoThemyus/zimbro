@@ -212,31 +212,31 @@ html.light .edge-hero {
 
 /* preview (/lab/bordas): iPhone-style glass edge for cards, very soft. A 1px ring painted with a conic gradient,
    so the light fades gradually around the corners: brightest along the top, a little less along the bottom,
-   nothing on the left, a faint dark inverted line on the right. Variant b lights the right from the bottom up. */
+   only a faint glow on the left, a faint dark inverted line on the right. Variant b lights the right from the bottom up. */
 .card-liquid.edge, .card-liquid.edge-hero { position: relative; box-shadow: none; }
 .card-liquid::before {
   content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
   background: conic-gradient(from 0deg,
-    rgba(255,255,255,.15) 0deg, rgba(255,255,255,.12) 45deg, rgba(255,255,255,.04) 75deg,
-    rgba(0,0,0,.28) 95deg, rgba(0,0,0,.10) 125deg,
-    rgba(255,255,255,.07) 165deg, rgba(255,255,255,.08) 180deg, rgba(255,255,255,.05) 205deg,
-    rgba(255,255,255,0) 245deg, rgba(255,255,255,0) 285deg,
-    rgba(255,255,255,.05) 315deg, rgba(255,255,255,.12) 340deg, rgba(255,255,255,.15) 360deg);
+    rgba(255,255,255,.16) 0deg, rgba(255,255,255,.14) 50deg, rgba(255,255,255,.08) 80deg,
+    rgba(0,0,0,.24) 100deg, rgba(0,0,0,.10) 130deg,
+    rgba(255,255,255,.08) 165deg, rgba(255,255,255,.09) 180deg, rgba(255,255,255,.07) 210deg,
+    rgba(255,255,255,.04) 250deg, rgba(255,255,255,.035) 270deg, rgba(255,255,255,.05) 295deg,
+    rgba(255,255,255,.11) 325deg, rgba(255,255,255,.16) 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
 }
 .card-liquid-b::before {
   background: conic-gradient(from 0deg,
-    rgba(255,255,255,.15) 0deg, rgba(255,255,255,.12) 45deg, rgba(255,255,255,.04) 75deg,
-    rgba(255,255,255,.01) 95deg, rgba(255,255,255,.06) 125deg,
-    rgba(255,255,255,.08) 160deg, rgba(255,255,255,.08) 180deg, rgba(255,255,255,.05) 205deg,
-    rgba(255,255,255,0) 245deg, rgba(255,255,255,0) 285deg,
-    rgba(255,255,255,.05) 315deg, rgba(255,255,255,.12) 340deg, rgba(255,255,255,.15) 360deg);
+    rgba(255,255,255,.16) 0deg, rgba(255,255,255,.14) 50deg, rgba(255,255,255,.08) 80deg,
+    rgba(255,255,255,.05) 100deg, rgba(255,255,255,.08) 130deg,
+    rgba(255,255,255,.10) 160deg, rgba(255,255,255,.09) 180deg, rgba(255,255,255,.07) 210deg,
+    rgba(255,255,255,.04) 250deg, rgba(255,255,255,.035) 270deg, rgba(255,255,255,.05) 295deg,
+    rgba(255,255,255,.11) 325deg, rgba(255,255,255,.16) 360deg);
 }
 html.light .card-liquid::before {
   background: conic-gradient(from 0deg,
     rgba(0,0,0,.05) 0deg, rgba(0,0,0,.05) 45deg, rgba(0,0,0,.07) 95deg, rgba(0,0,0,.09) 180deg,
-    rgba(0,0,0,.03) 245deg, rgba(0,0,0,0) 270deg, rgba(0,0,0,.03) 300deg, rgba(0,0,0,.05) 360deg);
+    rgba(0,0,0,.05) 245deg, rgba(0,0,0,.035) 270deg, rgba(0,0,0,.05) 300deg, rgba(0,0,0,.05) 360deg);
 }
 
 /* cards: frosted a little over the background art; every translucent card (also the board columns and small tiles) shares the same blur */

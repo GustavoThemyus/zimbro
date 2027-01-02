@@ -14,6 +14,7 @@ import { Badge, Button, ButtonRow, Card, Chip, EditButton, EmptyState, Field, Ic
 import { CATEGORY_COLORS, iconFor, parseMoney, shortDay, shortRange, useCategories, useRefresh } from './common'
 import { CountMoney } from '../../lib/CountMoney'
 import { CardFace, NetworkMark } from './CardFace'
+import { NavHint } from '../../components/NavHint'
 import { INSTITUTIONS, NETWORKS, institutionOf } from './institutions'
 
 const KINDS: CardKind[] = ['CREDIT', 'DEBIT', 'PREPAID']
@@ -195,7 +196,7 @@ export function InvoiceView({ card, accounts, onEdit }: { card: FinCard; account
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
-      <styled.div display="flex" justifyContent="center"><CardFace card={card} accounts={accounts} size="lg" /></styled.div>
+      <styled.div display="flex" flexDirection="column" alignItems="center" gap="2"><CardFace card={card} accounts={accounts} size="lg" /><NavHint to="/cartoes/desenhos">{t('finance.designs.link')}</NavHint></styled.div>
       <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="2">
         <styled.button type="button" aria-label={t('finance.cards.prev')} disabled={!q.data?.previousId} onClick={() => setInvoiceId(q.data!.previousId)}
           bg="transparent" borderWidth="0" cursor="pointer" color="muted" p="3" _disabled={{ opacity: 0.3, cursor: 'default' }}><CaretLeft size={20} weight="light" aria-hidden /></styled.button>
@@ -266,7 +267,7 @@ export function PrepaidView({ card, accounts, onEdit }: { card: FinCard; account
   }
   return (
     <styled.div display="flex" flexDirection="column" gap="4">
-      <styled.div display="flex" justifyContent="center"><CardFace card={card} accounts={accounts} size="lg" /></styled.div>
+      <styled.div display="flex" flexDirection="column" alignItems="center" gap="2"><CardFace card={card} accounts={accounts} size="lg" /><NavHint to="/cartoes/desenhos">{t('finance.designs.link')}</NavHint></styled.div>
       <Card>
         <Muted fontSize="12px">{t('finance.cards.balance')}</Muted>
         <styled.p fontFamily="money" fontSize="24px" fontWeight="600" fontVariantNumeric="tabular-nums"><CountMoney value={balance} currency={card.currency} locale={i18n.language} hidden={hidden} /></styled.p>

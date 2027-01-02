@@ -1,7 +1,9 @@
 import { useRef, type PointerEvent } from 'react'
 import type { CardNetwork, FinAccount, FinCard } from '../../lib/types'
 import { BankMark } from '../../components/BankMark'
-import { cardBank } from './institutions'
+import { cardBank, type Institution } from './institutions'
+import { CardArt } from './cardPatterns'
+import { seedOf, type PatternId } from './cardSeeds'
 
 /** A network's mark drawn in plain shapes and type (no image files), white on the card. */
 export function NetworkMark({ network, height = 14 }: { network: CardNetwork | null; height?: number }) {
@@ -17,27 +19,6 @@ export function NetworkMark({ network, height = 14 }: { network: CardNetwork | n
   const text = { VISA: 'VISA', ELO: 'elo', AMEX: 'AMEX', HIPERCARD: 'Hipercard' }[network]
   return (
     <span aria-hidden className={`net-mark net-${network.toLowerCase()}`} style={{ fontSize: h * (network === 'HIPERCARD' ? 0.78 : network === 'ELO' ? 1.05 : 0.86), lineHeight: `${h}px` }}>{text}</span>
-  )
-}
-
-/**
- * Engraved guilloche drawn in code (no image): rings fanning from two off-card centres and a band of waves,
- * in the card's own ink at low opacity. `lite` draws fewer lines for the list thumbnail.
- */
-function CardPattern({ lite }: { lite?: boolean }) {
-  const rings = lite ? 7 : 22
-  const waves = lite ? 0 : 9
-  return (
-    <svg className="card-face-pattern" aria-hidden viewBox="0 0 856 540" preserveAspectRatio="xMidYMid slice">
-      <g fill="none" stroke="currentColor" strokeWidth={lite ? 8 : 2}>
-        {Array.from({ length: rings }, (_, i) => <circle key={`a${i}`} cx="760" cy="-60" r={120 + i * (lite ? 70 : 26)} />)}
-        {Array.from({ length: rings }, (_, i) => <circle key={`b${i}`} cx="-80" cy="620" r={140 + i * (lite ? 70 : 26)} />)}
-        {Array.from({ length: waves }, (_, i) => {
-          const y = 300 + i * 14
-          return <path key={`w${i}`} d={`M0 ${y} C 140 ${y - 60}, 280 ${y + 60}, 428 ${y} S 716 ${y - 60}, 856 ${y}`} />
-        })}
-      </g>
-    </svg>
   )
 }
 
@@ -59,15 +40,13 @@ function Chip() {
   )
 }
 
-/**
- * The card drawn as a card (85.6 × 54 mm): its bank's colour with an engraved pattern, the bank mark, chip, network and last digits.
- * `sm` is a thumbnail for lists; `lg` heads the card's own screen, with a metal sheen that follows the pointer.
- */
-export function CardFace({ card, accounts, size = 'sm' }: { card: FinCard; accounts: FinAccount[]; size?: 'sm' | 'lg' }) {
-  const bank = cardBank(card, accounts)
-  const bg = bank?.bg ?? card.color
-  const fg = bank?.fg ?? '#ffffff'
+/** The card itself from its parts: used by CardFace and by the design gallery. */
+export function CardShell({ bg, fg, bank, name, last4, network, pattern, seed, size = 'lg', label }: {
+  bg: string; fg: string; bank?: Institution; name: string; last4: string | null; network: CardNetwork | null
+  pattern: PatternId; seed: number; size?: 'sm' | 'lg'; label?: string
+}) {
   const el = useRef<HTMLDivElement>(null)
+  const initial = (bank?.name ?? name).slice(0, 1).toUpperCase()
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const r = el.current?.getBoundingClientRect()
     if (!r || !el.current) return
@@ -77,24 +56,34 @@ export function CardFace({ card, accounts, size = 'sm' }: { card: FinCard; accou
   const leave = () => { el.current?.style.removeProperty('--mx'); el.current?.style.removeProperty('--my') }
   if (size === 'sm') return (
     <span aria-hidden className="card-face card-face-sm" style={{ backgroundColor: bg, color: fg }}>
-      <CardPattern lite />
+      <CardArt pattern={pattern} seed={seed} initial={initial} lite />
       {bank && <BankMark inst={bank} size={14} />}
-      <span className="card-face-net"><NetworkMark network={card.network} height={8} /></span>
+      <span className="card-face-net"><NetworkMark network={network} height={8} /></span>
     </span>
   )
   return (
-    <div ref={el} onPointerMove={move} onPointerLeave={leave} className="card-face card-face-lg" style={{ backgroundColor: bg, color: fg }} role="img"
-      aria-label={[card.name, bank?.name, card.network && card.network !== 'OTHER' ? card.network : null, card.last4 ? `final ${card.last4}` : null].filter(Boolean).join(', ')}>
-      <CardPattern />
+    <div ref={el} onPointerMove={move} onPointerLeave={leave} className="card-face card-face-lg" style={{ backgroundColor: bg, color: fg }} role="img" aria-label={label ?? name}>
+      <CardArt pattern={pattern} seed={seed} initial={initial} />
       <div className="card-face-top">
         {bank && <BankMark inst={bank} size={30} />}
-        <span className="card-face-name">{card.name}</span>
+        <span className="card-face-name">{name}</span>
       </div>
       <Chip />
       <div className="card-face-bottom">
-        <span className="card-face-digits">{card.last4 ? `•••• ${card.last4}` : ''}</span>
-        <NetworkMark network={card.network} height={26} />
+        <span className="card-face-digits">{last4 ? `•••• ${last4}` : ''}</span>
+        <NetworkMark network={network} height={26} />
       </div>
     </div>
   )
+}
+
+/**
+ * The card drawn as a card (85.6 × 54 mm): its bank's colour with its artwork (seeded by the card's id, so no two cards match),
+ * the bank mark, chip, network and last digits. `sm` is a thumbnail for lists; `lg` heads the card's own screen.
+ */
+export function CardFace({ card, accounts, size = 'sm', pattern = 'plain' }: { card: FinCard; accounts: FinAccount[]; size?: 'sm' | 'lg'; pattern?: PatternId }) {
+  const bank = cardBank(card, accounts)
+  const label = [card.name, bank?.name, card.network && card.network !== 'OTHER' ? card.network : null, card.last4 ? `final ${card.last4}` : null].filter(Boolean).join(', ')
+  return <CardShell bg={bank?.bg ?? card.color} fg={bank?.fg ?? '#ffffff'} bank={bank} name={card.name} last4={card.last4} network={card.network}
+    pattern={pattern} seed={seedOf(card.id)} size={size} label={label} />
 }

@@ -11,6 +11,7 @@ const pages = {
   onboarding: () => import('./features/settings/OnboardingPage').then((m) => ({ default: m.OnboardingPage })),
   home: () => import('./features/home/HomePage').then((m) => ({ default: m.HomePage })),
   finance: () => import('./features/finance/FinancePage').then((m) => ({ default: m.FinancePage })),
+  cardDesigns: () => import('./features/finance/CardDesigns').then((m) => ({ default: m.CardDesignsPage })),
   routine: () => import('./features/routine/RoutinePage').then((m) => ({ default: m.RoutinePage })),
   training: () => import('./features/training/TrainingPage').then((m) => ({ default: m.TrainingPage })),
   nutrition: () => import('./features/nutrition/NutritionPage').then((m) => ({ default: m.NutritionPage })),
@@ -24,6 +25,7 @@ const pages = {
 const AuthPage = lazy(pages.auth)
 const OnboardingPage = lazy(pages.onboarding)
 const HomePage = lazy(pages.home)
+const CardDesignsPage = lazy(pages.cardDesigns)
 const FinancePage = lazy(pages.finance)
 const RoutinePage = lazy(pages.routine)
 const TrainingPage = lazy(pages.training)
@@ -64,6 +66,7 @@ export default function App() {
       <Route element={<Shell />}>
         <Route index element={<HomePage />} />
         <Route path="financeiro" element={<FinancePage />} />
+        <Route path="cartoes/desenhos" element={<CardDesignsPage />} />
         <Route path="rotina" element={<RoutinePage />} />
         <Route path="treino" element={<TrainingPage />} />
         <Route path="alimentacao" element={<NutritionPage />} />

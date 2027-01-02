@@ -64,6 +64,7 @@ function activeIndex(pathname: string) {
 /** Sidebar: each destination lights itself; the shop tab lights "Loja" and the other progress tabs light "Conquistas". */
 function sideActiveIndex(pathname: string, search: string) {
   const key = pathname === '/' ? 'home'
+    : pathname.startsWith('/cartoes') ? 'finance'
     : pathname.startsWith('/conquistas') ? (new URLSearchParams(search).get('aba') === 'loja' ? 'shop' : 'achievements')
     : sideItems.find((it) => it.to !== '/' && !it.to.includes('?') && pathname.startsWith(it.to))?.key
   const i = sideItems.findIndex((it) => it.key === key)

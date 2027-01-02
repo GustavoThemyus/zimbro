@@ -32,7 +32,7 @@ export function TxRow({ tx: x, categories, cards, title, onOpen }: { tx: FinTx; 
         <styled.p fontSize="sm" truncate>{title ?? (x.note || c?.name || t('finance.noCategory'))}</styled.p>
         <Muted fontSize="12px">{meta}</Muted>
       </styled.div>
-      <styled.span fontSize="sm" flexShrink="0" fontVariantNumeric="tabular-nums" color={x.kind === 'INCOME' ? 'positive' : transfer ? 'muted' : 'gray.default'}>{mask(hidden, signed(x, formatMoney(x.amount, x.currency, i18n.language)))}</styled.span>
+      <styled.span fontFamily="money" fontSize="sm" flexShrink="0" fontVariantNumeric="tabular-nums" color={x.kind === 'INCOME' ? 'positive' : transfer ? 'muted' : 'gray.default'}>{mask(hidden, signed(x, formatMoney(x.amount, x.currency, i18n.language)))}</styled.span>
     </styled.button>
   )
 }
@@ -64,7 +64,7 @@ export function TxDetail({ tx: x, accounts, cards, categories, onEdit }: { tx: F
         {rideOf(x.ride) ? <img src={`/brands/${rideOf(x.ride)!.file}.webp`} alt={rideOf(x.ride)!.name} width={48} height={48} className="ride-mark" />
           : <IconRing icon={iconFor(c?.icon ?? 'tag')} size={48} color={c?.color} />}
         <styled.p fontSize="15px" color="muted">{x.note || c?.name || t('finance.noCategory')}</styled.p>
-        <styled.p fontSize="32px" fontWeight="600" lineHeight="1.1" fontVariantNumeric="tabular-nums" color={x.kind === 'INCOME' ? 'positive' : 'gray.default'}>
+        <styled.p fontFamily="money" fontSize="36px" fontWeight="500" lineHeight="1.1" fontVariantNumeric="tabular-nums" color={x.kind === 'INCOME' ? 'positive' : 'gray.default'}>
           {mask(hidden, signed(x, formatMoney(x.amount, x.currency, lng)))}
         </styled.p>
       </styled.div>

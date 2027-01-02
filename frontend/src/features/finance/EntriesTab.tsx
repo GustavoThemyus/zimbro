@@ -216,7 +216,7 @@ function TransferView({ tx, label, onDone }: { tx: FinTx; label: string; onDone:
     <styled.div display="flex" flexDirection="column" gap="4">
       <Card>
         <styled.p fontSize="15px">{label}</styled.p>
-        <styled.p fontSize="22px" fontWeight="600" fontVariantNumeric="tabular-nums">{mask(hidden, formatMoney(tx.amount, tx.currency, i18n.language))}</styled.p>
+        <styled.p fontFamily="money" fontSize="22px" fontWeight="600" fontVariantNumeric="tabular-nums">{mask(hidden, formatMoney(tx.amount, tx.currency, i18n.language))}</styled.p>
         <Muted fontSize="12px">{tx.date}</Muted>
       </Card>
       <Muted fontSize="13px">{t('finance.cards.transferHint')}</Muted>
@@ -262,7 +262,7 @@ function RecurrenceSheet({ open, onClose, accounts, categories }: { open: boolea
                 <styled.p fontSize="sm" truncate>{r.note || t(r.kind === 'EXPENSE' ? 'finance.kindExpense' : 'finance.kindIncome')}</styled.p>
                 <Muted fontSize="12px">{t(r.frequency === 'WEEKLY' ? 'finance.weekly' : r.frequency === 'YEARLY' ? 'finance.yearly' : 'finance.monthly')} · {t('finance.next')} {shortDay(r.nextOn, i18n.language)}{r.subscription ? ` · ${t('finance.subs.tag')}` : ''}</Muted>
               </styled.div>
-              <styled.span fontSize="sm" color={r.kind === 'INCOME' ? 'positive' : 'gray.default'}>{mask(hidden, formatMoney(r.amount, a?.currency ?? 'BRL', i18n.language))}</styled.span>
+              <styled.span fontFamily="money" fontSize="sm" color={r.kind === 'INCOME' ? 'positive' : 'gray.default'}>{mask(hidden, formatMoney(r.amount, a?.currency ?? 'BRL', i18n.language))}</styled.span>
               <styled.button type="button" aria-label={t('finance.delete')} onClick={() => void remove(r.id)} bg="transparent" borderWidth="0" cursor="pointer" color="muted" p="2"><Trash size={20} weight="light" aria-hidden /></styled.button>
             </styled.div>
           )
@@ -359,7 +359,7 @@ function ImportSheet({ open, onClose, accounts, categories }: { open: boolean; o
                 <styled.div key={r.hash} display="flex" alignItems="center" gap="3" minH="44px" opacity={r.duplicate ? 0.5 : 1}>
                   <styled.span fontSize="12px" color="muted" w="76px" flexShrink="0">{r.date}</styled.span>
                   <styled.span flex="1" fontSize="sm" truncate>{r.description}{r.duplicate ? ` · ${t('finance.importDup')}` : ''}</styled.span>
-                  <styled.span fontSize="sm" color={r.kind === 'INCOME' ? 'positive' : 'gray.default'}>{formatMoney(r.amount, acc?.currency ?? 'BRL', i18n.language)}</styled.span>
+                  <styled.span fontFamily="money" fontSize="sm" color={r.kind === 'INCOME' ? 'positive' : 'gray.default'}>{formatMoney(r.amount, acc?.currency ?? 'BRL', i18n.language)}</styled.span>
                 </styled.div>
               ))}
             </styled.div>

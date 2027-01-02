@@ -1164,3 +1164,6 @@ html.light .dp-cell[data-selected] { color: #fff; }
 .bmi-scale span:first-child { border-radius: 999px 0 0 999px; }
 .bmi-scale span:last-of-type { border-radius: 0 999px 999px 0; }
 .bmi-scale i { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--glass-fg, #eee); box-shadow: 0 0 0 2px var(--colors-surface\.card, #1a1a1a); }
+
+/* Money values: Instrument Sans with tabular figures (fonts.money). */
+.money { font-family: var(--fonts-money); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }

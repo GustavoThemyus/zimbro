@@ -86,7 +86,7 @@ export function LifeGoalCard({ goal: g, onOpen, onCheck, onNumber, busy }: {
       )}
       {m && (
         <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3" minH="44px">
-          <styled.p fontSize="14px" fontVariantNumeric="tabular-nums">{mask(hidden, `${formatMoney(m.saved, m.currency, lng)} ${t('finance.of')} ${formatMoney(m.target, m.currency, lng)}`)}</styled.p>
+          <styled.p fontFamily="money" fontSize="14px" fontVariantNumeric="tabular-nums">{mask(hidden, `${formatMoney(m.saved, m.currency, lng)} ${t('finance.of')} ${formatMoney(m.target, m.currency, lng)}`)}</styled.p>
           <NavHint to="/financeiro?aba=metas">{t('goals.money.save')}</NavHint>
         </styled.div>
       )}

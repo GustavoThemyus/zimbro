@@ -23,6 +23,8 @@ export default defineConfig({
           mono: { value: "'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif" },
           // capital page titles only: Barlow Semi Condensed (OFL), the narrow "scoreboard" capitals
           caps: { value: "'Barlow Semi Condensed', 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif" },
+          // money values only (balances, totals, amounts): Instrument Sans (OFL), wide and round like a bank statement
+          money: { value: "'Instrument Sans Variable', 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif" },
           display: { value: "'Zimbro Serif', 'Times New Roman', Georgia, serif" },
         },
         // one type scale for the whole app: 12 · 13 · 15 · 17 · 22 · 28 · 36 · 44

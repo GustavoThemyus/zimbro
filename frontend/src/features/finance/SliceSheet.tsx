@@ -44,7 +44,7 @@ export function SliceSheet({ slice, kind, month, currency, onClose }: { slice: S
             <styled.span display="inline-flex" alignItems="center" gap="2" fontSize="13px" color="muted">
               <span aria-hidden className="dot" style={{ background: slice.color }} />{t(kind === 'EXPENSE' ? 'finance.slice.spent' : 'finance.slice.received')}
             </styled.span>
-            <styled.span fontSize="22px" fontWeight="600" fontVariantNumeric="tabular-nums">{mask(hidden, formatMoney(slice.value, currency, i18n.language))}</styled.span>
+            <styled.span fontFamily="money" fontSize="22px" fontWeight="600" fontVariantNumeric="tabular-nums">{mask(hidden, formatMoney(slice.value, currency, i18n.language))}</styled.span>
           </styled.div>
           {q.data && <Muted fontSize="12px" mt="-3">{t('finance.slice.count', { count: list.length })}</Muted>}
           <styled.div display="flex" flexDirection="column">

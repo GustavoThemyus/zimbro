@@ -145,15 +145,15 @@ export function SummaryTab() {
             </styled.button>
           </styled.div>
         </styled.div>
-        <styled.p mt="1" fontFamily="display" fontSize={{ base: '36px', md: '44px' }} lineHeight="1.05" letterSpacing="0.005em" color="gray.default" fontVariantNumeric="tabular-nums"><CountMoney value={data.totalBalance} currency={data.primaryCurrency} locale={loc} hidden={hidden} /></styled.p>
+        <styled.p mt="1" fontFamily="money" fontSize={{ base: '36px', md: '44px' }} lineHeight="1.05" letterSpacing="-0.025em" fontWeight="400" color="gray.default" fontVariantNumeric="tabular-nums"><CountMoney value={data.totalBalance} currency={data.primaryCurrency} locale={loc} hidden={hidden} /></styled.p>
         <styled.div mt="5" pt="4" borderTopWidth="1px" borderStyle="dashed" borderColor="hairlineStrong" display="grid" gridTemplateColumns="1fr 1fr" gap="4">
           <div>
             <styled.p fontSize="13px" color="muted" display="inline-flex" alignItems="center" gap="1.5"><ArrowDownLeft size={16} weight="light" aria-hidden style={{ color: 'var(--colors-positive)' }} />{t('finance.income')}</styled.p>
-            <styled.p mt="1" fontSize="lg" fontWeight="600" color="positive" fontVariantNumeric="tabular-nums"><CountMoney value={data.monthIncome} currency={data.primaryCurrency} locale={loc} hidden={hidden} /></styled.p>
+            <styled.p fontFamily="money" mt="1" fontSize="lg" fontWeight="600" color="positive" fontVariantNumeric="tabular-nums"><CountMoney value={data.monthIncome} currency={data.primaryCurrency} locale={loc} hidden={hidden} /></styled.p>
           </div>
           <div>
             <styled.p fontSize="13px" color="muted" display="inline-flex" alignItems="center" gap="1.5"><ArrowUpRight size={16} weight="light" aria-hidden style={{ color: 'var(--colors-negative)' }} />{t('finance.expense')}</styled.p>
-            <styled.p mt="1" fontSize="lg" fontWeight="600" color="gray.default" fontVariantNumeric="tabular-nums"><CountMoney value={data.monthExpense} currency={data.primaryCurrency} locale={loc} hidden={hidden} /></styled.p>
+            <styled.p fontFamily="money" mt="1" fontSize="lg" fontWeight="600" color="gray.default" fontVariantNumeric="tabular-nums"><CountMoney value={data.monthExpense} currency={data.primaryCurrency} locale={loc} hidden={hidden} /></styled.p>
           </div>
         </styled.div>
         <styled.div mt="3" display="flex" alignItems="center" justifyContent="space-between" gap="3" flexWrap="wrap">

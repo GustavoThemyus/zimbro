@@ -171,7 +171,7 @@ export function SubscriptionsTab() {
         <Card>
           <styled.p fontSize="13px" color="muted">{t('finance.subs.perMonth')}</styled.p>
           {currencies.length === 0
-            ? <styled.p mt="1" fontSize="28px" fontWeight="600">{mask(hidden, formatMoney(0, primary, lng))}</styled.p>
+            ? <styled.p fontFamily="money" mt="1" fontSize="28px" fontWeight="600">{mask(hidden, formatMoney(0, primary, lng))}</styled.p>
             : currencies.map((c, k) => (
               <styled.p key={c} mt="1" fontSize={k === 0 ? '28px' : '17px'} fontWeight="600" fontVariantNumeric="tabular-nums">
                 <CountMoney value={totals[c]} currency={c} locale={lng} hidden={hidden} />
@@ -193,7 +193,7 @@ export function SubscriptionsTab() {
                   </Muted>
                 </styled.div>
                 <styled.div textAlign="right" flexShrink="0">
-                  <styled.p fontSize="sm" fontVariantNumeric="tabular-nums">{mask(hidden, formatMoney(r.amount, r.currency, lng))}</styled.p>
+                  <styled.p fontFamily="money" fontSize="sm" fontVariantNumeric="tabular-nums">{mask(hidden, formatMoney(r.amount, r.currency, lng))}</styled.p>
                   <Muted fontSize="11px">{t(`finance.subs.per.${r.frequency}`)}</Muted>
                 </styled.div>
                 {!r.active && <Badge>{t('finance.subs.paused')}</Badge>}

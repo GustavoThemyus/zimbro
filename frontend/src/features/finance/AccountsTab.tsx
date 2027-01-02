@@ -143,7 +143,7 @@ export function AccountsTab() {
                   <Muted fontSize="12px">{t(`finance.kinds.${a.kind}`)} · {a.currency}</Muted>
                 </div>
                 <styled.div textAlign="right">
-                  <styled.p fontSize="15px" color={a.balance < 0 ? 'negative' : 'gray.default'}><CountMoney value={a.balance} currency={a.currency} locale={i18n.language} hidden={hidden} /></styled.p>
+                  <styled.p fontFamily="money" fontSize="15px" color={a.balance < 0 ? 'negative' : 'gray.default'}><CountMoney value={a.balance} currency={a.currency} locale={i18n.language} hidden={hidden} /></styled.p>
                   {a.archived && <Badge>{t('finance.archived')}</Badge>}
                 </styled.div>
                 <EditButton label={`${t('finance.editAccount')}: ${a.name}`} onClick={() => setEditing(a)} />

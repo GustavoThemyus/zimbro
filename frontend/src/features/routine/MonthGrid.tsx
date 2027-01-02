@@ -54,7 +54,7 @@ function Trend({ pct, prev }: { pct: number | null; prev: number | null }) {
   const I = d >= 0 ? TrendUp : TrendDown
   return (
     <styled.span display="inline-flex" alignItems="center" gap="1" fontSize="11px" color="muted" whiteSpace="nowrap">
-      <I size={13} weight="bold" aria-hidden style={{ color: d > 0 ? 'var(--check)' : d < 0 ? 'var(--colors-negative)' : 'currentColor' }} />
+      <I size={13} weight="bold" aria-hidden style={{ color: d > 0 ? 'var(--ok)' : d < 0 ? 'var(--colors-negative)' : 'currentColor' }} />
       {t('routine.grid.trend', { delta: `${d > 0 ? '+' : ''}${d}` })}
     </styled.span>
   )

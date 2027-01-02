@@ -217,21 +217,21 @@ html.light .edge-hero {
 .card-liquid::before {
   content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
   background: conic-gradient(from 0deg,
-    rgba(255,255,255,.13) 0deg, rgba(255,255,255,.13) 60deg, rgba(255,255,255,.09) 82deg,
-    rgba(0,0,0,.18) 100deg, rgba(0,0,0,.06) 125deg,
-    rgba(255,255,255,.09) 155deg, rgba(255,255,255,.095) 180deg, rgba(255,255,255,.09) 215deg,
-    rgba(255,255,255,.065) 250deg, rgba(255,255,255,.06) 270deg, rgba(255,255,255,.07) 290deg,
-    rgba(255,255,255,.13) 300deg, rgba(255,255,255,.13) 360deg);
+    rgba(255,255,255,0.156) 0deg, rgba(255,255,255,0.156) 60deg, rgba(255,255,255,0.108) 82deg,
+    rgba(0,0,0,0.216) 100deg, rgba(0,0,0,0.072) 125deg,
+    rgba(255,255,255,0.108) 155deg, rgba(255,255,255,0.114) 180deg, rgba(255,255,255,0.108) 215deg,
+    rgba(255,255,255,0.078) 250deg, rgba(255,255,255,0.072) 270deg, rgba(255,255,255,0.084) 290deg,
+    rgba(255,255,255,0.156) 300deg, rgba(255,255,255,0.156) 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
 }
 .card-liquid-b::before {
   background: conic-gradient(from 0deg,
-    rgba(255,255,255,.13) 0deg, rgba(255,255,255,.13) 60deg, rgba(255,255,255,.09) 82deg,
-    rgba(255,255,255,.07) 100deg, rgba(255,255,255,.09) 130deg,
-    rgba(255,255,255,.10) 160deg, rgba(255,255,255,.095) 180deg, rgba(255,255,255,.09) 215deg,
-    rgba(255,255,255,.065) 250deg, rgba(255,255,255,.06) 270deg, rgba(255,255,255,.07) 290deg,
-    rgba(255,255,255,.13) 300deg, rgba(255,255,255,.13) 360deg);
+    rgba(255,255,255,0.156) 0deg, rgba(255,255,255,0.156) 60deg, rgba(255,255,255,0.108) 82deg,
+    rgba(255,255,255,0.084) 100deg, rgba(255,255,255,0.108) 130deg,
+    rgba(255,255,255,0.12) 160deg, rgba(255,255,255,0.114) 180deg, rgba(255,255,255,0.108) 215deg,
+    rgba(255,255,255,0.078) 250deg, rgba(255,255,255,0.072) 270deg, rgba(255,255,255,0.084) 290deg,
+    rgba(255,255,255,0.156) 300deg, rgba(255,255,255,0.156) 360deg);
 }
 html.light .card-liquid::before {
   background: conic-gradient(from 0deg,

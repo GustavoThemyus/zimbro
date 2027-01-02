@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 // same curve and length as the bars and the chart line (--ease-out, --dur-open in index.css)
-const MS = 700
+const MS = 450
 const P1x = 0.2, P1y = 0.8, P2x = 0.2, P2y = 1
 const bez = (t: number, a: number, b: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3
 /** y of cubic-bezier(.2,.8,.2,1) at time x (bisection on x(t); 20 steps is far below a pixel). */

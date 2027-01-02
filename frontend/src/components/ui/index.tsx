@@ -5,7 +5,7 @@ import { Select as ArkSelect, createListCollection } from '@ark-ui/react/select'
 import { CaretDown, CaretRight, Check, Eye, EyeSlash, PencilSimpleLine, X } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
+import { Children, isValidElement, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { css, cx } from 'styled-system/css'
 import { styled } from 'styled-system/jsx'
 import { button, dialog, input, select as selectRecipe } from 'styled-system/recipes'
@@ -483,4 +483,12 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   )
 }
 
-export { DateField } from './DateField'
+// the calendar (Ark date picker and its date library) is a large piece only forms use: it loads on its own, warmed up with the screens
+const LazyDateField = lazy(() => import('./DateField').then((m) => ({ default: m.DateField })))
+export function DateField(props: ComponentProps<typeof LazyDateField>) {
+  return (
+    <Suspense fallback={<div className="dp-control edge-field" aria-hidden><input className="dp-input" disabled tabIndex={-1} /></div>}>
+      <LazyDateField {...props} />
+    </Suspense>
+  )
+}

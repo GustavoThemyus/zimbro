@@ -71,9 +71,11 @@ export async function api<T = void>(path: string, init: RequestInit & { json?: u
   return (type.includes('application/json') ? await res.json() : undefined) as T
 }
 
-export async function fetchBlob(path: string): Promise<Blob | null> {
+export async function fetchBlob(path: string, retry = true): Promise<Blob | null> {
   const headers = new Headers()
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
   const res = await fetch(apiUrl(path), { headers, credentials: 'include' })
+  // the app may open before the session is renewed (instant open): renew once and try again
+  if (res.status === 401 && retry && (await refreshSession())) return fetchBlob(path, false)
   return res.ok ? res.blob() : null
 }

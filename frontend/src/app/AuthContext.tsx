@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import i18n from '../i18n'
+import { setLanguage } from '../i18n'
 import { api, refreshSession, setAccessToken, setSessionLostHandler, fetchBlob } from '../lib/api'
+import { cachedMe, forgetCache, saveMe } from '../lib/persistCache'
 import type { Look, Me, Settings } from '../lib/types'
 import { paletteKey } from '../features/look/palettes'
 
@@ -61,8 +62,9 @@ function applyAppIcon(icon: 'light' | 'dark') {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<Status>('loading')
-  const [me, setMe] = useState<Me | null>(null)
+  // a returning user opens straight into the app with the profile kept on the device; the server confirms it behind
+  const [me, setMe] = useState<Me | null>(() => cachedMe<Me>())
+  const [status, setStatus] = useState<Status>(() => (me ? 'authed' : 'loading'))
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const qc = useQueryClient()
   const saveSeq = useRef(0)
@@ -80,16 +82,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setPhotoUrl(null)
     setStatus('anon')
     qc.clear()
+    forgetCache()
   }, [qc])
 
   useEffect(() => {
     setSessionLostHandler(clear)
     void (async () => {
       const t = await refreshSession()
-      if (!t) return setStatus('anon')
+      if (!t) return clear()
       try { await loadMe() } catch { clear() }
     })()
   }, [clear, loadMe])
+
+  useEffect(() => { if (me) saveMe(me) }, [me])
 
   // theme + language follow the saved settings (and are remembered locally to avoid a flash on next load)
   const theme = me?.settings.theme
@@ -128,7 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [theme, themePure])
   useEffect(() => {
     if (!language) return
-    void i18n.changeLanguage(language)
+    void setLanguage(language)
     localStorage.setItem('zimbro.lang', language)
     document.documentElement.lang = language
   }, [language])

@@ -10,6 +10,7 @@ const pages = {
   auth: () => import('./features/auth/AuthPage').then((m) => ({ default: m.AuthPage })),
   onboarding: () => import('./features/settings/OnboardingPage').then((m) => ({ default: m.OnboardingPage })),
   home: () => import('./features/home/HomePage').then((m) => ({ default: m.HomePage })),
+  dateField: () => import('./components/ui/DateField'),
   finance: () => import('./features/finance/FinancePage').then((m) => ({ default: m.FinancePage })),
   cardDesigns: () => import('./features/finance/CardDesigns').then((m) => ({ default: m.CardDesignsPage })),
   routine: () => import('./features/routine/RoutinePage').then((m) => ({ default: m.RoutinePage })),

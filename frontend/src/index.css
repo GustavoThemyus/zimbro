@@ -71,7 +71,7 @@ html.light[data-theme='white'] {
 }
 
 /* motion: short, only in answer to an action or while loading */
-:root { --dur-1: 120ms; --dur-2: 200ms; /* bars and charts fill in as long as the finance evolution line draws */ --dur-open: 700ms; --ease-out: cubic-bezier(.2, .8, .2, 1); }
+:root { --dur-1: 120ms; --dur-2: 200ms; /* bars and charts fill in as long as the finance evolution line draws */ --dur-open: 450ms; --ease-out: cubic-bezier(.2, .8, .2, 1); }
 
 html, body, #root { min-height: 100%; }
 a, button, [role='radio'], [role='button'] { -webkit-tap-highlight-color: transparent; }

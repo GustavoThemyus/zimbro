@@ -17,6 +17,13 @@ export function useWear() {
   const set = (s: ShopState) => { qc.setQueryData(['shop'], normalizeShop(s)); void qc.invalidateQueries({ queryKey: ['gamification'] }) }
   const equip = useMutation({
     mutationFn: (p: { title: string | null; frame: string | null; effects: boolean; effectsOff: string[] }) => api<ShopState>('/api/shop/equip', { method: 'PUT', json: p }),
+    // optimistic: the title, frame or effect changes at once; the server's answer replaces it, an error puts it back
+    onMutate: (p) => {
+      const before = qc.getQueryData<ShopState>(['shop'])
+      if (before) qc.setQueryData(['shop'], { ...before, title: p.title, frame: p.frame, effects: p.effects, effectsOff: p.effectsOff })
+      return { before }
+    },
+    onError: (_e, _p, ctx) => { if (ctx?.before) qc.setQueryData(['shop'], ctx.before) },
     onSuccess: set,
   })
   const wear: Wear = (patch) => { if (data) equip.mutate({ title: data.title, frame: data.frame, effects: true, effectsOff: data.effects ? (data.effectsOff ?? []) : data.items.filter((i) => i.kind === 'EFFECT').map((i) => i.code), ...patch }) }

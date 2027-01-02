@@ -15,6 +15,15 @@ export function useLook() {
   }
   const m = useMutation({
     mutationFn: (patch: Partial<Look>) => api<ShopState>('/api/shop/look', { method: 'PUT', json: { ...current, ...patch } }),
+    // optimistic: the background or palette changes at once; an error puts the old look back
+    onMutate: (patch) => {
+      const before = qc.getQueryData<ShopState>(['shop'])
+      const next = { ...current, ...patch }
+      setLook(next)
+      if (before) qc.setQueryData(['shop'], { ...before, look: next })
+      return { before, prev: current }
+    },
+    onError: (_e, _p, ctx) => { if (ctx) { setLook(ctx.prev); if (ctx.before) qc.setQueryData(['shop'], ctx.before) } },
     onSuccess: (s) => { qc.setQueryData(['shop'], normalizeShop(s)); if (s.look) setLook(s.look) },
   })
   return { look: current, save: (patch: Partial<Look>) => m.mutateAsync(patch), pending: m.isPending }

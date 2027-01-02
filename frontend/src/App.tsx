@@ -13,6 +13,7 @@ const pages = {
   dateField: () => import('./components/ui/DateField'),
   finance: () => import('./features/finance/FinancePage').then((m) => ({ default: m.FinancePage })),
   cardDesigns: () => import('./features/finance/CardDesigns').then((m) => ({ default: m.CardDesignsPage })),
+  edgeLab: () => import('./features/lab/EdgeLab').then((m) => ({ default: m.EdgeLabPage })),
   routine: () => import('./features/routine/RoutinePage').then((m) => ({ default: m.RoutinePage })),
   training: () => import('./features/training/TrainingPage').then((m) => ({ default: m.TrainingPage })),
   nutrition: () => import('./features/nutrition/NutritionPage').then((m) => ({ default: m.NutritionPage })),
@@ -27,6 +28,7 @@ const AuthPage = lazy(pages.auth)
 const OnboardingPage = lazy(pages.onboarding)
 const HomePage = lazy(pages.home)
 const CardDesignsPage = lazy(pages.cardDesigns)
+const EdgeLabPage = lazy(pages.edgeLab)
 const FinancePage = lazy(pages.finance)
 const RoutinePage = lazy(pages.routine)
 const TrainingPage = lazy(pages.training)
@@ -68,6 +70,7 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="financeiro" element={<FinancePage />} />
         <Route path="cartoes/desenhos" element={<CardDesignsPage />} />
+        <Route path="lab/bordas" element={<EdgeLabPage />} />
         <Route path="rotina" element={<RoutinePage />} />
         <Route path="treino" element={<TrainingPage />} />
         <Route path="alimentacao" element={<NutritionPage />} />

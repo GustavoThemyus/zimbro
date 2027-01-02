@@ -47,7 +47,7 @@ export function RewardsTab() {
         </styled.div>
         <EditButton label={`${t('progress.rewards.edit')}: ${r.name}`} onClick={() => setEditing(r)} />
         {!r.archived && (
-          <Button variant="solid" onClick={() => void redeem(r)} disabled={short > 0} title={short > 0 ? t('progress.notEnough', { n: short }) : undefined}>
+          <Button variant="outline" onClick={() => void redeem(r)} disabled={short > 0} title={short > 0 ? t('progress.notEnough', { n: short }) : undefined}>
             {t('progress.rewards.redeem')}
           </Button>
         )}
@@ -60,7 +60,7 @@ export function RewardsTab() {
       <TwoCol
         main={
           <styled.div display="flex" flexDirection="column" gap="4">
-            <Button variant="outline" icon={<Plus size={20} weight="light" aria-hidden />} onClick={() => setEditing('new')} alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }}>
+            <Button variant="solid" icon={<Plus size={20} weight="light" aria-hidden />} onClick={() => setEditing('new')} alignSelf={{ lg: 'flex-start' }} minW={{ lg: '240px' }}>
               {t('progress.rewards.new')}
             </Button>
             <Card>

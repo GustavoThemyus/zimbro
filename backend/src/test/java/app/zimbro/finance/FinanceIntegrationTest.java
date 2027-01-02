@@ -165,6 +165,8 @@ class FinanceIntegrationTest {
         // an entry last month, under the limit
         String lastMonth = java.time.LocalDate.parse(today()).minusMonths(1).withDayOfMonth(10).toString();
         jdbc.update("insert into finance_transactions (user_id, account_id, category_id, kind, amount, occurred_on) select user_id, id, ?::uuid, 'EXPENSE', 50, ?::date from finance_accounts", cat, lastMonth);
+        // earlier tests may already have settled last month (e.g. a weekly recurrence from 14 days ago lands there early in a month): start clean
+        jdbc.update("delete from finance_budget_reward");
         long before = tokens();
         api("GET", "/api/finance/summary", null);
         long after = tokens();

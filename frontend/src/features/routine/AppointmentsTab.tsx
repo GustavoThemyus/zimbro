@@ -97,7 +97,7 @@ function MonthCalendar({ month, setMonth, selected, onPick, todayIso, mark }: {
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
   const cells: (string | null)[] = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => isoOf(new Date(month.getFullYear(), month.getMonth(), i + 1)))]
   // weekday initials from a known Monday (5 Jan 2026)
-  const heads = Array.from({ length: 7 }, (_, i) => new Date(2026, 0, 5 + i).toLocaleDateString(lng, { weekday: 'narrow' }))
+  const heads = Array.from({ length: 7 }, (_, i) => new Date(2026, 0, 5 + i).toLocaleDateString(lng, { weekday: 'short' }).replace(/\.$/, ''))
   const title = first.toLocaleDateString(lng, { month: 'long', year: 'numeric' })
   return (
     <Card>

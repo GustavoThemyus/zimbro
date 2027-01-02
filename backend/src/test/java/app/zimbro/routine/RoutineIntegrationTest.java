@@ -290,9 +290,12 @@ class RoutineIntegrationTest {
         assertEquals(200, api("GET", "/api/achievements", null).statusCode());
         assertEquals(1, jdbc.queryForObject("select count(*) from user_achievements where user_id = ? and code = 'HABITS_DONE'", Integer.class, u));
         assertTrue(tokens() > withDay, "the bronze paid");
+        // other tiers may be earned by the same call (e.g. NO_WILDCARD_MONTHS right after a month ends): measure from here
+        long withBronze = tokens();
+        int bronze = jdbc.queryForObject("select coalesce(sum(tokens), 0) from gamification_events where user_id = ? and reason = 'achievement:HABITS_DONE:1'", Integer.class, u);
         api("POST", "/api/routine/habits/" + hid + "/check", "{\"day\":\"" + d + "\",\"status\":\"NONE\"}");
         assertEquals(0, jdbc.queryForObject("select count(*) from user_achievements where user_id = ? and code = 'HABITS_DONE'", Integer.class, u), "tier taken back");
-        assertTrue(tokens() < withDay, "both the habit reward and the bronze went back: " + tokens() + " vs " + withDay);
+        assertTrue(tokens() < withBronze - bronze, "both the habit reward and the bronze went back: " + tokens() + " vs " + withBronze + " - " + bronze);
     }
 
     @Test @Order(100)

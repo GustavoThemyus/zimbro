@@ -5,6 +5,7 @@ import { PageErrorBoundary } from './PageErrorBoundary'
 import { ForkKnife, Barbell, Flag, GearSix, House, ListChecks, Medal, Moon, SidebarSimple, Storefront, Wallet, type Icon } from '@phosphor-icons/react'
 import { Fragment, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
+import { MODULES } from '../../lib/modules'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-system/jsx'
 import { Monogram, Wordmark } from '../Monogram'
@@ -44,11 +45,18 @@ const sideItems: NavItem[] = [
   { to: '/mais', key: 'more', icon: GearSix, group: 2 },
 ]
 
+const SIDE_BRAND: Partial<Record<string, string>> = {
+  finance: MODULES.finance.brand, routine: MODULES.central.brand, training: MODULES.forge.brand, food: MODULES.fuel.brand,
+  goals: MODULES.quest.brand, achievements: MODULES.vault.brand, closing: MODULES.close.brand,
+}
+
 function activeIndex(pathname: string) {
   // achievements, shop and rewards are reached from "Mais"
   if (pathname.startsWith('/conquistas')) pathname = '/mais'
-  // the Goals page and the daily close are opened from Home, so Home stays lit
-  if (pathname.startsWith('/metas') || pathname.startsWith('/fechamento')) pathname = '/'
+  // the daily close has its own header (CLOSE): no tab lights, so it never reads as Home
+  if (pathname.startsWith('/fechamento')) return -1
+  // the Goals page is opened from Home, so Home stays lit
+  if (pathname.startsWith('/metas')) pathname = '/'
   const i = items.findIndex((it) => (it.to === '/' ? pathname === '/' : pathname.startsWith(it.to)))
   return i < 0 ? 0 : i
 }
@@ -97,13 +105,17 @@ function NavTabs({ side, collapsed }: { side?: boolean; collapsed?: boolean }) {
           style={{ width: rect.w, height: rect.h, transform: `translate(${rect.x}px, ${rect.y}px)`, transition: ready ? 'transform .2s cubic-bezier(0.4,0,0.2,1), width .2s cubic-bezier(0.4,0,0.2,1), height .2s cubic-bezier(0.4,0,0.2,1)' : 'none' }} />
       )}
       {list.map(({ to, key, icon: Icon, group }, i) => {
-        const label = t(`nav.${key}`)
+        const plain = t(`nav.${key}`)
+        // the sidebar names the parts by their own names (Finance, Central...); the plain name stays in the tooltip and for screen readers
+        const brand = side ? SIDE_BRAND[key] : undefined
+        const label = brand ?? plain
         const count = key === 'closing' && pending > 0 ? pending : 0
-        const name = count ? `${label}, ${t('closing.pending', { count })}` : label
+        const spoken = brand ? `${brand}, ${plain}` : plain
+        const name = count ? `${spoken}, ${t('closing.pending', { count })}` : spoken
         return (
           <Fragment key={to}>
             {side && i > 0 && group !== list[i - 1].group && <styled.span aria-hidden display="block" h="1px" bg="hairline" my="2" mx={collapsed ? '2' : '4'} />}
-            <Link to={to} ref={(el) => { refs.current[i] = el }} title={collapsed ? name : undefined} aria-label={collapsed || count ? name : undefined} aria-current={i === active ? 'page' : undefined} style={{ textDecoration: 'none', position: 'relative', flex: side ? undefined : 1, minWidth: 0 }}>
+            <Link to={to} ref={(el) => { refs.current[i] = el }} title={collapsed || brand ? name : undefined} aria-label={collapsed || count || brand ? name : undefined} aria-current={i === active ? 'page' : undefined} style={{ textDecoration: 'none', position: 'relative', flex: side ? undefined : 1, minWidth: 0 }}>
               <styled.span display="flex" flexDirection={side ? 'row' : 'column'} alignItems="center" justifyContent={side && !collapsed ? 'flex-start' : 'center'}
                 gap={side ? '3' : '4px'} minH={side ? '44px' : '56px'} w="full" px={side && !collapsed ? '4' : '2'} borderRadius="pill"
                 fontSize={side ? 'sm' : '11px'} color={i === active ? 'gray.default' : 'muted'} transition="color .15s" _hover={{ color: 'gray.default' }}>

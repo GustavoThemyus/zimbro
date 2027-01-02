@@ -1057,19 +1057,33 @@ button.nav-hint { background: transparent; border: 0; cursor: pointer; font-fami
 @media (prefers-reduced-motion: reduce) { .ring-fill { transition: none; } }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
 
-/* a card drawn as a card: 85.6 x 54 mm, the bank's colour with a soft sheen */
-.card-face { position: relative; display: inline-flex; flex-shrink: 0; overflow: hidden; aspect-ratio: 85.6 / 54;
-  background-image: linear-gradient(135deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,.22) 100%);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 6px 18px -10px rgba(0,0,0,.8); }
+/* a card drawn as a card: 85.6 x 54 mm, the bank's colour, an engraved guilloche, relief and a metal sheen */
+.card-face { position: relative; isolation: isolate; display: inline-flex; flex-shrink: 0; overflow: hidden; aspect-ratio: 85.6 / 54;
+  background-image: linear-gradient(135deg, rgba(255,255,255,.2) 0%, rgba(255,255,255,0) 42%, rgba(0,0,0,.28) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.22), 0 6px 18px -10px rgba(0,0,0,.8); }
+.card-face > * { position: relative; z-index: 1; }
+.card-face > .card-face-pattern { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: .3; mix-blend-mode: overlay; pointer-events: none; }
+.card-face-sm > .card-face-pattern { opacity: .35; }
 .card-face-sm { width: 52px; border-radius: 5px; padding: 4px; align-items: flex-start; justify-content: space-between; }
 .card-face-sm .bank-mark { box-shadow: none; }
 .card-face-sm .card-face-net { position: absolute; right: 4px; bottom: 3px; display: inline-flex; }
-.card-face-lg { width: 100%; max-width: 340px; border-radius: 16px; padding: 18px 20px; flex-direction: column; justify-content: space-between; }
+.card-face-lg { width: 100%; max-width: 360px; border-radius: 18px; padding: 20px 22px; flex-direction: column; justify-content: space-between;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), inset 0 1px 0 rgba(255,255,255,.28), 0 24px 48px -22px rgba(0,0,0,.9), 0 8px 18px -10px rgba(0,0,0,.6); }
+/* metal sheen: a soft light that sits top-left and follows the pointer on the big card */
+.card-face-lg::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(120% 90% at var(--mx, 22%) var(--my, 8%), rgba(255,255,255,.26), rgba(255,255,255,.06) 38%, transparent 62%),
+    linear-gradient(115deg, transparent 38%, rgba(255,255,255,.09) 48%, transparent 58%);
+  mix-blend-mode: overlay; transition: background-position .2s ease; }
+@media (prefers-reduced-motion: reduce) { .card-face-lg::after { background: radial-gradient(120% 90% at 22% 8%, rgba(255,255,255,.22), transparent 60%); } }
 .card-face-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.card-face-name { font-size: 15px; font-weight: 600; letter-spacing: .01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card-face-chip { width: 38px; height: 28px; border-radius: 6px; background: linear-gradient(135deg, #e9d38f, #b8954a); box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
+.card-face-name { font-size: 15px; font-weight: 600; letter-spacing: .01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 0 rgba(0,0,0,.25); }
+.card-face-chiprow { display: flex; align-items: center; gap: 10px; }
+.card-face-chip { width: 44px; height: 33px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+.card-face-nfc { width: 22px; height: 22px; opacity: .75; }
 .card-face-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.card-face-digits { font-size: 16px; letter-spacing: .12em; font-variant-numeric: tabular-nums; opacity: .92; }
+/* digits pressed into the card: light edge below, dark edge above */
+.card-face-digits { font-family: var(--fonts-money); font-size: 17px; letter-spacing: .14em; font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 0 rgba(255,255,255,.22), 0 -1px 0 rgba(0,0,0,.35); }
 .net-mark { font-weight: 800; letter-spacing: .02em; color: currentColor; white-space: nowrap; }
 .net-visa { font-style: italic; letter-spacing: .04em; }
 .net-elo { font-weight: 700; letter-spacing: -.02em; }

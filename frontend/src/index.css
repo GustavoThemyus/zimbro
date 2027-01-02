@@ -5,7 +5,7 @@
 @font-face { font-family: 'Zimbro Serif'; font-style: italic; font-weight: 400 700; font-display: swap; src: url('/fonts/zimbro-serif-italic.woff2') format('woff2'); }
 
 
-:root { --accent: #ee6018; --lime: #f2fd9e; /* lime: only the solid pill and Finance's module colour; green (--check) is the colour of state */ }
+:root { --accent: #ee6018; }
 html.dark[data-accent='orange'], html:not(.light):not([data-accent]) { --accent: #ee6018; }
 html.dark[data-accent='green'] { --accent: #a0ca92; }
 html.dark[data-accent='amber'] { --accent: #d4a24c; }
@@ -1181,12 +1181,13 @@ html.light .dp-cell[data-selected] { color: #fff; }
 /* Money values: Instrument Sans with tabular figures (fonts.money). */
 .money { font-family: var(--fonts-money); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 
-/* Solid lime pill: the reference's flat fill, kept under Zimbro's glass edge (hairline, top sheen, soft drop). */
+/* Solid pill in the state green (e.g. '68% da meta'): the reference's flat fill, kept under Zimbro's glass edge (hairline, top sheen, soft drop). */
 .pill-solid {
   display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px 0 10px; border-radius: 9999px;
-  background: var(--lime); color: #101010; font-family: var(--fonts-money); font-size: 14px; font-weight: 500;
+  background: var(--check); color: #06210f; font-family: var(--fonts-money); font-size: 14px; font-weight: 500;
   font-variant-numeric: tabular-nums; letter-spacing: -0.005em; white-space: nowrap;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 14px -6px color-mix(in srgb, var(--lime) 60%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 14px -6px color-mix(in srgb, var(--check) 60%, transparent);
 }
 .pill-solid svg { flex-shrink: 0; }
+html.light .pill-solid { color: #fff; }
 

@@ -342,7 +342,7 @@ export function ProgressBar({ value, label, tone = 'positive', color, glow, over
   )
 }
 
-/** `solid`: the lime pill (e.g. "68% da meta") with an icon on the left, under Zimbro's glass edge. */
+/** `solid`: the solid pill in the state green (e.g. "68% da meta") with an icon on the left, under Zimbro's glass edge. */
 export function Badge({ tone = 'muted', children, pulse, pill, solid, icon }: { tone?: 'muted' | 'positive' | 'negative'; children: ReactNode; pulse?: boolean; pill?: boolean; solid?: boolean; icon?: ReactNode }) {
   if (solid) return <span className="pill-solid">{icon}{children}</span>
   return (

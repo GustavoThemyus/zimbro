@@ -196,7 +196,7 @@ public class FinanceService {
             {"EXPENSE", "car", pt ? "Transporte" : "Transport", "#9b7fd1"}, {"EXPENSE", "heartbeat", pt ? "Saúde" : "Health", "#e0607e"},
             {"EXPENSE", "film-strip", pt ? "Lazer" : "Leisure", "#4fb3a9"}, {"EXPENSE", "graduation-cap", pt ? "Estudos" : "Education", "#d9d36a"},
             {"EXPENSE", "tag", pt ? "Outros" : "Other", "#8a8380"},
-            {"INCOME", "briefcase", pt ? "Salário" : "Salary", "#7fc46b"}, {"INCOME", "tag", pt ? "Outras receitas" : "Other income", "#5bb5d6"},
+            {"INCOME", "briefcase", pt ? "Salário" : "Salary", "#34d683"}, {"INCOME", "tag", pt ? "Outras receitas" : "Other income", "#5bb5d6"},
         };
         for (String[] d : defs) jdbc.update("insert into finance_categories (user_id, name, kind, icon, color) values (?,?,?,?,?)", userId, d[2], d[0], d[1], d[3]);
     }

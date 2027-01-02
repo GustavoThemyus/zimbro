@@ -71,7 +71,7 @@ const ptBR = {
     done: 'Hidratado!', goalTitle: 'Meta de água', goalHelp: 'Quanto quer beber por dia. Bater a meta rende um pouco de tokens e XP de rotina.',
     goalCustom: 'Outra meta (litros)', otherTitle: 'Registrar água', otherLabel: 'Quantidade (ml)', add: 'Registrar',
   },
-  goals: {
+  goals: { pctOfGoal: '{{pct}}% da meta',
     blocks: { what: 'O quê', track: 'Como acompanhar', extras: 'Extras' }, parts: { help: 'Ligue uma ou mais. Cada parte aparece no card com o seu progresso.', steps: 'Etapas para marcar', number: 'Um número até um alvo', money: 'Dinheiro guardado', none: 'Ligue pelo menos uma forma de acompanhar.' }, money: { target: 'Quanto guardar', invalid: 'Informe quanto guardar.', help: 'Vira uma meta de economia no Financeiro, onde você guarda o dinheiro.', saved: 'Guardado até agora: {{saved}}. Os aportes são feitos no Financeiro.', offHint: 'Ao salvar, o dinheiro guardado vira uma meta própria. Nada se perde.', save: 'Guardar' }, stepsDone: 'Etapas concluídas', deleteConfirmMoney: 'Excluir esta meta? A meta de economia no Financeiro vai junto.',
     over: {
       past: '{{pct}}% além da meta', paid: 'bônus +{{tokens}} tokens, +{{xp}} XP',

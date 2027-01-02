@@ -59,7 +59,7 @@ export default defineConfig({
           // user-chosen accent (set on <html data-accent>): primary buttons, lit edges, focus
           accent: { value: 'var(--accent)' },
           // state colours are independent of the chosen accent
-          positive: { value: { _light: '#17a354', _dark: '#34d683' } }, // the same green as the check balls (--check)
+          positive: { value: { _light: '#5c6b00', _dark: '#f2fd9e' } }, // lime: the check balls' fill on dark (--check); a dark olive for text on the light canvas
           negative: { value: { _light: '#c0392b', _dark: '#f06a6a' } },
           warning: { value: { _light: '#9a6b12', _dark: '#d4a24c' } },
         },

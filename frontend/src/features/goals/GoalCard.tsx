@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Flag, Minus, PiggyBank, Plus } from '@phosphor-icons/react'
+import { Flag, Minus, PiggyBank, Plus, TrendUp } from '@phosphor-icons/react'
 import { styled } from 'styled-system/jsx'
 import { Badge, Button, Card, CheckBall, EditButton, IconRing, Muted, ProgressBar } from '../../components/ui'
 import { GoalStrip, useGoalPictureUrl } from '../../components/goal-picture'
@@ -87,7 +87,10 @@ export function LifeGoalCard({ goal: g, onOpen, onCheck, onNumber, busy }: {
       {m && (
         <styled.div display="flex" alignItems="center" justifyContent="space-between" gap="3" minH="44px">
           <styled.p fontFamily="money" fontSize="14px" fontVariantNumeric="tabular-nums">{mask(hidden, `${formatMoney(m.saved, m.currency, lng)} ${t('finance.of')} ${formatMoney(m.target, m.currency, lng)}`)}</styled.p>
-          <NavHint to="/financeiro?aba=metas">{t('goals.money.save')}</NavHint>
+          <styled.div display="flex" alignItems="center" gap="3">
+            {m.target > 0 && !hidden && <Badge solid icon={<TrendUp size={16} weight="bold" aria-hidden />}>{t('goals.pctOfGoal', { pct: Math.floor((m.saved / m.target) * 100) })}</Badge>}
+            <NavHint to="/financeiro?aba=metas">{t('goals.money.save')}</NavHint>
+          </styled.div>
         </styled.div>
       )}
       {!(hidden && m) && <PaceLine pace={pace} amount={(v, per) => g.parts.number

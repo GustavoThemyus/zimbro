@@ -73,7 +73,7 @@ const en: typeof ptBR = {
     done: 'Hydrated!', goalTitle: 'Water goal', goalHelp: 'How much you want to drink a day. Reaching it pays a few tokens and routine XP.',
     goalCustom: 'Another goal (litres)', otherTitle: 'Log water', otherLabel: 'Amount (ml)', add: 'Log',
   },
-  goals: {
+  goals: { pctOfGoal: '{{pct}}% of the goal',
     blocks: { what: 'What', track: 'How to track it', extras: 'Extras' }, parts: { help: 'Turn on one or more. Each part shows on the card with its own progress.', steps: 'Steps to tick', number: 'A number toward a target', money: 'Money saved', none: 'Turn on at least one way to track it.' }, money: { target: 'How much to save', invalid: 'Say how much to save.', help: 'It becomes a savings goal in Finance, where you put the money aside.', saved: 'Saved so far: {{saved}}. Contributions are made in Finance.', offHint: 'When you save, the money saved becomes a goal of its own. Nothing is lost.', save: 'Save money' }, stepsDone: 'Steps done', deleteConfirmMoney: 'Delete this goal? Its savings goal in Finance goes too.',
     over: {
       past: '{{pct}}% past the goal', paid: 'bonus +{{tokens}} tokens, +{{xp}} XP',

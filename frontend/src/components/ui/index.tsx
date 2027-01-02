@@ -342,7 +342,9 @@ export function ProgressBar({ value, label, tone = 'positive', color, glow, over
   )
 }
 
-export function Badge({ tone = 'muted', children, pulse, pill }: { tone?: 'muted' | 'positive' | 'negative'; children: ReactNode; pulse?: boolean; pill?: boolean }) {
+/** `solid`: the lime pill (e.g. "68% da meta") with an icon on the left, under Zimbro's glass edge. */
+export function Badge({ tone = 'muted', children, pulse, pill, solid, icon }: { tone?: 'muted' | 'positive' | 'negative'; children: ReactNode; pulse?: boolean; pill?: boolean; solid?: boolean; icon?: ReactNode }) {
+  if (solid) return <span className="pill-solid">{icon}{children}</span>
   return (
     <styled.span className="edge-quiet" display="inline-flex" alignItems="center" gap="2" borderRadius={pill ? 'pill' : 'chip'} borderWidth="0" px={pill ? '3' : '2.5'} minH="26px"
       fontSize="13px" fontWeight="500" fontVariantNumeric="tabular-nums" color={tone === 'muted' ? 'gray.11' : tone}

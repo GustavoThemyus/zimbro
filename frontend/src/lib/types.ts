@@ -7,7 +7,7 @@ export type Accent = BaseAccent | 'hoplite' | 'purple' | 'olive' | 'marble' | 'b
 export type AppIcon = 'light' | 'dark'
 export const ACCENTS: { value: BaseAccent; dark: string; light: string }[] = [
   { value: 'orange', dark: '#ee6018', light: '#c94f0e' },
-  { value: 'green', dark: '#f2fd9e', light: '#5c6b00' },
+  { value: 'green', dark: '#a0ca92', light: '#437a36' },
   { value: 'amber', dark: '#d4a24c', light: '#9a6b12' },
   { value: 'clay', dark: '#c98a7c', light: '#9c5b4c' },
 ]

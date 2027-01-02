@@ -83,9 +83,9 @@ export function FinanceTrendCard({ currency }: { currency: string }) {
       </ChartHead>
       <div className={isPlaceholderData ? 'chart-wait' : undefined}>
         {!data ? <ChartSkeleton /> : !hasData ? <Muted fontSize="13px">{t('charts.empty')}</Muted> : view === 'balance'
-          ? <LineChart key={`b${period}`} label={t('charts.balance')} points={pts.map((m) => ({ label: lab.axis(m), tip: lab.tip(m), value: m.balance }))} format={axis} tipFormat={full} color="var(--ok)" />
+          ? <LineChart key={`b${period}`} label={t('charts.balance')} points={pts.map((m) => ({ label: lab.axis(m), tip: lab.tip(m), value: m.balance }))} format={axis} tipFormat={full} color="var(--check)" />
           : <BarChart key={`f${period}`} label={t('charts.flow')} labels={pts.map(lab.axis)} tipLabels={pts.map(lab.tip)} format={axis} tipFormat={full}
-              series={[{ key: 'in', label: t('finance.income'), color: 'var(--ok)' }, { key: 'out', label: t('finance.expense'), color: 'var(--colors-negative)' }]}
+              series={[{ key: 'in', label: t('finance.income'), color: 'var(--check)' }, { key: 'out', label: t('finance.expense'), color: 'var(--colors-negative)' }]}
               values={[pts.map((m) => m.income), pts.map((m) => m.expense)]} />}
       </div>
     </Card>

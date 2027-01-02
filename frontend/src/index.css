@@ -5,13 +5,13 @@
 @font-face { font-family: 'Zimbro Serif'; font-style: italic; font-weight: 400 700; font-display: swap; src: url('/fonts/zimbro-serif-italic.woff2') format('woff2'); }
 
 
-:root { --accent: #ee6018; --lime: #f2fd9e; /* lime: the solid pill, the green accent choice and Finance's colour (was Factory's metric green) */ }
+:root { --accent: #ee6018; --lime: #f2fd9e; /* lime: only the solid pill and Finance's module colour; green (--check) is the colour of state */ }
 html.dark[data-accent='orange'], html:not(.light):not([data-accent]) { --accent: #ee6018; }
-html.dark[data-accent='green'] { --accent: #f2fd9e; } /* lime (was Factory's metric green) */
+html.dark[data-accent='green'] { --accent: #a0ca92; }
 html.dark[data-accent='amber'] { --accent: #d4a24c; }
 html.dark[data-accent='clay'] { --accent: #c98a7c; }
 html.light[data-accent='orange'] { --accent: #c94f0e; }
-html.light[data-accent='green'] { --accent: #5c6b00; }
+html.light[data-accent='green'] { --accent: #437a36; }
 html.light[data-accent='amber'] { --accent: #9a6b12; }
 html.light[data-accent='clay'] { --accent: #9c5b4c; }
 html.dark[data-accent='hoplite'] { --accent: #6f9be0; }
@@ -34,7 +34,7 @@ html.dark {
   --check: #34d683;
   --mod-finance: #f2fd9e; --mod-routine: #6cb4ff; --mod-training: #d4a24c; --mod-bjj: #c98fd0; --mod-food: #e0915c;
   --canvas: #101010;
-  --bg-a: 17%; --bg-b: 11%; --ok: var(--lime); --positive: var(--lime); --warning: #d4a24c; --focus: rgba(238, 238, 238, 0.45);
+  --bg-a: 17%; --bg-b: 11%; --positive: var(--check); --warning: #d4a24c; --focus: rgba(238, 238, 238, 0.45);
   --glass-bg: rgba(255, 255, 255, 0.07);
   --rim-top: rgba(255, 255, 255, 0.13);
   --rim-bot: rgba(255, 255, 255, 0.095);
@@ -46,7 +46,7 @@ html.light {
   --check: #17a354;
   --mod-finance: #5c6b00; --mod-routine: #2a6fc4; --mod-training: #9a6b12; --mod-bjj: #8a4a92; --mod-food: #a8552a;
   --canvas: #f6f4f2;
-  --bg-a: 15%; --bg-b: 10%; --ok: #d9ee5c; --positive: #5c6b00; --warning: #9a6b12; --focus: rgba(16, 16, 16, 0.4);
+  --bg-a: 15%; --bg-b: 10%; --positive: var(--check); --warning: #9a6b12; --focus: rgba(16, 16, 16, 0.4);
   --glass-bg: rgba(16, 16, 16, 0.86);
   --rim-top: rgba(255, 255, 255, 0.13);
   --rim-bot: rgba(255, 255, 255, 0.095);
@@ -484,7 +484,7 @@ html.light {
 .mgrid-corner { vertical-align: bottom; padding-bottom: 8px !important; }
 .mgrid-habit th.mgrid-name { padding-top: 8px !important; padding-bottom: 8px !important; }
 .mbar { flex: 1; height: 6px; border-radius: 999px; background: var(--hair-strong); overflow: hidden; display: block; min-width: 24px; }
-.mbar > span { display: block; height: 100%; border-radius: inherit; background: var(--ok); box-shadow: 0 0 8px color-mix(in srgb, var(--ok) 45%, transparent); transition: width var(--dur-open) var(--ease-out); }
+.mbar > span { display: block; height: 100%; border-radius: inherit; background: var(--check); box-shadow: 0 0 8px color-mix(in srgb, var(--check) 45%, transparent); transition: width var(--dur-open) var(--ease-out); }
 .mbar-thin { height: 3px; }
 .streak-pill { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--warning); background: color-mix(in srgb, var(--warning) 14%, transparent); white-space: nowrap; flex-shrink: 0; }
 /* phone: a small month calendar per habit */
@@ -494,12 +494,12 @@ html.light {
 .mcal .mcell-btn::after { content: ''; position: absolute; inset: -6px; }
 .mcal .mcell[data-c="OFF"] { transform: scale(.3); }
 .mcal-today { margin-top: 14px; width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; font-size: 14px; font-weight: 500; cursor: pointer; background: transparent; color: var(--colors-gray-12); border: 1px solid var(--hair-strong); }
-.mcal-today[data-done] { border-color: color-mix(in srgb, var(--ok) 45%, transparent); background: color-mix(in srgb, var(--ok) 8%, transparent); }
+.mcal-today[data-done] { border-color: color-mix(in srgb, var(--check) 45%, transparent); background: color-mix(in srgb, var(--check) 8%, transparent); }
 .mcal-today:focus-visible { outline: 1px solid var(--focus); }
 /* the cells: one green for done everywhere (--check) */
-.mcell { display: inline-grid; place-items: center; border-radius: 999px; box-sizing: border-box; vertical-align: middle; color: #101010; }
+.mcell { display: inline-grid; place-items: center; border-radius: 999px; box-sizing: border-box; vertical-align: middle; color: #06210f; }
 html.light .mcell { color: #fff; }
-.mcell[data-c="DONE"] { background: var(--ok); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 70%, #fff 30%), 0 0 12px -2px color-mix(in srgb, var(--ok) 60%, transparent); }
+.mcell[data-c="DONE"] { background: var(--check); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--check) 70%, #fff 30%), 0 0 12px -2px color-mix(in srgb, var(--check) 60%, transparent); }
 .mcell[data-today]:not([data-c="DONE"]) { box-shadow: 0 0 0 1.5px var(--accent); border-color: transparent; }
 .mcell[data-c="SKIP"], .mcell[data-c="EXCUSED"] { border: 1.5px dashed color-mix(in srgb, var(--warning) 80%, transparent); }
 .mcell[data-c="MISSED"] { border: 1.5px solid var(--hair-strong); }
@@ -563,7 +563,7 @@ html.light .mcell { color: #fff; }
 .goal-gallery-all { display: flex; flex-direction: column; gap: 10px; }
 .goal-gallery-head { font-size: 13px; font-weight: 500; color: var(--colors-muted); margin-top: 6px; }
 .goal-gallery-head:first-child { margin-top: 0; }
-.goal-strip-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--ok); transform-origin: left; box-shadow: 0 0 10px color-mix(in srgb, var(--ok) 60%, transparent); }
+.goal-strip-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--check); transform-origin: left; box-shadow: 0 0 10px color-mix(in srgb, var(--check) 60%, transparent); }
 @media (prefers-reduced-motion: reduce) { .scroll-row-arrow { transition: none; } }
 
 /* goals: small square step buttons, linked-habit pills, Home covers */
@@ -612,7 +612,7 @@ html.light .mcell { color: #fff; }
 .starter-tile-name { position: absolute; left: 10px; right: 30px; bottom: 8px; z-index: 1; font-size: 13px; font-weight: 600; line-height: 1.25; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
 .starter-tile-mark { position: absolute; top: 8px; right: 8px; z-index: 1; width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center;
   border: 1.5px solid rgba(255, 255, 255, 0.85); color: #fff; }
-.starter-tile[aria-pressed='true'] .starter-tile-mark { background: var(--ok); border-color: var(--ok); }
+.starter-tile[aria-pressed='true'] .starter-tile-mark { background: var(--check); border-color: var(--check); }
 .starter-tile:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .starter-tile img { transition: none; } }
 
@@ -651,7 +651,7 @@ html.light .mcell { color: #fff; }
 .cm-cell { aspect-ratio: 1; border-radius: 4px; background: var(--colors-surface\.panel); position: relative; }
 .cm-cell[data-future] { opacity: 0.35; }
 .cm-cell[data-today] { box-shadow: inset 0 0 0 1.5px var(--accent); }
-.cm-cell[data-tone='pos'] { background: var(--ok); }
+.cm-cell[data-tone='pos'] { background: var(--check); }
 .cm-cell[data-tone='neg'] { background: color-mix(in srgb, var(--colors-muted, #888) 35%, transparent); }
 .cm-cell[data-tone='1'] { background: color-mix(in srgb, var(--tc) 30%, transparent); }
 .cm-cell[data-tone='2'] { background: color-mix(in srgb, var(--tc) 52%, transparent); }
@@ -707,7 +707,7 @@ html.light .mcell { color: #fff; }
 .pr-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: inset 0 0 0 1px var(--edge), 0 0 14px -6px var(--edge-glow); }
 .pr-mark { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
   color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.pr-card[data-prayed] .pr-mark { color: #101010; background: var(--check, var(--positive)); }
+.pr-card[data-prayed] .pr-mark { color: var(--colors-gray-1, #fff); background: var(--check, var(--positive)); }
 /* reading: a calm column of text, larger than the app's body */
 .pr-text { font-size: 18px; line-height: 1.75; max-width: 62ch; color: var(--colors-gray-12); overflow-wrap: anywhere; }
 .pr-text p { margin: 0 0 .5em; }
@@ -762,7 +762,7 @@ html.light .mcell { color: #fff; }
 /* a book spine: a narrow upright tile in the accent */
 .rd-spine { flex-shrink: 0; width: 30px; height: 40px; border-radius: 4px 7px 7px 4px; display: inline-flex; align-items: center; justify-content: center;
   color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.rd-card[data-done] .rd-spine { color: #101010; background: var(--ok); box-shadow: none; }
+.rd-card[data-done] .rd-spine { color: #fff; background: var(--check); box-shadow: none; }
 .rd-text { font-size: 17px; line-height: 1.75; max-width: 62ch; margin: 0; }
 .rd-ideas ul { list-style: disc; margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; line-height: 1.55; }
 .rd-ideas li::marker { color: var(--accent); }
@@ -778,7 +778,7 @@ html.light .mcell { color: #fff; }
 .rd-chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; max-height: 320px; overflow-y: auto; padding: 2px; }
 .rd-chapters button { min-height: 44px; border-radius: 10px; border: 0; cursor: pointer; font-variant-numeric: tabular-nums; color: inherit;
   background: var(--colors-surface\.panel); box-shadow: inset 0 0 0 1px var(--colors-hairline); }
-.rd-chapters button[aria-pressed="true"] { background: var(--ok); color: #101010; box-shadow: none; font-weight: 600; }
+.rd-chapters button[aria-pressed="true"] { background: var(--check); color: #fff; box-shadow: none; font-weight: 600; }
 .rd-chapters button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rd-lib { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; background: var(--colors-surface\.panel); }
 @media (prefers-reduced-motion: reduce) { .rd-card { transition: none; } }
@@ -1190,5 +1190,3 @@ html.light .dp-cell[data-selected] { color: #fff; }
 }
 .pill-solid svg { flex-shrink: 0; }
 
-/* Finance's total balance card keeps the green (the rest of the app uses lime for positive). */
-.fin-total { --colors-positive: var(--check); }

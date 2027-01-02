@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowDownLeft, ArrowUpRight, CaretLeft, ChartDonut, Eye, EyeSlash, Fire, Plus, Tag, Target } from '@phosphor-icons/react'
@@ -136,7 +135,7 @@ export function SummaryTab() {
   return (
     <>
     <TwoCol main={<>
-      <Card hero="finance" className="fin-total" style={{ '--hero-color': 'var(--check)' } as CSSProperties}>
+      <Card hero="finance">
         <styled.div display="flex" justifyContent="space-between" alignItems="center" gap="3">
           <styled.p fontSize="13px" color="muted">{t('finance.totalBalance')}</styled.p>
           <styled.div display="flex" alignItems="center" gap="2">

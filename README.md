@@ -15,6 +15,7 @@ Zimbro é um app de vida pessoal com progressão de jogo. Finanças, rotina, tre
 - [As partes do app](#as-partes-do-app)
 - [Gamificação](#gamificação)
 - [Visual](#visual)
+- [Personalização](#personalização)
 - [Stack](#stack)
 - [Arquitetura](#arquitetura)
 - [Rodar localmente](#rodar-localmente)
@@ -96,6 +97,33 @@ Hábitos com "feito" ou "pular" (pular gasta um curinga), tarefas com prioridade
   - a cor de destaque (laranja por padrão; verde, âmbar, argila e lima grátis; outras na loja) vai em botões, abas e links.
 - **Dinheiro em Instrument Sans:** saldos, valores e percentuais usam essa fonte, com algarismos de largura fixa.
 - **Cartões:** cada cartão aparece na cor do banco, com chip, bandeira e final do número. A galeria em `/cartoes/desenhos` mostra os desenhos possíveis. Cada cartão ganha uma variação própria, tirada do seu id.
+
+## Personalização
+
+Os prints acima usam o destaque Mármore sem fundo. O mesmo app pode ter outra cara:
+- tema claro ou escuro, com tom puro;
+- cor de destaque (cinco grátis, outras na loja);
+- fundo de tela com gravuras da sua área de trabalho;
+- paletas que mudam o tom das superfícies.
+
+Tudo se escolhe em Mais > Aparência e na loja do Vault.
+
+<p>
+  <img src="docs/screenshots/personalizar-fundo.png" alt="Laranja com o fundo do Atlas" width="160">
+  <img src="docs/screenshots/personalizar-classico.png" alt="Bronze com o fundo clássico" width="160">
+  <img src="docs/screenshots/personalizar-floresta.png" alt="Paleta floresta com destaque verde" width="160">
+  <img src="docs/screenshots/personalizar-porfiro.png" alt="Paleta pórfiro com destaque púrpura" width="160">
+  <img src="docs/screenshots/personalizar-lima.png" alt="Destaque lima no Finance" width="160">
+  <img src="docs/screenshots/personalizar-claro.png" alt="Tema claro" width="160">
+</p>
+
+Da esquerda para a direita:
+1. laranja com o fundo do Atlas;
+2. bronze com o fundo clássico;
+3. paleta floresta com destaque verde;
+4. paleta pórfiro com destaque púrpura;
+5. destaque lima no Finance;
+6. tema claro.
 
 ## Stack
 
